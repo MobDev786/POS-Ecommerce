@@ -13,6 +13,7 @@ import {
 } from 'redux-persist';
 import { apiSlice } from '../services/api';
 import { addressesReducer } from '../features/addresses/addressesSlice';
+import { checkoutReducer } from '../features/checkout/checkoutSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
@@ -21,6 +22,7 @@ const rootReducer = combineReducers({
   [apiSlice.reducerPath]: apiSlice.reducer,
   auth: authReducer,
   addresses: addressesReducer,
+  checkout: checkoutReducer,
   basket: basketReducer,
   // Persisted on its own so only the table survives a restart; a pending link
   // is for this launch only. The root whitelist below leaves it alone.
@@ -43,7 +45,7 @@ const persistedReducer = persistReducer(
     key: 'buzztill-root',
     version: 1,
     storage: AsyncStorage,
-    whitelist: ['basket', 'auth', 'addresses'],
+    whitelist: ['basket', 'auth', 'addresses', 'checkout'],
   },
   rootReducer,
 );
