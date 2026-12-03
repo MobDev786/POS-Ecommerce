@@ -41,6 +41,8 @@ export type CheckoutState = {
   /** SaveDelivery failed: the order stands, the customer is warned. */
   deliveryWarning?: string;
   rejected?: boolean;
+  /** How the last order ended, kept (idle) for the screens to show. */
+  outcome?: 'completed' | 'rejected';
 };
 
 const initialState: CheckoutState = {
@@ -172,6 +174,11 @@ const checkoutSlice = createSlice({
       state.error = action.payload;
     },
 
+    checkoutFinished: (_state, action: PayloadAction<'completed' | 'rejected'>) => ({
+      ...initialState,
+      outcome: action.payload,
+    }),
+
     checkoutCleared: () => initialState,
   },
 });
@@ -185,6 +192,7 @@ export const {
   statusDone,
   phaseChanged,
   checkoutFailed,
+  checkoutFinished,
   checkoutCleared,
 } = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;

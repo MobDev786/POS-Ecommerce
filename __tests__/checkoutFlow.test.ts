@@ -1,5 +1,6 @@
 import {
   checkoutCleared,
+  checkoutFinished,
   checkoutReducer,
   checkoutStarted,
   deliverySaved,
@@ -138,6 +139,13 @@ describe('checkout progress', () => {
     };
     restored.orders = restored.orders.map(order => ({ ...order, statusId: undefined, paymentDone: true }));
     expect(nextStep(restored)).toBe('status');
+  });
+
+  it('ends idle with the outcome kept for the screens', () => {
+    const state = checkoutReducer(placed(started()), checkoutFinished('rejected'));
+    expect(state).toMatchObject({ phase: 'idle', orders: [], outcome: 'rejected' });
+    expect(nextStep(state)).toBe('done');
+    expect(checkoutReducer(state, checkoutCleared()).outcome).toBeUndefined();
   });
 
   it('is idle again once cleared', () => {

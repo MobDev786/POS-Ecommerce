@@ -8,6 +8,9 @@ import type { RootStackParamList } from './types';
 import { navigationRef } from './navigationRef';
 import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
 import { TableResumePrompt } from '../features/dineIn/components/TableResumePrompt';
+import { CheckoutRunner } from '../features/checkout/components/CheckoutRunner';
+import { OrderCompletedScreen } from '../features/checkout/screens/OrderCompletedScreen';
+import { WaitingForRestaurantScreen } from '../features/checkout/screens/WaitingForRestaurantScreen';
 import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
 import { TableOrderSentScreen } from '../features/dineIn/screens/TableOrderSentScreen';
 
@@ -76,6 +79,7 @@ export function RootNavigator() {
       <AppStack />
       <DineInLinkRouter isNavigationReady={isReady} />
       <TableResumePrompt isNavigationReady={isReady} />
+      <CheckoutRunner isNavigationReady={isReady} />
     </NavigationContainer>
   );
 }
@@ -126,6 +130,16 @@ function AppStack() {
       />
 
       <Stack.Screen name="Basket" component={BasketScreen} />
+      <Stack.Screen
+        name="WaitingForRestaurant"
+        component={WaitingForRestaurantScreen}
+        options={{ animation: 'fade' }}
+      />
+      <Stack.Screen
+        name="OrderCompleted"
+        component={OrderCompletedScreen}
+        options={{ gestureEnabled: false, animation: 'fade' }}
+      />
       <Stack.Screen
         name="Checkout"
         component={CheckoutScreen}

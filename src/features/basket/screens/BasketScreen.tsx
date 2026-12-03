@@ -32,6 +32,7 @@ import { useAddressBook } from '../../addresses/addressBook';
 import { addressSummary } from '../../addresses/addressRules';
 import { DeliveryTimeSheet } from '../components/DeliveryTimeSheet';
 import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
+import { DeliveryOrderFooter } from '../../checkout/components/DeliveryOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
 import { isTableBasket } from '../../dineIn/tableCheckout';
 
@@ -198,20 +199,7 @@ export function BasketScreen() {
         {table ? (
           <TableOrderFooter table={table} total={total} />
         ) : (
-          <>
-            <View style={styles.secure}>
-              <Icon name="shield" size={14} color={colors.success} />
-              <AppText variant="caption" color="textMuted">
-                Secure checkout
-              </AppText>
-            </View>
-            <Button
-              label="Place order"
-              trailingLabel={formatPrice(total)}
-              iconRight="arrowRight"
-              onPress={() => navigation.navigate('Checkout')}
-            />
-          </>
+          <DeliveryOrderFooter total={total} />
         )}
       </View>
 
@@ -404,5 +392,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.divider,
     backgroundColor: colors.surface,
   },
-  secure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
 });
