@@ -203,6 +203,16 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   'checkout/validate': () => ok({ valid: true }),
 
+  'orders/sale': ({ body }) => {
+    const { lines } = body as { lines: { unitPrice: number; quantity: number }[] };
+    const total = Number((lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0) / 100).toFixed(2));
+    const orderId = 900000 + (Date.now() % 100000);
+    return ok({ salesOrderID: `${orderId}&&_mock`, orderId, receiptCode: 'MOCK', outletEnc: '1&&_mock', total });
+  },
+  'orders/delivery': () => ok({ saved: true }),
+  'orders/payment': () => ok({ ok: true }),
+  'orders/status': () => ok({ ok: true }),
+
   // The mock menu never changes and has no hours, so the check always passes.
   'checkout/menu-check': ({ body }) => {
     const detail = MOCK_MERCHANT_DETAILS[(body as { merchantId: string }).merchantId];

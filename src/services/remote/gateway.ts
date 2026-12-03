@@ -32,7 +32,14 @@ import type {
   StoresWithProductsDto,
   StoreWithProductsDto,
 } from './dto';
-import type { MenuCheckRequest } from '../../features/checkout/api/checkoutApi';
+import type {
+  MenuCheckRequest,
+  PaymentRequest,
+  PlaceSaleRequest,
+  PlacedSale,
+  SaveDeliveryRequest,
+  StatusRequest,
+} from '../../features/checkout/api/checkoutApi';
 import { productUnavailable, type MenuSnapshot } from '../../features/checkout/menuCheck';
 import type { ValidateRequest } from '../../features/checkout/preOrderChecks';
 import { assertPromotionsValid, validationBody } from '../../features/checkout/promotions';
@@ -45,6 +52,16 @@ import { mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalog
 import { decodeMerchantId } from './mappers/common';
 import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
 import { assertTableOrderAccepted, buildSalePayload, tableQuery } from './mappers/sale';
+import {
+  assertSellOk,
+  helperBody,
+  helperSalesOrderId,
+  idNumber,
+  parseSellBody,
+  paymentBody,
+  saveDeliveryBody,
+  statusBody,
+} from './mappers/orderCalls';
 import { mapAvailability, seatingNameFor } from './mappers/reservations';
 import {
   buildHomeFeed,
@@ -376,6 +393,99 @@ const handlers: Record<string, Handler> = {
     });
     assertPromotionsValid(envelope);
     return { valid: true };
+  },
+
+  /*
+   * Delivery orders, as the web places them. With env.liveOrders off (dev)
+   * each call is answered here instead: the bodies are still built, so a
+   * payload error shows, but no order reaches a restaurant.
+   */
+  'orders/sale': async (request, context) => {
+    const { suffixId } = await import('./mappers/common');
+    const { siteHash, outletId, lines } = request.body as PlaceSaleRequest;
+    const outletEnc = suffixId(outletId);
+    // One encoded outlet id for the sale and every call after it, as the web.
+    const sale = { ...buildSalePayload(lines, outletId), E_OutletID: outletEnc };
+    const total = sale.AmountToPay;
+
+    if (!env.liveOrders) {
+      const orderId = 900000 + (Date.now() % 100000);
+      helperBody({ result: `${orderId}&&_dev` }, outletEnc);
+      return { salesOrderID: `${orderId}&&_dev`, orderId, receiptCode: 'DEV', outletEnc, total } satisfies PlacedSale;
+    }
+
+    const query = `?sitehash=${encodeURIComponent(siteHash)}`;
+    const placed = parseSellBody(
+      await remoteRequest<unknown>({ endpoint: REMOTE.sales.create, suffix: query, body: sale, token: context.token }),
+    ) as { data?: Record<string, unknown> } | null;
+    assertSellOk(placed, 'Your order could not be placed.');
+    const saleData = (placed?.data ?? placed ?? {}) as Record<string, unknown>;
+
+    const confirmed = parseSellBody(
+      await remoteRequest<unknown>({
+        endpoint: REMOTE.sales.confirm,
+        suffix: query,
+        body: helperBody(saleData, outletEnc),
+        token: context.token,
+      }),
+    );
+    assertSellOk(confirmed, 'Your order could not be placed.');
+    const salesOrderID = helperSalesOrderId(confirmed);
+
+    return {
+      salesOrderID,
+      orderId: idNumber(salesOrderID),
+      receiptCode: String(saleData.receiptCode ?? ''),
+      outletEnc,
+      total,
+    } satisfies PlacedSale;
+  },
+
+  'orders/delivery': async (request, context) => {
+    const { salesOrderID, outletEnc, siteHash, address } = request.body as SaveDeliveryRequest;
+    const body = saveDeliveryBody(salesOrderID, outletEnc, siteHash, address);
+    if (!env.liveOrders) {
+      return { saved: true };
+    }
+    try {
+      const envelope = await remoteRequest<unknown>({ endpoint: REMOTE.delivery.save, body, token: context.token });
+      if (envelope.msgCode !== 'GENERAL_SUCCESS') {
+        throw new RemoteError(400, envelope.msgDescription || 'Delivery details could not be saved.');
+      }
+      return { saved: true };
+    } catch (error) {
+      return { saved: false, message: (error as Error)?.message || 'Delivery details could not be saved.' };
+    }
+  },
+
+  'orders/payment': async (request, context) => {
+    const { siteHash, salesOrderID, total } = request.body as PaymentRequest;
+    const body = paymentBody(salesOrderID, total);
+    if (env.liveOrders) {
+      const answer = await remoteRequest<unknown>({
+        endpoint: REMOTE.sales.pay,
+        suffix: `?sitehash=${encodeURIComponent(siteHash)}`,
+        body,
+        token: context.token,
+      });
+      assertSellOk(parseSellBody(answer), 'The payment could not be recorded.');
+    }
+    return { ok: true };
+  },
+
+  'orders/status': async (request, context) => {
+    const { siteHash, order, statusId } = request.body as StatusRequest;
+    const body = statusBody(order, statusId);
+    if (env.liveOrders) {
+      const answer = await remoteRequest<unknown>({
+        endpoint: REMOTE.sales.setStatus,
+        suffix: `?sitehash=${encodeURIComponent(siteHash)}`,
+        body,
+        token: context.token,
+      });
+      assertSellOk(parseSellBody(answer), 'The order status could not be updated.');
+    }
+    return { ok: true };
   },
 
   'dine-in/self-checkout': async (request, context) => {

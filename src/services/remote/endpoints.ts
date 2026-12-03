@@ -55,6 +55,10 @@ export const REMOTE = {
     pay: { path: '/Sell/AddSalesOrderPayments', version: 'v1' },
     setStatus: { path: '/Sell/PostMainSaleStatus', version: 'v1' },
   },
+  delivery: {
+    /** The address a placed delivery order goes to; no sitehash in the query. */
+    save: { path: '/Delivery/SaveDelivery', version: 'v1' },
+  },
 } as const;
 
 export type RemoteEndpoint = { path: string; version: 'base' | 'v1' };
