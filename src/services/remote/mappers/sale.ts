@@ -78,11 +78,18 @@ export type SaleLine = {
   indexKey: string;
   userID: string;
   isRecipeProduct: boolean;
-  recipeLineCorrelationID: null;
-  selectedRecipeExtras: never[];
-  removedRecipeIngredientIDs: never[];
+  recipeLineCorrelationID: number | null;
+  selectedRecipeExtras: {
+    productID: string;
+    productName: string;
+    recipeExtraItemID: string;
+    quantity: number;
+    extraPrice: number;
+    price: number;
+  }[];
+  removedRecipeIngredientIDs: string[];
   isRecipeExtra: boolean;
-  recipeExtraItemID: null;
+  recipeExtraItemID: string | null;
 };
 
 export type SalePayload = {
@@ -176,12 +183,31 @@ function toSaleLine(line: BasketLine, uuid: () => string): SaleLine {
     displayPrice_index: total,
     indexKey: indexKey(),
     userID: '1',
-    isRecipeProduct: false,
-    recipeLineCorrelationID: null,
-    selectedRecipeExtras: [],
-    removedRecipeIngredientIDs: [],
-    isRecipeExtra: false,
-    recipeExtraItemID: null,
+    ...recipeFields(line),
+  };
+}
+
+/**
+ * The web builder's recipe fields. A recipe line carries its removals and
+ * extras; each extra also goes as its own line, tied to the recipe line by
+ * the correlation id. A recipe ordered unchanged goes as a plain line.
+ */
+function recipeFields(line: BasketLine) {
+  const { recipe, recipeExtra } = line;
+  return {
+    isRecipeProduct: recipe?.correlationId != null,
+    recipeLineCorrelationID: recipe?.correlationId ?? recipeExtra?.correlationId ?? null,
+    selectedRecipeExtras: (recipe?.extras ?? []).map(extra => ({
+      productID: extra.productId,
+      productName: extra.name,
+      recipeExtraItemID: extra.recipeExtraItemId,
+      quantity: extra.quantity,
+      extraPrice: extra.extraPrice / 100,
+      price: extra.price / 100,
+    })),
+    removedRecipeIngredientIDs: recipe?.removedIngredientIds ?? [],
+    isRecipeExtra: Boolean(recipeExtra),
+    recipeExtraItemID: recipeExtra?.recipeExtraItemId ?? null,
   };
 }
 

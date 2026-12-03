@@ -115,3 +115,71 @@ describe('assertTableOrderAccepted', () => {
     expect(() => assertTableOrderAccepted({ msgCode: 'GENERAL_SUCCESS', data: {} })).not.toThrow();
   });
 });
+
+describe('recipe lines in the sale', () => {
+  const recipeLine: BasketLine = {
+    productId: '4.351.1|31' as ProductId,
+    name: 'Cheese Burger',
+    imageUrl: '',
+    unitPrice: 900,
+    quantity: 2,
+    optionsSummary: '+ Fries, No tomato',
+    recipe: {
+      key: '31@D5FaTazsmwM^:1::72',
+      correlationId: 45268418,
+      removedIngredientIds: ['72&&_b'],
+      removedIngredientNames: ['Tomato'],
+      extras: [
+        { productId: '2&&_p', name: 'Fries', recipeExtraItemId: '150&&_i', quantity: 2, extraPrice: 150, price: 150 },
+      ],
+    },
+  };
+  const extraLine: BasketLine = {
+    productId: '4.351.1|2' as ProductId,
+    name: 'Fries',
+    imageUrl: '',
+    unitPrice: 150,
+    quantity: 2,
+    recipeExtra: { parentKey: '31@D5FaTazsmwM^:1::72', correlationId: 45268418, recipeExtraItemId: '150&&_i' },
+  };
+  const [recipe, extra] = buildSalePayload([recipeLine, extraLine], 1, FIXED_UUID).Products;
+
+  it('sends a recipe line with its correlation id, removals and extras in euros', () => {
+    expect(recipe).toMatchObject({
+      E_ProductID: `31&&_${SUFFIX}`,
+      BasePrice: 9,
+      ProductNote: '+ Fries, No tomato',
+      isRecipeProduct: true,
+      recipeLineCorrelationID: 45268418,
+      removedRecipeIngredientIDs: ['72&&_b'],
+      selectedRecipeExtras: [
+        { productID: '2&&_p', productName: 'Fries', recipeExtraItemID: '150&&_i', quantity: 2, extraPrice: 1.5, price: 1.5 },
+      ],
+      isRecipeExtra: false,
+      recipeExtraItemID: null,
+    });
+  });
+
+  it('sends an extra as its own line tied to the recipe line', () => {
+    expect(extra).toMatchObject({
+      E_ProductID: `2&&_${SUFFIX}`,
+      UnitPrice: 3,
+      isRecipeProduct: false,
+      isRecipeExtra: true,
+      recipeLineCorrelationID: 45268418,
+      recipeExtraItemID: '150&&_i',
+      selectedRecipeExtras: [],
+      removedRecipeIngredientIDs: [],
+    });
+  });
+
+  it('sends a recipe line with no choices as a plain line', () => {
+    const plainRecipe = {
+      ...recipeLine,
+      optionsSummary: undefined,
+      recipe: { ...recipeLine.recipe!, correlationId: null, removedIngredientIds: [], removedIngredientNames: [], extras: [] },
+    };
+    const [line] = buildSalePayload([plainRecipe], 1, FIXED_UUID).Products;
+    expect(line).toMatchObject({ isRecipeProduct: false, recipeLineCorrelationID: null, ProductNote: '' });
+  });
+});
