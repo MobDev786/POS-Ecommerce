@@ -1,0 +1,68 @@
+import type { BasketLine } from '../basket/basketSlice';
+import { decodeProductId } from '../../services/remote/mappers/common';
+import { RemoteError } from '../../services/remote/httpClient';
+
+/**
+ * The web's ValidateEcommercePromotions step. The app applies no promotions
+ * yet, so every line claims a discount of 0; the backend still gets the
+ * chance to refuse the basket.
+ */
+
+export type PromotionValidationBody = {
+  lines: {
+    productId: string;
+    quantity: number;
+    siteHash: string;
+    outletId: string;
+    clientDiscount: number;
+  }[];
+  clientTotalDiscount: number;
+};
+
+/** `enc` suffixes an id the way every POS call wants it (see suffixId). */
+export function validationBody(
+  lines: readonly BasketLine[],
+  siteHash: string,
+  outletId: number,
+  enc: (id: number | string) => string,
+): PromotionValidationBody {
+  return {
+    // The same product id the sale line carries as E_ProductID, as on the web.
+    lines: lines.map(line => ({
+      productId: enc(decodeProductId(line.productId).productID),
+      quantity: line.quantity,
+      siteHash,
+      outletId: enc(outletId),
+      clientDiscount: 0,
+    })),
+    clientTotalDiscount: 0,
+  };
+}
+
+const FAILED = 'Promotion validation failed. Please review your basket.';
+
+type Verdict = {
+  msgCode?: string;
+  msgDescription?: string;
+  success?: boolean;
+  isValid?: boolean;
+  errors?: unknown;
+};
+
+/** Throws, with the web's message, when the backend refuses the basket. */
+export function assertPromotionsValid(envelope: unknown): void {
+  const response = (envelope ?? {}) as Verdict & { data?: Verdict };
+  const data = response.data ?? {};
+  const refused =
+    (response.msgCode && response.msgCode !== 'GENERAL_SUCCESS') ||
+    response.success === false ||
+    response.isValid === false ||
+    data.success === false ||
+    data.isValid === false;
+
+  if (!refused) {
+    return;
+  }
+  const errors = Array.isArray(data.errors) ? data.errors.join(' ') : '';
+  throw new RemoteError(400, errors || response.msgDescription || data.msgDescription || FAILED);
+}

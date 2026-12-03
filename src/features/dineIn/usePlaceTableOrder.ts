@@ -5,7 +5,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { RootStackParamList } from '../../navigation/types';
 import { selectSession } from '../auth/authSlice';
-import { basketCleared, selectBasketLines } from '../basket/basketSlice';
+import { basketCleared, linePricesUpdated, selectBasketLines } from '../basket/basketSlice';
+import { useMenuCheckMutation, useValidatePromotionsMutation } from '../checkout/api/checkoutApi';
+import { runPreOrderChecks } from '../checkout/preOrderChecks';
 import { useSendTableOrderMutation } from './api/dineInApi';
 import { tableEnded, type TableSession } from './dineInSlice';
 import { placeOrderStep } from './tableCheckout';
@@ -16,7 +18,7 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
 /**
  * Place order for a table basket. Re-checks location when the last fix is
  * stale, sends a guest to sign in and — once they come back signed in —
- * places the order without another tap. On success the basket and table
+ * checks the menu and promotions, then places the order without another tap. On success the basket and table
  * session end and the confirmation replaces the basket.
  */
 export function usePlaceTableOrder(table: TableSession) {
@@ -27,13 +29,33 @@ export function usePlaceTableOrder(table: TableSession) {
   const lines = useAppSelector(selectBasketLines);
   const proximity = useProximityCheck(table.coordinates);
   const [sendTableOrder, { isLoading }] = useSendTableOrderMutation();
+  const [menuCheck] = useMenuCheckMutation();
+  const [validatePromotions] = useValidatePromotionsMutation();
 
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const awaitingSignIn = useRef(false);
 
+  /** As on the web: a fresh menu check and validation, then SelfCheckout. */
   const send = useCallback(async () => {
     setError(null);
+    setIsChecking(true);
+    const checks = await runPreOrderChecks({
+      lines,
+      merchantId: table.merchantId,
+      isTable: true,
+      now: new Date(),
+      siteHash: table.siteHash,
+      outletId: table.outletId,
+      menuCheck: request => menuCheck(request).unwrap(),
+      validate: request => validatePromotions(request).unwrap(),
+      onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
+    });
+    setIsChecking(false);
+    if (!checks.ok) {
+      setError(checks.message);
+      return;
+    }
     try {
       const { reference } = await sendTableOrder({ table, lines }).unwrap();
       dispatch(basketCleared());
@@ -48,7 +70,7 @@ export function usePlaceTableOrder(table: TableSession) {
         (e as { message?: string })?.message || "We couldn't send your order. Please try again.",
       );
     }
-  }, [sendTableOrder, table, lines, dispatch, navigation]);
+  }, [sendTableOrder, menuCheck, validatePromotions, table, lines, dispatch, navigation]);
 
   const placeOrder = useCallback(async () => {
     if (isLoading || isChecking || lines.length === 0) {

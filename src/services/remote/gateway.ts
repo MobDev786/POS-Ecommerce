@@ -34,7 +34,10 @@ import type {
 } from './dto';
 import type { MenuCheckRequest } from '../../features/checkout/api/checkoutApi';
 import { productUnavailable, type MenuSnapshot } from '../../features/checkout/menuCheck';
+import type { ValidateRequest } from '../../features/checkout/preOrderChecks';
+import { assertPromotionsValid, validationBody } from '../../features/checkout/promotions';
 import { timingsForOutlet } from '../../features/checkout/openingHours';
+import { env } from '../../config/env';
 import { REMOTE } from './endpoints';
 import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
@@ -363,8 +366,25 @@ const handlers: Record<string, Handler> = {
     } satisfies MenuSnapshot;
   },
 
+  'checkout/validate': async (request, context) => {
+    const { suffixId } = await import('./mappers/common');
+    const { lines, siteHash, outletId } = request.body as ValidateRequest;
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.promotions.validate,
+      body: validationBody(lines, siteHash, outletId, id => suffixId(id)),
+      token: context.token,
+    });
+    assertPromotionsValid(envelope);
+    return { valid: true };
+  },
+
   'dine-in/self-checkout': async (request, context) => {
     const { table, lines } = request.body as SendTableOrderRequest;
+    if (!env.liveOrders) {
+      // Built as it would be sent, so a payload error still shows in dev.
+      buildSalePayload(lines, table.outletId);
+      return { reference: 'DEV-TABLE' } satisfies TableOrderResult;
+    }
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.dineIn.selfCheckout,
       suffix: tableQuery(table),

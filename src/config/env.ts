@@ -52,6 +52,14 @@ export const env = {
     requireOutletCoordinates: false,
   },
 
+  /**
+   * Whether order-placing calls (SelfCheckout, PostMainSale and the steps
+   * after it) reach the backend. Off in development: those calls place real
+   * orders at real restaurants, so a dev build answers them itself, with
+   * everything before them (menu check, validation) still live.
+   */
+  liveOrders: !__DEV__,
+
   /** Simulated latency in mock mode, so loading states stay honest. */
   mockLatencyMs: 450,
 } as const;

@@ -201,6 +201,8 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   'dine-in/self-checkout': () => ok({ reference: 'T-1042' }),
 
+  'checkout/validate': () => ok({ valid: true }),
+
   // The mock menu never changes and has no hours, so the check always passes.
   'checkout/menu-check': ({ body }) => {
     const detail = MOCK_MERCHANT_DETAILS[(body as { merchantId: string }).merchantId];

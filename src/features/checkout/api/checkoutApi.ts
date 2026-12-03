@@ -1,6 +1,7 @@
 import { apiSlice } from '../../../services/api';
 import type { MerchantId } from '../../../types';
 import type { MenuSnapshot } from '../menuCheck';
+import type { ValidateRequest } from '../preOrderChecks';
 
 export type MenuCheckRequest = { merchantId: MerchantId };
 
@@ -14,7 +15,12 @@ export const checkoutApi = apiSlice.injectEndpoints({
     menuCheck: builder.mutation<MenuSnapshot, MenuCheckRequest>({
       query: body => ({ url: 'checkout/menu-check', method: 'POST', body }),
     }),
+
+    /** ValidateEcommercePromotions; fails with the backend's reason. */
+    validatePromotions: builder.mutation<{ valid: true }, ValidateRequest>({
+      query: body => ({ url: 'checkout/validate', method: 'POST', body }),
+    }),
   }),
 });
 
-export const { useMenuCheckMutation } = checkoutApi;
+export const { useMenuCheckMutation, useValidatePromotionsMutation } = checkoutApi;
