@@ -10,6 +10,8 @@ export type BasketLine = {
   unitPrice: Money;
   quantity: number;
   optionsSummary?: string;
+  /** Units in stock when added; table orders report it in the sale payload. */
+  stock?: number;
 };
 
 /**

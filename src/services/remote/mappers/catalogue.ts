@@ -36,6 +36,7 @@ export function mapProduct(
     imageUrl: text(product.thumbnailURL, text(product.imageURL, PRODUCT_PLACEHOLDER_IMAGE)),
     price: toMoney(product.retailPrice),
     isPopular,
+    stock: Number(product.totalInventoryCount ?? 0) || 0,
   };
 }
 
@@ -78,9 +79,37 @@ export function mapStoreToMerchantDetail(
     pickupMinMinutes: 10,
     pickupMaxMinutes: 25,
     address: text(outlet.storeAddress, text(outlet.storeCityName)),
+    siteHash: text(store.siteHash) || undefined,
   };
 }
 
 /** True while more catalogue pages remain for this outlet. */
 export const hasMoreProducts = (store: StoreWithProductsDto | undefined): boolean =>
   Boolean(store?.hasMoreProducts);
+
+/**
+ * Joins the pages of one outlet's catalogue into a single store record.
+ * A category that spans pages becomes one section, in first-seen order; the
+ * last page decides whether more remain.
+ */
+export function mergeCataloguePages(pages: readonly StoreWithProductsDto[]): StoreWithProductsDto {
+  const categories = new Map<string, ProductCategoryDto>();
+
+  for (const page of pages) {
+    for (const category of page.productsByCategory ?? []) {
+      const key = String(category.categoryID ?? category.categoryName ?? '');
+      const existing = categories.get(key);
+      if (existing) {
+        existing.products = [...(existing.products ?? []), ...(category.products ?? [])];
+      } else {
+        categories.set(key, { ...category, products: [...(category.products ?? [])] });
+      }
+    }
+  }
+
+  return {
+    ...pages[0],
+    productsByCategory: [...categories.values()],
+    hasMoreProducts: pages[pages.length - 1]?.hasMoreProducts ?? false,
+  };
+}

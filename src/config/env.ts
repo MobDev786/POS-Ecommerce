@@ -15,7 +15,7 @@ export const env = {
     /** Base host for the v1 endpoints — most of the storefront lives here. */
     v1BaseUrl: 'https://orderapi.dakarpos.com/api/v1',
     /** Requests are aborted after this, so a dead network fails a screen fast. */
-    timeoutMs: 20000,
+    timeoutMs: 30000,
   },
 
   /**

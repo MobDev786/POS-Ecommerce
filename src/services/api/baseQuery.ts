@@ -1,5 +1,6 @@
 import type { BaseQueryFn } from '@reduxjs/toolkit/query';
 import { env } from '../../config/env';
+import { signedOut } from '../../features/auth/authSlice';
 import { resolveMockHandler } from '../mock/handlers';
 import { resolveGatewayHandler } from '../remote/gateway';
 import { toApiError } from '../remote/httpClient';
@@ -24,6 +25,10 @@ const delay = (ms: number) =>
 /** The signed-in customer's token, read straight off the auth slice. */
 const tokenFrom = (state: unknown): string | null =>
   (state as { auth?: { session?: { accessToken?: string } } })?.auth?.session?.accessToken ?? null;
+
+/** A 401 only means "your session expired" when there was a session. */
+export const isAuthExpiry = (status: number, token: string | null): boolean =>
+  status === 401 && token !== null;
 
 /**
  * One swappable transport for the whole app.
@@ -58,10 +63,17 @@ export const appBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async (a
     };
   }
 
+  const token = tokenFrom(api.getState());
   try {
-    const data = await resolved.handler(resolved.request, { token: tokenFrom(api.getState()) });
+    const data = await resolved.handler(resolved.request, { token });
     return { data };
   } catch (error) {
-    return { error: toApiError(error) };
+    const apiError = toApiError(error);
+    // An expired session signs the customer out; screens that need an account
+    // then send them to sign in again rather than failing on every call.
+    if (isAuthExpiry(apiError.status, token)) {
+      api.dispatch(signedOut());
+    }
+    return { error: apiError };
   }
 };

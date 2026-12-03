@@ -22,11 +22,12 @@ import type {
   ReservationAvailabilityDto,
   StoreDto,
   StoresWithProductsDto,
+  StoreWithProductsDto,
 } from './dto';
 import { REMOTE } from './endpoints';
 import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
-import { mapStoreToMerchantDetail } from './mappers/catalogue';
+import { mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
 import { decodeMerchantId } from './mappers/common';
 import { mapAvailability, seatingNameFor } from './mappers/reservations';
 import {
@@ -54,7 +55,10 @@ export type GatewayContext = {
 
 type Handler = (request: ApiRequest, context: GatewayContext) => Promise<unknown>;
 
-const PRODUCT_PAGE_SIZE = 50;
+const PRODUCT_PAGE_SIZE = 100;
+
+/** A ceiling on catalogue paging, so a backend that never says "done" cannot loop forever. */
+const MAX_PRODUCT_PAGES = 20;
 
 /** Where the user is ordering to. Replaced by the address book when it lands. */
 const DEFAULT_DELIVER_TO = 'Valletta';
@@ -118,6 +122,25 @@ async function fetchStoreCatalogue(
   });
 
   return unwrap(envelope, 'Unable to load this menu.').stores ?? [];
+}
+
+/** Every page of one outlet's catalogue, merged into one store record. */
+async function fetchFullCatalogue(
+  merchantId: MerchantId,
+  context: GatewayContext,
+): Promise<StoresWithProductsDto['stores']> {
+  const pages: StoreWithProductsDto[] = [];
+  for (let page = 1; page <= MAX_PRODUCT_PAGES; page += 1) {
+    const store = (await fetchStoreCatalogue(merchantId, page, context))?.[0];
+    if (!store) {
+      break;
+    }
+    pages.push(store);
+    if (!store.hasMoreProducts) {
+      break;
+    }
+  }
+  return pages.length > 0 ? [mergeCataloguePages(pages)] : [];
 }
 
 /** The outlet a reservation call needs its store's siteHash for. */
@@ -191,7 +214,7 @@ const handlers: Record<string, Handler> = {
   'merchants/:id': async (request, context) => {
     const merchantId = param(request, 'id') as MerchantId;
     const { outletID } = decodeMerchantId(merchantId);
-    const stores = await fetchStoreCatalogue(merchantId, 1, context);
+    const stores = await fetchFullCatalogue(merchantId, context);
     const store = stores?.[0];
 
     if (!store) {

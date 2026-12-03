@@ -16,6 +16,15 @@ export type OutletDto = {
   email?: string;
   isActive?: boolean;
   isDelete?: boolean;
+  /*
+   * Coordinates are coming from the backend under names not yet fixed; the
+   * dine-in mapper accepts each of these spellings.
+   */
+  latitude?: number | string;
+  lat?: number | string;
+  longitude?: number | string;
+  lng?: number | string;
+  long?: number | string;
 };
 
 export type StoreDto = {

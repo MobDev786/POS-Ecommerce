@@ -86,6 +86,8 @@ export type Product = {
   unitPrice?: Money;
   unitLabel?: string;
   isPopular: boolean;
+  /** Units in stock (totalInventoryCount); the sale payload reports it. */
+  stock?: number;
 };
 
 /* ------------------------------ menus ---------------------------------- */
@@ -140,6 +142,8 @@ export type MerchantDetail = {
   pickupMinMinutes: number;
   pickupMaxMinutes: number;
   address: string;
+  /** The store's siteHash; table calls (waiter, self checkout) need it. */
+  siteHash?: string;
 };
 
 /** A branch of a chain, as listed on the brand screen. */

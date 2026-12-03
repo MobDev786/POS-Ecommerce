@@ -6,7 +6,7 @@ import {
   toMoney,
 } from '../src/services/remote/mappers/common';
 import { buildHomeFeed, mapStoresToMerchants } from '../src/services/remote/mappers/stores';
-import { mapStoreToMerchantDetail } from '../src/services/remote/mappers/catalogue';
+import { mapStoreToMerchantDetail, mergeCataloguePages } from '../src/services/remote/mappers/catalogue';
 import { mapLoginToSession } from '../src/services/remote/mappers/auth';
 import { mapAvailability } from '../src/services/remote/mappers/reservations';
 import type { MerchantId } from '../src/types';
@@ -119,6 +119,36 @@ describe('catalogue', () => {
     '1.42.7' as MerchantId,
     7,
   );
+
+  it('carries the store siteHash table calls need', () => {
+    expect(detail.siteHash).toBe('hash-42');
+  });
+
+  it('keeps each product stock count', () => {
+    expect(detail.sections[0].products[0].stock).toBe(4);
+  });
+
+  it('merges catalogue pages, joining sections that span pages', () => {
+    const merged = mergeCataloguePages([
+      {
+        ...STORE,
+        hasMoreProducts: true,
+        productsByCategory: [{ categoryID: 5, categoryName: 'Burgers', products: [{ productID: 1 }] }],
+      },
+      {
+        ...STORE,
+        hasMoreProducts: false,
+        productsByCategory: [
+          { categoryID: 5, categoryName: 'Burgers', products: [{ productID: 2 }] },
+          { categoryID: 6, categoryName: 'Drinks', products: [{ productID: 3 }] },
+        ],
+      },
+    ]);
+
+    expect(merged.productsByCategory?.map(c => c.categoryID)).toEqual([5, 6]);
+    expect(merged.productsByCategory?.[0].products?.map(p => p.productID)).toEqual([1, 2]);
+    expect(merged.hasMoreProducts).toBe(false);
+  });
 
   it('keeps only sellable products and drops empty sections', () => {
     expect(detail.sections).toHaveLength(1);

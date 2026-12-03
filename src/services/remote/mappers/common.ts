@@ -45,6 +45,26 @@ export const decodeProductId = (
     : { merchantId: id.slice(0, separator), productID: id.slice(separator + 1) };
 };
 
+/**
+ * A random v4 UUID. Hermes has no crypto.randomUUID, and these only make ids
+ * unique per request (they are not secrets), so Math.random is enough.
+ */
+export const randomUuidV4 = (): string =>
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+    const nibble = Math.floor(Math.random() * 16);
+    return (char === 'x' ? nibble : (nibble % 4) + 8).toString(16);
+  });
+
+/**
+ * The backend's id "encryption" for table calls: `<id>&&_<uuid minus its first
+ * 9 characters>`, fresh on every request. An id already carrying a suffix is
+ * sent as it is.
+ */
+export const suffixId = (id: string | number, uuid: () => string = randomUuidV4): string => {
+  const value = String(id);
+  return value.includes('&&_') ? value : `${value}&&_${uuid().slice(9)}`;
+};
+
 /** Stable pick from a list, so the same store keeps the same placeholder. */
 export const pickStable = <T>(items: readonly T[], seed: string): T => {
   let hash = 0;
