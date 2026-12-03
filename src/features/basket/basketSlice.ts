@@ -1,6 +1,13 @@
 import { createSelector, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { MerchantId, ProductId } from '../../types';
 import type { Money } from '../../utils/format';
+import {
+  lineKey,
+  mergeRecipeExtras,
+  recipeLineSummary,
+  type RecipeExtraInfo,
+  type RecipeLineInfo,
+} from './recipeLines';
 
 export type BasketLine = {
   productId: ProductId;
@@ -12,6 +19,10 @@ export type BasketLine = {
   optionsSummary?: string;
   /** Units in stock when added; table orders report it in the sale payload. */
   stock?: number;
+  /** Set on a recipe product's line: its key, removals and chosen extras. */
+  recipe?: RecipeLineInfo;
+  /** Set on an extra's own line, tying it to the recipe line it was chosen on. */
+  recipeExtra?: RecipeExtraInfo;
 };
 
 /**
@@ -76,15 +87,66 @@ const basketSlice = createSlice({
       }
     },
 
+    recipeLineAdded: (
+      state,
+      action: PayloadAction<{
+        merchantId: MerchantId;
+        merchantName: string;
+        merchantImageUrl: string;
+        line: BasketLine;
+        extraLines: BasketLine[];
+      }>,
+    ) => {
+      const { merchantId, merchantName, merchantImageUrl, line, extraLines } = action.payload;
+
+      if (state.merchantId && state.merchantId !== merchantId) {
+        state.lines = [];
+      }
+      state.merchantId = merchantId;
+      state.merchantName = merchantName;
+      state.merchantImageUrl = merchantImageUrl;
+
+      // Same product, outlet and removals is the same line; the new extras
+      // add to the ones it already has, as on the web storefront.
+      const existing = state.lines.find(l => lineKey(l) === lineKey(line));
+      if (existing?.recipe && line.recipe) {
+        existing.quantity += line.quantity;
+        existing.recipe.extras = mergeRecipeExtras(existing.recipe.extras, line.recipe.extras);
+        existing.recipe.correlationId = line.recipe.correlationId ?? existing.recipe.correlationId;
+        existing.optionsSummary = recipeLineSummary(existing.recipe);
+      } else {
+        state.lines.push(line);
+      }
+
+      for (const extra of extraLines) {
+        const same = state.lines.find(l => lineKey(l) === lineKey(extra));
+        if (same) {
+          same.quantity += extra.quantity;
+        } else {
+          state.lines.push(extra);
+        }
+      }
+    },
+
+    /**
+     * With `key` (see lineKey) it changes exactly that line; without, the
+     * first line of the product, as before recipes existed. A recipe line
+     * taken out takes its extras with it.
+     */
     lineQuantityChanged: (
       state,
-      action: PayloadAction<{ productId: ProductId; quantity: number }>,
+      action: PayloadAction<{ productId: ProductId; quantity: number; key?: string }>,
     ) => {
-      const { productId, quantity } = action.payload;
+      const { productId, quantity, key } = action.payload;
+      const matches = (l: BasketLine) =>
+        key !== undefined ? lineKey(l) === key : l.productId === productId && !l.recipeExtra;
+
       if (quantity <= 0) {
-        state.lines = state.lines.filter(l => l.productId !== productId);
+        state.lines = state.lines.filter(l => !matches(l));
+        const recipeKeys = new Set(state.lines.flatMap(l => (l.recipe ? [l.recipe.key] : [])));
+        state.lines = state.lines.filter(l => !l.recipeExtra || recipeKeys.has(l.recipeExtra.parentKey));
       } else {
-        const line = state.lines.find(l => l.productId === productId);
+        const line = state.lines.find(matches);
         if (line) {
           line.quantity = quantity;
         }
@@ -124,8 +186,14 @@ const basketSlice = createSlice({
   },
 });
 
-export const { lineAdded, lineQuantityChanged, deliverySlotChosen, basketReplaced, basketCleared } =
-  basketSlice.actions;
+export const {
+  lineAdded,
+  recipeLineAdded,
+  lineQuantityChanged,
+  deliverySlotChosen,
+  basketReplaced,
+  basketCleared,
+} = basketSlice.actions;
 export const basketReducer = basketSlice.reducer;
 
 /* ------------------------------ selectors ------------------------------ */
@@ -149,6 +217,10 @@ export const selectDeliverySlot = (state: RootSlice): DeliverySlot =>
  */
 export const selectBasketQuantities = createSelector([selectBasketLines], lines =>
   lines.reduce<Record<string, number>>((acc, line) => {
+    // An extra was chosen on a recipe, not added from its own menu row.
+    if (line.recipeExtra) {
+      return acc;
+    }
     acc[line.productId] = (acc[line.productId] ?? 0) + line.quantity;
     return acc;
   }, {}),
