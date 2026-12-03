@@ -55,15 +55,23 @@ export function planArrivalBasket(
       removed.push(line.name);
       continue;
     }
+    // A price chosen with options includes them, and recipe and extra lines
+    // carry the price the recipe set; a plain line takes today's menu price.
+    const keepsPrice = Boolean(line.optionsSummary || line.recipe || line.recipeExtra);
     lines.push({
       ...line,
       productId: product.id,
-      // A price chosen with options includes them; the menu price does not.
-      unitPrice: line.optionsSummary ? line.unitPrice : product.price,
+      unitPrice: keepsPrice ? line.unitPrice : product.price,
       stock: product.stock,
     });
   }
-  return { kind: 'reconciled', lines, removed };
+  // An extra goes with the recipe line it was chosen on.
+  const recipeKeys = new Set(lines.flatMap(l => (l.recipe ? [l.recipe.key] : [])));
+  return {
+    kind: 'reconciled',
+    lines: lines.filter(l => !l.recipeExtra || recipeKeys.has(l.recipeExtra.parentKey)),
+    removed,
+  };
 }
 
 /**

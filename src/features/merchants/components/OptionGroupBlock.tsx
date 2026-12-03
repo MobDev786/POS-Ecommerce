@@ -9,6 +9,8 @@ export type OptionGroupBlockProps = {
   group: ProductOptionGroup;
   selectedIds: readonly OptionId[];
   onToggle: (group: ProductOptionGroup, option: ProductOption) => void;
+  /** Replaces the "Choose …" line, e.g. for a recipe's optional extras. */
+  subtitle?: string;
 };
 
 /**
@@ -16,16 +18,23 @@ export type OptionGroupBlockProps = {
  * radios, more than one as checkboxes — the server's `maxSelections` decides,
  * so a menu change never needs an app release.
  */
-function OptionGroupBlockBase({ group, selectedIds, onToggle }: OptionGroupBlockProps) {
+function OptionGroupBlockBase({
+  group,
+  selectedIds,
+  onToggle,
+  subtitle: subtitleOverride,
+}: OptionGroupBlockProps) {
   const isSingle = group.maxSelections === 1;
   const isRequired = group.minSelections > 0;
   const atLimit = selectedIds.length >= group.maxSelections;
 
-  const subtitle = isSingle
-    ? 'Choose 1'
-    : `Choose up to ${group.maxSelections}${
-        selectedIds.length > 0 ? ` · ${selectedIds.length} selected` : ''
-      }`;
+  const subtitle =
+    subtitleOverride ??
+    (isSingle
+      ? 'Choose 1'
+      : `Choose up to ${group.maxSelections}${
+          selectedIds.length > 0 ? ` · ${selectedIds.length} selected` : ''
+        }`);
 
   const handlePress = useCallback(
     (option: ProductOption) => onToggle(group, option),
@@ -85,7 +94,11 @@ function OptionGroupBlockBase({ group, selectedIds, onToggle }: OptionGroupBlock
                 {option.name}
               </AppText>
 
-              {option.priceDelta > 0 ? (
+              {!option.isAvailable ? (
+                <AppText variant="caption" color="textMuted">
+                  Out of stock
+                </AppText>
+              ) : option.priceDelta > 0 ? (
                 <AppText variant="priceSmall" color={isSelected ? 'text' : 'textSubtle'}>
                   +{formatPrice(option.priceDelta)}
                 </AppText>

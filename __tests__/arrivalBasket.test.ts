@@ -176,3 +176,32 @@ describe('deliverySwitchDestination', () => {
     expect(deliverySwitchDestination(2)).toBe('basket');
   });
 });
+
+describe('planArrivalBasket with recipe lines', () => {
+  const recipeLine = line('4.351.1|31', {
+    unitPrice: 800,
+    recipe: { key: '31@S:1', correlationId: null, removedIngredientIds: [], removedIngredientNames: [], extras: [] },
+  });
+  const extraLine = line('4.351.1|2', {
+    unitPrice: 150,
+    recipeExtra: { parentKey: '31@S:1', correlationId: 1, recipeExtraItemId: '150' },
+  });
+
+  it("keeps a recipe line's and an extra line's own price", () => {
+    const plan = planArrivalBasket(
+      { merchantId: mid('4.351.1'), merchantName: 'mc', lines: [recipeLine, extraLine] },
+      mid('4.351.1'),
+      [product('4.351.1|31', 900), product('4.351.1|2', 250)],
+    );
+    expect(plan.kind === 'reconciled' && plan.lines.map(l => l.unitPrice)).toEqual([800, 150]);
+  });
+
+  it('drops the extras of a recipe line the menu no longer sells', () => {
+    const plan = planArrivalBasket(
+      { merchantId: mid('4.351.1'), merchantName: 'mc', lines: [recipeLine, extraLine] },
+      mid('4.351.1'),
+      [product('4.351.1|2', 250)],
+    );
+    expect(plan).toEqual({ kind: 'reconciled', lines: [], removed: [recipeLine.name] });
+  });
+});

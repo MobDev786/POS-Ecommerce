@@ -27,6 +27,7 @@ import {
   selectDeliverySlot,
   type BasketLine,
 } from '../basketSlice';
+import { lineKey } from '../recipeLines';
 import { DeliveryTimeSheet } from '../components/DeliveryTimeSheet';
 import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
@@ -52,7 +53,7 @@ export function BasketScreen() {
 
   const setQuantity = useCallback(
     (line: BasketLine, quantity: number) => {
-      dispatch(lineQuantityChanged({ productId: line.productId, quantity }));
+      dispatch(lineQuantityChanged({ productId: line.productId, key: lineKey(line), quantity }));
     },
     [dispatch],
   );
@@ -80,6 +81,10 @@ export function BasketScreen() {
   }
 
   const vat = Math.round(summary.subtotal * VAT_RATE);
+  // An extra's row names the recipe line it was chosen on.
+  const recipeNames = new Map(
+    basket.lines.flatMap(line => (line.recipe ? [[line.recipe.key, line.name] as const] : [])),
+  );
   const total = table ? summary.subtotal : summary.total;
 
   return (
@@ -102,7 +107,7 @@ export function BasketScreen() {
         <View style={styles.card}>
           {basket.lines.map((line, index) => (
             <View
-              key={`${line.productId}-${line.optionsSummary ?? ''}`}
+              key={lineKey(line)}
               style={[styles.line, index === basket.lines.length - 1 && styles.lineLast]}>
               <AppImage source={{ uri: line.imageUrl }} style={styles.thumb} />
 
@@ -110,9 +115,11 @@ export function BasketScreen() {
                 <AppText variant="bodyStrong" numberOfLines={1}>
                   {line.name}
                 </AppText>
-                {line.optionsSummary ? (
+                {line.recipeExtra || line.optionsSummary ? (
                   <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                    {line.optionsSummary}
+                    {line.recipeExtra
+                      ? `Extra · ${recipeNames.get(line.recipeExtra.parentKey) ?? ''}`
+                      : line.optionsSummary}
                   </AppText>
                 ) : null}
                 <AppText variant="price">{formatPrice(line.unitPrice * line.quantity)}</AppText>

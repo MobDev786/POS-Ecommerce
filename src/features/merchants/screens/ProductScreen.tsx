@@ -18,12 +18,25 @@ import {
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { formatPrice, formatUnitPrice } from '../../../utils';
 import { useAppDispatch } from '../../../store/hooks';
-import { lineAdded } from '../../basket/basketSlice';
+import { decodeMerchantId } from '../../../services/remote/mappers/common';
+import type { RecipeExtraGroup } from '../../../types';
+import { lineAdded, recipeLineAdded } from '../../basket/basketSlice';
+import { buildRecipeAdd } from '../../basket/recipeLines';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
 import type { RootStackParamList } from '../../../navigation/types';
-import { useGetMerchantQuery, useGetProductQuery } from '../api/merchantsApi';
+import { useGetMerchantQuery, useGetProductQuery, useGetRecipeQuery } from '../api/merchantsApi';
 import { OptionGroupBlock } from '../components/OptionGroupBlock';
+import { RecipeIngredients } from '../components/RecipeIngredients';
 import { useProductSelection } from '../hooks/useProductSelection';
+import { useRecipeSelection } from '../hooks/useRecipeSelection';
+
+/** The web's wording: recipe extras are always optional. */
+const extrasSubtitle = (group: RecipeExtraGroup) =>
+  group.max === 1
+    ? 'Choose 1 (optional)'
+    : Number.isFinite(group.max)
+      ? `Choose up to ${group.max}`
+      : 'Choose any';
 
 /**
  * Product sheet, presented as a modal.
@@ -42,8 +55,18 @@ export function ProductScreen() {
   const query = useGetProductQuery(params.productId);
   const { data: merchantDetail } = useGetMerchantQuery(params.merchantId);
 
+  // A product is a recipe only if this says so: the catalogue has no flag.
+  const recipeQuery = useGetRecipeQuery(params.productId);
+  const recipe = recipeQuery.data ?? null;
+
   const groups = query.data?.optionGroups ?? [];
   const selection = useProductSelection(query.data?.product, groups);
+  const recipeSelection = useRecipeSelection(recipe, query.data?.product.price ?? 0);
+
+  const unitPrice = recipe ? recipeSelection.unitPrice : selection.unitPrice;
+  // Wait for the recipe so a recipe item is never added without its choices;
+  // if it fails to load, the item can still be ordered as it is.
+  const canAdd = selection.isValid && !recipeQuery.isLoading && !recipe?.isUnavailable;
 
   const guardBasketSwitch = useBasketSwitchGuard();
 
@@ -54,6 +77,29 @@ export function ProductScreen() {
     }
 
     guardBasketSwitch(merchantDetail.merchant.id, () => {
+      if (recipe) {
+        const merchant = merchantDetail.merchant;
+        dispatch(
+          recipeLineAdded({
+            merchantId: merchant.id,
+            merchantName: merchant.name,
+            merchantImageUrl: merchant.imageUrl,
+            ...buildRecipeAdd({
+              product,
+              merchantId: merchant.id,
+              siteHash: merchantDetail.siteHash ?? '',
+              outletId: decodeMerchantId(merchant.id).outletID,
+              recipe,
+              removedIds: recipeSelection.removedIds,
+              extraIds: recipeSelection.extraIds,
+              quantity: selection.quantity,
+            }),
+          }),
+        );
+        navigation.goBack();
+        return;
+      }
+
       dispatch(
         lineAdded({
           merchantId: merchantDetail.merchant.id,
@@ -72,7 +118,16 @@ export function ProductScreen() {
       );
       navigation.goBack();
     });
-  }, [query.data, merchantDetail, selection, dispatch, navigation, guardBasketSwitch]);
+  }, [
+    query.data,
+    merchantDetail,
+    selection,
+    recipe,
+    recipeSelection,
+    dispatch,
+    navigation,
+    guardBasketSwitch,
+  ]);
 
   return (
     <Screen edges={[]} background="surface">
@@ -122,7 +177,44 @@ export function ProductScreen() {
                   </AppText>
                 </View>
 
-                {hasOptions ? (
+                {recipeQuery.isLoading ? (
+                  <View style={styles.groups}>
+                    <Skeleton height={22} width="40%" />
+                    <Skeleton height={36} />
+                    <Skeleton height={120} radius={14} />
+                  </View>
+                ) : recipeQuery.isError ? (
+                  <View style={[styles.groups, styles.recipeError]}>
+                    <AppText variant="body" color="textMuted">
+                      We couldn't load the choices for this item.
+                    </AppText>
+                    <Button label="Retry" fullWidth={false} onPress={recipeQuery.refetch} />
+                  </View>
+                ) : recipe ? (
+                  <View style={styles.groups}>
+                    {recipe.isUnavailable ? (
+                      <AppText variant="bodyStrong" color="danger">
+                        This item isn't available right now.
+                      </AppText>
+                    ) : null}
+                    {recipe.ingredients.length > 0 ? (
+                      <RecipeIngredients
+                        ingredients={recipe.ingredients}
+                        removedIds={recipeSelection.removedIds}
+                        onToggle={recipeSelection.toggleRemoved}
+                      />
+                    ) : null}
+                    {recipeSelection.optionGroups.map((group, index) => (
+                      <OptionGroupBlock
+                        key={group.id}
+                        group={group}
+                        subtitle={extrasSubtitle(recipe.extraGroups[index])}
+                        selectedIds={recipeSelection.picks[group.id] ?? []}
+                        onToggle={recipeSelection.togglePick}
+                      />
+                    ))}
+                  </View>
+                ) : hasOptions ? (
                   <View style={styles.groups}>
                     {optionGroups.map(group => (
                       <OptionGroupBlock
@@ -158,8 +250,8 @@ export function ProductScreen() {
                 />
                 <Button
                   label="Add to basket"
-                  trailingLabel={formatPrice(selection.lineTotal)}
-                  disabled={!selection.isValid}
+                  trailingLabel={formatPrice(unitPrice * selection.quantity)}
+                  disabled={!canAdd}
                   style={styles.addButton}
                   onPress={addToBasket}
                 />
@@ -248,6 +340,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   addButton: { flex: 1 },
+  recipeError: { alignItems: 'flex-start', gap: spacing.md },
 
   skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
