@@ -26,15 +26,22 @@ export function placeOrderStep({
 }
 
 /**
- * Adding from another restaurant starts a fresh basket; while a table is
- * active that would silently drop the table order, so ask first.
+ * Adding from another restaurant starts a fresh basket. While a table is
+ * active that can drop something the customer cares about, so say what:
+ * - 'table-order': the basket is the table order and the item is from elsewhere;
+ * - 'other-basket': the item is for the table and the basket is from elsewhere.
+ * Anything else behaves as the app always has.
  */
-export function needsBasketSwitchConfirm(
+export function basketSwitchPrompt(
   table: TableSession | null,
   basket: { merchantId: MerchantId | null; lineCount: number },
   merchantId: MerchantId,
-) {
-  return Boolean(
-    table && basket.merchantId && basket.lineCount > 0 && basket.merchantId !== merchantId,
-  );
+): 'table-order' | 'other-basket' | null {
+  if (!table || !basket.merchantId || basket.lineCount === 0 || basket.merchantId === merchantId) {
+    return null;
+  }
+  if (basket.merchantId === table.merchantId) {
+    return 'table-order';
+  }
+  return merchantId === table.merchantId ? 'other-basket' : null;
 }

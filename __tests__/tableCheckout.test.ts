@@ -1,6 +1,6 @@
 import {
   isTableBasket,
-  needsBasketSwitchConfirm,
+  basketSwitchPrompt,
   placeOrderStep,
 } from '../src/features/dineIn/tableCheckout';
 import type { TableSession } from '../src/features/dineIn/dineInSlice';
@@ -49,18 +49,21 @@ describe('placeOrderStep', () => {
   });
 });
 
-describe('needsBasketSwitchConfirm', () => {
-  const basket = { merchantId: here, lineCount: 2 };
+describe('basketSwitchPrompt', () => {
+  const tableBasket = { merchantId: here, lineCount: 2 };
+  const otherBasket = { merchantId: elsewhere, lineCount: 1 };
 
-  it("asks before another restaurant's item would wipe the table basket", () => {
-    expect(needsBasketSwitchConfirm(table, basket, elsewhere)).toBe(true);
+  it("warns that another restaurant's item would drop the table order", () => {
+    expect(basketSwitchPrompt(table, tableBasket, elsewhere)).toBe('table-order');
+  });
+
+  it('warns that ordering at the table would drop a basket from elsewhere', () => {
+    expect(basketSwitchPrompt(table, otherBasket, here)).toBe('other-basket');
   });
 
   it('adds without asking for the same restaurant, an empty basket or no table', () => {
-    expect(needsBasketSwitchConfirm(table, basket, here)).toBe(false);
-    expect(needsBasketSwitchConfirm(table, { merchantId: null, lineCount: 0 }, elsewhere)).toBe(
-      false,
-    );
-    expect(needsBasketSwitchConfirm(null, basket, elsewhere)).toBe(false);
+    expect(basketSwitchPrompt(table, tableBasket, here)).toBeNull();
+    expect(basketSwitchPrompt(table, { merchantId: null, lineCount: 0 }, elsewhere)).toBeNull();
+    expect(basketSwitchPrompt(null, tableBasket, elsewhere)).toBeNull();
   });
 });
