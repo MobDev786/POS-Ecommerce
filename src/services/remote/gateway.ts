@@ -1,6 +1,9 @@
-import { env } from '../../config/env';
 import type { Session } from '../../features/auth/authSlice';
-import type { SignInRequest, SignUpRequest } from '../../features/auth/api/authApi';
+import type {
+  SignInRequest,
+  SignUpRequest,
+  SignUpResult,
+} from '../../features/auth/api/authApi';
 import type { CreateReservationRequest } from '../../features/reservations/api/reservationsApi';
 import type {
   ChainDetail,
@@ -12,6 +15,7 @@ import type {
 } from '../../types';
 import type { ApiRequest } from '../api/baseQuery';
 import type {
+  BusinessTypeDto,
   ConfirmReservationDto,
   HoldReservationDto,
   LoginDto,
@@ -62,18 +66,34 @@ const param = (request: ApiRequest, key: string): string | undefined => {
 
 /* ----------------------------- store lookups ---------------------------- */
 
+/**
+ * No filter. The endpoint reads an empty list as "every type"; [0] would match
+ * nothing, so "all" must never be sent as a zero id.
+ */
+const ALL_BUSINESS_TYPES: readonly number[] = [];
+
 async function fetchStores(
-  businessTypeID: number,
+  businessTypeIDs: readonly number[],
   context: GatewayContext,
 ): Promise<readonly StoreDto[]> {
   const envelope = await remoteRequest<StoreDto[]>({
     endpoint: REMOTE.stores.withOutlets,
-    body: { businessTypeID },
+    body: { businessTypeIDs },
     token: context.token,
   });
 
   const stores = unwrap(envelope, 'Unable to load stores right now.');
   return Array.isArray(stores) ? stores : [];
+}
+
+async function fetchBusinessTypes(context: GatewayContext): Promise<readonly BusinessTypeDto[]> {
+  const envelope = await remoteRequest<BusinessTypeDto[]>({
+    endpoint: REMOTE.stores.businessTypes,
+    token: context.token,
+  });
+
+  const types = unwrap(envelope, 'Unable to load categories right now.');
+  return Array.isArray(types) ? types : [];
 }
 
 async function fetchStoreCatalogue(
@@ -124,8 +144,13 @@ async function fetchSiteHash(
 
 const handlers: Record<string, Handler> = {
   'home/feed': async (_request, context) => {
-    const stores = await fetchStores(env.allBusinessTypes, context);
-    return buildHomeFeed(stores, DEFAULT_DELIVER_TO);
+    // Fetched side by side. The rail is secondary to the feed, so a failed
+    // business-types call falls back to the fixed tiles rather than failing home.
+    const [stores, businessTypes] = await Promise.all([
+      fetchStores(ALL_BUSINESS_TYPES, context),
+      fetchBusinessTypes(context).catch(() => null),
+    ]);
+    return buildHomeFeed(stores, DEFAULT_DELIVER_TO, businessTypes);
   },
 
   merchants: async (request, context) => {
@@ -133,25 +158,26 @@ const handlers: Record<string, Handler> = {
 
     // A category id IS the backend's businessTypeID, so a tapped tile narrows
     // the request itself rather than being filtered client-side.
-    const businessTypeID = Number(param(request, 'categoryId') ?? env.allBusinessTypes) || env.allBusinessTypes;
-    const stores = await fetchStores(businessTypeID, context);
+    const businessTypeID = Number(param(request, 'categoryId'));
+    const hasCategory = Number.isInteger(businessTypeID) && businessTypeID > 0;
+    const stores = await fetchStores(hasCategory ? [businessTypeID] : ALL_BUSINESS_TYPES, context);
     const merchants = mapStoresToMerchants(stores);
 
     // With a category asked for, the server has already narrowed it; the kind
     // filter would only re-apply the same rule.
-    return businessTypeID === env.allBusinessTypes && kind
+    return !hasCategory && kind
       ? merchants.filter(merchant => merchant.kind === kind)
       : merchants;
   },
 
   chains: async (_request, context) => {
-    const stores = await fetchStores(env.allBusinessTypes, context);
+    const stores = await fetchStores(ALL_BUSINESS_TYPES, context);
     return mapStoresToChains(stores);
   },
 
   'chains/:id': async (request, context) => {
     const id = param(request, 'id');
-    const stores = await fetchStores(env.allBusinessTypes, context);
+    const stores = await fetchStores(ALL_BUSINESS_TYPES, context);
     const store = stores.find(candidate => chainIdFor(candidate) === id);
 
     if (!store) {
@@ -200,7 +226,7 @@ const handlers: Record<string, Handler> = {
       return { merchants: [], products: [] };
     }
 
-    const stores = await fetchStores(env.allBusinessTypes, context);
+    const stores = await fetchStores(ALL_BUSINESS_TYPES, context);
     const merchants = mapStoresToMerchants(stores).filter(merchant =>
       `${merchant.name} ${merchant.tagline}`.toLowerCase().includes(query),
     );
@@ -229,9 +255,10 @@ const handlers: Record<string, Handler> = {
   },
 
   'auth/sign-up': async request => {
-    const { firstName, lastName, email, phone, password } = request.body as SignUpRequest;
+    const { firstName, lastName, email, phone, password, acceptedTerms } =
+      request.body as SignUpRequest;
 
-    await remoteRequest<unknown>({
+    const envelope = await remoteRequest<string | number | string[]>({
       endpoint: REMOTE.auth.register,
       body: {
         FirstName: firstName.trim(),
@@ -239,14 +266,41 @@ const handlers: Record<string, Handler> = {
         EmailAddress: email.trim(),
         PhoneNumber: phone.trim(),
         Password: password,
-        isAgreementAccepted: true,
+        isAgreementAccepted: acceptedTerms,
       },
       token: null,
     });
 
+    // The backend answers 200 even when it refuses (e.g. email already taken),
+    // so the code must be checked here — otherwise the refusal surfaces later
+    // as a confusing "invalid email or password" from the sign-in below.
+    // On success `data` is the new customer's id, e.g. "32".
+    const customerId = unwrap(envelope, 'Could not create your account. Please try again.');
+
+    // A validation refusal ALSO arrives as GENERAL_SUCCESS: `data` is then a
+    // list of field errors and `msgDescription` holds the readable reason,
+    // e.g. "Minimum length should be 8 characters in password". Only an id
+    // means the account exists.
+    if (Array.isArray(customerId) || !/^\d+$/.test(String(customerId).trim())) {
+      throw new RemoteError(
+        400,
+        envelope.msgDescription?.trim() || 'Could not create your account. Please check your details.',
+      );
+    }
+
     // Registration does not return a session, so the new account is signed in
-    // with the credentials just created — one round trip, no stored password.
-    return handlers['auth/sign-in']({ url: 'auth/sign-in', body: { email, password } }, { token: null });
+    // with the credentials just created. If that second call fails the account
+    // still exists: report it as created, never as a failure the user would
+    // retry (and then be told the email is taken).
+    try {
+      const session = (await handlers['auth/sign-in'](
+        { url: 'auth/sign-in', body: { email, password } },
+        { token: null },
+      )) as Session;
+      return { session } satisfies SignUpResult;
+    } catch {
+      return { session: null } satisfies SignUpResult;
+    }
   },
 
   'reservations/availability': async (request, context) => {

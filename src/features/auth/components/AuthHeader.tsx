@@ -9,20 +9,22 @@ export type AuthHeaderProps = {
   subtitle?: string;
   eyebrow?: string;
   showLogo?: boolean;
+  /** Overrides the back button — a multi-step form steps back before leaving. */
+  onBack?: () => void;
 };
 
 /** Back button, optional wordmark, then the screen's title block. */
-function AuthHeaderBase({ title, subtitle, eyebrow, showLogo = false }: AuthHeaderProps) {
+function AuthHeaderBase({ title, subtitle, eyebrow, showLogo = false, onBack }: AuthHeaderProps) {
   const navigation = useNavigation();
 
   return (
     <View style={styles.wrapper}>
-      {navigation.canGoBack() ? (
+      {onBack || navigation.canGoBack() ? (
         <IconButton
           name="arrowLeft"
           accessibilityLabel="Go back"
           variant="outline"
-          onPress={navigation.goBack}
+          onPress={onBack ?? navigation.goBack}
         />
       ) : null}
 

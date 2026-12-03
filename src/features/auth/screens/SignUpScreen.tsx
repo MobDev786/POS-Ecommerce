@@ -1,17 +1,19 @@
-import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { AuthFormScreen } from '../components/AuthFormScreen';
 import { AuthHeader } from '../components/AuthHeader';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter';
 import { AppText, Button, Checkbox, TextField } from '../../../components/ui';
 import { spacing } from '../../../theme';
-import { useForm } from '../../../hooks/useForm';
+import { useForm, type ValidationSchema } from '../../../hooks/useForm';
 import {
   compose,
   email as validateEmail,
+  matches,
   minLength,
   phoneNumber,
   required,
@@ -23,51 +25,114 @@ import { sessionStarted } from '../authSlice';
 
 type Navigation = NativeStackNavigationProp<AuthStackParamList>;
 
-type SignUpValues = {
+type Step = 'email' | 'details';
+
+type EmailValues = { email: string };
+
+type DetailsValues = {
   firstName: string;
   lastName: string;
-  email: string;
   phone: string;
   password: string;
+  confirmPassword: string;
 };
 
 const DIALLING_CODE = '+356';
 
-const schema = {
+const emailSchema: ValidationSchema<EmailValues> = { email: validateEmail };
+
+const detailsSchema: ValidationSchema<DetailsValues> = {
   firstName: required('First name'),
   lastName: required('Last name'),
-  email: validateEmail,
   phone: phoneNumber,
   password: compose(required('Password'), minLength(8, 'Password')),
+  confirmPassword: matches<DetailsValues>('password', 'Confirm password', 'Passwords do not match'),
 };
 
+/**
+ * Sign-up in two steps on one screen: the email first, then the account
+ * details. Both live in one route so the back button (and Android's hardware
+ * back) steps from details to email instead of leaving sign-up — and the email
+ * already typed survives the trip back.
+ */
 export function SignUpScreen() {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const [signUp, { isLoading, error, reset }] = useSignUpMutation();
+  const [step, setStep] = useState<Step>('email');
+  // Which way the step change went, so the new step slides in from that side.
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  const submit = useCallback(
-    async (values: SignUpValues) => {
-      const session = await signUp({
-        ...values,
-        phone: `${DIALLING_CODE}${values.phone.replace(/\D/g, '')}`,
-      }).unwrap();
-      dispatch(sessionStarted(session));
-      navigation.goBack();
+  const emailForm = useForm<EmailValues>({
+    initialValues: { email: '' },
+    schema: emailSchema,
+    onSubmit: () => {
+      setDirection('forward');
+      setStep('details');
     },
-    [signUp, dispatch, navigation],
+  });
+
+  const submit = useCallback(
+    async (values: DetailsValues) => {
+      const email = emailForm.values.email.trim();
+      try {
+        const { session } = await signUp({
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email,
+          phone: `${DIALLING_CODE}${values.phone.replace(/\D/g, '')}`,
+          password: values.password,
+          acceptedTerms,
+        }).unwrap();
+
+        if (session) {
+          dispatch(sessionStarted(session));
+          navigation.goBack();
+          return;
+        }
+
+        // Created, but the automatic sign-in did not go through.
+        navigation.replace('SignIn', {
+          email,
+          notice: 'Your account has been created. Please sign in.',
+        });
+      } catch {
+        // Shown under the form from the mutation's own `error`.
+      }
+    },
+    [signUp, dispatch, navigation, emailForm.values.email, acceptedTerms],
   );
 
-  const form = useForm<SignUpValues>({
-    initialValues: { firstName: '', lastName: '', email: '', phone: '', password: '' },
-    schema,
+  const detailsForm = useForm<DetailsValues>({
+    initialValues: { firstName: '', lastName: '', phone: '', password: '', confirmPassword: '' },
+    schema: detailsSchema,
     onSubmit: submit,
   });
 
-  const handleChange = useCallback(
-    (field: keyof SignUpValues) => {
-      const props = form.fieldProps(field);
+  const goBackToEmail = useCallback(() => {
+    reset();
+    setDirection('back');
+    setStep('email');
+  }, [reset]);
+
+  // Android's hardware back follows the on-screen one.
+  useEffect(() => {
+    if (step !== 'details') {
+      return undefined;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      goBackToEmail();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [step, goBackToEmail]);
+
+  // A server error refers to the values as they were sent; clear it as soon as
+  // the user edits anything, so a stale message never sits under a fixed form.
+  const detailsField = useCallback(
+    (field: keyof DetailsValues) => {
+      const props = detailsForm.fieldProps(field);
       return {
         ...props,
         onChangeText: (text: string) => {
@@ -78,8 +143,56 @@ export function SignUpScreen() {
         },
       };
     },
-    [form, error, reset],
+    [detailsForm, error, reset],
   );
+
+  const entering = (direction === 'forward' ? FadeInRight : FadeInLeft).duration(240);
+
+  const signInLink = (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => navigation.replace('SignIn')}
+      style={styles.switchLink}>
+      <AppText variant="body" color="textMuted">
+        Already have an account? <AppText variant="bodyStrong">Sign in</AppText>
+      </AppText>
+    </Pressable>
+  );
+
+  if (step === 'email') {
+    return (
+      <AuthFormScreen
+        footer={
+          <>
+            <Button label="Continue" onPress={emailForm.handleSubmit} />
+            {signInLink}
+          </>
+        }>
+        <Animated.View key="email" entering={entering}>
+          <AuthHeader
+            eyebrow="Step 1 of 2"
+            title="Create your account"
+            subtitle="Start with your email address."
+          />
+
+          <View style={styles.fields}>
+            <TextField
+              label="Email"
+              icon="mail"
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              onSubmitEditing={emailForm.handleSubmit}
+              {...emailForm.fieldProps('email')}
+            />
+          </View>
+        </Animated.View>
+      </AuthFormScreen>
+    );
+  }
 
   return (
     <AuthFormScreen
@@ -99,83 +212,82 @@ export function SignUpScreen() {
             loading={isLoading}
             // Terms are a legal gate, so they block submission outright rather
             // than surfacing as a field error after the fact.
-            disabled={!acceptedTerms || form.isSubmitting}
+            disabled={!acceptedTerms || detailsForm.isSubmitting}
             style={styles.submit}
-            onPress={form.handleSubmit}
+            onPress={detailsForm.handleSubmit}
           />
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigation.replace('SignIn')}
-            style={styles.switchLink}>
-            <AppText variant="body" color="textMuted">
-              Already have an account? <AppText variant="bodyStrong">Sign in</AppText>
-            </AppText>
-          </Pressable>
         </>
       }>
-      <AuthHeader eyebrow="Let's get started" title="Create your account" />
-
-      <View style={styles.fields}>
-        <View style={styles.row}>
-          <TextField
-            label="First name"
-            placeholder="Sara"
-            autoComplete="given-name"
-            textContentType="givenName"
-            containerStyle={styles.rowItem}
-            {...handleChange('firstName')}
-          />
-          <TextField
-            label="Last name"
-            placeholder="Borg"
-            autoComplete="family-name"
-            textContentType="familyName"
-            containerStyle={styles.rowItem}
-            {...handleChange('lastName')}
-          />
-        </View>
-
-        <TextField
-          label="Email"
-          icon="mail"
-          placeholder="you@example.com"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          textContentType="emailAddress"
-          {...handleChange('email')}
+      <Animated.View key="details" entering={entering}>
+        <AuthHeader
+          eyebrow="Step 2 of 2"
+          title="Your details"
+          subtitle={`Signing up as ${emailForm.values.email.trim()}`}
+          onBack={goBackToEmail}
         />
 
-        <TextField
-          label="Phone number"
-          prefix={DIALLING_CODE}
-          placeholder="9931 8386"
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          textContentType="telephoneNumber"
-          {...handleChange('phone')}
-        />
+        <View style={styles.fields}>
+          <View style={styles.row}>
+            <TextField
+              label="First name"
+              placeholder="Sara"
+              autoComplete="given-name"
+              textContentType="givenName"
+              containerStyle={styles.rowItem}
+              {...detailsField('firstName')}
+            />
+            <TextField
+              label="Last name"
+              placeholder="Borg"
+              autoComplete="family-name"
+              textContentType="familyName"
+              containerStyle={styles.rowItem}
+              {...detailsField('lastName')}
+            />
+          </View>
 
-        <View style={styles.passwordBlock}>
           <TextField
-            label="Password"
+            label="Phone number"
+            prefix={DIALLING_CODE}
+            placeholder="9931 8386"
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            {...detailsField('phone')}
+          />
+
+          <View style={styles.passwordBlock}>
+            <TextField
+              label="Password"
+              icon="lock"
+              placeholder="At least 8 characters"
+              secure
+              autoComplete="new-password"
+              textContentType="newPassword"
+              {...detailsField('password')}
+            />
+            <PasswordStrengthMeter password={detailsForm.values.password} />
+          </View>
+
+          <TextField
+            label="Confirm password"
             icon="lock"
-            placeholder="At least 8 characters"
+            placeholder="Re-enter your password"
             secure
             autoComplete="new-password"
             textContentType="newPassword"
-            {...handleChange('password')}
+            returnKeyType="done"
+            onSubmitEditing={acceptedTerms ? detailsForm.handleSubmit : undefined}
+            {...detailsField('confirmPassword')}
           />
-          <PasswordStrengthMeter password={form.values.password} />
-        </View>
 
-        {error ? (
-          <AppText variant="caption" color="danger">
-            {'message' in error ? String(error.message) : 'Could not create your account.'}
-          </AppText>
-        ) : null}
-      </View>
+          {error ? (
+            <AppText variant="caption" color="danger">
+              {'message' in error ? String(error.message) : 'Could not create your account.'}
+            </AppText>
+          ) : null}
+        </View>
+      </Animated.View>
     </AuthFormScreen>
   );
 }

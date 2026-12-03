@@ -29,6 +29,12 @@ export type StoreDto = {
   outlets?: OutletDto[];
 };
 
+/** One entry of Storefront/GetBusinessTypes. */
+export type BusinessTypeDto = {
+  id?: number;
+  label?: string;
+};
+
 export type ProductTagDto = {
   tagName?: string;
 };

@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { AuthFormScreen } from '../components/AuthFormScreen';
@@ -28,6 +28,7 @@ const schema = {
 
 export function SignInScreen() {
   const navigation = useNavigation<Navigation>();
+  const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
   const dispatch = useAppDispatch();
   const [signIn, { isLoading, error, reset }] = useSignInMutation();
 
@@ -41,7 +42,7 @@ export function SignInScreen() {
   );
 
   const form = useForm<SignInValues>({
-    initialValues: { email: '', password: '' },
+    initialValues: { email: params?.email ?? '', password: '' },
     schema,
     onSubmit: submit,
   });
@@ -92,6 +93,12 @@ export function SignInScreen() {
       />
 
       <View style={styles.fields}>
+        {params?.notice ? (
+          <AppText variant="bodyStrong" color="success">
+            {params.notice}
+          </AppText>
+        ) : null}
+
         <TextField
           label="Email address"
           icon="mail"

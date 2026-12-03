@@ -37,7 +37,8 @@ export type RootStackParamList = {
   // Account. Presented over whatever the user was doing, so signing in from
   // a basket returns to that basket rather than restarting the app.
   Onboarding: undefined;
-  SignIn: undefined;
+  /** `email` prefills the form; `notice` is shown above it (e.g. after sign-up). */
+  SignIn: { email?: string; notice?: string } | undefined;
   SignUp: undefined;
   ForgotPassword: undefined;
 

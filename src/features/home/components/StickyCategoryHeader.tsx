@@ -11,7 +11,7 @@ import { AppImage, AppText, Icon } from '../../../components/ui';
 import { HorizontalList } from '../../../components/layout';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import type { Category } from '../../../types';
-import { CATEGORY_ART } from '../homeContent';
+import { categoryArtFor, categoryIconFor } from '../homeContent';
 
 export type StickyCategoryHeaderProps = {
   scrollY: SharedValue<number>;
@@ -64,7 +64,7 @@ function StickyCategoryHeaderBase({
   const renderTab = useCallback<ListRenderItem<Category>>(
     ({ item }) => {
       const isSelected = item.slug === selectedSlug;
-      const art = CATEGORY_ART[item.slug];
+      const art = categoryArtFor(item);
       const source = art ?? (item.imageUrl ? { uri: item.imageUrl } : undefined);
 
       return (
@@ -77,7 +77,16 @@ function StickyCategoryHeaderBase({
             isSelected && styles.tabSelected,
             pressed && styles.pressed,
           ]}>
-          {source ? <AppImage source={source} style={styles.tabImage} /> : null}
+          {source ? (
+            <AppImage source={source} style={styles.tabImage} />
+          ) : (
+            <Icon
+              name={categoryIconFor(item)}
+              size={20}
+              color={isSelected ? colors.textInverse : colors.accent}
+              filled
+            />
+          )}
           <AppText variant="captionStrong" color={isSelected ? 'textInverse' : 'text'}>
             {item.name}
           </AppText>

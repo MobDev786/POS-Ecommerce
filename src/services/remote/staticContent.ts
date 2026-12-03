@@ -35,7 +35,9 @@ export type CategoryTile = {
 };
 
 /**
- * The category rail, in the storefront's order.
+ * The category rail's FALLBACK — the rail itself now comes from
+ * Storefront/GetBusinessTypes (see mapBusinessTypesToCategories). These tiles
+ * show only when that call fails, so the home feed never loses its rail.
  *
  * The ids are the tenant's real business types, from
  * Storefront/GetBusinessTypes — an endpoint the backend now serves, which ends

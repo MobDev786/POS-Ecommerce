@@ -22,7 +22,7 @@ export const REMOTE = {
   },
   auth: {
     login: { path: '/Login/CustomerLogin', version: 'v1' },
-    register: { path: '/v1/Login/CustomerRegistration', version: 'base' },
+    register: { path: '/Login/CustomerRegistration', version: 'v1' },
   },
   /**
    * Reservations are mid-move on the backend: only Confirm answers today.

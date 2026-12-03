@@ -10,7 +10,7 @@ import type {
   MerchantId,
   MerchantKind,
 } from '../../../types';
-import type { OutletDto, StoreDto } from '../dto';
+import type { BusinessTypeDto, OutletDto, StoreDto } from '../dto';
 import {
   CATEGORY_TILES,
   HERO_PROMOTIONS,
@@ -146,19 +146,52 @@ export function mapStoreToChainDetail(store: StoreDto): ChainDetail {
  * fastest row is simply the openest, shortest-window merchants first.
  */
 /**
- * The rail is the storefront's own fixed set, not a summary of what came back
- * — the same fourteen tiles in the same order as the web client, so a shopper
- * finds the row where they left it whichever client they open. A tile whose
- * business type has no stores today simply lands on an empty list.
+ * The fixed tiles, used only when Storefront/GetBusinessTypes cannot be
+ * reached — so a failed lookup costs the rail its accuracy, not the home feed.
  */
-const categories: readonly Category[] = CATEGORY_TILES.map(tile => ({
+const FALLBACK_CATEGORIES: readonly Category[] = CATEGORY_TILES.map(tile => ({
   id: String(tile.businessTypeID) as CategoryId,
   slug: tile.slug,
   name: tile.name,
   kind: kindForBusinessType(tile.businessTypeID),
 }));
 
-export function buildHomeFeed(stores: readonly StoreDto[], deliverTo: string): HomeFeed {
+const slugify = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+/**
+ * The rail, from the tenant's business types, in the order the API lists them.
+ * A category id IS the businessTypeID, so tapping a tile asks the stores
+ * endpoint for exactly that type.
+ */
+export function mapBusinessTypesToCategories(types: readonly BusinessTypeDto[]): Category[] {
+  return types
+    .filter(type => Number.isFinite(Number(type.id)) && text(type.label))
+    .map(type => {
+      const id = Number(type.id);
+      return {
+        id: String(id) as CategoryId,
+        // Suffixed with the id so two labels that slug alike stay distinct keys.
+        slug: `${slugify(text(type.label)) || 'type'}-${id}`,
+        name: text(type.label),
+        kind: kindForBusinessType(id),
+      };
+    });
+}
+
+export function buildHomeFeed(
+  stores: readonly StoreDto[],
+  deliverTo: string,
+  businessTypes?: readonly BusinessTypeDto[] | null,
+): HomeFeed {
+  const fromApi = businessTypes ? mapBusinessTypesToCategories(businessTypes) : [];
+  const categories = fromApi.length > 0 ? fromApi : FALLBACK_CATEGORIES;
+
   const merchants = mapStoresToMerchants(stores);
   const restaurants = merchants.filter(merchant => merchant.kind === 'restaurant');
   const markets = merchants.filter(merchant => merchant.kind === 'market');

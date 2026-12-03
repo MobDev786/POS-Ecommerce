@@ -1,10 +1,10 @@
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
-import { AppImage, AppText } from '../../../components/ui';
+import { AppImage, AppText, Icon } from '../../../components/ui';
 import { HorizontalList } from '../../../components/layout';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import type { Category } from '../../../types';
-import { CATEGORY_ART, CATEGORY_TINT, DEFAULT_CATEGORY_TINT } from '../homeContent';
+import { categoryArtFor, categoryIconFor, categoryTintFor } from '../homeContent';
 
 export const CATEGORY_TILE_WIDTH = 78;
 
@@ -19,7 +19,7 @@ function CategoryRailBase({ categories, selectedSlug, onSelect }: CategoryRailPr
   const renderItem = useCallback<ListRenderItem<Category>>(
     ({ item }) => {
       const isSelected = item.slug === selectedSlug;
-      const art = CATEGORY_ART[item.slug];
+      const art = categoryArtFor(item);
       const source = art ?? (item.imageUrl ? { uri: item.imageUrl } : undefined);
 
       return (
@@ -33,10 +33,16 @@ function CategoryRailBase({ categories, selectedSlug, onSelect }: CategoryRailPr
             <View
               style={[
                 styles.tile,
-                { backgroundColor: CATEGORY_TINT[item.slug] ?? DEFAULT_CATEGORY_TINT },
+                { backgroundColor: categoryTintFor(item) },
                 isSelected && styles.tileSelected,
               ]}>
-              {source ? <AppImage source={source} style={styles.image} /> : null}
+              {source ? (
+                <AppImage source={source} style={styles.image} />
+              ) : (
+                <View style={styles.iconWrap}>
+                  <Icon name={categoryIconFor(item)} size={32} color={colors.accent} filled />
+                </View>
+              )}
             </View>
           </View>
 
@@ -85,6 +91,7 @@ const styles = StyleSheet.create({
   },
   tileSelected: { borderColor: colors.accent },
   image: { flex: 1, backgroundColor: colors.transparent },
+  iconWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });
 

@@ -29,9 +29,6 @@ export const env = {
     authShb: '8ca58187-c02c-4bb1-85bc-8da95a14a2b2',
   },
 
-  /** 0 asks the backend for every business type at once. */
-  allBusinessTypes: 0,
-
   /** Simulated latency in mock mode, so loading states stay honest. */
   mockLatencyMs: 450,
 } as const;

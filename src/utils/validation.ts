@@ -35,6 +35,17 @@ export const phoneNumber = (value: unknown): string | undefined => {
   return digits.length >= 8 ? undefined : 'Enter a valid phone number';
 };
 
+/** For a confirm field: fails unless it equals the value it confirms. */
+export const matches =
+  <TValues extends Record<string, unknown>>(field: keyof TValues, label: string, message: string) =>
+  (value: unknown, values: TValues): string | undefined => {
+    const text = String(value ?? '');
+    if (text.length === 0) {
+      return `${label} is required`;
+    }
+    return text === String(values[field] ?? '') ? undefined : message;
+  };
+
 /** Runs rules in order and returns the first failure. */
 export const compose =
   <T>(...rules: ((value: T) => string | undefined)[]) =>

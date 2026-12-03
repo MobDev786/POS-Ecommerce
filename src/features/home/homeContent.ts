@@ -1,4 +1,5 @@
 import type { ReactVideoSource } from 'react-native-video';
+import type { IconName } from '../../components/ui/Icon';
 
 /**
  * Everything the home feed draws that the API does not serve: the fixed
@@ -64,6 +65,66 @@ export const CATEGORY_TINT: Record<string, string> = {
 
 /** Fallback for a tile the storefront has not assigned a plate to. */
 export const DEFAULT_CATEGORY_TINT = '#F5F5F2';
+
+/**
+ * Artwork and plate per business type id (Storefront/GetBusinessTypes).
+ *
+ * The rail now comes from the API, so a tile is known by its type id rather
+ * than a storefront slug. Each value names an entry in CATEGORY_ART and
+ * CATEGORY_TINT, so a photograph is still bundled once. A type with no fitting
+ * photograph is left out and draws an icon instead (CATEGORY_ICON_BY_TYPE).
+ */
+const ART_KEY_BY_TYPE: Record<string, string> = {
+  '1': 'adults',
+  '2': 'beauty',
+  '4': 'restaurants',
+  '7': 'electronics',
+  '8': 'fashion',
+  '9': 'flowers',
+  '12': 'gifts',
+  '13': 'groceries',
+  '15': 'health',
+  '16': 'home-diy',
+  '18': 'drinks',
+  '19': 'pet-supply',
+  '20': 'restaurants',
+  '23': 'fitness',
+  '28': 'kids-baby',
+};
+
+/** Glyphs for business types that have no photograph of their own. */
+export const CATEGORY_ICON_BY_TYPE: Record<string, IconName> = {
+  '3': 'bike',
+  '6': 'leaf',
+  '10': 'bag',
+  '11': 'home',
+  '14': 'heart',
+  '21': 'bag',
+  '22': 'user',
+  '24': 'star',
+  '25': 'calendar',
+  '26': 'sliders',
+  '27': 'pin',
+  '29': 'store',
+  '30': 'store',
+};
+
+type CategoryRef = { id: string; slug: string };
+
+/** The tile's bundled photograph: by business type first, then by slug. */
+export const categoryArtFor = (category: CategoryRef): number | undefined => {
+  const key = ART_KEY_BY_TYPE[category.id];
+  return (key ? CATEGORY_ART[key] : undefined) ?? CATEGORY_ART[category.slug];
+};
+
+export const categoryTintFor = (category: CategoryRef): string => {
+  const key = ART_KEY_BY_TYPE[category.id];
+  return (key ? CATEGORY_TINT[key] : undefined) ?? CATEGORY_TINT[category.slug] ?? DEFAULT_CATEGORY_TINT;
+};
+
+/** Drawn when a tile has neither bundled art nor an image URL. */
+export const categoryIconFor = (category: CategoryRef): IconName =>
+  CATEGORY_ICON_BY_TYPE[category.id] ?? 'store';
 
 /**
  * The "Essentials" grid — shortcuts straight into a business type's shops.

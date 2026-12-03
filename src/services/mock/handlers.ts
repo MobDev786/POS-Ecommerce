@@ -196,7 +196,7 @@ export const mockHandlers: Record<string, MockHandler> = {
       return fail(409, 'An account with that email already exists.');
     }
 
-    return ok(session({ id: 'u_new', firstName, lastName, email, phone }));
+    return ok({ session: session({ id: 'u_new', firstName, lastName, email, phone }) });
   },
 };
 
