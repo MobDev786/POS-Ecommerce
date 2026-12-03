@@ -1,5 +1,15 @@
-import React, { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type ListRenderItem,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewProps,
+} from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -34,9 +44,30 @@ import { MenuItemRow } from '../components/MenuItemRow';
 import { GroceryTile } from '../components/GroceryTile';
 import { OfferCard, OFFER_CARD_WIDTH } from '../components/OfferCard';
 import { PopularCard, POPULAR_CARD_WIDTH } from '../components/PopularCard';
+import { buildMenuRows, sectionAtOffset, type MenuRow } from '../menuRows';
 import { quickAddAction } from '../quickAdd';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
+
+/** Where each menu row sits in the list, by row index; filled as rows lay out. */
+const RowTopsContext = createContext<Map<number, number> | null>(null);
+
+/**
+ * The menu list's cells are direct children of its content, so a cell's
+ * layout y is its position in the list — which is what the tabs follow.
+ */
+function MenuCell({ index, onLayout, ...props }: ViewProps & { index: number }) {
+  const rowTops = useContext(RowTopsContext);
+  return (
+    <View
+      {...props}
+      onLayout={(event: LayoutChangeEvent) => {
+        rowTops?.set(index, event.nativeEvent.layout.y);
+        onLayout?.(event);
+      }}
+    />
+  );
+}
 type Fulfilment = 'delivery' | 'pickup';
 
 /**
@@ -61,6 +92,67 @@ export function MerchantScreen() {
 
   const query = useGetMerchantQuery(params.merchantId);
   const guardBasketSwitch = useBasketSwitchGuard();
+
+  // The whole menu is one list; the tabs jump within it and follow it.
+  const isMarketMenu = query.data?.merchant.kind === 'market';
+  const menu = useMemo(
+    () => buildMenuRows(query.data?.sections ?? [], isMarketMenu ? 2 : 1),
+    [query.data?.sections, isMarketMenu],
+  );
+  const listRef = useRef<FlatList<MenuRow>>(null);
+  const tabsHeight = useRef(0);
+  // While a tab tap is scrolling, the sections passing by don't take over.
+  const followPausedUntil = useRef(0);
+
+  const scrollToSection = useCallback(
+    (id: SectionId) => {
+      setActiveSectionId(id);
+      const index = menu.titleIndex[id];
+      if (index === undefined) {
+        return;
+      }
+      followPausedUntil.current = Date.now() + 800;
+      listRef.current?.scrollToIndex({
+        index,
+        viewOffset: tabsHeight.current,
+        animated: true,
+      });
+    },
+    [menu.titleIndex],
+  );
+
+  // Rows far below aren't measured yet: get near by estimate, then land exactly.
+  const onScrollToIndexFailed = useCallback(
+    (info: { index: number; averageItemLength: number }) => {
+      listRef.current?.scrollToOffset({
+        offset: info.averageItemLength * info.index,
+        animated: false,
+      });
+      setTimeout(
+        () =>
+          listRef.current?.scrollToIndex({
+            index: info.index,
+            viewOffset: tabsHeight.current,
+            animated: true,
+          }),
+        100,
+      );
+    },
+    [],
+  );
+
+  // Where each title row sits in the list, recorded as rows are laid out.
+  const titleTops = useRef(new Map<number, number>());
+  const titleIndexRef = useRef(menu.titleIndex);
+  titleIndexRef.current = menu.titleIndex;
+
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (Date.now() < followPausedUntil.current) {
+      return;
+    }
+    const line = event.nativeEvent.contentOffset.y + tabsHeight.current + 1;
+    setActiveSectionId(sectionAtOffset(titleIndexRef.current, titleTops.current, line));
+  }, []);
 
   const openProduct = useCallback(
     (product: Product) =>
@@ -115,10 +207,12 @@ export function MerchantScreen() {
         {detail => {
           const isMarket = detail.merchant.kind === 'market';
           const sections = detail.sections;
-          const activeSection =
-            sections.find(section => section.id === activeSectionId) ?? sections[0];
+          const visibleSections = sections.filter(section => section.products.length > 0);
+          const activeId =
+            visibleSections.find(section => section.id === activeSectionId)?.id ??
+            visibleSections[0]?.id;
 
-          const renderMenuItem: ListRenderItem<Product> = ({ item }) => (
+          const renderMenuItem = (item: Product) => (
             <View style={styles.rowGutter}>
               <MenuItemRow
                 product={item}
@@ -128,7 +222,7 @@ export function MerchantScreen() {
             </View>
           );
 
-          const renderGrocery: ListRenderItem<Product> = ({ item }) => (
+          const renderGrocery = (item: Product) => (
             <GroceryTile
               product={item}
               quantityInBasket={quantities[item.id] ?? 0}
@@ -138,24 +232,10 @@ export function MerchantScreen() {
             />
           );
 
-          return (
-            <>
-              <TableExperience detail={detail} arrival={params.tableArrival} />
-
-              <FlatList
-                key={isMarket ? 'grid' : 'list'}
-                data={activeSection?.products ?? []}
-                renderItem={isMarket ? renderGrocery : renderMenuItem}
-                keyExtractor={product => product.id}
-                numColumns={isMarket ? 2 : 1}
-                columnWrapperStyle={isMarket ? styles.gridRow : undefined}
-                contentContainerStyle={styles.content}
-                ItemSeparatorComponent={Separator}
-                showsVerticalScrollIndicator={false}
-                initialNumToRender={6}
-                windowSize={7}
-                removeClippedSubviews
-                ListHeaderComponent={
+          const renderRow: ListRenderItem<MenuRow> = ({ item: row }) => {
+            switch (row.kind) {
+              case 'header':
+                return (
                   <View>
                     <MerchantHero
                       detail={detail}
@@ -256,25 +336,70 @@ export function MerchantScreen() {
                         />
                       </View>
                     ) : null}
-
-                    <View style={styles.tabs}>
-                      <SegmentedControl
-                        options={sections.map(section => section.id)}
-                        value={activeSection?.id ?? sections[0]?.id}
-                        onChange={setActiveSectionId}
-                        getLabel={(id: string) =>
-                          sections.find(section => section.id === id)?.name ?? id
-                        }
-                        accessibilityLabel="Menu sections"
-                      />
-                    </View>
-
-                    <AppText variant="h2" style={styles.sectionTitle}>
-                      {activeSection?.name}
-                    </AppText>
                   </View>
-                }
-              />
+                );
+              case 'tabs':
+                return (
+                  <View
+                    style={styles.tabs}
+                    onLayout={event => {
+                      tabsHeight.current = event.nativeEvent.layout.height;
+                    }}>
+                    <SegmentedControl
+                      options={visibleSections.map(section => section.id)}
+                      value={activeId ?? ('' as SectionId)}
+                      onChange={scrollToSection}
+                      getLabel={(id: string) =>
+                        sections.find(section => section.id === id)?.name ?? id
+                      }
+                      accessibilityLabel="Menu sections"
+                    />
+                  </View>
+                );
+              case 'title':
+                return (
+                  <AppText variant="h2" style={styles.sectionTitle}>
+                    {row.name}
+                  </AppText>
+                );
+              case 'items':
+                return isMarket ? (
+                  <View style={styles.gridRow}>
+                    {row.products.map(product => (
+                      <React.Fragment key={product.id}>{renderGrocery(product)}</React.Fragment>
+                    ))}
+                    {row.products.length < 2 ? <View style={styles.gridFiller} /> : null}
+                  </View>
+                ) : (
+                  <View style={styles.menuRow}>{renderMenuItem(row.products[0])}</View>
+                );
+            }
+          };
+
+          return (
+            <>
+              <TableExperience detail={detail} arrival={params.tableArrival} />
+
+              <RowTopsContext.Provider value={titleTops.current}>
+                <FlatList
+                  ref={listRef}
+                  data={menu.rows}
+                  renderItem={renderRow}
+                  keyExtractor={row => row.key}
+                  stickyHeaderIndices={[menu.tabsIndex]}
+                  contentContainerStyle={styles.content}
+                  showsVerticalScrollIndicator={false}
+                  initialNumToRender={8}
+                  windowSize={11}
+                  onScrollToIndexFailed={onScrollToIndexFailed}
+                  onScrollBeginDrag={() => {
+                    followPausedUntil.current = 0;
+                  }}
+                  CellRendererComponent={MenuCell}
+                  onScroll={onScroll}
+                  scrollEventThrottle={32}
+                />
+              </RowTopsContext.Provider>
 
               <BasketBar onPress={openBasket} />
 
@@ -295,8 +420,6 @@ export function MerchantScreen() {
     </Screen>
   );
 }
-
-const Separator = () => <View style={styles.separator} />;
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -426,8 +549,14 @@ function MerchantSkeleton() {
 const styles = StyleSheet.create({
   content: { paddingBottom: 120 },
   rowGutter: { paddingHorizontal: SCREEN_GUTTER },
-  gridRow: { paddingHorizontal: SCREEN_GUTTER, gap: spacing.md },
-  separator: { height: spacing.md },
+  gridRow: {
+    flexDirection: 'row',
+    paddingHorizontal: SCREEN_GUTTER,
+    gap: spacing.md,
+    marginBottom: spacing.md,
+  },
+  menuRow: { marginBottom: spacing.md },
+  gridFiller: { flex: 1 },
 
   header: { paddingHorizontal: SCREEN_GUTTER, paddingBottom: spacing.lg, gap: spacing.md },
   statStrip: {
@@ -464,8 +593,17 @@ const styles = StyleSheet.create({
   offersTitle: { paddingHorizontal: SCREEN_GUTTER },
 
   popular: { paddingBottom: spacing.lg },
-  tabs: { paddingHorizontal: SCREEN_GUTTER, paddingBottom: spacing.lg },
-  sectionTitle: { paddingHorizontal: SCREEN_GUTTER, paddingBottom: spacing.md },
+  // Pinned over the list, so it needs the screen's own background.
+  tabs: {
+    paddingHorizontal: SCREEN_GUTTER,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.background,
+  },
+  sectionTitle: {
+    paddingHorizontal: SCREEN_GUTTER,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
+  },
 
   skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },

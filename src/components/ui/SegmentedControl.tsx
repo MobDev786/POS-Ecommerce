@@ -1,5 +1,12 @@
-import React, { memo, useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type ScrollViewInstance,
+} from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -52,6 +59,19 @@ function SegmentedControlBase<T extends string>({
   const ready = useSharedValue(0);
 
   const selected = rects[value];
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const viewportWidth = useRef(0);
+
+  // When the value changes from outside (a list scrolling past sections),
+  // bring the selected option to the middle so it never sits off-screen.
+  useEffect(() => {
+    if (selected && viewportWidth.current > 0) {
+      scrollRef.current?.scrollTo({
+        x: Math.max(0, selected.x - (viewportWidth.current - selected.width) / 2),
+        animated: true,
+      });
+    }
+  }, [selected]);
 
   useEffect(() => {
     if (!selected) {
@@ -95,6 +115,10 @@ function SegmentedControlBase<T extends string>({
           reads as the control itself sliding away rather than as more options
           arriving. */}
       <ScrollView
+        ref={scrollRef}
+        onLayout={event => {
+          viewportWidth.current = event.nativeEvent.layout.width;
+        }}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.row}>
