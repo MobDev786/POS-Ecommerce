@@ -846,6 +846,7 @@ function buildDetail(merchant: Merchant): MerchantDetail {
     popular: popular?.products ?? [],
     sections,
     acceptsReservations: isRestaurant,
+    siteHash: `mock-${merchant.id}`,
     supportsPickup: isRestaurant,
     pickupMinMinutes: 10,
     pickupMaxMinutes: 25,

@@ -4,6 +4,7 @@ import type {
   SignUpRequest,
   SignUpResult,
 } from '../../features/auth/api/authApi';
+import type { TableLink } from '../../features/dineIn/tableLink';
 import type { CreateReservationRequest } from '../../features/reservations/api/reservationsApi';
 import type {
   ChainDetail,
@@ -29,6 +30,7 @@ import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
 import { mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
 import { decodeMerchantId } from './mappers/common';
+import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
 import { mapAvailability, seatingNameFor } from './mappers/reservations';
 import {
   buildHomeFeed,
@@ -257,6 +259,21 @@ const handlers: Record<string, Handler> = {
     // Product search needs a per-outlet catalogue call, so it stays out of
     // the first pass rather than fanning out one request per store.
     return { merchants: merchants.slice(0, 12), products: [] };
+  },
+
+  // Step A of a table link: the web asks for the link's business type and 4
+  // (Cafe & Food Truck), falling back to 20 (Restaurant); kept identical.
+  'dine-in/resolve': async (request, context) => {
+    const { link } = request.body as { link: TableLink };
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.stores.withOutlets,
+      body: { businessTypeIDs: [link.businessTypeId || 20, 4] },
+      token: context.token,
+    });
+    return resolveRestaurant(
+      unwrap(envelope, "We couldn't find the restaurant for this link. It may be old or mistyped."),
+      link,
+    ) satisfies ResolvedRestaurant;
   },
 
   'auth/sign-in': async request => {

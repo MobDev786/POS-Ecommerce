@@ -178,6 +178,22 @@ export const mockHandlers: Record<string, MockHandler> = {
     } satisfies Reservation);
   },
 
+  // Any table link lands on the first mock restaurant.
+  'dine-in/resolve': () => {
+    const detail = Object.values(MOCK_MERCHANT_DETAILS).find(d => d.merchant.kind === 'restaurant');
+    if (!detail) {
+      return notFound('Restaurant');
+    }
+    return ok({
+      merchantId: detail.merchant.id,
+      storeRequestID: 1,
+      outletId: 1,
+      businessTypeId: 20,
+      restaurantName: detail.merchant.name,
+      coordinates: null,
+    });
+  },
+
   'auth/sign-in': ({ body }) => {
     const { email, password } = body as SignInRequest;
 
