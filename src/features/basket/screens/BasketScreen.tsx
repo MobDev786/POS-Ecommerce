@@ -28,6 +28,9 @@ import {
   type BasketLine,
 } from '../basketSlice';
 import { DeliveryTimeSheet } from '../components/DeliveryTimeSheet';
+import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
+import { selectActiveTable } from '../../dineIn/dineInSlice';
+import { isTableBasket } from '../../dineIn/tableCheckout';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -43,6 +46,9 @@ export function BasketScreen() {
   const summary = useAppSelector(selectBasketSummary);
   const scheduledFor = useAppSelector(selectDeliverySlot);
   const [whenOpen, setWhenOpen] = useState(false);
+  const activeTable = useAppSelector(state => selectActiveTable(state));
+  // A table order has no delivery: no address, slot, fee, promo or payment.
+  const table = isTableBasket(activeTable, basket.merchantId) ? activeTable : null;
 
   const setQuantity = useCallback(
     (line: BasketLine, quantity: number) => {
@@ -74,11 +80,12 @@ export function BasketScreen() {
   }
 
   const vat = Math.round(summary.subtotal * VAT_RATE);
+  const total = table ? summary.subtotal : summary.total;
 
   return (
     <Screen edges={['top']}>
       <ScreenHeader
-        title="Your basket"
+        title={table ? `Ordering to Table ${table.tableId}` : 'Your basket'}
         subtitle={summary.merchantName ?? undefined}
         action={
           <Pressable accessibilityRole="button" hitSlop={8} onPress={clear}>
@@ -89,7 +96,7 @@ export function BasketScreen() {
         }
       />
 
-      <ProgressBar />
+      {table ? null : <ProgressBar />}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
@@ -131,57 +138,67 @@ export function BasketScreen() {
           </Pressable>
         </View>
 
-        <AppText variant="h2" style={styles.sectionTitle}>
-          Delivery details
-        </AppText>
-
-        <View style={styles.card}>
-          <DetailRow
-            icon="pin"
-            label="Delivery address"
-            value="12 Triq Hal Taxien, Valletta"
-            onChange={() => navigation.navigate('Addresses')}
-          />
-          <DetailRow
-            icon="clock"
-            label="When"
-            value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : 'Standard'}
-            onChange={() => setWhenOpen(true)}
-          />
-          <DetailRow icon="card" label="Payment" value="Visa •••• 4421" onChange={() => {}} last />
-        </View>
-
-        <View style={styles.promo}>
-          <TextField icon="gift" placeholder="Promo code" containerStyle={styles.promoField} />
-          <Pressable accessibilityRole="button" style={styles.promoApply}>
-            <AppText variant="captionStrong" color="textAccent">
-              Apply
+        {table ? null : (
+          <>
+            <AppText variant="h2" style={styles.sectionTitle}>
+              Delivery details
             </AppText>
-          </Pressable>
-        </View>
+
+            <View style={styles.card}>
+              <DetailRow
+                icon="pin"
+                label="Delivery address"
+                value="12 Triq Hal Taxien, Valletta"
+                onChange={() => navigation.navigate('Addresses')}
+              />
+              <DetailRow
+                icon="clock"
+                label="When"
+                value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : 'Standard'}
+                onChange={() => setWhenOpen(true)}
+              />
+              <DetailRow icon="card" label="Payment" value="Visa •••• 4421" onChange={() => {}} last />
+            </View>
+
+            <View style={styles.promo}>
+              <TextField icon="gift" placeholder="Promo code" containerStyle={styles.promoField} />
+              <Pressable accessibilityRole="button" style={styles.promoApply}>
+                <AppText variant="captionStrong" color="textAccent">
+                  Apply
+                </AppText>
+              </Pressable>
+            </View>
+          </>
+        )}
 
         <View style={styles.card}>
           <TotalRow label="Subtotal" value={formatPrice(summary.subtotal)} />
-          <TotalRow label="Delivery" value={formatPrice(basket.deliveryFee)} />
+          {table ? null : <TotalRow label="Delivery" value={formatPrice(basket.deliveryFee)} />}
           <TotalRow label="VAT (18%) included" value={formatPrice(vat)} />
           <View style={styles.totalDivider} />
-          <TotalRow label="Total" value={formatPrice(summary.total)} emphasis />
+          <TotalRow label="Total" value={formatPrice(total)} emphasis />
         </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
-        <View style={styles.secure}>
-          <Icon name="shield" size={14} color={colors.success} />
-          <AppText variant="caption" color="textMuted">
-            Secure checkout
-          </AppText>
-        </View>
-        <Button
-          label="Place order"
-          trailingLabel={formatPrice(summary.total)}
-          iconRight="arrowRight"
-          onPress={() => navigation.navigate('Checkout')}
-        />
+        {table ? (
+          <TableOrderFooter table={table} total={total} />
+        ) : (
+          <>
+            <View style={styles.secure}>
+              <Icon name="shield" size={14} color={colors.success} />
+              <AppText variant="caption" color="textMuted">
+                Secure checkout
+              </AppText>
+            </View>
+            <Button
+              label="Place order"
+              trailingLabel={formatPrice(total)}
+              iconRight="arrowRight"
+              onPress={() => navigation.navigate('Checkout')}
+            />
+          </>
+        )}
       </View>
 
       <DeliveryTimeSheet

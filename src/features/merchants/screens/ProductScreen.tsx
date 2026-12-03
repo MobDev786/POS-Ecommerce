@@ -19,6 +19,7 @@ import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { formatPrice, formatUnitPrice } from '../../../utils';
 import { useAppDispatch } from '../../../store/hooks';
 import { lineAdded } from '../../basket/basketSlice';
+import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery, useGetProductQuery } from '../api/merchantsApi';
 import { OptionGroupBlock } from '../components/OptionGroupBlock';
@@ -44,29 +45,34 @@ export function ProductScreen() {
   const groups = query.data?.optionGroups ?? [];
   const selection = useProductSelection(query.data?.product, groups);
 
+  const guardBasketSwitch = useBasketSwitchGuard();
+
   const addToBasket = useCallback(() => {
     const product = query.data?.product;
     if (!product || !merchantDetail) {
       return;
     }
 
-    dispatch(
-      lineAdded({
-        merchantId: merchantDetail.merchant.id,
-        merchantName: merchantDetail.merchant.name,
-        merchantImageUrl: merchantDetail.merchant.imageUrl,
-        line: {
-          productId: product.id,
-          name: product.name,
-          imageUrl: product.imageUrl,
-          unitPrice: selection.unitPrice,
-          quantity: selection.quantity,
-          optionsSummary: selection.optionsSummary,
-        },
-      }),
-    );
-    navigation.goBack();
-  }, [query.data, merchantDetail, selection, dispatch, navigation]);
+    guardBasketSwitch(merchantDetail.merchant.id, () => {
+      dispatch(
+        lineAdded({
+          merchantId: merchantDetail.merchant.id,
+          merchantName: merchantDetail.merchant.name,
+          merchantImageUrl: merchantDetail.merchant.imageUrl,
+          line: {
+            productId: product.id,
+            name: product.name,
+            imageUrl: product.imageUrl,
+            unitPrice: selection.unitPrice,
+            quantity: selection.quantity,
+            optionsSummary: selection.optionsSummary,
+            stock: product.stock,
+          },
+        }),
+      );
+      navigation.goBack();
+    });
+  }, [query.data, merchantDetail, selection, dispatch, navigation, guardBasketSwitch]);
 
   return (
     <Screen edges={[]} background="surface">

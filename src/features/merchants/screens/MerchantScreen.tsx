@@ -28,6 +28,7 @@ import type { MerchantDetail, Product, SectionId } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
 import { TableExperience } from '../../dineIn/components/TableExperience';
+import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
 import { MerchantHero } from '../components/MerchantHero';
 import { MenuItemRow } from '../components/MenuItemRow';
 import { GroceryTile } from '../components/GroceryTile';
@@ -58,6 +59,7 @@ export function MerchantScreen() {
   const [fulfilment, setFulfilment] = useState<Fulfilment>('delivery');
 
   const query = useGetMerchantQuery(params.merchantId);
+  const guardBasketSwitch = useBasketSwitchGuard();
 
   const openProduct = useCallback(
     (product: Product) =>
@@ -78,22 +80,25 @@ export function MerchantScreen() {
   /** Groceries have no options, so they go straight into the basket. */
   const addGrocery = useCallback(
     (detail: MerchantDetail, product: Product) => {
-      dispatch(
-        lineAdded({
-          merchantId: detail.merchant.id,
-          merchantName: detail.merchant.name,
-          merchantImageUrl: detail.merchant.imageUrl,
-          line: {
-            productId: product.id,
-            name: product.name,
-            imageUrl: product.imageUrl,
-            unitPrice: product.price,
-            quantity: 1,
-          },
-        }),
+      guardBasketSwitch(detail.merchant.id, () =>
+        dispatch(
+          lineAdded({
+            merchantId: detail.merchant.id,
+            merchantName: detail.merchant.name,
+            merchantImageUrl: detail.merchant.imageUrl,
+            line: {
+              productId: product.id,
+              name: product.name,
+              imageUrl: product.imageUrl,
+              unitPrice: product.price,
+              quantity: 1,
+              stock: product.stock,
+            },
+          }),
+        ),
       );
     },
-    [dispatch],
+    [dispatch, guardBasketSwitch],
   );
 
   const setGroceryQuantity = useCallback(

@@ -1,0 +1,97 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import type { RootStackParamList } from '../../navigation/types';
+import { selectSession } from '../auth/authSlice';
+import { basketCleared, selectBasketLines } from '../basket/basketSlice';
+import { useSendTableOrderMutation } from './api/dineInApi';
+import { tableEnded, type TableSession } from './dineInSlice';
+import { placeOrderStep } from './tableCheckout';
+import { useProximityCheck } from './useProximityCheck';
+
+type Navigation = NativeStackNavigationProp<RootStackParamList>;
+
+/**
+ * Place order for a table basket. Re-checks location when the last fix is
+ * stale, sends a guest to sign in and — once they come back signed in —
+ * places the order without another tap. On success the basket and table
+ * session end and the confirmation replaces the basket.
+ */
+export function usePlaceTableOrder(table: TableSession) {
+  const navigation = useNavigation<Navigation>();
+  const dispatch = useAppDispatch();
+  const isFocused = useIsFocused();
+  const session = useAppSelector(selectSession);
+  const lines = useAppSelector(selectBasketLines);
+  const proximity = useProximityCheck(table.coordinates);
+  const [sendTableOrder, { isLoading }] = useSendTableOrderMutation();
+
+  const [error, setError] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
+  const awaitingSignIn = useRef(false);
+
+  const send = useCallback(async () => {
+    setError(null);
+    try {
+      const { reference } = await sendTableOrder({ table, lines }).unwrap();
+      dispatch(basketCleared());
+      dispatch(tableEnded());
+      navigation.replace('TableOrderSent', {
+        tableId: table.tableId,
+        restaurantName: table.restaurantName,
+        reference,
+      });
+    } catch (e) {
+      setError(
+        (e as { message?: string })?.message || "We couldn't send your order. Please try again.",
+      );
+    }
+  }, [sendTableOrder, table, lines, dispatch, navigation]);
+
+  const placeOrder = useCallback(async () => {
+    if (isLoading || isChecking || lines.length === 0) {
+      return;
+    }
+    setError(null);
+    setIsChecking(true);
+    const near = await proximity.ensureFresh();
+    setIsChecking(false);
+
+    switch (placeOrderStep({ hasSession: Boolean(session), isNear: near.ok })) {
+      case 'not-near':
+        setError(
+          near.ok || near.reason === 'too-far'
+            ? `You need to be at ${table.restaurantName} to order to this table.`
+            : "Allow location so we can confirm you're at the restaurant, then try again.",
+        );
+        return;
+      case 'sign-in':
+        awaitingSignIn.current = true;
+        navigation.navigate('SignIn');
+        return;
+      case 'send':
+        await send();
+    }
+  }, [
+    isLoading,
+    isChecking,
+    lines.length,
+    proximity,
+    session,
+    table.restaurantName,
+    navigation,
+    send,
+  ]);
+
+  // Back from sign-in (or sign-up) with a session: finish what they started.
+  useEffect(() => {
+    if (isFocused && session && awaitingSignIn.current) {
+      awaitingSignIn.current = false;
+      send();
+    }
+  }, [isFocused, session, send]);
+
+  return { placeOrder, isPlacing: isLoading || isChecking, error };
+}
