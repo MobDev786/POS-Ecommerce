@@ -29,6 +29,11 @@ const LINES: BasketLine[] = [
 describe('buildSalePayload', () => {
   const payload = buildSalePayload(LINES, 1, FIXED_UUID);
 
+  it('suffixes a bare product id the way the backend expects', () => {
+    const bare = buildSalePayload([{ ...LINES[0], productId: '4.351.1|37' as ProductId }], 1, FIXED_UUID);
+    expect(bare.Products[0].E_ProductID).toBe('37&&_ab12-4c3d-8e9f-0123456789ab');
+  });
+
   it('totals the basket in euros', () => {
     expect(payload.TotalPrice).toBe(6);
     expect(payload.AmountToPay).toBe(6);

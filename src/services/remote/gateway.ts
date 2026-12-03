@@ -233,14 +233,14 @@ const handlers: Record<string, Handler> = {
   },
 
   'products/:id': async (request, context) => {
-    const { decodeProductId } = await import('./mappers/common');
+    const { decodeProductId, stripIdSuffix } = await import('./mappers/common');
     const { mapProduct } = await import('./mappers/catalogue');
     const { merchantId, productID } = decodeProductId(String(param(request, 'id')));
 
     const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
     const product = (stores?.[0]?.productsByCategory ?? [])
       .flatMap(category => category.products ?? [])
-      .find(candidate => String(candidate.productID) === productID);
+      .find(candidate => stripIdSuffix(candidate.productID ?? '') === stripIdSuffix(productID));
 
     if (!product) {
       throw new RemoteError(404, 'This item is no longer on the menu.');

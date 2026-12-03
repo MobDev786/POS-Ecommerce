@@ -1,4 +1,8 @@
-import { decodeMerchantId, decodeProductId } from '../../services/remote/mappers/common';
+import {
+  decodeMerchantId,
+  decodeProductId,
+  stripIdSuffix,
+} from '../../services/remote/mappers/common';
 import type { MerchantId, Product } from '../../types';
 import type { BasketLine } from '../basket/basketSlice';
 import type { TableSession } from './dineInSlice';
@@ -15,12 +19,8 @@ export function sameOutlet(a: MerchantId, b: MerchantId) {
   return left.storeRequestID === right.storeRequestID && left.outletID === right.outletID;
 }
 
-/**
- * The product's own id. The backend suffixes ids with a random
- * "&&_<guid>" that changes on every fetch, so only the part before it
- * identifies the same product across fetches.
- */
-const stableProductId = (id: string) => decodeProductId(id).productID.split('&&')[0];
+/** Bare ids; a basket saved before ids were bare may still carry suffixes. */
+const stableProductId = (id: string) => stripIdSuffix(decodeProductId(id).productID);
 
 export type ArrivalBasketPlan =
   | { kind: 'keep' }

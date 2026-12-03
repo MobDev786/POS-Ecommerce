@@ -120,6 +120,28 @@ describe('catalogue', () => {
     7,
   );
 
+  it('gives a product the same id on every fetch, without the random suffix', () => {
+    const fetched = (suffix: string) =>
+      mapStoreToMerchantDetail(
+        {
+          ...STORE,
+          productsByCategory: [
+            {
+              categoryID: 5,
+              categoryName: 'Burgers',
+              products: [
+                { productID: `11&&_${suffix}`, productName: 'Burger', totalInventoryCount: 1, isActiveOnSale: true },
+              ],
+            },
+          ],
+        },
+        '1.42.7' as MerchantId,
+        7,
+      ).sections[0].products[0].id;
+    expect(fetched('aaaa-1111')).toBe('1.42.7|11');
+    expect(fetched('bbbb-2222')).toBe('1.42.7|11');
+  });
+
   it('carries the store siteHash table calls need', () => {
     expect(detail.siteHash).toBe('hash-42');
   });

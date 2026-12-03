@@ -65,6 +65,13 @@ export const suffixId = (id: string | number, uuid: () => string = randomUuidV4)
   return value.includes('&&_') ? value : `${value}&&_${uuid().slice(9)}`;
 };
 
+/**
+ * The id without the backend's random "&&_<guid>" suffix. The catalogue sends
+ * a fresh suffix on every fetch, so the app keys products by the bare id and
+ * adds a suffix only on the calls that need one (suffixId).
+ */
+export const stripIdSuffix = (id: string | number): string => String(id).split('&&')[0];
+
 /** Stable pick from a list, so the same store keeps the same placeholder. */
 export const pickStable = <T>(items: readonly T[], seed: string): T => {
   let hash = 0;

@@ -1,7 +1,17 @@
-import { randomUuidV4, suffixId } from '../src/services/remote/mappers/common';
+import { randomUuidV4, stripIdSuffix, suffixId } from '../src/services/remote/mappers/common';
 import { isAuthExpiry } from '../src/services/api/baseQuery';
 
 const FIXED_UUID = () => '1234abcd-ab12-4c3d-8e9f-0123456789ab';
+
+describe('stripIdSuffix', () => {
+  it("keeps only the id before the backend's random suffix", () => {
+    expect(stripIdSuffix('35&&_f7d2-c6c5-406c-9bb7-d2a6a89975f8')).toBe('35');
+  });
+
+  it('leaves a bare id as it is', () => {
+    expect(stripIdSuffix(35)).toBe('35');
+  });
+});
 
 describe('suffixId', () => {
   it('appends the uuid without its first 9 characters', () => {

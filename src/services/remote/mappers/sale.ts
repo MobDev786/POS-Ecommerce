@@ -118,7 +118,7 @@ export type SalePayload = {
   SellAttributes: never[];
 };
 
-function toSaleLine(line: BasketLine): SaleLine {
+function toSaleLine(line: BasketLine, uuid: () => string): SaleLine {
   // The app keeps prices in cents; the POS wants euros.
   const basePrice = line.unitPrice / 100;
   const quantity = line.quantity;
@@ -131,7 +131,8 @@ function toSaleLine(line: BasketLine): SaleLine {
     BehaviorName: 1,
     E_SalesOrderItemID: '',
     E_SalesOrderID: '',
-    E_ProductID: decodeProductId(line.productId).productID,
+    // App ids are bare; the POS wants them suffixed like every table call.
+    E_ProductID: suffixId(decodeProductId(line.productId).productID, uuid),
     ProductName: cleanName(line.name),
     Quantity: quantity,
     UnitPrice: unitPrice,
@@ -189,7 +190,7 @@ export function buildSalePayload(
   outletId: number,
   uuid: () => string = randomUuidV4,
 ): SalePayload {
-  const products = lines.map(toSaleLine);
+  const products = lines.map(line => toSaleLine(line, uuid));
   const sum = (pick: (line: SaleLine) => number) =>
     products.reduce((total, line) => total + pick(line), 0);
 

@@ -9,7 +9,7 @@ import type {
 } from '../../../types';
 import type { ProductCategoryDto, ProductDto, StoreWithProductsDto } from '../dto';
 import { PRODUCT_PLACEHOLDER_IMAGE } from '../staticContent';
-import { encodeProductId, text, toMoney } from './common';
+import { encodeProductId, text, toMoney, stripIdSuffix } from './common';
 import { kindForBusinessType, mapOutletToMerchant } from './stores';
 
 /**
@@ -29,7 +29,8 @@ export function mapProduct(
   isPopular = false,
 ): Product {
   return {
-    id: encodeProductId(merchantId, product.productID ?? '') as ProductId,
+    // Bare id: the backend's suffix changes per fetch, the product does not.
+    id: encodeProductId(merchantId, stripIdSuffix(product.productID ?? '')) as ProductId,
     merchantId,
     name: text(product.productName, 'Item'),
     description: product.brandName ? `By ${text(product.brandName)}` : '',
