@@ -14,11 +14,14 @@ import {
 import { apiSlice } from '../services/api';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
+import { dineInReducer } from '../features/dineIn/dineInSlice';
 
 const rootReducer = combineReducers({
   [apiSlice.reducerPath]: apiSlice.reducer,
   auth: authReducer,
   basket: basketReducer,
+  // Not in the persist whitelist below: a scanned table is for this visit only.
+  dineIn: dineInReducer,
 });
 
 /**

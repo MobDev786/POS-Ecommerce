@@ -6,8 +6,15 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
 import { SplashScreen } from './features/splash/SplashScreen';
+import { useTableLinks } from './features/dineIn/useTableLinks';
 import { RootNavigator } from './navigation/RootNavigator';
 import { persistor, store } from './store';
+
+/** Listens for table QR links for as long as the app is up. */
+function TableLinkListener() {
+  useTableLinks();
+  return null;
+}
 
 /**
  * Provider order matters: gesture handler and safe-area must wrap everything
@@ -22,6 +29,9 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <Provider store={store}>
+          {/* Outside the gate, so a link that launches the app is caught while
+              the splash is still up rather than after rehydration. */}
+          <TableLinkListener />
           <PersistGate loading={<SplashScreen />} persistor={persistor}>
             <RootNavigator />
           </PersistGate>

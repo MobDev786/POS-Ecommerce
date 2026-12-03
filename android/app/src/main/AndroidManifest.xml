@@ -22,6 +22,22 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+
+        <!--
+          Table QR codes: https://order.dakarpos.com/mt?q=<encrypted table>.
+          autoVerify makes this an App Link, so the phone's camera opens the app
+          instead of the browser — once order.dakarpos.com serves
+          /.well-known/assetlinks.json naming this package and signing key.
+          Until then Android 12+ keeps opening these in the browser.
+        -->
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+            <data android:host="order.dakarpos.com" />
+            <data android:path="/mt" />
+        </intent-filter>
       </activity>
     </application>
 </manifest>

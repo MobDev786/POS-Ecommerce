@@ -29,6 +29,29 @@ export const env = {
     authShb: '8ca58187-c02c-4bb1-85bc-8da95a14a2b2',
   },
 
+  /**
+   * Dine-in: the table QR codes printed in restaurants.
+   *
+   * A code is https://order.dakarpos.com/mt?q=<payload>, where the payload is
+   * the table's ids, AES-GCM encrypted under SHA-256(qrKey) — the same scheme
+   * and key the web storefront uses, so one printed code serves both clients.
+   * The key is not a secret (it ships in the web bundle); being at the table
+   * is what the location check is for.
+   */
+  dineIn: {
+    linkHost: 'order.dakarpos.com',
+    linkPath: '/mt',
+    qrKey: 'dakarpos-table-qr-v1',
+    /** How close the phone must be to the outlet to order to a table. */
+    maxDistanceMeters: 150,
+    /**
+     * Outlets carry no coordinates yet. While false, an outlet without them
+     * skips the distance check; set true to refuse instead once every outlet
+     * has them.
+     */
+    requireOutletCoordinates: false,
+  },
+
   /** Simulated latency in mock mode, so loading states stay honest. */
   mockLatencyMs: 450,
 } as const;

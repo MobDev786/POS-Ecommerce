@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Universal Links for table QR codes (https://order.dakarpos.com/mt?q=...).
+	  Needs the Associated Domains capability on the App ID, and
+	  /.well-known/apple-app-site-association served by order.dakarpos.com.
+	-->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:order.dakarpos.com</string>
+	</array>
+</dict>
+</plist>
