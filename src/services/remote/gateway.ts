@@ -16,6 +16,7 @@ import type {
   MerchantDetail,
   MerchantId,
   MerchantKind,
+  ProductId,
   Reservation,
   ReservationAvailability,
 } from '../../types';
@@ -31,6 +32,9 @@ import type {
   StoresWithProductsDto,
   StoreWithProductsDto,
 } from './dto';
+import type { MenuCheckRequest } from '../../features/checkout/api/checkoutApi';
+import { productUnavailable, type MenuSnapshot } from '../../features/checkout/menuCheck';
+import { timingsForOutlet } from '../../features/checkout/openingHours';
 import { REMOTE } from './endpoints';
 import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
@@ -328,6 +332,35 @@ const handlers: Record<string, Handler> = {
       throw new RemoteError(400, envelope.msgDescription?.trim() || 'Could not reach the restaurant.');
     }
     return { sent: true };
+  },
+
+  /**
+   * The web's pre-order look at the menu: the whole outlet catalogue, fresh,
+   * reduced to what the check needs. Off-menu products are kept (marked
+   * unavailable) so a line whose product was taken off sale is reported.
+   */
+  'checkout/menu-check': async (request, context) => {
+    const { encodeProductId, stripIdSuffix, toMoney } = await import('./mappers/common');
+    const { merchantId } = request.body as MenuCheckRequest;
+    const { businessTypeID, outletID } = decodeMerchantId(merchantId);
+    const store = (await fetchFullCatalogue(merchantId, context))?.[0];
+
+    if (!store) {
+      throw new RemoteError(404, 'This place is no longer available.');
+    }
+
+    const products = (store.productsByCategory ?? [])
+      .flatMap(category => category.products ?? [])
+      .map(product => ({
+        id: encodeProductId(merchantId, stripIdSuffix(product.productID ?? '')) as ProductId,
+        price: toMoney(product.retailPrice),
+        unavailable: productUnavailable(product, businessTypeID),
+      }));
+
+    return {
+      products,
+      timings: timingsForOutlet(store.outletTimings, outletID),
+    } satisfies MenuSnapshot;
   },
 
   'dine-in/self-checkout': async (request, context) => {

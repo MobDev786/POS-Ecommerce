@@ -182,6 +182,20 @@ const basketSlice = createSlice({
       state.lines = lines;
     },
 
+    /**
+     * The menu's current prices, as the web applies them when the pre-order
+     * check finds a change. Extras keep their recipe price, and lines priced
+     * with product options keep theirs (see menuCheck).
+     */
+    linePricesUpdated: (state, action: PayloadAction<{ prices: Partial<Record<ProductId, Money>> }>) => {
+      for (const line of state.lines) {
+        const price = action.payload.prices[line.productId];
+        if (price !== undefined && !line.recipeExtra && (line.recipe || !line.optionsSummary)) {
+          line.unitPrice = price;
+        }
+      }
+    },
+
     basketCleared: () => initialState,
   },
 });
@@ -192,6 +206,7 @@ export const {
   lineQuantityChanged,
   deliverySlotChosen,
   basketReplaced,
+  linePricesUpdated,
   basketCleared,
 } = basketSlice.actions;
 export const basketReducer = basketSlice.reducer;

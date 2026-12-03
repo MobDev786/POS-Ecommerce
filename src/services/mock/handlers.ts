@@ -201,6 +201,19 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   'dine-in/self-checkout': () => ok({ reference: 'T-1042' }),
 
+  // The mock menu never changes and has no hours, so the check always passes.
+  'checkout/menu-check': ({ body }) => {
+    const detail = MOCK_MERCHANT_DETAILS[(body as { merchantId: string }).merchantId];
+    if (!detail) {
+      return notFound('Merchant');
+    }
+    const products = [...detail.popular, ...detail.sections.flatMap(section => section.products)];
+    return ok({
+      products: products.map(product => ({ id: product.id, price: product.price, unavailable: false })),
+      timings: null,
+    });
+  },
+
   'auth/sign-in': ({ body }) => {
     const { email, password } = body as SignInRequest;
 

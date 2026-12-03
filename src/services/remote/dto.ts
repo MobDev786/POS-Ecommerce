@@ -1,3 +1,4 @@
+import type { OutletTimingsEntry } from '../../features/checkout/openingHours';
 /**
  * The backend's own shapes, as received.
  *
@@ -69,6 +70,8 @@ export type ProductCategoryDto = {
 
 export type StoreWithProductsDto = StoreDto & {
   productsByCategory?: ProductCategoryDto[];
+  /** Per outlet; read by the pre-order check (features/checkout/openingHours). */
+  outletTimings?: OutletTimingsEntry[];
   hasMoreProducts?: boolean;
 };
 
