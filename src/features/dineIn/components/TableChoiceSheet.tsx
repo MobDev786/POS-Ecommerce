@@ -12,6 +12,8 @@ export type TableChoiceSheetProps = {
   isOnTheWay: boolean;
   secondsLeft: number;
   error: string | null;
+  /** What the scan did to an existing basket, if anything. */
+  notice?: string | null;
   onCallWaiter: () => void;
   onSelfCheckout: () => void;
   onClose: () => void;
@@ -30,6 +32,7 @@ function TableChoiceSheetBase({
   isOnTheWay,
   secondsLeft,
   error,
+  notice,
   onCallWaiter,
   onSelfCheckout,
   onClose,
@@ -42,6 +45,12 @@ function TableChoiceSheetBase({
             ? `A waiter is on the way to table ${tableId}.`
             : `Welcome to ${restaurantName}. How would you like to order?`}
         </AppText>
+
+        {notice ? (
+          <AppText variant="caption" color="textMuted">
+            {notice}
+          </AppText>
+        ) : null}
 
         {error ? (
           <AppText variant="caption" color="danger">

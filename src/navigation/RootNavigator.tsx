@@ -7,6 +7,7 @@ import { MainTabNavigator } from './MainTabNavigator';
 import type { RootStackParamList } from './types';
 import { navigationRef } from './navigationRef';
 import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
+import { TableResumePrompt } from '../features/dineIn/components/TableResumePrompt';
 import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
 import { TableOrderSentScreen } from '../features/dineIn/screens/TableOrderSentScreen';
 
@@ -73,6 +74,7 @@ export function RootNavigator() {
       onReady={() => setIsReady(true)}>
       <AppStack />
       <DineInLinkRouter isNavigationReady={isReady} />
+      <TableResumePrompt isNavigationReady={isReady} />
     </NavigationContainer>
   );
 }

@@ -9,6 +9,8 @@ import {
   type TableArrival,
   type TableSession,
 } from '../dineInSlice';
+import { basketCleared, basketReplaced, selectBasket } from '../../basket/basketSlice';
+import { planArrivalBasket } from '../arrivalBasket';
 import { useProximityCheck } from '../useProximityCheck';
 import { useWaiterCall } from '../useWaiterCall';
 import { ProximityGate } from './ProximityGate';
@@ -29,23 +31,56 @@ export type TableExperienceProps = {
 export function TableExperience({ detail, arrival }: TableExperienceProps) {
   const dispatch = useAppDispatch();
   const table = useAppSelector(state => selectActiveTable(state));
+  const basket = useAppSelector(selectBasket);
   const started = useRef(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!arrival || !detail.siteHash || started.current) {
       return;
     }
     started.current = true;
+
+    // The basket already there: kept for this outlet, cleared for another.
+    const menu = [...detail.popular, ...detail.sections.flatMap(section => section.products)];
+    const plan = planArrivalBasket(basket, detail.merchant.id, menu);
+    if (plan.kind === 'cleared') {
+      dispatch(basketCleared());
+      setNotice(`Your basket from ${plan.from} was cleared.`);
+    } else if (plan.kind === 'reconciled') {
+      dispatch(
+        basketReplaced({
+          merchantId: detail.merchant.id,
+          merchantName: detail.merchant.name,
+          merchantImageUrl: detail.merchant.imageUrl,
+          lines: plan.lines,
+        }),
+      );
+      if (plan.removed.length > 0) {
+        setNotice(
+          `Removed from your basket, not available here: ${plan.removed.join(', ')}.`,
+        );
+      }
+    }
+
     dispatch(tableStarted({ ...arrival, siteHash: detail.siteHash, startedAt: Date.now() }));
-  }, [arrival, detail.siteHash, dispatch]);
+  }, [arrival, detail, basket, dispatch]);
 
   if (!table || table.merchantId !== detail.merchant.id) {
     return null;
   }
-  return <ActiveTable table={table} askOnArrival={Boolean(arrival)} />;
+  return <ActiveTable table={table} askOnArrival={Boolean(arrival)} notice={notice} />;
 }
 
-function ActiveTable({ table, askOnArrival }: { table: TableSession; askOnArrival: boolean }) {
+function ActiveTable({
+  table,
+  askOnArrival,
+  notice,
+}: {
+  table: TableSession;
+  askOnArrival: boolean;
+  notice: string | null;
+}) {
   const dispatch = useAppDispatch();
   const proximity = useProximityCheck(table.coordinates);
   const waiter = useWaiterCall(table);
@@ -105,6 +140,7 @@ function ActiveTable({ table, askOnArrival }: { table: TableSession; askOnArriva
         isOnTheWay={waiter.isOnTheWay}
         secondsLeft={waiter.secondsLeft}
         error={waiter.error}
+        notice={notice}
         onCallWaiter={callWaiter}
         onSelfCheckout={closeChoices}
         onClose={closeChoices}

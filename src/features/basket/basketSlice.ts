@@ -100,11 +100,31 @@ const basketSlice = createSlice({
       state.scheduledFor = action.payload;
     },
 
+    /** Swaps the whole basket at once, e.g. re-keyed to a table's menu. */
+    basketReplaced: (
+      state,
+      action: PayloadAction<{
+        merchantId: MerchantId;
+        merchantName: string;
+        merchantImageUrl: string;
+        lines: BasketLine[];
+      }>,
+    ) => {
+      const { merchantId, merchantName, merchantImageUrl, lines } = action.payload;
+      if (lines.length === 0) {
+        return { ...initialState, scheduledFor: state.scheduledFor };
+      }
+      state.merchantId = merchantId;
+      state.merchantName = merchantName;
+      state.merchantImageUrl = merchantImageUrl;
+      state.lines = lines;
+    },
+
     basketCleared: () => initialState,
   },
 });
 
-export const { lineAdded, lineQuantityChanged, deliverySlotChosen, basketCleared } =
+export const { lineAdded, lineQuantityChanged, deliverySlotChosen, basketReplaced, basketCleared } =
   basketSlice.actions;
 export const basketReducer = basketSlice.reducer;
 
