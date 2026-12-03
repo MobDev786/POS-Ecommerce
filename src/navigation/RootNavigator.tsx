@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavigationContainer, DefaultTheme, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { colors } from '../theme';
 import { MainTabNavigator } from './MainTabNavigator';
 import type { RootStackParamList } from './types';
+import { navigationRef } from './navigationRef';
+import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
+import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
+import { TableOrderSentScreen } from '../features/dineIn/screens/TableOrderSentScreen';
 
 import { PlaceholderScreen } from '../components/layout/PlaceholderScreen';
 import { OnboardingScreen } from '../features/auth/screens/OnboardingScreen';
@@ -60,9 +64,15 @@ const ForgotPasswordScreen = () => (
  * to a welcome screen.
  */
 export function RootNavigator() {
+  const [isReady, setIsReady] = useState(false);
+
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navigationTheme}
+      onReady={() => setIsReady(true)}>
       <AppStack />
+      <DineInLinkRouter isNavigationReady={isReady} />
     </NavigationContainer>
   );
 }
@@ -99,6 +109,17 @@ function AppStack() {
         name="Product"
         component={ProductScreen}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+      />
+
+      <Stack.Screen
+        name="TableLink"
+        component={TableLinkScreen}
+        options={{ animation: 'fade', gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name="TableOrderSent"
+        component={TableOrderSentScreen}
+        options={{ gestureEnabled: false, animation: 'fade' }}
       />
 
       <Stack.Screen name="Basket" component={BasketScreen} />

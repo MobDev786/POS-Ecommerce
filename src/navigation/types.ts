@@ -1,4 +1,5 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { TableArrival } from '../features/dineIn/dineInSlice';
 import type {
   CategoryId,
   ChainId,
@@ -47,7 +48,16 @@ export type RootStackParamList = {
   Chains: undefined;
   Chain: { chainId: ChainId };
   MerchantList: { kind: MerchantKind; categoryId?: CategoryId };
-  Merchant: { merchantId: MerchantId };
+  /**
+   * `tableArrival` is set when a table link landed here: the screen starts
+   * the table session (once siteHash is known) and asks waiter or self checkout.
+   */
+  Merchant: { merchantId: MerchantId; tableArrival?: TableArrival };
+
+  // Dine-in
+  /** Resolves the pending table link; error states live here too. */
+  TableLink: undefined;
+  TableOrderSent: { tableId: number; restaurantName: string; reference: string };
   PopularItems: { merchantId: MerchantId };
   Product: { merchantId: MerchantId; productId: ProductId };
 

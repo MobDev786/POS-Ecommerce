@@ -27,6 +27,7 @@ import { formatDeliveryWindow, formatPrice } from '../../../utils';
 import type { MerchantDetail, Product, SectionId } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
+import { TableExperience } from '../../dineIn/components/TableExperience';
 import { MerchantHero } from '../components/MerchantHero';
 import { MenuItemRow } from '../components/MenuItemRow';
 import { GroceryTile } from '../components/GroceryTile';
@@ -133,6 +134,8 @@ export function MerchantScreen() {
 
           return (
             <>
+              <TableExperience detail={detail} arrival={params.tableArrival} />
+
               <FlatList
                 key={isMarket ? 'grid' : 'list'}
                 data={activeSection?.products ?? []}

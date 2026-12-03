@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { LatLng } from '../../services/remote/mappers/dineIn';
 import type { MerchantId } from '../../types';
 import type { ParsedLink } from './tableLink';
 
@@ -21,9 +22,14 @@ export type TableSession = {
   businessTypeId: number;
   merchantId: MerchantId;
   restaurantName: string;
+  /** The outlet's position, for re-checking location before an action. */
+  coordinates: LatLng | null;
   /** Epoch ms when the table was taken. */
   startedAt: number;
 };
+
+/** What the landing screen hands the restaurant screen: a session minus siteHash and time. */
+export type TableArrival = Omit<TableSession, 'siteHash' | 'startedAt'>;
 
 export type DineInState = {
   pendingLink: ParsedLink | null;

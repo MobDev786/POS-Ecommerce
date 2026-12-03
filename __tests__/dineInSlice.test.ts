@@ -23,6 +23,7 @@ const tableA: TableSession = {
   businessTypeId: 4,
   merchantId: '4.351.1' as MerchantId,
   restaurantName: 'mc',
+  coordinates: null,
   startedAt: STARTED,
 };
 
