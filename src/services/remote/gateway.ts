@@ -25,6 +25,7 @@ import type {
   ConfirmReservationDto,
   HoldReservationDto,
   LoginDto,
+  RecipeDto,
   ReservationAvailabilityDto,
   StoreDto,
   StoresWithProductsDto,
@@ -251,6 +252,40 @@ const handlers: Record<string, Handler> = {
     return { product: mapProduct(product, merchantId as MerchantId), optionGroups: [] };
   },
 
+  'products/:id/recipe': async (request, context) => {
+    const { decodeProductId, stripIdSuffix, suffixId, toMoney } = await import('./mappers/common');
+    const { mapRecipe } = await import('./mappers/recipe');
+    const { merchantId, productID } = decodeProductId(String(param(request, 'id')));
+    const { outletID } = decodeMerchantId(merchantId as MerchantId);
+
+    // One catalogue read gives the siteHash the call needs and the menu
+    // prices an extra without its own extra price is charged at.
+    const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
+    const store = stores?.[0];
+    if (!store?.siteHash) {
+      throw new RemoteError(502, 'This item could not be loaded right now.');
+    }
+
+    const menuPrices = new Map(
+      (store.productsByCategory ?? [])
+        .flatMap(category => category.products ?? [])
+        .map(product => [stripIdSuffix(product.productID ?? ''), toMoney(product.retailPrice)]),
+    );
+
+    const envelope = await remoteRequest<RecipeDto | null>({
+      endpoint: REMOTE.products.recipe,
+      body: {
+        productID: suffixId(stripIdSuffix(productID)),
+        outletID: suffixId(outletID || Number(store.outlets?.[0]?.storeOutletID ?? 0)),
+        siteHash: store.siteHash,
+      },
+      token: context.token,
+    });
+
+    // A plain product answers with no data: that is "no recipe", not a failure.
+    return mapRecipe(envelope.data ?? null, id => menuPrices.get(id));
+  },
+
   search: async (request, context) => {
     const query = (param(request, 'q') ?? '').trim().toLowerCase();
     if (!query) {
@@ -463,9 +498,11 @@ export function resolveGatewayHandler(
     return { handler: direct, request };
   }
 
+  // "<resource>/<id>" or "<resource>/<id>/<sub-resource>".
   const segments = request.url.split('/');
-  if (segments.length === 2) {
-    const templated = handlers[`${segments[0]}/:id`];
+  if (segments.length === 2 || segments.length === 3) {
+    const template = [segments[0], ':id', ...segments.slice(2)].join('/');
+    const templated = handlers[template];
     if (templated) {
       return {
         handler: templated,

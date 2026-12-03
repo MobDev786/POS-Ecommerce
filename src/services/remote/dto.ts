@@ -105,3 +105,47 @@ export type ConfirmReservationDto = {
   reservationCode?: string;
   reservationNumber?: string;
 };
+
+export type RecipeIngredientDto = {
+  recipeIngredientID?: string;
+  productID?: string;
+  productName?: string;
+  quantity?: string;
+  unit?: string;
+  isRequired?: boolean;
+  currentInventory?: number;
+  imageURL?: string;
+};
+
+export type RecipeExtraItemDto = {
+  recipeExtraItemID?: string;
+  productID?: string;
+  productName?: string;
+  quantity?: string;
+  unit?: string;
+  extraPrice?: string | number;
+  displayOrder?: number;
+  currentInventory?: number;
+  imageURL?: string;
+};
+
+export type RecipeExtraGroupDto = {
+  recipeExtraGroupID?: string;
+  groupName?: string;
+  maxSelect?: number;
+  displayOrder?: number;
+  items?: RecipeExtraItemDto[];
+};
+
+/** Storefront/GetRecipeByProductID; `data` is null for a plain product. */
+export type RecipeDto = {
+  recipeID?: string;
+  productID?: string;
+  recipeName?: string;
+  instructions?: string;
+  isRemove?: boolean;
+  imageURL?: string;
+  ingredients?: RecipeIngredientDto[];
+  extraGroups?: RecipeExtraGroupDto[];
+  relatedProducts?: unknown[];
+};

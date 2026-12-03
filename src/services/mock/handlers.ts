@@ -112,6 +112,9 @@ export const mockHandlers: Record<string, MockHandler> = {
     return ok({ product: found, optionGroups: optionGroupsForProduct(found.id) });
   },
 
+  // The mock menu has no recipes: every product orders as it is.
+  'products/:id/recipe': () => ok(null),
+
   orders: () => ok(allOrders()),
 
   'orders/:id': ({ params }) => {
@@ -233,9 +236,11 @@ export function resolveMockHandler(
     return { handler: direct, request };
   }
 
+  // "<resource>/<id>" or "<resource>/<id>/<sub-resource>".
   const segments = request.url.split('/');
-  if (segments.length === 2) {
-    const templated = mockHandlers[`${segments[0]}/:id`];
+  if (segments.length === 2 || segments.length === 3) {
+    const template = [segments[0], ':id', ...segments.slice(2)].join('/');
+    const templated = mockHandlers[template];
     if (templated) {
       return {
         handler: templated,

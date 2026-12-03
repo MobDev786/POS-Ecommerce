@@ -1,0 +1,24 @@
+import { resolveMockHandler } from '../src/services/mock/handlers';
+import { resolveGatewayHandler } from '../src/services/remote/gateway';
+
+const recipeUrl = 'products/4.351.1|31/recipe';
+
+describe('templated routes', () => {
+  it('routes products/:id/recipe with the id as a param, in both transports', () => {
+    for (const resolve of [resolveMockHandler, resolveGatewayHandler]) {
+      const found = resolve({ url: recipeUrl, method: 'GET' } as never);
+      expect(found).toBeDefined();
+      expect(found!.request.params).toMatchObject({ id: '4.351.1|31' });
+    }
+  });
+
+  it('answers the mock recipe with null: the mock menu has no recipes', () => {
+    const found = resolveMockHandler({ url: recipeUrl, method: 'GET' } as never)!;
+    expect(found.handler(found.request)).toEqual({ data: null });
+  });
+
+  it('keeps products/:id routing to the product', () => {
+    const found = resolveGatewayHandler({ url: 'products/4.351.1|31', method: 'GET' } as never);
+    expect(found!.request.params).toMatchObject({ id: '4.351.1|31' });
+  });
+});

@@ -41,6 +41,10 @@ export const REMOTE = {
     validate: { path: '/Storefront/ValidateEcommercePromotions', version: 'v1' },
   },
   /** Table QR actions; both take sitehash/tableid/floorid in the query string. */
+  products: {
+    /** A product's recipe (ingredients, extras); data is null for a plain product. */
+    recipe: { path: '/Storefront/GetRecipeByProductID', version: 'v1' },
+  },
   dineIn: {
     waiterAlert: { path: '/Sell/WaiterAlert', version: 'v1' },
     selfCheckout: { path: '/Sell/SelfCheckout', version: 'v1' },

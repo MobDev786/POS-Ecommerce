@@ -11,6 +11,7 @@ import type {
   Product,
   ProductId,
   ProductOptionGroup,
+  Recipe,
 } from '../../../types';
 
 export type ProductDetail = {
@@ -53,6 +54,11 @@ export const merchantsApi = apiSlice.injectEndpoints({
     getProduct: builder.query<ProductDetail, ProductId>({
       query: id => ({ url: `products/${id}` }),
     }),
+
+    /** null for a plain product; the product screen then behaves as before. */
+    getRecipe: builder.query<Recipe | null, ProductId>({
+      query: id => ({ url: `products/${id}/recipe` }),
+    }),
   }),
 });
 
@@ -62,5 +68,6 @@ export const {
   useGetChainsQuery,
   useGetChainQuery,
   useGetProductQuery,
+  useGetRecipeQuery,
   useSearchQuery,
 } = merchantsApi;

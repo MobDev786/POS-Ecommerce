@@ -90,6 +90,46 @@ export type Product = {
   stock?: number;
 };
 
+/* ------------------------------ recipes -------------------------------- */
+
+/** One ingredient of a recipe product. Only optional ones can be removed. */
+export type RecipeIngredient = {
+  /** recipeIngredientID as the backend sent it; the order sends it back. */
+  id: string;
+  name: string;
+  isRequired: boolean;
+  inStock: boolean;
+};
+
+export type RecipeExtraOption = {
+  /** recipeExtraItemID as received. */
+  id: string;
+  /** The extra's own product id, as received. */
+  productId: string;
+  name: string;
+  /** The recipe's extra price; 0 when the extra is charged at its menu price. */
+  extraPrice: Money;
+  /** What the customer pays for it: extraPrice, or the menu price when that is 0. */
+  price: Money;
+  imageUrl: string;
+  isAvailable: boolean;
+};
+
+export type RecipeExtraGroup = {
+  id: string;
+  name: string;
+  /** Most options the customer may pick; Infinity when the group sets no limit. */
+  max: number;
+  options: RecipeExtraOption[];
+};
+
+export type Recipe = {
+  ingredients: RecipeIngredient[];
+  extraGroups: RecipeExtraGroup[];
+  /** A required ingredient is out of stock, so the item can't be ordered. */
+  isUnavailable: boolean;
+};
+
 /* ------------------------------ menus ---------------------------------- */
 
 export type ProductOption = {
