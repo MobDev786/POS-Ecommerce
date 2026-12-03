@@ -1,5 +1,6 @@
 import {
   isTableBasket,
+  isTableMenu,
   basketSwitchPrompt,
   placeOrderStep,
 } from '../src/features/dineIn/tableCheckout';
@@ -65,5 +66,20 @@ describe('basketSwitchPrompt', () => {
     expect(basketSwitchPrompt(table, tableBasket, here)).toBeNull();
     expect(basketSwitchPrompt(table, { merchantId: null, lineCount: 0 }, elsewhere)).toBeNull();
     expect(basketSwitchPrompt(null, tableBasket, elsewhere)).toBeNull();
+  });
+});
+
+describe('isTableMenu', () => {
+  it("is the table's menu while that table is active", () => {
+    expect(isTableMenu(table, here, false)).toBe(true);
+  });
+
+  it('is the table menu as soon as a scan lands, before the table has started', () => {
+    expect(isTableMenu(null, here, true)).toBe(true);
+  });
+
+  it("is a normal menu for another restaurant or with no table", () => {
+    expect(isTableMenu(table, elsewhere, false)).toBe(false);
+    expect(isTableMenu(null, here, false)).toBe(false);
   });
 });

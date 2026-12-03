@@ -6,6 +6,19 @@ export function isTableBasket(table: TableSession | null, basketMerchantId: Merc
   return Boolean(table && basketMerchantId && table.merchantId === basketMerchantId);
 }
 
+/**
+ * Whether a restaurant's menu is being read at one of its tables: the table
+ * there is active, or a QR scan just opened it and the table is starting. A
+ * table menu leaves out delivery, pickup, scheduling and booking.
+ */
+export function isTableMenu(
+  table: TableSession | null,
+  merchantId: MerchantId,
+  arrivedByScan: boolean,
+) {
+  return arrivedByScan || table?.merchantId === merchantId;
+}
+
 export type PlaceOrderStep = 'not-near' | 'sign-in' | 'send';
 
 /**

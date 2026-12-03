@@ -38,6 +38,8 @@ import type { MerchantDetail, Product, SectionId } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
 import { TableExperience } from '../../dineIn/components/TableExperience';
+import { selectActiveTable } from '../../dineIn/dineInSlice';
+import { isTableMenu } from '../../dineIn/tableCheckout';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
 import { MerchantHero } from '../components/MerchantHero';
 import { MenuItemRow } from '../components/MenuItemRow';
@@ -83,6 +85,7 @@ export function MerchantScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Merchant'>>();
   const dispatch = useAppDispatch();
   const quantities = useAppSelector(selectBasketQuantities);
+  const activeTable = useAppSelector(state => selectActiveTable(state));
 
   const [activeSectionId, setActiveSectionId] = useState<SectionId>();
   const [whenOpen, setWhenOpen] = useState(false);
@@ -206,6 +209,8 @@ export function MerchantScreen() {
       <QueryBoundary {...query} skeleton={<MerchantSkeleton />} errorTitle="We couldn't load this store">
         {detail => {
           const isMarket = detail.merchant.kind === 'market';
+          // Ordering at a table: no delivery, pickup, scheduling or booking.
+          const atTable = isTableMenu(activeTable, detail.merchant.id, Boolean(params.tableArrival));
           const sections = detail.sections;
           const visibleSections = sections.filter(section => section.products.length > 0);
           const activeId =
@@ -240,61 +245,64 @@ export function MerchantScreen() {
                     <MerchantHero
                       detail={detail}
                       onSearch={isMarket ? () => navigation.navigate('Search') : undefined}
+                      hideMinOrder={atTable}
                     />
 
-                    <View style={styles.header}>
-                      {isMarket ? (
-                        <>
-                          <View style={styles.statStrip}>
-                            <Stat
-                              label="Delivery"
-                              value={formatDeliveryWindow(
-                                detail.merchant.deliveryMinMinutes,
-                                detail.merchant.deliveryMaxMinutes,
-                              )}
-                            />
-                            <Stat label="Min. order" value={formatPrice(detail.merchant.minOrder)} />
-                            <Stat label="Rating" value={`★ ${detail.merchant.rating.toFixed(1)}`} />
-                          </View>
-
-                          <SearchBar
-                            placeholder={`Search in ${detail.merchant.name}`}
-                            onPress={() => navigation.navigate('Search')}
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <FulfilmentToggle
-                            detail={detail}
-                            value={fulfilment}
-                            onChange={setFulfilment}
-                          />
-
-                          <View style={styles.whenRow}>
-                            <Pill
-                              icon="clock"
-                              label="When?"
-                              value={scheduledFor?.label ?? 'Standard'}
-                              trailing="chevronDown"
-                              onPress={() => setWhenOpen(true)}
-                            />
-                            {detail.acceptsReservations ? (
-                              <Pill
-                                icon="calendar"
-                                label=""
-                                value="Book table"
-                                trailing="chevronRight"
-                                onPress={() =>
-                                  navigation.navigate('ReservationDateTime', {
-                                    merchantId: detail.merchant.id,
-                                  })
-                                }
+                    {atTable ? null : (
+                      <View style={styles.header}>
+                        {isMarket ? (
+                          <>
+                            <View style={styles.statStrip}>
+                              <Stat
+                                label="Delivery"
+                                value={formatDeliveryWindow(
+                                  detail.merchant.deliveryMinMinutes,
+                                  detail.merchant.deliveryMaxMinutes,
+                                )}
                               />
-                            ) : null}
-                          </View>
-                        </>
-                      )}
-                    </View>
+                              <Stat label="Min. order" value={formatPrice(detail.merchant.minOrder)} />
+                              <Stat label="Rating" value={`★ ${detail.merchant.rating.toFixed(1)}`} />
+                            </View>
+
+                            <SearchBar
+                              placeholder={`Search in ${detail.merchant.name}`}
+                              onPress={() => navigation.navigate('Search')}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            <FulfilmentToggle
+                              detail={detail}
+                              value={fulfilment}
+                              onChange={setFulfilment}
+                            />
+
+                            <View style={styles.whenRow}>
+                              <Pill
+                                icon="clock"
+                                label="When?"
+                                value={scheduledFor?.label ?? 'Standard'}
+                                trailing="chevronDown"
+                                onPress={() => setWhenOpen(true)}
+                              />
+                              {detail.acceptsReservations ? (
+                                <Pill
+                                  icon="calendar"
+                                  label=""
+                                  value="Book table"
+                                  trailing="chevronRight"
+                                  onPress={() =>
+                                    navigation.navigate('ReservationDateTime', {
+                                      merchantId: detail.merchant.id,
+                                    })
+                                  }
+                                />
+                              ) : null}
+                            </View>
+                          </>
+                        )}
+                      </View>
+                    )}
 
                     {detail.offers.length > 0 ? (
                       <View style={styles.offers}>

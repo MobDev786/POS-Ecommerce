@@ -11,6 +11,8 @@ import type { MerchantDetail } from '../../../types';
 export type MerchantHeroProps = {
   detail: MerchantDetail;
   onSearch?: () => void;
+  /** At a table there is no delivery, so no delivery minimum to show. */
+  hideMinOrder?: boolean;
 };
 
 const HERO_HEIGHT = 230;
@@ -42,7 +44,7 @@ function Sweep() {
 }
 
 /** Photo, logo and the merchant's headline facts. */
-function MerchantHeroBase({ detail, onSearch }: MerchantHeroProps) {
+function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHeroProps) {
   const navigation = useNavigation();
   const { merchant } = detail;
 
@@ -97,12 +99,16 @@ function MerchantHeroBase({ detail, onSearch }: MerchantHeroProps) {
             ·
           </AppText>
           <Rating value={merchant.rating} />
-          <AppText variant="caption" color="textSubtle">
-            ·
-          </AppText>
-          <AppText variant="caption" color="textMuted">
-            Min. {formatPrice(merchant.minOrder)}
-          </AppText>
+          {hideMinOrder ? null : (
+            <>
+              <AppText variant="caption" color="textSubtle">
+                ·
+              </AppText>
+              <AppText variant="caption" color="textMuted">
+                Min. {formatPrice(merchant.minOrder)}
+              </AppText>
+            </>
+          )}
         </View>
       </View>
     </View>
