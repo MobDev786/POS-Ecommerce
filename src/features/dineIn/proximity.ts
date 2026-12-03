@@ -1,0 +1,58 @@
+import { env } from '../../config/env';
+import type { LatLng } from '../../services/remote/mappers/dineIn';
+
+/**
+ * Is the customer at the restaurant? Pure, so the rule is testable apart from
+ * permissions and GPS (useProximityCheck supplies those).
+ *
+ * The QR passphrase is public, so this — not the token — is what stops an
+ * order to a table from someone who is not there.
+ */
+
+export type ProximityFailure = 'denied' | 'blocked' | 'unavailable';
+
+export type Proximity =
+  | { ok: true; skipped: boolean }
+  | { ok: false; reason: 'too-far'; distanceMeters: number }
+  | { ok: false; reason: ProximityFailure };
+
+export type LocationFix = { coords: LatLng; accuracy: number };
+
+const EARTH_RADIUS_M = 6371000;
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** Great-circle distance (haversine), in metres. */
+export function distanceMeters(a: LatLng, b: LatLng): number {
+  const dLat = toRadians(b.latitude - a.latitude);
+  const dLon = toRadians(b.longitude - a.longitude);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(a.latitude)) * Math.cos(toRadians(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/**
+ * An outlet without coordinates passes (and says so) unless the app is set to
+ * require them. GPS accuracy counts in the customer's favour, so indoor drift
+ * does not lock out someone sitting at the table.
+ */
+export function evaluateProximity(
+  outlet: LatLng | null,
+  fix: LocationFix | null,
+  failure?: ProximityFailure,
+): Proximity {
+  if (!outlet && !env.dineIn.requireOutletCoordinates) {
+    return { ok: true, skipped: true };
+  }
+  if (failure) {
+    return { ok: false, reason: failure };
+  }
+  if (!outlet || !fix) {
+    return { ok: false, reason: 'unavailable' };
+  }
+
+  const distance = distanceMeters(outlet, fix.coords);
+  return distance - fix.accuracy <= env.dineIn.maxDistanceMeters
+    ? { ok: true, skipped: false }
+    : { ok: false, reason: 'too-far', distanceMeters: distance };
+}

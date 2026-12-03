@@ -1,0 +1,55 @@
+import { distanceMeters, evaluateProximity } from '../src/features/dineIn/proximity';
+
+const VALLETTA = { latitude: 35.8989, longitude: 14.5146 };
+const SLIEMA = { latitude: 35.9122, longitude: 14.5042 };
+
+/** A point `meters` due north of `from` (1° latitude ≈ 111 195 m). */
+const north = (from: typeof VALLETTA, meters: number) => ({
+  latitude: from.latitude + meters / 111195,
+  longitude: from.longitude,
+});
+
+describe('distanceMeters', () => {
+  it('measures Valletta to Sliema', () => {
+    expect(distanceMeters(VALLETTA, SLIEMA)).toBeGreaterThan(1650);
+    expect(distanceMeters(VALLETTA, SLIEMA)).toBeLessThan(1800);
+  });
+
+  it('is zero for the same point', () => {
+    expect(distanceMeters(VALLETTA, VALLETTA)).toBe(0);
+  });
+});
+
+describe('evaluateProximity', () => {
+  it('lets a customer inside the radius through', () => {
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 120), accuracy: 10 })).toEqual({
+      ok: true,
+      skipped: false,
+    });
+  });
+
+  it('refuses a customer outside the radius, saying how far', () => {
+    const result = evaluateProximity(VALLETTA, { coords: north(VALLETTA, 200), accuracy: 10 });
+    expect(result).toMatchObject({ ok: false, reason: 'too-far' });
+    expect((result as { distanceMeters: number }).distanceMeters).toBeCloseTo(200, -1);
+  });
+
+  it('gives a poor GPS fix the benefit of the doubt', () => {
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 200), accuracy: 80 })).toEqual({
+      ok: true,
+      skipped: false,
+    });
+  });
+
+  it('skips the check for an outlet without coordinates', () => {
+    expect(evaluateProximity(null, null)).toEqual({ ok: true, skipped: true });
+  });
+
+  it('reports a blocked permission', () => {
+    expect(evaluateProximity(VALLETTA, null, 'blocked')).toEqual({ ok: false, reason: 'blocked' });
+  });
+
+  it('treats a missing fix as unavailable', () => {
+    expect(evaluateProximity(VALLETTA, null)).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
