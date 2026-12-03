@@ -15,6 +15,13 @@ export function sameOutlet(a: MerchantId, b: MerchantId) {
   return left.storeRequestID === right.storeRequestID && left.outletID === right.outletID;
 }
 
+/**
+ * The product's own id. The backend suffixes ids with a random
+ * "&&_<guid>" that changes on every fetch, so only the part before it
+ * identifies the same product across fetches.
+ */
+const stableProductId = (id: string) => decodeProductId(id).productID.split('&&')[0];
+
 export type ArrivalBasketPlan =
   | { kind: 'keep' }
   | { kind: 'cleared'; from: string }
@@ -39,11 +46,11 @@ export function planArrivalBasket(
     return { kind: 'cleared', from: basket.merchantName ?? 'another restaurant' };
   }
 
-  const byRawId = new Map(menu.map(p => [decodeProductId(p.id).productID, p]));
+  const byStableId = new Map(menu.map(p => [stableProductId(p.id), p]));
   const lines: BasketLine[] = [];
   const removed: string[] = [];
   for (const line of basket.lines) {
-    const product = byRawId.get(decodeProductId(line.productId).productID);
+    const product = byStableId.get(stableProductId(line.productId));
     if (!product) {
       removed.push(line.name);
       continue;
@@ -68,4 +75,13 @@ export function shouldOfferTableResume(table: TableSession | null, initialUrl: s
     return false;
   }
   return !initialUrl || parseTableLink(initialUrl).kind === 'not-a-table-link';
+}
+
+/**
+ * Leaving the table for delivery: with items, carry on with that basket
+ * (whether the outlet delivers is not checked — client requirement); with
+ * none, start over from home.
+ */
+export function deliverySwitchDestination(lineCount: number): 'home' | 'basket' {
+  return lineCount > 0 ? 'basket' : 'home';
 }

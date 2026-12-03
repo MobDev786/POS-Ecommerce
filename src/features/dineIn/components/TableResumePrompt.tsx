@@ -6,7 +6,7 @@ import { navigationRef } from '../../../navigation/navigationRef';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { spacing } from '../../../theme';
 import { selectBasket } from '../../basket/basketSlice';
-import { shouldOfferTableResume } from '../arrivalBasket';
+import { deliverySwitchDestination, shouldOfferTableResume } from '../arrivalBasket';
 import { selectActiveTable, tableEnded } from '../dineInSlice';
 import { isTableBasket } from '../tableCheckout';
 
@@ -15,7 +15,8 @@ let askedThisLaunch = false;
 
 /**
  * After the app was killed mid table order: carry on at the table, or switch
- * to delivery. The basket stays either way.
+ * to delivery — straight to the basket when it has items, home when not. The
+ * basket stays either way.
  */
 export function TableResumePrompt({ isNavigationReady }: { isNavigationReady: boolean }) {
   const dispatch = useAppDispatch();
@@ -51,7 +52,15 @@ export function TableResumePrompt({ isNavigationReady }: { isNavigationReady: bo
   const switchToDelivery = useCallback(() => {
     setOpen(false);
     dispatch(tableEnded());
-  }, [dispatch]);
+    if (!navigationRef.isReady()) {
+      return;
+    }
+    if (deliverySwitchDestination(basket.lines.length) === 'basket') {
+      navigationRef.navigate('Basket');
+    } else {
+      navigationRef.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] });
+    }
+  }, [dispatch, basket.lines.length]);
 
   if (!table) {
     return null;

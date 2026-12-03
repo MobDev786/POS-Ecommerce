@@ -36,7 +36,7 @@ export type DineInState = {
   table: TableSession | null;
 };
 
-export const TABLE_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+export const TABLE_SESSION_TTL_MS = 4 * 60 * 60 * 1000;
 
 const initialState: DineInState = {
   pendingLink: null,

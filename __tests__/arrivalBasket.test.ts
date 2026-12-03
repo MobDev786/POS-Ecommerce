@@ -1,5 +1,6 @@
 import { basketReducer, basketReplaced, type BasketLine } from '../src/features/basket/basketSlice';
 import {
+  deliverySwitchDestination,
   planArrivalBasket,
   sameOutlet,
   shouldOfferTableResume,
@@ -87,6 +88,30 @@ describe('planArrivalBasket', () => {
     });
   });
 
+  it('matches products whose backend ids carry a different random suffix per fetch', () => {
+    const fresh = [product('4.351.1|35&&_f7d2-c6c5-406c-9bb7-d2a6a89975f8', 2373)];
+    const plan = planArrivalBasket(
+      {
+        merchantId: arrival,
+        merchantName: 'mc',
+        lines: [line('4.351.1|35&&_0a1b-1111-2222-3333-444455556666', { name: 'Grilled Sandwich' })],
+      },
+      arrival,
+      fresh,
+    );
+    expect(plan).toEqual({
+      kind: 'reconciled',
+      lines: [
+        line('4.351.1|35&&_f7d2-c6c5-406c-9bb7-d2a6a89975f8', {
+          name: 'Grilled Sandwich',
+          unitPrice: 2373,
+          stock: 5,
+        }),
+      ],
+      removed: [],
+    });
+  });
+
   it('keeps the price chosen with options, since the menu price excludes them', () => {
     const plan = planArrivalBasket(
       {
@@ -139,5 +164,15 @@ describe('shouldOfferTableResume', () => {
   it('stays quiet without a table, or when a table link opened the app', () => {
     expect(shouldOfferTableResume(null, null)).toBe(false);
     expect(shouldOfferTableResume(table, tableUrl)).toBe(false);
+  });
+});
+
+describe('deliverySwitchDestination', () => {
+  it('goes home when the basket is empty', () => {
+    expect(deliverySwitchDestination(0)).toBe('home');
+  });
+
+  it('goes to the basket to carry on with the order when it has items', () => {
+    expect(deliverySwitchDestination(2)).toBe('basket');
   });
 });

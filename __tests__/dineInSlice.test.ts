@@ -45,6 +45,13 @@ describe('dineIn slice', () => {
     expect(selectActiveTable(state, STARTED + TABLE_SESSION_TTL_MS + 1)).toBeNull();
   });
 
+  it('expires a table four hours after the scan', () => {
+    const state = root(run(tableStarted(tableA)));
+    const hour = 60 * 60 * 1000;
+    expect(selectActiveTable(state, STARTED + 4 * hour - 1)).toEqual(tableA);
+    expect(selectActiveTable(state, STARTED + 4 * hour + 1)).toBeNull();
+  });
+
   it('lets a new table replace the current one', () => {
     const state = root(run(tableStarted(tableA), tableStarted(tableB)));
     expect(selectActiveTable(state, STARTED + 2000)).toEqual(tableB);
