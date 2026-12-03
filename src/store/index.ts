@@ -20,8 +20,12 @@ const rootReducer = combineReducers({
   [apiSlice.reducerPath]: apiSlice.reducer,
   auth: authReducer,
   basket: basketReducer,
-  // Not in the persist whitelist below: a scanned table is for this visit only.
-  dineIn: dineInReducer,
+  // Persisted on its own so only the table survives a restart; a pending link
+  // is for this launch only. The root whitelist below leaves it alone.
+  dineIn: persistReducer(
+    { key: 'buzztill-dine-in', storage: AsyncStorage, whitelist: ['table'] },
+    dineInReducer,
+  ),
 });
 
 /**

@@ -1,44 +1,73 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { TableLink } from './tableLink';
+import type { MerchantId } from '../../types';
+import type { ParsedLink } from './tableLink';
 
 /**
- * The table a scanned QR code seated the customer at.
+ * Dine-in state: a link waiting to be acted on, and the table the customer is
+ * seated at.
  *
- * `pendingTable` is set the moment a code arrives — before any location check
- * or choice between calling a waiter and ordering. The dine-in flow reads it,
- * acts on it, and clears it. Not persisted: a table belongs to this visit, and
- * a code scanned yesterday must not reopen tomorrow.
+ * `pendingLink` is set the moment a table link arrives and cleared once the
+ * landing screen has taken it — never persisted. `table` is persisted (see the
+ * store) so a restart keeps the customer at their table, but it expires: a
+ * code scanned yesterday must not reopen today.
  */
-export type DineInState = {
-  pendingTable: TableLink | null;
-  /** Set when a table link arrived but could not be read. */
-  linkError: 'invalid' | null;
+export type TableSession = {
+  tableId: number;
+  floorId: number | null;
+  /** From GetAllStoresWithProducts; every table call needs it. */
+  siteHash: string;
+  storeRequestID: number;
+  outletId: number;
+  businessTypeId: number;
+  merchantId: MerchantId;
+  restaurantName: string;
+  /** Epoch ms when the table was taken. */
+  startedAt: number;
 };
 
+export type DineInState = {
+  pendingLink: ParsedLink | null;
+  table: TableSession | null;
+};
+
+export const TABLE_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+
 const initialState: DineInState = {
-  pendingTable: null,
-  linkError: null,
+  pendingLink: null,
+  table: null,
 };
 
 const dineInSlice = createSlice({
   name: 'dineIn',
   initialState,
   reducers: {
-    tableLinkReceived: (state, action: PayloadAction<TableLink>) => {
-      state.pendingTable = action.payload;
-      state.linkError = null;
+    linkReceived: (state, action: PayloadAction<ParsedLink>) => {
+      state.pendingLink = action.payload;
     },
-    tableLinkRejected: state => {
-      state.pendingTable = null;
-      state.linkError = 'invalid';
+    linkHandled: state => {
+      state.pendingLink = null;
     },
-    tableLinkCleared: () => initialState,
+    tableStarted: (state, action: PayloadAction<TableSession>) => {
+      state.table = action.payload;
+    },
+    tableEnded: state => {
+      state.table = null;
+    },
   },
 });
 
-export const { tableLinkReceived, tableLinkRejected, tableLinkCleared } = dineInSlice.actions;
+export const { linkReceived, linkHandled, tableStarted, tableEnded } = dineInSlice.actions;
 export const dineInReducer = dineInSlice.reducer;
 
 type RootSlice = { dineIn: DineInState };
-export const selectPendingTable = (state: RootSlice) => state.dineIn.pendingTable;
-export const selectTableLinkError = (state: RootSlice) => state.dineIn.linkError;
+
+export const selectPendingLink = (state: RootSlice) => state.dineIn.pendingLink;
+
+/** The table the customer is at, or null once it has expired. */
+export const selectActiveTable = (
+  state: RootSlice,
+  now: number = Date.now(),
+): TableSession | null => {
+  const table = state.dineIn.table;
+  return table && now - table.startedAt <= TABLE_SESSION_TTL_MS ? table : null;
+};
