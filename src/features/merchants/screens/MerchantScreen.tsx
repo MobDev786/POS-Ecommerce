@@ -34,6 +34,7 @@ import { MenuItemRow } from '../components/MenuItemRow';
 import { GroceryTile } from '../components/GroceryTile';
 import { OfferCard, OFFER_CARD_WIDTH } from '../components/OfferCard';
 import { PopularCard, POPULAR_CARD_WIDTH } from '../components/PopularCard';
+import { quickAddAction } from '../quickAdd';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 type Fulfilment = 'delivery' | 'pickup';
@@ -245,7 +246,11 @@ export function MerchantScreen() {
                               product={item}
                               quantityInBasket={quantities[item.id] ?? 0}
                               onPress={openProduct}
-                              onAdd={product => addGrocery(detail, product)}
+                              onAdd={product =>
+                                quickAddAction(detail.merchant.kind) === 'open-product'
+                                  ? openProduct(product)
+                                  : addGrocery(detail, product)
+                              }
                             />
                           )}
                         />
