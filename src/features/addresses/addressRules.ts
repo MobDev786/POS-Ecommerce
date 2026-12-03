@@ -61,3 +61,13 @@ export function trimAddress(address: DeliveryAddress): DeliveryAddress {
   }
   return trimmed;
 }
+
+/** One line for lists and the basket: "12 Triq il-Kbira, Sliema". */
+export const addressSummary = (address: Pick<DeliveryAddress, 'addressLine1' | 'addressLine2' | 'city'>) =>
+  [address.addressLine1, address.addressLine2, address.city].filter(part => part.trim()).join(', ');
+
+export const ADDRESS_ERROR_TEXT: Record<AddressError, string> = {
+  'address-missing': 'Add the street and house number.',
+  'phone-missing': 'Add a phone number the rider can call.',
+  'phone-invalid': 'Enter a valid phone number (7 to 15 digits).',
+};

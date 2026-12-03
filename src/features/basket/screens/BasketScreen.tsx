@@ -28,6 +28,8 @@ import {
   type BasketLine,
 } from '../basketSlice';
 import { lineKey } from '../recipeLines';
+import { useAddressBook } from '../../addresses/addressBook';
+import { addressSummary } from '../../addresses/addressRules';
 import { DeliveryTimeSheet } from '../components/DeliveryTimeSheet';
 import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
@@ -46,6 +48,7 @@ export function BasketScreen() {
   const basket = useAppSelector(selectBasket);
   const summary = useAppSelector(selectBasketSummary);
   const scheduledFor = useAppSelector(selectDeliverySlot);
+  const { isSignedIn, defaultAddress } = useAddressBook();
   const [whenOpen, setWhenOpen] = useState(false);
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
@@ -155,8 +158,12 @@ export function BasketScreen() {
               <DetailRow
                 icon="pin"
                 label="Delivery address"
-                value="12 Triq Hal Taxien, Valletta"
-                onChange={() => navigation.navigate('Addresses')}
+                value={defaultAddress ? addressSummary(defaultAddress) : 'Add a delivery address'}
+                onChange={() =>
+                  defaultAddress || !isSignedIn
+                    ? navigation.navigate('Addresses')
+                    : navigation.navigate('AddressForm', {})
+                }
               />
               <DetailRow
                 icon="clock"

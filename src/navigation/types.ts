@@ -90,6 +90,8 @@ export type RootStackParamList = {
 
   // Account
   Addresses: undefined;
+  /** Without an id, a new address. */
+  AddressForm: { id?: string };
 };
 
 /**
