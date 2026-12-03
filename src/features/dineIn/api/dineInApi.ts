@@ -1,6 +1,18 @@
 import { apiSlice } from '../../../services/api';
 import type { ResolvedRestaurant } from '../../../services/remote/mappers/dineIn';
+import type { BasketLine } from '../../basket/basketSlice';
+import type { TableSession } from '../dineInSlice';
 import type { TableLink } from '../tableLink';
+
+export type WaiterAlertRequest = Pick<TableSession, 'siteHash' | 'tableId' | 'floorId'>;
+
+export type SendTableOrderRequest = {
+  table: TableSession;
+  lines: readonly BasketLine[];
+};
+
+/** What the restaurant called the order, when it says (may be empty). */
+export type TableOrderResult = { reference: string };
 
 /**
  * Dine-in endpoints. Like every feature api, these name app-level resources;
@@ -12,7 +24,16 @@ export const dineInApi = apiSlice.injectEndpoints({
     resolveTableLink: builder.query<ResolvedRestaurant, TableLink>({
       query: link => ({ url: 'dine-in/resolve', method: 'POST', body: { link } }),
     }),
+
+    callWaiter: builder.mutation<{ sent: true }, WaiterAlertRequest>({
+      query: body => ({ url: 'dine-in/waiter-alert', method: 'POST', body }),
+    }),
+
+    sendTableOrder: builder.mutation<TableOrderResult, SendTableOrderRequest>({
+      query: body => ({ url: 'dine-in/self-checkout', method: 'POST', body }),
+    }),
   }),
 });
 
-export const { useResolveTableLinkQuery } = dineInApi;
+export const { useResolveTableLinkQuery, useCallWaiterMutation, useSendTableOrderMutation } =
+  dineInApi;

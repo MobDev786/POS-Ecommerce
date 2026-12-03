@@ -40,6 +40,11 @@ export const REMOTE = {
     forOutlet: { path: '/Storefront/GetEcommerceSalePromotionDetails', version: 'v1' },
     validate: { path: '/Storefront/ValidateEcommercePromotions', version: 'v1' },
   },
+  /** Table QR actions; both take sitehash/tableid/floorid in the query string. */
+  dineIn: {
+    waiterAlert: { path: '/Sell/WaiterAlert', version: 'v1' },
+    selfCheckout: { path: '/Sell/SelfCheckout', version: 'v1' },
+  },
   sales: {
     create: { path: '/Sell/PostMainSale', version: 'v1' },
     confirm: { path: '/Sell/PostMainSaleHelper', version: 'v1' },

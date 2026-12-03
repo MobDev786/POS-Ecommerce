@@ -194,6 +194,10 @@ export const mockHandlers: Record<string, MockHandler> = {
     });
   },
 
+  'dine-in/waiter-alert': () => ok({ sent: true }),
+
+  'dine-in/self-checkout': () => ok({ reference: 'T-1042' }),
+
   'auth/sign-in': ({ body }) => {
     const { email, password } = body as SignInRequest;
 

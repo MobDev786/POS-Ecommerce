@@ -1,0 +1,274 @@
+import type { BasketLine } from '../../../features/basket/basketSlice';
+import { RemoteError } from '../httpClient';
+import { decodeProductId, randomUuidV4, suffixId } from './common';
+
+/**
+ * The sale payload the POS accepts, ported field for field from the web
+ * storefront's builder (docs/superpowers/specs/2026-12-03-web-sale-payload-
+ * reference.txt). The backend validates exactly this shape, so nothing is
+ * renamed or dropped — values the app has no source for are sent as the web
+ * sends them.
+ *
+ * Simple products only for now: recipe fields carry the web's empty defaults.
+ * Products carry no tax data from the catalogue, so the rate is 0 and the tax
+ * id the web's default, as on the web.
+ */
+
+const DEFAULT_TAX_ID = '2&&_4fd7-e879-4321-990c-fe7fe5837576';
+const REGISTER_ID = '-1&&_a1f3-bd33-4e1e-b607-723384cb0661';
+const CASH_REG_PAYMENT_ID = '-1&&_a3d9-7e20-40bc-9ad4-847001940e19';
+const ORDER_STATUS_ID = '12&&_9efa-1ea9-4faf-88ed-a48e65b46643';
+/** Constant in the web builder; kept for parity. */
+const LINE_KEY = 39444212;
+/** The web strips "(+ extra, - removal)" suffixes from names; simple names pass. */
+const cleanName = (name: string) => {
+  const match = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(name);
+  return match && /(^|,\s*)[+-]\s/.test(match[2]) ? match[1] : name;
+};
+
+const round2 = (value: number) => Number(value.toFixed(2));
+const indexKey = () => `${Date.now()}_${Math.floor(Math.random() * 1e4)}`;
+
+export type SaleTaxComponent = {
+  E_SalesOrderItemTaxID: null;
+  E_SalesOrderID: string;
+  E_SalesOrderItemID: string;
+  E_TaxId: string;
+  TaxName: string;
+  TaxRate: number;
+  Total_tax: number;
+  Base_tax: number;
+  IsApplied: boolean;
+  isFix: boolean;
+  indexKey: string;
+  TaxCode: string;
+};
+
+export type SaleLine = {
+  BehaviorName: number;
+  E_SalesOrderItemID: string;
+  E_SalesOrderID: string;
+  E_ProductID: string;
+  ProductName: string;
+  Quantity: number;
+  UnitPrice: number;
+  BasePrice: number;
+  BaseTax: number;
+  LoyaltyValue: number;
+  TotalPrice: number;
+  TotalTax: number;
+  TotalTaxWithoutFix: number;
+  E_Tax_id: string;
+  ProductNote: string;
+  DiscountIsPercentage: boolean;
+  salesItemDiscountPercent: number;
+  MarkupPercentage: number;
+  SalesItemDiscount: number;
+  currentInventory: number;
+  isProductInventory: boolean;
+  supplyPrice: number;
+  isRefund: boolean;
+  isOnAccount: boolean;
+  key: number;
+  VariantName: string;
+  PriceBooks: { E_PriceBookID: string; PriceBookName: string; UnitPrice: number }[];
+  Promotions: never[];
+  TaxComponents: SaleTaxComponent[];
+  displayPrice_index: number;
+  indexKey: string;
+  userID: string;
+  isRecipeProduct: boolean;
+  recipeLineCorrelationID: null;
+  selectedRecipeExtras: never[];
+  removedRecipeIngredientIDs: never[];
+  isRecipeExtra: boolean;
+  recipeExtraItemID: null;
+};
+
+export type SalePayload = {
+  BehaviorName: number;
+  E_SalesOrderID: string;
+  receiptCode: string;
+  E_OutletID: string;
+  E_RegisterID: string;
+  SaleChannelID: number;
+  Notes: string;
+  SalesOrderDiscountPrice: number;
+  TotalDiscount: number;
+  E_ParentSalesOrderID: string;
+  currentInventory: number;
+  E_SalesOrderStatusID: string;
+  TotalPrice: number;
+  TotalPriceExc: number;
+  TotalSupplyPrice: number;
+  TotalTax: number;
+  MonitoringComment: string;
+  Products: SaleLine[];
+  AmountToPay: number;
+  Balance: number;
+  TotalSavings: number;
+  totalItems: number;
+  isRefund: boolean;
+  TotalRefundItems: number;
+  originalRefundTotalPrice: number;
+  originalRefundTotalTax: number;
+  originalCartDiscount: number;
+  CashRegPaymentID: string;
+  DeletedProds: never[];
+  SellAttributes: never[];
+};
+
+function toSaleLine(line: BasketLine): SaleLine {
+  // The app keeps prices in cents; the POS wants euros.
+  const basePrice = line.unitPrice / 100;
+  const quantity = line.quantity;
+  const taxRate = 0;
+  const unitPrice = basePrice * quantity;
+  const tax = unitPrice * taxRate;
+  const total = unitPrice + tax;
+
+  return {
+    BehaviorName: 1,
+    E_SalesOrderItemID: '',
+    E_SalesOrderID: '',
+    E_ProductID: decodeProductId(line.productId).productID,
+    ProductName: cleanName(line.name),
+    Quantity: quantity,
+    UnitPrice: unitPrice,
+    BasePrice: basePrice,
+    BaseTax: basePrice * taxRate,
+    LoyaltyValue: 0,
+    TotalPrice: total,
+    TotalTax: tax,
+    TotalTaxWithoutFix: tax,
+    E_Tax_id: DEFAULT_TAX_ID,
+    ProductNote: line.optionsSummary ?? '',
+    DiscountIsPercentage: false,
+    salesItemDiscountPercent: 0,
+    MarkupPercentage: 0,
+    SalesItemDiscount: 0,
+    currentInventory: line.stock ?? 0,
+    isProductInventory: true,
+    supplyPrice: 0,
+    isRefund: false,
+    isOnAccount: false,
+    key: LINE_KEY,
+    VariantName: '',
+    PriceBooks: [{ E_PriceBookID: '', PriceBookName: '', UnitPrice: 0 }],
+    Promotions: [],
+    TaxComponents: [
+      {
+        E_SalesOrderItemTaxID: null,
+        E_SalesOrderID: '',
+        E_SalesOrderItemID: '',
+        E_TaxId: '',
+        TaxName: 'VAT',
+        TaxRate: taxRate,
+        Total_tax: tax,
+        Base_tax: basePrice * taxRate,
+        IsApplied: true,
+        isFix: false,
+        indexKey: indexKey(),
+        TaxCode: 'VA',
+      },
+    ],
+    displayPrice_index: total,
+    indexKey: indexKey(),
+    userID: '1',
+    isRecipeProduct: false,
+    recipeLineCorrelationID: null,
+    selectedRecipeExtras: [],
+    removedRecipeIngredientIDs: [],
+    isRecipeExtra: false,
+    recipeExtraItemID: null,
+  };
+}
+
+export function buildSalePayload(
+  lines: readonly BasketLine[],
+  outletId: number,
+  uuid: () => string = randomUuidV4,
+): SalePayload {
+  const products = lines.map(toSaleLine);
+  const sum = (pick: (line: SaleLine) => number) =>
+    products.reduce((total, line) => total + pick(line), 0);
+
+  const discount = sum(line => line.SalesItemDiscount);
+  const total = round2(sum(line => line.UnitPrice) - discount);
+
+  return {
+    BehaviorName: 1,
+    E_SalesOrderID: '',
+    receiptCode: '',
+    E_OutletID: suffixId(outletId, uuid),
+    E_RegisterID: REGISTER_ID,
+    SaleChannelID: 2,
+    Notes: '',
+    SalesOrderDiscountPrice: discount,
+    TotalDiscount: discount,
+    E_ParentSalesOrderID: '',
+    currentInventory: sum(line => line.currentInventory),
+    E_SalesOrderStatusID: ORDER_STATUS_ID,
+    TotalPrice: total,
+    TotalPriceExc: total,
+    TotalSupplyPrice: 0,
+    TotalTax: sum(line => line.TotalTax),
+    MonitoringComment: '',
+    Products: products,
+    AmountToPay: total,
+    Balance: total,
+    TotalSavings: discount,
+    totalItems: lines.reduce((count, line) => count + line.quantity, 0),
+    isRefund: false,
+    TotalRefundItems: 0,
+    originalRefundTotalPrice: 0,
+    originalRefundTotalTax: 0,
+    originalCartDiscount: 0,
+    CashRegPaymentID: CASH_REG_PAYMENT_ID,
+    DeletedProds: [],
+    SellAttributes: [],
+  };
+}
+
+/** The query string every table call carries; ids freshly suffixed. */
+export function tableQuery(
+  table: { siteHash: string; tableId: number; floorId: number | null },
+  uuid: () => string = randomUuidV4,
+): string {
+  const parts = [
+    `sitehash=${encodeURIComponent(table.siteHash)}`,
+    `tableid=${encodeURIComponent(suffixId(table.tableId, uuid))}`,
+  ];
+  if (table.floorId) {
+    parts.push(`floorid=${encodeURIComponent(suffixId(table.floorId, uuid))}`);
+  }
+  return `?${parts.join('&')}`;
+}
+
+const TABLE_ORDER_FAILED = 'Your order could not be sent to the table.';
+
+type TableOrderEnvelope = {
+  msgCode?: string;
+  msgDescription?: string;
+  data?: { success?: boolean; message?: string } & Record<string, unknown>;
+};
+
+/**
+ * A table order is refused in two ways: a failure code, or GENERAL_SUCCESS
+ * with `data.success === false` (the web checks the latter). Either throws.
+ * Returns the response's data for the caller to read a reference from.
+ */
+export function assertTableOrderAccepted(envelope: unknown): Record<string, unknown> {
+  const response = (envelope ?? {}) as TableOrderEnvelope;
+
+  if (response.msgCode && response.msgCode !== 'GENERAL_SUCCESS') {
+    throw new RemoteError(400, response.msgDescription?.trim() || TABLE_ORDER_FAILED);
+  }
+
+  const data = response.data ?? (response as Record<string, unknown>);
+  if ((data as { success?: boolean }).success === false) {
+    throw new RemoteError(400, String((data as { message?: string }).message || TABLE_ORDER_FAILED));
+  }
+
+  return data as Record<string, unknown>;
+}

@@ -5,6 +5,11 @@ import type {
   SignUpResult,
 } from '../../features/auth/api/authApi';
 import type { TableLink } from '../../features/dineIn/tableLink';
+import type {
+  SendTableOrderRequest,
+  TableOrderResult,
+  WaiterAlertRequest,
+} from '../../features/dineIn/api/dineInApi';
 import type { CreateReservationRequest } from '../../features/reservations/api/reservationsApi';
 import type {
   ChainDetail,
@@ -31,6 +36,7 @@ import { mapLoginToSession } from './mappers/auth';
 import { mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
 import { decodeMerchantId } from './mappers/common';
 import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
+import { assertTableOrderAccepted, buildSalePayload, tableQuery } from './mappers/sale';
 import { mapAvailability, seatingNameFor } from './mappers/reservations';
 import {
   buildHomeFeed,
@@ -274,6 +280,32 @@ const handlers: Record<string, Handler> = {
       unwrap(envelope, "We couldn't find the restaurant for this link. It may be old or mistyped."),
       link,
     ) satisfies ResolvedRestaurant;
+  },
+
+  'dine-in/waiter-alert': async (request, context) => {
+    const table = request.body as WaiterAlertRequest;
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.dineIn.waiterAlert,
+      suffix: tableQuery(table),
+      token: context.token,
+    });
+    if (envelope.msgCode && envelope.msgCode !== 'GENERAL_SUCCESS') {
+      throw new RemoteError(400, envelope.msgDescription?.trim() || 'Could not reach the restaurant.');
+    }
+    return { sent: true };
+  },
+
+  'dine-in/self-checkout': async (request, context) => {
+    const { table, lines } = request.body as SendTableOrderRequest;
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.dineIn.selfCheckout,
+      suffix: tableQuery(table),
+      body: buildSalePayload(lines, table.outletId),
+      token: context.token,
+    });
+    const data = assertTableOrderAccepted(envelope);
+    const reference = data.receiptCode ?? data.salesOrderId ?? data.salesOrderID ?? '';
+    return { reference: String(reference) } satisfies TableOrderResult;
   },
 
   'auth/sign-in': async request => {
