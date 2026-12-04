@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
-import { AppText, Badge, Button, Icon, SegmentedControl, Skeleton, type BadgeTone } from '../../../components/ui';
+import { AppText, Badge, Button, Icon, SegmentedControl, Skeleton, type BadgeTone, type IconName } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice, pluralise } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
@@ -85,10 +85,15 @@ export function OrderHistoryScreen() {
       <Screen edges={['top']}>
         <View style={[styles.content, styles.signedOut]}>
           {header}
-          <AppText variant="body" color="textMuted">
-            Sign in to see your orders.
-          </AppText>
-          <Button label="Sign in" onPress={() => navigation.navigate('SignIn')} />
+          <View style={[styles.signedOutBody, { paddingBottom: clearance }]}>
+            <OrdersMessage
+              icon="user"
+              title="Sign in to see your orders"
+              body="Your orders and their progress show up here once you're signed in."
+              actionLabel="Sign in"
+              onAction={() => navigation.navigate('SignIn')}
+            />
+          </View>
         </View>
       </Screen>
     );
@@ -128,7 +133,15 @@ export function OrderHistoryScreen() {
             }
             ListEmptyComponent={
               orders.length === 0 ? (
-                <NoOrders onStart={() => navigation.navigate('Main', { screen: 'HomeTab' })} />
+                <View style={styles.noOrders}>
+                  <OrdersMessage
+                    icon="bag"
+                    title="No orders yet"
+                    body="When you order from a restaurant, it will show up here so you can follow it."
+                    actionLabel="Start an order"
+                    onAction={() => navigation.navigate('Main', { screen: 'HomeTab' })}
+                  />
+                </View>
               ) : (
                 <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
                   No orders match that filter.
@@ -144,20 +157,32 @@ export function OrderHistoryScreen() {
 
 const Separator = () => <View style={styles.separator} />;
 
-/** An account that hasn't ordered yet: not an error, so say so and offer a way in. */
-function NoOrders({ onStart }: { onStart: () => void }) {
+/** A centred note in place of the list: signed out, or nothing ordered yet. */
+function OrdersMessage({
+  icon,
+  title,
+  body,
+  actionLabel,
+  onAction,
+}: {
+  icon: IconName;
+  title: string;
+  body: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
   return (
-    <View style={styles.noOrders}>
-      <View style={styles.noOrdersIcon}>
-        <Icon name="bag" size={28} color={colors.accent} />
+    <View style={styles.message}>
+      <View style={styles.messageIcon}>
+        <Icon name={icon} size={28} color={colors.accent} />
       </View>
       <AppText variant="h2" align="center">
-        No orders yet
+        {title}
       </AppText>
       <AppText variant="body" color="textMuted" align="center">
-        When you order from a restaurant, it will show up here so you can follow it.
+        {body}
       </AppText>
-      <Button label="Start an order" fullWidth={false} onPress={onStart} />
+      <Button label={actionLabel} fullWidth={false} onPress={onAction} />
     </View>
   );
 }
@@ -225,7 +250,8 @@ function HistorySkeleton() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN_GUTTER },
-  signedOut: { gap: spacing.lg },
+  signedOut: { flex: 1 },
+  signedOutBody: { flex: 1, justifyContent: 'center' },
   header: { paddingTop: spacing.sm },
   title: { marginTop: spacing.xxs, marginBottom: spacing.xs },
   filters: { marginTop: spacing.lg, marginBottom: spacing.md },
@@ -252,8 +278,9 @@ const styles = StyleSheet.create({
 
   separator: { height: spacing.md },
   empty: { paddingTop: spacing.xl },
-  noOrders: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xxl, paddingHorizontal: spacing.lg },
-  noOrdersIcon: {
+  noOrders: { paddingTop: spacing.xxl },
+  message: { alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
+  messageIcon: {
     width: 64,
     height: 64,
     borderRadius: radii.pill,
