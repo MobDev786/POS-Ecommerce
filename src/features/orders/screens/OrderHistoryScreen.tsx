@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
-import { AppText, Badge, Button, SegmentedControl, Skeleton, type BadgeTone } from '../../../components/ui';
+import { AppText, Badge, Button, Icon, SegmentedControl, Skeleton, type BadgeTone } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice, pluralise } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
@@ -114,20 +114,26 @@ export function OrderHistoryScreen() {
             ListHeaderComponent={
               <View>
                 {header}
-                <View style={styles.filters}>
-                  <SegmentedControl
-                    options={ORDERS_FILTERS}
-                    value={filter}
-                    onChange={setFilter}
-                    accessibilityLabel="Filter orders by status"
-                  />
-                </View>
+                {orders.length > 0 ? (
+                  <View style={styles.filters}>
+                    <SegmentedControl
+                      options={ORDERS_FILTERS}
+                      value={filter}
+                      onChange={setFilter}
+                      accessibilityLabel="Filter orders by status"
+                    />
+                  </View>
+                ) : null}
               </View>
             }
             ListEmptyComponent={
-              <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
-                {orders.length === 0 ? "You haven't placed any orders yet." : 'No orders match that filter.'}
-              </AppText>
+              orders.length === 0 ? (
+                <NoOrders onStart={() => navigation.navigate('Main', { screen: 'HomeTab' })} />
+              ) : (
+                <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
+                  No orders match that filter.
+                </AppText>
+              )
             }
           />
         )}
@@ -137,6 +143,24 @@ export function OrderHistoryScreen() {
 }
 
 const Separator = () => <View style={styles.separator} />;
+
+/** An account that hasn't ordered yet: not an error, so say so and offer a way in. */
+function NoOrders({ onStart }: { onStart: () => void }) {
+  return (
+    <View style={styles.noOrders}>
+      <View style={styles.noOrdersIcon}>
+        <Icon name="bag" size={28} color={colors.accent} />
+      </View>
+      <AppText variant="h2" align="center">
+        No orders yet
+      </AppText>
+      <AppText variant="body" color="textMuted" align="center">
+        When you order from a restaurant, it will show up here so you can follow it.
+      </AppText>
+      <Button label="Start an order" fullWidth={false} onPress={onStart} />
+    </View>
+  );
+}
 
 function OrderCard({
   order,
@@ -228,6 +252,15 @@ const styles = StyleSheet.create({
 
   separator: { height: spacing.md },
   empty: { paddingTop: spacing.xl },
+  noOrders: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xxl, paddingHorizontal: spacing.lg },
+  noOrdersIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accentSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.92 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
 });

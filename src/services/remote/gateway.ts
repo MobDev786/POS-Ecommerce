@@ -63,7 +63,7 @@ import {
   statusBody,
 } from './mappers/orderCalls';
 import { mapAvailability, seatingNameFor } from './mappers/reservations';
-import { mapSalesLogs, SALES_LOGS_OUTLET } from './mappers/salesLogs';
+import { ordersFromEnvelope, SALES_LOGS_OUTLET } from './mappers/salesLogs';
 import {
   buildHomeFeed,
   chainIdFor,
@@ -409,11 +409,7 @@ const handlers: Record<string, Handler> = {
       body: { OutletID: SALES_LOGS_OUTLET },
       token: context.token,
     });
-    // No orders yet can come back as data: null.
-    if ((envelope.data === null || envelope.data === undefined) && (!envelope.msgCode || envelope.msgCode === 'GENERAL_SUCCESS')) {
-      return [];
-    }
-    return mapSalesLogs(unwrap(envelope, 'Unable to load your orders.'));
+    return ordersFromEnvelope(envelope);
   },
 
   /*

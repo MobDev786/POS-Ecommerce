@@ -1,4 +1,5 @@
 import type { CustomerOrder, CustomerOrderItem } from '../../../features/orders/customerOrder';
+import { isSuccessCode, unwrap, type RemoteEnvelope } from '../httpClient';
 import { text, toMoney } from './common';
 import { idNumber } from './orderCalls';
 
@@ -78,4 +79,15 @@ export function mapSalesLogs(data: unknown): CustomerOrder[] {
   return tracks
     .map(mapOrder)
     .sort((a, b) => (a.placedAt < b.placedAt ? 1 : a.placedAt > b.placedAt ? -1 : 0));
+}
+
+/**
+ * The orders in a GetSalesLogs answer. An account with no orders can come
+ * back as a success with no data, which is an empty list, not a failure.
+ */
+export function ordersFromEnvelope(envelope: RemoteEnvelope<unknown>): CustomerOrder[] {
+  if ((envelope.data === null || envelope.data === undefined) && isSuccessCode(envelope.msgCode)) {
+    return [];
+  }
+  return mapSalesLogs(unwrap(envelope, 'Unable to load your orders.'));
 }

@@ -118,6 +118,9 @@ export async function remoteRequest<T>({
  * Unwraps an envelope, turning the backend's in-band failure codes into the
  * same RemoteError a transport failure produces — so callers branch once.
  */
+/** Whether an envelope's code means success (no code counts as success). */
+export const isSuccessCode = (msgCode: string | undefined): boolean => !msgCode || SUCCESS_CODES.has(msgCode);
+
 export function unwrap<T>(envelope: RemoteEnvelope<T>, fallbackMessage: string): T {
   if (envelope.msgCode && !SUCCESS_CODES.has(envelope.msgCode)) {
     throw new RemoteError(400, envelope.msgDescription ?? fallbackMessage);

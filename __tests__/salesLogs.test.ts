@@ -1,4 +1,4 @@
-import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
+import { mapSalesLogs, ordersFromEnvelope } from '../src/services/remote/mappers/salesLogs';
 import { ORDER_232, ORDER_268, ORDER_279, track } from '../src/services/mock/salesLogsSample';
 
 
@@ -56,5 +56,22 @@ describe('mapSalesLogs', () => {
 
   it('key joins siteHash and order id', () => {
     expect(mapSalesLogs({ tracks: [ORDER_279] })[0].key).toBe('ya4qiSVBBQo+KIObs6LsQrYzNtCiwk2N#279');
+  });
+});
+
+describe('ordersFromEnvelope', () => {
+  it('reads no data under any success code as no orders', () => {
+    for (const msgCode of [undefined, 'GENERAL_SUCCESS', 'SUCCESS', 'LOGIN_DONE']) {
+      expect(ordersFromEnvelope({ msgCode, data: null })).toEqual([]);
+      expect(ordersFromEnvelope({ msgCode, data: { tracks: [] } })).toEqual([]);
+    }
+  });
+
+  it('maps the orders it carries', () => {
+    expect(ordersFromEnvelope({ msgCode: 'GENERAL_SUCCESS', data: { tracks: [ORDER_279] } })).toHaveLength(1);
+  });
+
+  it('still fails on a failure code, with its message', () => {
+    expect(() => ordersFromEnvelope({ msgCode: 'GENERAL_ERROR', msgDescription: 'Down', data: null })).toThrow('Down');
   });
 });
