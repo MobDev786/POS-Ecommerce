@@ -1,14 +1,16 @@
 import React, { useCallback } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen } from '../../../components/layout';
-import { AppText, Button } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
+import { AppText, Badge, Button, Icon } from '../../../components/ui';
+import { colors, radii, spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { selectBasket } from '../../basket/basketSlice';
+import { OrderNumberCard } from '../../orders/components/OrderNumberCard';
+import { OrderTimeline } from '../../orders/components/OrderTimeline';
+import { orderSteps, stageForCheckout } from '../../orders/orderProgress';
 import { checkoutCleared, phaseChanged, selectCheckout } from '../checkoutSlice';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -22,7 +24,6 @@ export function WaitingForRestaurantScreen() {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const checkout = useAppSelector(selectCheckout);
-  const restaurant = useAppSelector(selectBasket).merchantName ?? 'The restaurant';
 
   const home = useCallback(
     () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] }),
@@ -66,6 +67,7 @@ export function WaitingForRestaurantScreen() {
     return <Message title="No order in progress" body="" action={<Button label="Done" onPress={home} />} />;
   }
 
+  const stage = stageForCheckout(checkout);
   const title =
     checkout.phase === 'placing'
       ? 'Placing your order…'
@@ -76,17 +78,38 @@ export function WaitingForRestaurantScreen() {
           : 'Waiting for the restaurant…';
 
   return (
-    <Message
-      busy
-      title={title}
-      body={
-        checkout.phase === 'waiting'
-          ? `${restaurant} has your order. We'll let you know as soon as they accept it.`
-          : 'Hold tight, this only takes a moment.'
-      }
-      warning={checkout.deliveryWarning}
-      action={<Button label="Keep browsing" variant="ghost" onPress={home} />}
-    />
+    <Screen gutter>
+      <ScrollView contentContainerStyle={styles.progress} showsVerticalScrollIndicator={false}>
+        <View style={styles.hero}>
+          <Icon name="store" size={40} color={colors.accent} />
+        </View>
+        {stage === 'sending' ? null : <Badge label="Order sent" tone="accent" style={styles.badge} />}
+        <AppText variant="h2" align="center">
+          {title}
+        </AppText>
+        <AppText variant="body" color="textMuted" align="center">
+          Your order has been sent. We'll confirm it as soon as the restaurant accepts.
+        </AppText>
+        {checkout.deliveryWarning ? (
+          <AppText variant="caption" color="danger" align="center">
+            {checkout.deliveryWarning}
+          </AppText>
+        ) : null}
+        <View style={styles.details}>
+          <OrderNumberCard receiptCode={checkout.orders[0]?.receiptCode} />
+          <OrderTimeline steps={orderSteps(stage)} />
+        </View>
+        <View style={styles.note}>
+          <Icon name="bell" size={16} color={colors.accent} />
+          <AppText variant="caption" color="textMuted" style={styles.noteText}>
+            You can leave this screen. Your order will appear in My orders.
+          </AppText>
+        </View>
+      </ScrollView>
+      <View style={styles.footer}>
+        <Button label="Keep browsing" variant="ghost" onPress={home} />
+      </View>
+    </Screen>
   );
 }
 
@@ -94,30 +117,20 @@ function Message({
   title,
   body,
   action,
-  busy = false,
-  warning,
 }: {
   title: string;
   body: string;
   action: React.ReactNode;
-  busy?: boolean;
-  warning?: string;
 }) {
   return (
     <Screen gutter>
       <View style={styles.centered}>
-        {busy ? <ActivityIndicator size="large" color={colors.primary} /> : null}
         <AppText variant="h2" align="center">
           {title}
         </AppText>
         {body ? (
           <AppText variant="body" color="textMuted" align="center">
             {body}
-          </AppText>
-        ) : null}
-        {warning ? (
-          <AppText variant="caption" color="danger" align="center">
-            {warning}
           </AppText>
         ) : null}
       </View>
@@ -130,4 +143,20 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   footer: { marginBottom: spacing.xl },
   actions: { gap: spacing.sm },
+  progress: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
+  hero: {
+    width: 96,
+    height: 96,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accentSurface,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.accentSoft,
+  },
+  details: { alignSelf: 'stretch', gap: spacing.xl, marginTop: spacing.md },
+  badge: { alignSelf: 'center' },
+  note: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
+  noteText: { flex: 1 },
 });
