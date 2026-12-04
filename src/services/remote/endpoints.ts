@@ -54,6 +54,8 @@ export const REMOTE = {
     confirm: { path: '/Sell/PostMainSaleHelper', version: 'v1' },
     pay: { path: '/Sell/AddSalesOrderPayments', version: 'v1' },
     setStatus: { path: '/Sell/PostMainSaleStatus', version: 'v1' },
+    /** The signed-in customer's orders (My orders). */
+    logs: { path: '/Sell/GetSalesLogs', version: 'v1' },
   },
   delivery: {
     /** The address a placed delivery order goes to; no sitehash in the query. */

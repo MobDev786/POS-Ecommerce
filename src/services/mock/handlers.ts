@@ -23,6 +23,8 @@ import {
   optionGroupsForProduct,
 } from './menus';
 import { MOCK_ORDERS, MOCK_RESERVATION_AVAILABILITY } from './orders';
+import { SALES_LOGS_SAMPLE } from './salesLogsSample';
+import { mapSalesLogs } from '../remote/mappers/salesLogs';
 
 /** Same shape RTK Query expects back from a base query. */
 export type MockResult = { data: unknown } | { error: ApiError };
@@ -116,6 +118,8 @@ export const mockHandlers: Record<string, MockHandler> = {
   'products/:id/recipe': () => ok(null),
 
   orders: () => ok(allOrders()),
+
+  'orders/history': () => ok(mapSalesLogs(SALES_LOGS_SAMPLE)),
 
   'orders/:id': ({ params }) => {
     const id = (params as { id: string }).id;

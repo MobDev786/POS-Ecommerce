@@ -22,3 +22,22 @@ describe('templated routes', () => {
     expect(found!.request.params).toMatchObject({ id: '4.351.1|31' });
   });
 });
+
+describe('orders/history', () => {
+  it('is answered by both transports', () => {
+    for (const resolve of [resolveMockHandler, resolveGatewayHandler]) {
+      expect(resolve({ url: 'orders/history', method: 'GET' } as never)).toBeDefined();
+    }
+  });
+
+  it('serves the sample orders from the mock, newest first', () => {
+    const found = resolveMockHandler({ url: 'orders/history', method: 'GET' } as never)!;
+    const { data } = found.handler(found.request) as { data: { statusId: number }[] };
+    expect(data.map(order => order.statusId)).toEqual([12, 3, 6, 11]);
+  });
+
+  it('asks for a sign-in instead of calling the backend without one', async () => {
+    const found = resolveGatewayHandler({ url: 'orders/history', method: 'GET' } as never)!;
+    await expect(found.handler(found.request, { token: null })).rejects.toMatchObject({ status: 401 });
+  });
+});

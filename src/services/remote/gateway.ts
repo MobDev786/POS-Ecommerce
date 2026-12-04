@@ -63,6 +63,7 @@ import {
   statusBody,
 } from './mappers/orderCalls';
 import { mapAvailability, seatingNameFor } from './mappers/reservations';
+import { mapSalesLogs, SALES_LOGS_OUTLET } from './mappers/salesLogs';
 import {
   buildHomeFeed,
   chainIdFor,
@@ -393,6 +394,26 @@ const handlers: Record<string, Handler> = {
     });
     assertPromotionsValid(envelope);
     return { valid: true };
+  },
+
+  /*
+   * My orders: the signed-in customer's orders, as the web reads them. A read,
+   * so it is live in every build.
+   */
+  'orders/history': async (_request, context) => {
+    if (!context.token) {
+      throw new RemoteError(401, 'Sign in to see your orders.');
+    }
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.sales.logs,
+      body: { OutletID: SALES_LOGS_OUTLET },
+      token: context.token,
+    });
+    // No orders yet can come back as data: null.
+    if ((envelope.data === null || envelope.data === undefined) && (!envelope.msgCode || envelope.msgCode === 'GENERAL_SUCCESS')) {
+      return [];
+    }
+    return mapSalesLogs(unwrap(envelope, 'Unable to load your orders.'));
   },
 
   /*
