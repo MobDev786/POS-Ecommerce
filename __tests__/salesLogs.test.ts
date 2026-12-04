@@ -1,3 +1,4 @@
+import { orderDiscount } from '../src/features/orders/customerOrder';
 import { mapSalesLogs, ordersFromEnvelope } from '../src/services/remote/mappers/salesLogs';
 import { ORDER_232, ORDER_268, ORDER_279, track } from '../src/services/mock/salesLogsSample';
 
@@ -73,5 +74,16 @@ describe('ordersFromEnvelope', () => {
 
   it('still fails on a failure code, with its message', () => {
     expect(() => ordersFromEnvelope({ msgCode: 'GENERAL_ERROR', msgDescription: 'Down', data: null })).toThrow('Down');
+  });
+});
+
+describe('orderDiscount', () => {
+  it('sums the discounts of all items', () => {
+    expect(orderDiscount(mapSalesLogs({ tracks: [ORDER_279] })[0])).toBe(823 + 273);
+  });
+
+  it('is 0 when no item is discounted', () => {
+    const order = mapSalesLogs({ tracks: [ORDER_279] })[0];
+    expect(orderDiscount({ ...order, items: order.items.map(item => ({ ...item, discount: 0 })) })).toBe(0);
   });
 });

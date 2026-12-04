@@ -40,3 +40,7 @@ export type CustomerOrder = {
   total: Money;
   items: CustomerOrderItem[];
 };
+
+/** What the order's promotions took off: the sum of its items' discounts. */
+export const orderDiscount = (order: CustomerOrder): Money =>
+  order.items.reduce((sum, item) => sum + item.discount, 0);

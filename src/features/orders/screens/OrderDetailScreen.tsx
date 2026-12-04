@@ -10,6 +10,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
 import { useGetCustomerOrdersQuery } from '../api/ordersApi';
+import { orderDiscount } from '../customerOrder';
 import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
 import { orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
@@ -44,6 +45,7 @@ export function OrderDetailScreen() {
 
   const label = statusLabel(order.statusId, order.statusName);
   const where = order.table ?? order.address;
+  const discount = orderDiscount(order);
 
   return (
     <Screen edges={['top']}>
@@ -98,6 +100,7 @@ export function OrderDetailScreen() {
           ))}
 
           <View style={styles.divider} />
+          {discount > 0 ? <TotalRow label="Discount" value={`−${formatPrice(discount)}`} saving /> : null}
           <TotalRow label="Delivery" value={formatPrice(order.deliveryFee)} />
           <TotalRow label="Total" value={formatPrice(order.total)} emphasis />
         </View>
@@ -117,13 +120,25 @@ export function OrderDetailScreen() {
   );
 }
 
-function TotalRow({ label, value, emphasis = false }: { label: string; value: string; emphasis?: boolean }) {
+function TotalRow({
+  label,
+  value,
+  emphasis = false,
+  saving = false,
+}: {
+  label: string;
+  value: string;
+  emphasis?: boolean;
+  saving?: boolean;
+}) {
   return (
     <View style={styles.totalRow}>
-      <AppText variant={emphasis ? 'h3' : 'body'} color={emphasis ? 'text' : 'textMuted'}>
+      <AppText variant={emphasis ? 'h3' : 'body'} color={saving ? 'success' : emphasis ? 'text' : 'textMuted'}>
         {label}
       </AppText>
-      <AppText variant={emphasis ? 'priceLarge' : 'price'}>{value}</AppText>
+      <AppText variant={emphasis ? 'priceLarge' : 'price'} color={saving ? 'success' : undefined}>
+        {value}
+      </AppText>
     </View>
   );
 }
