@@ -6,6 +6,8 @@ import { colors, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { Money } from '../../../utils/format';
 import type { TableSession } from '../dineInSlice';
+import { PromotionsNotice } from '../../promotions/components/PromotionsNotice';
+import type { BasketPromotions } from '../../promotions/useBasketPromotions';
 import { usePlaceTableOrder } from '../usePlaceTableOrder';
 
 /**
@@ -13,8 +15,16 @@ import { usePlaceTableOrder } from '../usePlaceTableOrder';
  * straight to the restaurant. Mounted only for table baskets, so the
  * location check never runs for a delivery order.
  */
-export function TableOrderFooter({ table, total }: { table: TableSession; total: Money }) {
-  const { placeOrder, isPlacing, error } = usePlaceTableOrder(table);
+export function TableOrderFooter({
+  table,
+  total,
+  promotions,
+}: {
+  table: TableSession;
+  total: Money;
+  promotions: BasketPromotions;
+}) {
+  const { placeOrder, isPlacing, error } = usePlaceTableOrder(table, promotions);
 
   return (
     <View style={styles.body}>
@@ -22,6 +32,8 @@ export function TableOrderFooter({ table, total }: { table: TableSession; total:
         <AppText variant="caption" color="danger" align="center">
           {error}
         </AppText>
+      ) : promotions.status !== 'ready' ? (
+        <PromotionsNotice promotions={promotions} />
       ) : (
         <View style={styles.note}>
           <Icon name="store" size={14} color={colors.success} />
@@ -34,8 +46,8 @@ export function TableOrderFooter({ table, total }: { table: TableSession; total:
         label="Place order"
         trailingLabel={formatPrice(total)}
         iconRight="arrowRight"
-        loading={isPlacing}
-        disabled={isPlacing}
+        loading={isPlacing || promotions.status === 'loading'}
+        disabled={isPlacing || promotions.status !== 'ready'}
         onPress={placeOrder}
       />
     </View>

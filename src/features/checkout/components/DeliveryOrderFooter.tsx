@@ -5,11 +5,19 @@ import { AppText, Button, Icon } from '../../../components/ui';
 import { colors, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { Money } from '../../../utils/format';
+import { PromotionsNotice } from '../../promotions/components/PromotionsNotice';
+import type { BasketPromotions } from '../../promotions/useBasketPromotions';
 import { usePlaceDeliveryOrder } from '../usePlaceDeliveryOrder';
 
 /** The basket footer for a delivery order: the checks, then the restaurant. */
-export function DeliveryOrderFooter({ total }: { total: Money }) {
-  const { placeOrder, isPlacing, error } = usePlaceDeliveryOrder();
+export function DeliveryOrderFooter({
+  total,
+  promotions,
+}: {
+  total: Money;
+  promotions: BasketPromotions;
+}) {
+  const { placeOrder, isPlacing, error } = usePlaceDeliveryOrder(promotions);
 
   return (
     <View style={styles.body}>
@@ -17,6 +25,8 @@ export function DeliveryOrderFooter({ total }: { total: Money }) {
         <AppText variant="caption" color="danger" align="center">
           {error}
         </AppText>
+      ) : promotions.status !== 'ready' ? (
+        <PromotionsNotice promotions={promotions} />
       ) : (
         <View style={styles.note}>
           <Icon name="shield" size={14} color={colors.success} />
@@ -29,8 +39,8 @@ export function DeliveryOrderFooter({ total }: { total: Money }) {
         label="Place order"
         trailingLabel={formatPrice(total)}
         iconRight="arrowRight"
-        loading={isPlacing}
-        disabled={isPlacing}
+        loading={isPlacing || promotions.status === 'loading'}
+        disabled={isPlacing || promotions.status !== 'ready'}
         onPress={placeOrder}
       />
     </View>

@@ -7,6 +7,7 @@ import {
   hubEventReceived,
   orderPlaced,
   paymentDone,
+  selectCheckoutPromotions,
   statusDone,
   type CheckoutState,
 } from '../src/features/checkout/checkoutSlice';
@@ -152,5 +153,23 @@ describe('checkout progress', () => {
     const state = checkoutReducer(placed(started()), checkoutCleared());
     expect(state.phase).toBe('idle');
     expect(nextStep(state)).toBe('done');
+  });
+});
+
+describe('checkout promotions', () => {
+  const discounts = { k: { id: '1&&_a', name: 'Sep Offer', amount: 250, percentage: 50, names: ['Sep Offer'] } };
+
+  it('keeps the discounts the order was validated with', () => {
+    const state = checkoutReducer(
+      undefined,
+      checkoutStarted({ merchantId: 'm' as never, lines: [], address: null, orders: [], promotions: discounts }),
+    );
+    expect(selectCheckoutPromotions({ checkout: state })).toEqual(discounts);
+  });
+
+  it('reads a checkout saved before promotions as having none', () => {
+    const saved = { ...started() } as CheckoutState & { promotions?: unknown };
+    delete saved.promotions;
+    expect(selectCheckoutPromotions({ checkout: saved })).toEqual({});
   });
 });

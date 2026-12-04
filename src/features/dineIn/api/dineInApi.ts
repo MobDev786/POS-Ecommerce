@@ -1,4 +1,5 @@
 import { apiSlice } from '../../../services/api';
+import type { PromotionMap } from '../../promotions/promotionEngine';
 import type { ResolvedRestaurant } from '../../../services/remote/mappers/dineIn';
 import type { BasketLine } from '../../basket/basketSlice';
 import type { TableSession } from '../dineInSlice';
@@ -9,6 +10,8 @@ export type WaiterAlertRequest = Pick<TableSession, 'siteHash' | 'tableId' | 'fl
 export type SendTableOrderRequest = {
   table: TableSession;
   lines: readonly BasketLine[];
+  /** Each line's discount, as validated. */
+  discounts?: PromotionMap;
 };
 
 /** What the restaurant called the order, when it says (may be empty). */

@@ -12,6 +12,7 @@ import { useSendTableOrderMutation } from './api/dineInApi';
 import { tableEnded, type TableSession } from './dineInSlice';
 import { placeOrderStep } from './tableCheckout';
 import { useProximityCheck } from './useProximityCheck';
+import type { BasketPromotions } from '../promotions/useBasketPromotions';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -21,7 +22,7 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
  * checks the menu and promotions, then places the order without another tap. On success the basket and table
  * session end and the confirmation replaces the basket.
  */
-export function usePlaceTableOrder(table: TableSession) {
+export function usePlaceTableOrder(table: TableSession, promotions: BasketPromotions) {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
@@ -47,6 +48,7 @@ export function usePlaceTableOrder(table: TableSession) {
       now: new Date(),
       siteHash: table.siteHash,
       outletId: table.outletId,
+      discounts: promotions.byLine,
       menuCheck: request => menuCheck(request).unwrap(),
       validate: request => validatePromotions(request).unwrap(),
       onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
@@ -57,7 +59,7 @@ export function usePlaceTableOrder(table: TableSession) {
       return;
     }
     try {
-      const { reference } = await sendTableOrder({ table, lines }).unwrap();
+      const { reference } = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
       dispatch(basketCleared());
       dispatch(tableEnded());
       navigation.replace('TableOrderSent', {
@@ -70,10 +72,11 @@ export function usePlaceTableOrder(table: TableSession) {
         (e as { message?: string })?.message || "We couldn't send your order. Please try again.",
       );
     }
-  }, [sendTableOrder, menuCheck, validatePromotions, table, lines, dispatch, navigation]);
+  }, [sendTableOrder, menuCheck, validatePromotions, table, lines, promotions.byLine, dispatch, navigation]);
 
   const placeOrder = useCallback(async () => {
-    if (isLoading || isChecking || lines.length === 0) {
+    // Never without the discounts the backend will expect.
+    if (isLoading || isChecking || lines.length === 0 || promotions.status !== 'ready') {
       return;
     }
     setError(null);
@@ -100,6 +103,7 @@ export function usePlaceTableOrder(table: TableSession) {
     isLoading,
     isChecking,
     lines.length,
+    promotions.status,
     proximity,
     session,
     table.restaurantName,

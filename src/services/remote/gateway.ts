@@ -437,10 +437,10 @@ const handlers: Record<string, Handler> = {
    */
   'orders/sale': async (request, context) => {
     const { suffixId } = await import('./mappers/common');
-    const { siteHash, outletId, lines } = request.body as PlaceSaleRequest;
+    const { siteHash, outletId, lines, discounts } = request.body as PlaceSaleRequest;
     const outletEnc = suffixId(outletId);
     // One encoded outlet id for the sale and every call after it, as the web.
-    const sale = { ...buildSalePayload(lines, outletId), E_OutletID: outletEnc };
+    const sale = { ...buildSalePayload(lines, outletId, undefined, discounts), E_OutletID: outletEnc };
     const total = sale.AmountToPay;
 
     if (!env.liveOrders) {
@@ -509,8 +509,8 @@ const handlers: Record<string, Handler> = {
   },
 
   'orders/status': async (request, context) => {
-    const { siteHash, order, statusId } = request.body as StatusRequest;
-    const body = statusBody(order, statusId);
+    const { siteHash, order, statusId, promotions } = request.body as StatusRequest;
+    const body = statusBody(order, statusId, undefined, promotions);
     if (env.liveOrders) {
       const answer = await remoteRequest<unknown>({
         endpoint: REMOTE.sales.setStatus,
@@ -524,7 +524,7 @@ const handlers: Record<string, Handler> = {
   },
 
   'dine-in/self-checkout': async (request, context) => {
-    const { table, lines } = request.body as SendTableOrderRequest;
+    const { table, lines, discounts } = request.body as SendTableOrderRequest;
     if (!env.liveOrders) {
       // Built as it would be sent, so a payload error still shows in dev.
       buildSalePayload(lines, table.outletId);
@@ -533,7 +533,7 @@ const handlers: Record<string, Handler> = {
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.dineIn.selfCheckout,
       suffix: tableQuery(table),
-      body: buildSalePayload(lines, table.outletId),
+      body: buildSalePayload(lines, table.outletId, undefined, discounts),
       token: context.token,
     });
     const data = assertTableOrderAccepted(envelope);

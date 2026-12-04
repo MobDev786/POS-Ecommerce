@@ -10,6 +10,7 @@ import { useAddressBook } from '../addresses/addressBook';
 import { selectSession } from '../auth/authSlice';
 import { linePricesUpdated, selectBasket } from '../basket/basketSlice';
 import { useGetMerchantQuery } from '../merchants/api/merchantsApi';
+import type { BasketPromotions } from '../promotions/useBasketPromotions';
 import { useMenuCheckMutation, useValidatePromotionsMutation } from './api/checkoutApi';
 import { checkoutStarted, selectCheckout } from './checkoutSlice';
 import { runPreOrderChecks } from './preOrderChecks';
@@ -23,7 +24,7 @@ const NO_STORE = 'This restaurant is not taking orders right now.';
  * address, a fresh menu check and promotion validation — then the order is
  * handed to the checkout runner and the customer waits for the restaurant.
  */
-export function usePlaceDeliveryOrder() {
+export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
@@ -42,7 +43,8 @@ export function usePlaceDeliveryOrder() {
   const awaitingSignIn = useRef(false);
 
   const placeOrder = useCallback(async () => {
-    if (isChecking || basket.lines.length === 0 || !basket.merchantId) {
+    // Never without the discounts the backend will expect.
+    if (isChecking || basket.lines.length === 0 || !basket.merchantId || promotions.status !== 'ready') {
       return;
     }
     setError(null);
@@ -82,6 +84,7 @@ export function usePlaceDeliveryOrder() {
       now: new Date(),
       siteHash: merchant.siteHash,
       outletId,
+      discounts: promotions.byLine,
       menuCheck: request => menuCheck(request).unwrap(),
       validate: request => validatePromotions(request).unwrap(),
       onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
@@ -98,6 +101,7 @@ export function usePlaceDeliveryOrder() {
         lines: basket.lines,
         address: defaultAddress,
         orders: [{ siteHash: merchant.siteHash, outletId }],
+        promotions: promotions.byLine,
       }),
     );
     navigation.navigate('WaitingForRestaurant');
@@ -108,6 +112,7 @@ export function usePlaceDeliveryOrder() {
     session,
     defaultAddress,
     merchant,
+    promotions,
     menuCheck,
     validatePromotions,
     dispatch,

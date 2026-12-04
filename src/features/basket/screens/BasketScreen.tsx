@@ -35,6 +35,7 @@ import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
 import { DeliveryOrderFooter } from '../../checkout/components/DeliveryOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
 import { isTableBasket } from '../../dineIn/tableCheckout';
+import { useBasketPromotions } from '../../promotions/useBasketPromotions';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -54,6 +55,8 @@ export function BasketScreen() {
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
   const table = isTableBasket(activeTable, basket.merchantId) ? activeTable : null;
+  // Loaded fresh each time the basket opens, as the web does at checkout.
+  const promotions = useBasketPromotions({ fresh: true });
 
   const setQuantity = useCallback(
     (line: BasketLine, quantity: number) => {
@@ -197,9 +200,9 @@ export function BasketScreen() {
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
         {table ? (
-          <TableOrderFooter table={table} total={total} />
+          <TableOrderFooter table={table} total={total} promotions={promotions} />
         ) : (
-          <DeliveryOrderFooter total={total} />
+          <DeliveryOrderFooter total={total} promotions={promotions} />
         )}
       </View>
 

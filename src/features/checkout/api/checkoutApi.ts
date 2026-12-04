@@ -4,11 +4,17 @@ import type { OrderRef } from '../../../services/remote/mappers/orderCalls';
 import type { BasketLine } from '../../basket/basketSlice';
 import type { DeliveryAddress } from '../../addresses/addressRules';
 import type { MenuSnapshot } from '../menuCheck';
+import type { PromotionMap } from '../../promotions/promotionEngine';
 import type { ValidateRequest } from '../preOrderChecks';
 
 export type MenuCheckRequest = { merchantId: MerchantId };
 
-export type PlaceSaleRequest = { siteHash: string; outletId: number; lines: readonly BasketLine[] };
+export type PlaceSaleRequest = {
+  siteHash: string;
+  outletId: number;
+  lines: readonly BasketLine[];
+  discounts?: PromotionMap;
+};
 /** A placed order: what payment and status need. `total` is in euros. */
 export type PlacedSale = OrderRef & { orderId: number; receiptCode: string };
 export type SaveDeliveryRequest = {
@@ -18,7 +24,12 @@ export type SaveDeliveryRequest = {
   address: DeliveryAddress;
 };
 export type PaymentRequest = { siteHash: string; salesOrderID: string; total: number };
-export type StatusRequest = { siteHash: string; order: OrderRef; statusId: number };
+export type StatusRequest = {
+  siteHash: string;
+  order: OrderRef;
+  statusId: number;
+  promotions?: { ids: string[]; savings: number };
+};
 
 /**
  * Checkout endpoints. Mutations, so every order reads a fresh menu rather

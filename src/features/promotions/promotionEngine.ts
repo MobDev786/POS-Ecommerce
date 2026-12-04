@@ -127,3 +127,12 @@ export function promotionsStatus(state: {
   }
   return state.hasStore && state.hasData && !state.isFetching ? 'ready' : 'loading';
 }
+
+/**
+ * PostMainSaleStatus' promotion fields: each discounted line's promotion id
+ * (repeats included, as the web sends them) and the savings in euros.
+ */
+export const statusPromotions = (map: PromotionMap): { ids: string[]; savings: number } => ({
+  ids: Object.values(map).map(promo => promo.id),
+  savings: discountTotal(map) / 100,
+});

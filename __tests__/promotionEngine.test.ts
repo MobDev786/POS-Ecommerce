@@ -6,6 +6,7 @@ import {
   extractPromotionList,
   promotionsStatus,
   promotionsSuffix,
+  statusPromotions,
 } from '../src/features/promotions/promotionEngine';
 import { STORE_348_PROMOTIONS } from '../src/services/mock/promotionsSample';
 import type { ProductId } from '../src/types';
@@ -82,5 +83,13 @@ describe('promotionsStatus', () => {
 
   it('is an error when loading failed, so the order waits for a retry', () => {
     expect(promotionsStatus({ ...base, isError: true })).toBe('error');
+  });
+});
+
+describe('statusPromotions', () => {
+  it("lists each discounted line's promotion id, as the web does, and the savings in euros", () => {
+    const promo = (id: string, amount: number) => ({ id, name: id, amount, percentage: 0, names: [id] });
+    expect(statusPromotions({ a: promo('1&&_a', 250), b: promo('1&&_a', 100) })).toEqual({ ids: ['1&&_a', '1&&_a'], savings: 3.5 });
+    expect(statusPromotions({})).toEqual({ ids: [], savings: 0 });
   });
 });

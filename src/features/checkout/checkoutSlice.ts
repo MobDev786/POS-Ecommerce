@@ -2,6 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { MerchantId } from '../../types';
 import type { BasketLine } from '../basket/basketSlice';
 import type { DeliveryAddress } from '../addresses/addressRules';
+import type { PromotionMap } from '../promotions/promotionEngine';
 import { matchEvent, STATUS_REJECTED, type HubEvent } from './hubEvents';
 
 /**
@@ -36,6 +37,8 @@ export type CheckoutState = {
   /** The basket the order was placed from, and where it goes. */
   merchantId: MerchantId | null;
   lines: BasketLine[];
+  /** Each line's discount, as validated; the sale and status send them. */
+  promotions?: PromotionMap;
   address: DeliveryAddress | null;
   error?: string;
   /** SaveDelivery failed: the order stands, the customer is warned. */
@@ -86,12 +89,14 @@ const checkoutSlice = createSlice({
         lines: BasketLine[];
         address: DeliveryAddress | null;
         orders: { siteHash: string; outletId: number }[];
+        promotions?: PromotionMap;
       }>,
     ) => ({
       ...initialState,
       phase: 'placing',
       merchantId: action.payload.merchantId,
       lines: action.payload.lines,
+      promotions: action.payload.promotions ?? {},
       address: action.payload.address,
       orders: action.payload.orders.map(order => ({
         ...order,
@@ -198,3 +203,8 @@ export const {
 export const checkoutReducer = checkoutSlice.reducer;
 
 export const selectCheckout = (state: { checkout: CheckoutState }) => state.checkout;
+
+const NO_PROMOTIONS: PromotionMap = {};
+/** A checkout persisted before promotions existed has none. */
+export const selectCheckoutPromotions = (state: { checkout: CheckoutState }): PromotionMap =>
+  state.checkout.promotions ?? NO_PROMOTIONS;

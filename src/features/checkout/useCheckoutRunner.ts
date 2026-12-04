@@ -26,6 +26,7 @@ import {
 } from './checkoutSlice';
 import { nextStep } from './checkoutSteps';
 import { STATUS_ACCEPTED, STATUS_REJECTED } from './hubEvents';
+import { statusPromotions } from '../promotions/promotionEngine';
 
 const FAILED = 'Something went wrong with your order. Please try again.';
 const NO_ADDRESS = 'Delivery details could not be saved.';
@@ -88,6 +89,7 @@ export function useCheckoutRunner(isNavigationReady: boolean) {
               siteHash: order.siteHash,
               outletId: order.outletId,
               lines: state.lines,
+              discounts: state.promotions ?? {},
             }).unwrap();
             dispatch(orderPlaced({ siteHash: order.siteHash, ...placed }));
           }
@@ -128,7 +130,7 @@ export function useCheckoutRunner(isNavigationReady: boolean) {
         case 'status':
           setPhase('completing');
           for (const order of state.orders.filter(candidate => !candidate.statusDone)) {
-            await postStatus({ siteHash: order.siteHash, order: orderRef(order), statusId: STATUS_ACCEPTED }).unwrap();
+            await postStatus({ siteHash: order.siteHash, order: orderRef(order), statusId: STATUS_ACCEPTED, promotions: statusPromotions(state.promotions ?? {}) }).unwrap();
             dispatch(statusDone({ siteHash: order.siteHash }));
           }
           return true;
@@ -138,7 +140,7 @@ export function useCheckoutRunner(isNavigationReady: boolean) {
           for (const order of state.orders.filter(
             candidate => candidate.statusId === STATUS_REJECTED && !candidate.statusDone,
           )) {
-            await postStatus({ siteHash: order.siteHash, order: orderRef(order), statusId: STATUS_REJECTED }).unwrap();
+            await postStatus({ siteHash: order.siteHash, order: orderRef(order), statusId: STATUS_REJECTED, promotions: statusPromotions(state.promotions ?? {}) }).unwrap();
             dispatch(statusDone({ siteHash: order.siteHash }));
           }
           return true;
