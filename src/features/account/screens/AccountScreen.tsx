@@ -9,8 +9,8 @@ import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { selectUser, signedOut } from '../../auth/authSlice';
-import { useGetOrdersQuery } from '../../orders/api/ordersApi';
-import { isOrderLive } from '../../orders/orderStatus';
+import { useGetCustomerOrdersQuery } from '../../orders/api/ordersApi';
+import { waitingCount } from '../../orders/orderProgress';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SettingsRow } from '../components/SettingsRow';
 
@@ -34,11 +34,8 @@ export function AccountScreen() {
 
   const user = useAppSelector(selectUser);
 
-  const { data: orders } = useGetOrdersQuery();
-  const liveOrderCount = useMemo(
-    () => (orders ?? []).filter(order => isOrderLive(order.status)).length,
-    [orders],
-  );
+  const { data: orders } = useGetCustomerOrdersQuery(undefined, { skip: !user });
+  const liveOrderCount = useMemo(() => waitingCount(orders), [orders]);
 
   const handleSignOut = useCallback(() => dispatch(signedOut()), [dispatch]);
   const goToSignIn = useCallback(() => navigation.navigate('SignIn'), [navigation]);

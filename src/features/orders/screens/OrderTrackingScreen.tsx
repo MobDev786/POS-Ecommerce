@@ -103,7 +103,7 @@ export function OrderTrackingScreen() {
                     icon="card"
                     label="View receipt"
                     onPress={() =>
-                      navigation.navigate('OrderDetail', { orderId: order.id })
+                      navigation.navigate('OrderDetail', { orderKey: order.id })
                     }
                   />
                 </View>
@@ -166,7 +166,7 @@ export function OrderTrackingScreen() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() =>
-                      navigation.navigate('OrderDetail', { orderId: order.id })
+                      navigation.navigate('OrderDetail', { orderKey: order.id })
                     }
                     style={({ pressed }) => [styles.summaryLink, pressed && styles.pressed]}>
                     <AppText variant="captionStrong" color="accentBright">

@@ -43,6 +43,25 @@ const FILTER_STATUS: Record<Exclude<OrdersFilter, 'All'>, number> = {
 export const matchesFilter = (order: CustomerOrder, filter: OrdersFilter): boolean =>
   filter === 'All' || order.statusId === FILTER_STATUS[filter];
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * "2026-12-03T15:47:02" -> "3 Dec 2026, 15:47". The backend's time carries no
+ * zone, so it is shown as sent rather than shifted by the phone's.
+ */
+export function placedOnLabel(placedAt: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(placedAt);
+  if (!match) {
+    return placedAt;
+  }
+  const [, year, month, day, hours, minutes] = match;
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}, ${hours}:${minutes}`;
+}
+
+/** How many orders are still waiting for the restaurant. */
+export const waitingCount = (orders: readonly CustomerOrder[] | undefined): number =>
+  (orders ?? []).filter(order => order.statusId === STATUS_WAITING).length;
+
 export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'paid' | 'rejected' | 'placed';
 export type StepState = 'done' | 'current' | 'rejected' | 'todo';
 export type ProgressStep = {

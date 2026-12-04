@@ -9,11 +9,15 @@ import type { CustomerOrder } from '../src/features/orders/customerOrder';
 import {
   matchesFilter,
   orderSteps,
+  placedOnLabel,
   stageForCheckout,
   stageForStatusId,
   statusLabel,
+  waitingCount,
   type ProgressStage,
 } from '../src/features/orders/orderProgress';
+import { SALES_LOGS_SAMPLE } from '../src/services/mock/salesLogsSample';
+import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
 
 const order = (statusId: number) => ({ statusId }) as CustomerOrder;
 
@@ -91,5 +95,24 @@ describe('stageForCheckout', () => {
     expect(stageForCheckout(accepted)).toBe('accepted');
     expect(stageForCheckout(checkoutReducer(accepted, paymentDone({ siteHash: HASH })))).toBe('paid');
     expect(stageForCheckout(checkoutReducer(placed, event(11)))).toBe('rejected');
+  });
+});
+
+describe('waitingCount', () => {
+  it('counts only orders waiting for the restaurant', () => {
+    expect(waitingCount(undefined)).toBe(0);
+    expect(waitingCount(mapSalesLogs(SALES_LOGS_SAMPLE))).toBe(1);
+  });
+});
+
+describe('placedOnLabel', () => {
+  it("shows the backend's time as sent, without shifting it", () => {
+    expect(placedOnLabel('2026-12-03T15:47:02')).toBe('3 Dec 2026, 15:47');
+    expect(placedOnLabel('2026-01-09T07:05:00')).toBe('9 Jan 2026, 07:05');
+  });
+
+  it('returns the text unchanged when it is not a date', () => {
+    expect(placedOnLabel('')).toBe('');
+    expect(placedOnLabel('soon')).toBe('soon');
   });
 });

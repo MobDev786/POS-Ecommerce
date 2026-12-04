@@ -66,7 +66,8 @@ export type RootStackParamList = {
   Checkout: undefined;
   OrderConfirmation: { orderId: OrderId };
   OrderTracking: { orderId: OrderId };
-  OrderDetail: { orderId: OrderId };
+  /** A My orders entry, by CustomerOrder.key. */
+  OrderDetail: { orderKey: string };
 
   // Reservations. Each step carries forward what the previous one collected,
   // so the flow has no hidden shared state and any step can be deep-linked.
