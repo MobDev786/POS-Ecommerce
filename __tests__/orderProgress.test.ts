@@ -50,8 +50,8 @@ describe('orderSteps', () => {
   it('fills the steps for each stage', () => {
     expect(states('sending')).toEqual(['current', 'todo', 'todo', 'todo']);
     expect(states('waiting')).toEqual(['done', 'current', 'todo', 'todo']);
-    expect(states('accepted')).toEqual(['done', 'done', 'current', 'todo']);
-    expect(states('paid')).toEqual(['done', 'done', 'done', 'todo']);
+    // Payment and preparation are on hold until the backend reports them.
+    expect(states('accepted')).toEqual(['done', 'done', 'todo', 'todo']);
     expect(states('rejected')).toEqual(['done', 'rejected', 'todo', 'todo']);
     expect(states('placed')).toEqual(['done', 'todo', 'todo', 'todo']);
   });
@@ -70,7 +70,7 @@ describe('orderSteps', () => {
 describe('stageForStatusId', () => {
   it('maps a status id to a stage', () => {
     expect(stageForStatusId(12)).toBe('waiting');
-    expect(stageForStatusId(6)).toBe('paid');
+    expect(stageForStatusId(6)).toBe('accepted');
     expect(stageForStatusId(11)).toBe('rejected');
     expect(stageForStatusId(3)).toBe('placed');
   });
@@ -93,7 +93,7 @@ describe('stageForCheckout', () => {
     expect(stageForCheckout(placed)).toBe('waiting');
     const accepted = checkoutReducer(placed, event(6));
     expect(stageForCheckout(accepted)).toBe('accepted');
-    expect(stageForCheckout(checkoutReducer(accepted, paymentDone({ siteHash: HASH })))).toBe('paid');
+    expect(stageForCheckout(checkoutReducer(accepted, paymentDone({ siteHash: HASH })))).toBe('accepted');
     expect(stageForCheckout(checkoutReducer(placed, event(11)))).toBe('rejected');
   });
 });

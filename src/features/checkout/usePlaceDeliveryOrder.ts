@@ -99,6 +99,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     dispatch(
       checkoutStarted({
         merchantId: basket.merchantId,
+        merchantName: basket.merchantName ?? undefined,
         lines: basket.lines,
         address: defaultAddress,
         orders: [{ siteHash: merchant.siteHash, outletId }],

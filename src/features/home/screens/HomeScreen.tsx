@@ -18,7 +18,11 @@ import { AppText, Button, SectionHeader, Skeleton } from '../../../components/ui
 import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { Category, CategoryId, Chain, Merchant, Promotion } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
+import { useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
+import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/components/ActiveOrderBar';
+import { activeOrderCard } from '../../checkout/activeOrder';
+import { selectCheckout } from '../../checkout/checkoutSlice';
 
 import { useGetHomeFeedQuery } from '../api/homeApi';
 import { CategoryRail } from '../components/CategoryRail';
@@ -66,6 +70,7 @@ const AnimatedFlatList = Animated.createAnimatedComponent(
 export function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const { clearance } = useTabBarMetrics();
+  const hasOrderCard = useAppSelector(state => activeOrderCard(selectCheckout(state)) !== null);
 
   // Kept on the UI thread so the sticky bar tracks the finger even while the
   // feed is busy rendering rows.
@@ -360,7 +365,7 @@ export function HomeScreen() {
         ItemSeparatorComponent={SectionSeparator}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: clearance + spacing.xxl },
+          { paddingBottom: clearance + spacing.xxl + (hasOrderCard ? ACTIVE_ORDER_BAR_HEIGHT + spacing.md : 0) },
         ]}
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
@@ -389,6 +394,7 @@ export function HomeScreen() {
         />
       ) : null}
 
+      <ActiveOrderBar bottom={clearance + spacing.md} />
     </Screen>
   );
 }

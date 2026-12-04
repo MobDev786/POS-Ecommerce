@@ -36,6 +36,10 @@ export type CheckoutState = {
   pendingEvents: HubEvent[];
   /** The basket the order was placed from, and where it goes. */
   merchantId: MerchantId | null;
+  /** Kept after the order ends, for the home screen's order card. */
+  merchantName?: string;
+  /** The finished order's receipt number, kept for the order card. */
+  receiptCode?: string;
   lines: BasketLine[];
   /** Each line's discount, as validated; the sale and status send them. */
   promotions?: PromotionMap;
@@ -86,6 +90,7 @@ const checkoutSlice = createSlice({
       _state,
       action: PayloadAction<{
         merchantId: MerchantId;
+        merchantName?: string;
         lines: BasketLine[];
         address: DeliveryAddress | null;
         orders: { siteHash: string; outletId: number }[];
@@ -95,6 +100,7 @@ const checkoutSlice = createSlice({
       ...initialState,
       phase: 'placing',
       merchantId: action.payload.merchantId,
+      merchantName: action.payload.merchantName,
       lines: action.payload.lines,
       promotions: action.payload.promotions ?? {},
       address: action.payload.address,
@@ -179,10 +185,15 @@ const checkoutSlice = createSlice({
       state.error = action.payload;
     },
 
-    checkoutFinished: (_state, action: PayloadAction<'completed' | 'rejected'>) => ({
+    checkoutFinished: (state, action: PayloadAction<'completed' | 'rejected'>) => ({
       ...initialState,
       outcome: action.payload,
+      merchantName: state.merchantName,
+      receiptCode: state.orders[0]?.receiptCode,
     }),
+
+    /** The home card's dismiss: only for an order the restaurant has answered. */
+    activeOrderDismissed: state => (state.phase === 'idle' ? initialState : state),
 
     checkoutCleared: () => initialState,
   },
@@ -199,6 +210,7 @@ export const {
   checkoutFailed,
   checkoutFinished,
   checkoutCleared,
+  activeOrderDismissed,
 } = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;
 

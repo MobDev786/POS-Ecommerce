@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { navigationRef } from '../../navigation/navigationRef';
 import { orderHub } from '../../services/orderHub';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { basketCleared, selectBasket } from '../basket/basketSlice';
+import { basketCleared } from '../basket/basketSlice';
 import {
   useAddPaymentMutation,
   usePlaceSaleMutation,
@@ -45,7 +45,6 @@ const orderRef = (order: StoreOrder) => ({
 export function useCheckoutRunner(isNavigationReady: boolean) {
   const dispatch = useAppDispatch();
   const checkout = useAppSelector(selectCheckout);
-  const basket = useAppSelector(selectBasket);
   const [placeSale] = usePlaceSaleMutation();
   const [saveDelivery] = useSaveDeliveryMutation();
   const [addPayment] = useAddPaymentMutation();
@@ -55,8 +54,6 @@ export function useCheckoutRunner(isNavigationReady: boolean) {
   // Bumped after each step, so the next one runs even if the state it read
   // changed while the step was in flight.
   const [stepsRun, setStepsRun] = useState(0);
-  const merchantName = useRef(basket.merchantName ?? '');
-  merchantName.current = basket.merchantName ?? merchantName.current;
 
   useEffect(() => orderHub.subscribe(event => dispatch(hubEventReceived(event))), [dispatch]);
 
@@ -152,16 +149,10 @@ export function useCheckoutRunner(isNavigationReady: boolean) {
             dispatch(checkoutFinished('rejected'));
             navigationRef.navigate('WaitingForRestaurant');
           } else {
-            const receiptCode = state.orders[0]?.receiptCode ?? '';
+            // Accepted: the tracking screen and the home card show it; there
+            // is no "completed" screen until the later steps are tracked.
             dispatch(basketCleared());
             dispatch(checkoutFinished('completed'));
-            navigationRef.reset({
-              index: 1,
-              routes: [
-                { name: 'Main', params: { screen: 'HomeTab' } },
-                { name: 'OrderCompleted', params: { merchantName: merchantName.current, receiptCode } },
-              ],
-            });
           }
           return false;
       }

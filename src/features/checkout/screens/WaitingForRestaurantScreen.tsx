@@ -63,32 +63,43 @@ export function WaitingForRestaurantScreen() {
     );
   }
 
-  if (checkout.phase === 'idle') {
+  const accepted = checkout.phase === 'idle' && checkout.outcome === 'completed';
+  if (checkout.phase === 'idle' && !accepted) {
     return <Message title="No order in progress" body="" action={<Button label="Done" onPress={home} />} />;
   }
 
-  const stage = stageForCheckout(checkout);
-  const title =
-    checkout.phase === 'placing'
+  const stage = accepted ? 'accepted' : stageForCheckout(checkout);
+  const title = accepted
+    ? 'Your order was accepted'
+    : checkout.phase === 'placing'
       ? 'Placing your order…'
       : checkout.phase === 'cancelling'
         ? 'Cancelling your order…'
         : checkout.phase === 'completing'
           ? 'Finishing your order…'
           : 'Waiting for the restaurant…';
+  const body = accepted
+    ? `${checkout.merchantName || 'The restaurant'} accepted your order.`
+    : "Your order has been sent. We'll confirm it as soon as the restaurant accepts.";
 
   return (
     <Screen gutter>
       <ScrollView contentContainerStyle={styles.progress} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
-          <Icon name="store" size={40} color={colors.accent} />
+        <View style={[styles.hero, accepted && styles.heroDone]}>
+          <Icon name={accepted ? 'check' : 'store'} size={40} color={accepted ? colors.success : colors.accent} />
         </View>
-        {stage === 'sending' ? null : <Badge label="Order sent" tone="accent" style={styles.badge} />}
+        {stage === 'sending' ? null : (
+          <Badge
+            label={accepted ? 'Order accepted' : 'Order sent'}
+            tone={accepted ? 'success' : 'accent'}
+            style={styles.badge}
+          />
+        )}
         <AppText variant="h2" align="center">
           {title}
         </AppText>
         <AppText variant="body" color="textMuted" align="center">
-          Your order has been sent. We'll confirm it as soon as the restaurant accepts.
+          {body}
         </AppText>
         {checkout.deliveryWarning ? (
           <AppText variant="caption" color="danger" align="center">
@@ -96,7 +107,7 @@ export function WaitingForRestaurantScreen() {
           </AppText>
         ) : null}
         <View style={styles.details}>
-          <OrderNumberCard receiptCode={checkout.orders[0]?.receiptCode} />
+          <OrderNumberCard receiptCode={checkout.orders[0]?.receiptCode ?? checkout.receiptCode} />
           <OrderTimeline steps={orderSteps(stage)} />
         </View>
         <View style={styles.note}>
@@ -107,7 +118,7 @@ export function WaitingForRestaurantScreen() {
         </View>
       </ScrollView>
       <View style={styles.footer}>
-        <Button label="Keep browsing" variant="ghost" onPress={home} />
+        <Button label={accepted ? 'Back to home' : 'Keep browsing'} variant="ghost" onPress={home} />
       </View>
     </Screen>
   );
@@ -155,6 +166,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: colors.accentSoft,
   },
+  heroDone: { backgroundColor: colors.successSurface, borderColor: colors.success, borderStyle: 'solid' },
   details: { alignSelf: 'stretch', gap: spacing.xl, marginTop: spacing.md },
   badge: { alignSelf: 'center' },
   note: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },

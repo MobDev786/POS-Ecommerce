@@ -62,7 +62,7 @@ export function placedOnLabel(placedAt: string): string {
 export const waitingCount = (orders: readonly CustomerOrder[] | undefined): number =>
   (orders ?? []).filter(order => order.statusId === STATUS_WAITING).length;
 
-export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'paid' | 'rejected' | 'placed';
+export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'rejected' | 'placed';
 export type StepState = 'done' | 'current' | 'rejected' | 'todo';
 export type ProgressStep = {
   key: 'sent' | 'accept' | 'payment' | 'prepare';
@@ -73,8 +73,8 @@ export type ProgressStep = {
 const STEP_STATES: Record<ProgressStage, [StepState, StepState, StepState, StepState]> = {
   sending: ['current', 'todo', 'todo', 'todo'],
   waiting: ['done', 'current', 'todo', 'todo'],
-  accepted: ['done', 'done', 'current', 'todo'],
-  paid: ['done', 'done', 'done', 'todo'],
+  // Payment and preparation are on hold until the backend reports them.
+  accepted: ['done', 'done', 'todo', 'todo'],
   rejected: ['done', 'rejected', 'todo', 'todo'],
   placed: ['done', 'todo', 'todo', 'todo'],
 };
@@ -93,9 +93,8 @@ export function stageForStatusId(statusId: number): ProgressStage {
   switch (statusId) {
     case STATUS_WAITING:
       return 'waiting';
-    // The payment is recorded as soon as the restaurant accepts.
     case STATUS_ACCEPTED:
-      return 'paid';
+      return 'accepted';
     case STATUS_REJECTED:
       return 'rejected';
     default:
@@ -111,10 +110,7 @@ export function stageForCheckout(state: CheckoutState): ProgressStage {
   if (!orders.some(order => order.salesOrderID)) {
     return 'sending';
   }
-  if (orders.length > 0 && orders.every(order => order.paymentDone)) {
-    return 'paid';
-  }
-  if (orders.length > 0 && orders.every(order => order.statusId === STATUS_ACCEPTED)) {
+  if (orders.length > 0 && orders.every(order => order.statusId === STATUS_ACCEPTED || order.paymentDone)) {
     return 'accepted';
   }
   return 'waiting';
