@@ -1,6 +1,6 @@
 import { ORDER_279 } from '../src/services/mock/salesLogsSample';
 import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
-import { applyTrackingUpdate, parseTrackingUpdated, type TrackingUpdate } from '../src/features/orders/trackingUpdates';
+import { applyTrackingUpdate, changesWholeOrder, parseTrackingUpdated, type TrackingUpdate } from '../src/features/orders/trackingUpdates';
 
 const HASH = 'ya4qiSVBBQo+KIObs6LsQrYzNtCiwk2N';
 const orders = () => mapSalesLogs({ tracks: [ORDER_279] });
@@ -84,5 +84,13 @@ describe('applyTrackingUpdate', () => {
     const list = orders();
     applyTrackingUpdate(list, update({ siteHash: null }));
     expect(list[0].statusName).toBe('Ready');
+  });
+});
+
+describe('changesWholeOrder', () => {
+  it('is true when the update names the whole order, so its status id is fetched again', () => {
+    expect(changesWholeOrder(update({ isAll: true, trackItemId: 5 }))).toBe(true);
+    expect(changesWholeOrder(update({ isAll: false, trackItemId: null }))).toBe(true);
+    expect(changesWholeOrder(update({ isAll: false, trackItemId: 5 }))).toBe(false);
   });
 });

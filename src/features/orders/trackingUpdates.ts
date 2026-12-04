@@ -46,7 +46,7 @@ export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpd
     return;
   }
   const order = orders[index];
-  if (update.isAll || update.trackItemId === null) {
+  if (changesWholeOrder(update)) {
     order.statusName = update.statusName;
     return;
   }
@@ -57,3 +57,10 @@ export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpd
     item.statusName = update.statusName;
   }
 }
+
+/**
+ * Whether the update is about the whole order rather than one item. Only the
+ * name comes with it, so My orders fetches the order again to bring its
+ * status id (badge colour, filter, timeline) in line with that name.
+ */
+export const changesWholeOrder = (update: TrackingUpdate): boolean => update.isAll || update.trackItemId === null;

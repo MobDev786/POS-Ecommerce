@@ -17,6 +17,7 @@ import { checkoutReducer } from '../features/checkout/checkoutSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
+import { sessionReset } from './sessionReset';
 
 const rootReducer = combineReducers({
   [apiSlice.reducerPath]: apiSlice.reducer,
@@ -57,7 +58,9 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }).concat(apiSlice.middleware),
+    })
+      .prepend(sessionReset.middleware)
+      .concat(apiSlice.middleware),
 });
 
 /** Enables refetchOnReconnect / refetchOnFocus behaviour. */

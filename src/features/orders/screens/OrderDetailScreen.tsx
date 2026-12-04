@@ -13,19 +13,21 @@ import { useGetCustomerOrdersQuery } from '../api/ordersApi';
 import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
 import { orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
+import { useOrdersFeed } from '../useOrdersFeed';
 import { statusTone } from './OrderHistoryScreen';
 
 /**
- * One of My orders, from the list already loaded (and kept live) by the
- * Orders tab: its progress, what was ordered, and what it cost.
+ * One of My orders, from the list the Orders tab loaded, kept live while
+ * open: its progress, what was ordered, and what it cost.
  */
 export function OrderDetailScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'OrderDetail'>>();
   const session = useAppSelector(selectSession);
-  const { order } = useGetCustomerOrdersQuery(undefined, {
+  const { order, refetch } = useGetCustomerOrdersQuery(undefined, {
     skip: !session,
     selectFromResult: ({ data }) => ({ order: data?.find(candidate => candidate.key === params.orderKey) }),
   });
+  useOrdersFeed(Boolean(session), refetch);
 
   if (!order) {
     return (

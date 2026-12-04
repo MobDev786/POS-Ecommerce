@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
@@ -10,11 +10,10 @@ import { formatPrice, pluralise } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import type { RootStackParamList } from '../../../navigation/types';
 import type { OrderId } from '../../../types';
-import { ordersFeed } from '../../../services/ordersFeed';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
 import { STATUS_ACCEPTED, STATUS_REJECTED } from '../../checkout/hubEvents';
-import { ordersApi, useGetCustomerOrdersQuery } from '../api/ordersApi';
+import { useGetCustomerOrdersQuery } from '../api/ordersApi';
 import type { CustomerOrder } from '../customerOrder';
 import {
   matchesFilter,
@@ -25,7 +24,7 @@ import {
   statusLabel,
   type OrdersFilter,
 } from '../orderProgress';
-import { applyTrackingUpdate } from '../trackingUpdates';
+import { useOrdersFeed } from '../useOrdersFeed';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -44,7 +43,6 @@ export const statusTone = (statusId: number): BadgeTone =>
  */
 export function OrderHistoryScreen() {
   const navigation = useNavigation<Navigation>();
-  const dispatch = useAppDispatch();
   const { clearance } = useTabBarMetrics();
   const session = useAppSelector(selectSession);
   const [filter, setFilter] = useState<OrdersFilter>('All');
@@ -52,25 +50,7 @@ export function OrderHistoryScreen() {
   const query = useGetCustomerOrdersQuery(undefined, { skip: !session });
   const { refetch } = query;
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!session) {
-        return undefined;
-      }
-      return ordersFeed.start({
-        onPlaced: () => {
-          refetch();
-        },
-        onTracking: update => {
-          dispatch(
-            ordersApi.util.updateQueryData('getCustomerOrders', undefined, draft => {
-              applyTrackingUpdate(draft, update);
-            }),
-          );
-        },
-      });
-    }, [session, refetch, dispatch]),
-  );
+  useOrdersFeed(Boolean(session), refetch);
 
   const openOrder = useCallback(
     (order: CustomerOrder) => navigation.navigate('OrderDetail', { orderKey: order.key }),
