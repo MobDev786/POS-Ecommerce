@@ -1,0 +1,81 @@
+import type { CustomerOrder, CustomerOrderItem } from '../../../features/orders/customerOrder';
+import { text, toMoney } from './common';
+import { idNumber } from './orderCalls';
+
+/** The web sends this fixed outlet; the backend finds the customer from the token. */
+export const SALES_LOGS_OUTLET = '1&&_afec-e128-492c-bb5f-3a6030dcad07';
+
+type SaleTrackDto = {
+  salesOrderItemID?: string;
+  orderTrackingID?: string | null;
+  name?: string;
+  note?: string | null;
+  quantity?: number;
+  discount?: number | string;
+  promotionName?: string | null;
+  totalPrice?: number | string;
+};
+
+type SalesLogDto = {
+  siteHash?: string;
+  salesOrderID?: string;
+  receiptCode?: string;
+  sellDate?: string;
+  salesOrderStatusID?: number;
+  statusName?: string | null;
+  deliveryFee?: number | string;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  saleAttributes?: string[] | null;
+  saleTrack?: SaleTrackDto[] | null;
+};
+
+const optional = (value: string | null | undefined): string | undefined => text(value) || undefined;
+
+const mapItem = (dto: SaleTrackDto): CustomerOrderItem => ({
+  id: text(dto.salesOrderItemID),
+  trackingId: optional(dto.orderTrackingID),
+  name: text(dto.name),
+  note: optional(dto.note),
+  quantity: Number(dto.quantity ?? 1) || 1,
+  price: toMoney(dto.totalPrice),
+  discount: toMoney(dto.discount),
+  promotionName: optional(dto.promotionName),
+});
+
+function mapOrder(dto: SalesLogDto): CustomerOrder {
+  const siteHash = text(dto.siteHash);
+  const salesOrderID = text(dto.salesOrderID);
+  const orderId = idNumber(salesOrderID);
+  const items = (dto.saleTrack ?? []).map(mapItem);
+  const deliveryFee = toMoney(dto.deliveryFee);
+  const address = [dto.addressLine1, dto.addressLine2, dto.city].map(part => text(part)).filter(Boolean);
+
+  return {
+    key: `${siteHash}#${orderId}`,
+    orderId,
+    salesOrderID,
+    siteHash,
+    receiptCode: text(dto.receiptCode),
+    placedAt: text(dto.sellDate),
+    statusId: Number(dto.salesOrderStatusID ?? 0),
+    statusName: optional(dto.statusName),
+    table: (dto.saleAttributes ?? []).map(attribute => text(attribute)).find(attribute => attribute.startsWith('Table ')),
+    address: address.length ? address.join(', ') : undefined,
+    deliveryFee,
+    total: items.reduce((sum, item) => sum + item.price - item.discount, deliveryFee),
+    items,
+  };
+}
+
+/** GetSalesLogs' data, newest order first. */
+export function mapSalesLogs(data: unknown): CustomerOrder[] {
+  const tracks = (data as { tracks?: SalesLogDto[] } | null)?.tracks;
+  if (!Array.isArray(tracks)) {
+    return [];
+  }
+  return tracks
+    .map(mapOrder)
+    .sort((a, b) => (a.placedAt < b.placedAt ? 1 : a.placedAt > b.placedAt ? -1 : 0));
+}

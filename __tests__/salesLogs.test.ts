@@ -1,0 +1,60 @@
+import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
+import { ORDER_232, ORDER_268, ORDER_279, track } from '../src/services/mock/salesLogsSample';
+
+
+describe('mapSalesLogs', () => {
+  it('maps an order with its items, discount and total', () => {
+    const order = mapSalesLogs({ tracks: [ORDER_279] })[0];
+    expect(order).toMatchObject({
+      orderId: 279,
+      receiptCode: '235',
+      statusId: 6,
+      address: 'Malta',
+      deliveryFee: 0,
+      total: 1645 - 823 + 545 - 273,
+    });
+    expect(order.statusName).toBeUndefined();
+    expect(order.table).toBeUndefined();
+    expect(order.items).toHaveLength(2);
+    expect(order.items[0]).toMatchObject({
+      id: '384&&_ca21-cd94-4410-86b4-af4cc677615a',
+      name: 'Quattro Stagioni Pizza',
+      quantity: 1,
+      price: 1645,
+      discount: 823,
+      promotionName: 'Sep Offer',
+      trackingId: '304&&_8a4c-cbeb-4611-9e1e-7840593eade1',
+    });
+  });
+
+  it('shows the table, and no address, for a table order', () => {
+    const order = mapSalesLogs({ tracks: [ORDER_268] })[0];
+    expect(order.table).toBe('Table 9908');
+    expect(order.address).toBeUndefined();
+    expect(order.items[0].trackingId).toBeUndefined();
+    expect(order.items[0].promotionName).toBeUndefined();
+    expect(order.items[0].note).toBeUndefined();
+  });
+
+  it('joins only the address parts that are there', () => {
+    expect(mapSalesLogs({ tracks: [ORDER_232] })[0].address).toBe('Steel town, Fowler Lines, Karachi');
+    expect(mapSalesLogs({ tracks: [track({})] })[0].address).toBeUndefined();
+    expect(mapSalesLogs({ tracks: [ORDER_232] })[0].items[0].note).toBe('No ketchup');
+  });
+
+  it('sorts newest first', () => {
+    expect(mapSalesLogs({ tracks: [ORDER_232, ORDER_279, ORDER_268] }).map(o => o.orderId)).toEqual([
+      268, 279, 232,
+    ]);
+  });
+
+  it('returns an empty list for no data', () => {
+    expect(mapSalesLogs(null)).toEqual([]);
+    expect(mapSalesLogs({ tracks: [] })).toEqual([]);
+    expect(mapSalesLogs({})).toEqual([]);
+  });
+
+  it('key joins siteHash and order id', () => {
+    expect(mapSalesLogs({ tracks: [ORDER_279] })[0].key).toBe('ya4qiSVBBQo+KIObs6LsQrYzNtCiwk2N#279');
+  });
+});
