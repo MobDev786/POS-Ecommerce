@@ -23,6 +23,8 @@ export type BasketLine = {
   recipe?: RecipeLineInfo;
   /** Set on an extra's own line, tying it to the recipe line it was chosen on. */
   recipeExtra?: RecipeExtraInfo;
+  /** The product's category, which promotions can target. */
+  categoryId?: string;
 };
 
 /**
