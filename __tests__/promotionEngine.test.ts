@@ -6,6 +6,7 @@ import {
   extractPromotionList,
   promotionsStatus,
   promotionsSuffix,
+  safeBasketPromotions,
   statusPromotions,
 } from '../src/features/promotions/promotionEngine';
 import { STORE_348_PROMOTIONS } from '../src/services/mock/promotionsSample';
@@ -67,6 +68,18 @@ describe('promotionsSuffix', () => {
   });
 });
 
+describe('safeBasketPromotions', () => {
+  it('prices the basket like basketPromotions', () => {
+    expect(safeBasketPromotions([line(1)], promos(), OUTLET)).toEqual(basketPromotions([line(1)], promos(), OUTLET));
+  });
+
+  it('gives null instead of throwing on a malformed promotion', () => {
+    const broken = promos().map(promo => ({ ...promo, outletIDs: 7 as never }));
+    expect(() => basketPromotions([line(1)], broken, OUTLET)).toThrow();
+    expect(safeBasketPromotions([line(1)], broken, OUTLET)).toBeNull();
+  });
+});
+
 describe('promotionsStatus', () => {
   const base = { hasLines: true, hasStore: true, isFetching: false, isError: false, hasData: true };
 
@@ -83,6 +96,14 @@ describe('promotionsStatus', () => {
 
   it('is an error when loading failed, so the order waits for a retry', () => {
     expect(promotionsStatus({ ...base, isError: true })).toBe('error');
+  });
+
+  it('is an error, not loading forever, when the store itself failed to load', () => {
+    expect(promotionsStatus({ ...base, hasStore: false, hasData: false, storeFailed: true })).toBe('error');
+  });
+
+  it('is an error when the engine could not price the basket', () => {
+    expect(promotionsStatus({ ...base, engineFailed: true })).toBe('error');
   });
 });
 

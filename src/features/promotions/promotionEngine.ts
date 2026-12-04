@@ -112,17 +112,37 @@ export type PromotionsStatus = 'loading' | 'error' | 'ready';
  * Where the basket's promotions stand. Place order waits for `ready`, so an
  * order never goes out without the discounts the backend will expect.
  */
+/**
+ * basketPromotions, or null when the engine throws on an unexpected list, so
+ * the basket shows a retry instead of crashing.
+ */
+export function safeBasketPromotions(
+  lines: readonly BasketLine[],
+  promotions: readonly RawPromotion[],
+  outletId: number,
+): PromotionMap | null {
+  try {
+    return basketPromotions(lines, promotions, outletId);
+  } catch {
+    return null;
+  }
+}
+
 export function promotionsStatus(state: {
   hasLines: boolean;
   hasStore: boolean;
   isFetching: boolean;
   isError: boolean;
   hasData: boolean;
+  /** The store (its siteHash) could not be loaded, so promotions never will. */
+  storeFailed?: boolean;
+  /** The engine threw on the list the backend sent. */
+  engineFailed?: boolean;
 }): PromotionsStatus {
   if (!state.hasLines) {
     return 'ready';
   }
-  if (state.isError) {
+  if (state.isError || state.engineFailed || (!state.hasStore && state.storeFailed)) {
     return 'error';
   }
   return state.hasStore && state.hasData && !state.isFetching ? 'ready' : 'loading';

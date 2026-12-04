@@ -5,6 +5,7 @@ import { AppText, Button, Icon } from '../../../components/ui';
 import { colors, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { Money } from '../../../utils/format';
+import { footerNotice } from '../../promotions/orderGate';
 import { PromotionsNotice } from '../../promotions/components/PromotionsNotice';
 import type { BasketPromotions } from '../../promotions/useBasketPromotions';
 import { usePlaceDeliveryOrder } from '../usePlaceDeliveryOrder';
@@ -19,14 +20,16 @@ export function DeliveryOrderFooter({
 }) {
   const { placeOrder, isPlacing, error } = usePlaceDeliveryOrder(promotions);
 
+  const notice = footerNotice(promotions.status, error);
+
   return (
     <View style={styles.body}>
-      {error ? (
+      {notice === 'promotions' ? (
+        <PromotionsNotice promotions={promotions} />
+      ) : notice === 'error' ? (
         <AppText variant="caption" color="danger" align="center">
           {error}
         </AppText>
-      ) : promotions.status !== 'ready' ? (
-        <PromotionsNotice promotions={promotions} />
       ) : (
         <View style={styles.note}>
           <Icon name="shield" size={14} color={colors.success} />

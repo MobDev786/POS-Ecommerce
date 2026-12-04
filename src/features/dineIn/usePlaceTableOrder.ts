@@ -12,6 +12,7 @@ import { useSendTableOrderMutation } from './api/dineInApi';
 import { tableEnded, type TableSession } from './dineInSlice';
 import { placeOrderStep } from './tableCheckout';
 import { useProximityCheck } from './useProximityCheck';
+import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -39,6 +40,10 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
 
   /** As on the web: a fresh menu check and validation, then SelfCheckout. */
   const send = useCallback(async () => {
+    // Never without the discounts the backend will expect.
+    if (promotions.status !== 'ready') {
+      return;
+    }
     setError(null);
     setIsChecking(true);
     const checks = await runPreOrderChecks({
@@ -72,7 +77,17 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
         (e as { message?: string })?.message || "We couldn't send your order. Please try again.",
       );
     }
-  }, [sendTableOrder, menuCheck, validatePromotions, table, lines, promotions.byLine, dispatch, navigation]);
+  }, [
+    sendTableOrder,
+    menuCheck,
+    validatePromotions,
+    table,
+    lines,
+    promotions.status,
+    promotions.byLine,
+    dispatch,
+    navigation,
+  ]);
 
   const placeOrder = useCallback(async () => {
     // Never without the discounts the backend will expect.
@@ -111,13 +126,21 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
     send,
   ]);
 
-  // Back from sign-in (or sign-up) with a session: finish what they started.
+  // Back from sign-in (or sign-up) with a session: finish what they started,
+  // once the promotions have loaded again (signing in resets the cache).
   useEffect(() => {
-    if (isFocused && session && awaitingSignIn.current) {
+    if (
+      shouldResumeAfterSignIn({
+        awaiting: awaitingSignIn.current,
+        isFocused,
+        hasSession: Boolean(session),
+        status: promotions.status,
+      })
+    ) {
       awaitingSignIn.current = false;
       send();
     }
-  }, [isFocused, session, send]);
+  }, [isFocused, session, promotions.status, send]);
 
   return { placeOrder, isPlacing: isLoading || isChecking, error };
 }

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { decodeMerchantId } from '../../services/remote/mappers/common';
 import { useAppSelector } from '../../store/hooks';
@@ -7,12 +7,14 @@ import { selectActiveTable } from '../dineIn/dineInSlice';
 import { useGetMerchantQuery } from '../merchants/api/merchantsApi';
 import { useGetPromotionsQuery } from './api/promotionsApi';
 import {
-  basketPromotions,
   discountTotal,
   promotionsStatus,
+  safeBasketPromotions,
   type PromotionMap,
   type PromotionsStatus,
 } from './promotionEngine';
+
+const NO_PROMOTIONS: PromotionMap = {};
 
 export type BasketPromotions = {
   status: PromotionsStatus;
@@ -32,10 +34,10 @@ export function useBasketPromotions({ fresh = false }: { fresh?: boolean } = {})
   const merchantId = basket.merchantId;
   const tableHash = table && table.merchantId === merchantId ? table.siteHash : undefined;
 
-  const { data: merchant } = useGetMerchantQuery(merchantId ?? ('' as never), {
+  const merchantQuery = useGetMerchantQuery(merchantId ?? ('' as never), {
     skip: !merchantId || Boolean(tableHash),
   });
-  const siteHash = tableHash ?? merchant?.siteHash;
+  const siteHash = tableHash ?? merchantQuery.data?.siteHash;
   const outletId = merchantId ? decodeMerchantId(merchantId).outletID : 0;
   const hasLines = basket.lines.length > 0;
 
@@ -44,10 +46,21 @@ export function useBasketPromotions({ fresh = false }: { fresh?: boolean } = {})
     { skip: !hasLines || !siteHash, refetchOnMountOrArgChange: fresh },
   );
 
-  const byLine = useMemo(
-    () => (query.data ? basketPromotions(basket.lines, query.data, outletId) : {}),
+  const priced = useMemo(
+    () => (query.data ? safeBasketPromotions(basket.lines, query.data, outletId) : {}),
     [query.data, basket.lines, outletId],
   );
+  const byLine = priced ?? NO_PROMOTIONS;
+  const storeFailed = !tableHash && merchantQuery.isError;
+  const { refetch: refetchMerchant } = merchantQuery;
+  const { refetch: refetchPromotions } = query;
+  const retry = useCallback(() => {
+    if (storeFailed) {
+      refetchMerchant();
+    } else {
+      refetchPromotions();
+    }
+  }, [storeFailed, refetchMerchant, refetchPromotions]);
 
   return {
     status: promotionsStatus({
@@ -56,9 +69,11 @@ export function useBasketPromotions({ fresh = false }: { fresh?: boolean } = {})
       isFetching: query.isFetching,
       isError: query.isError,
       hasData: query.data !== undefined,
+      storeFailed,
+      engineFailed: priced === null,
     }),
     byLine,
     discount: discountTotal(byLine),
-    retry: query.refetch,
+    retry,
   };
 }

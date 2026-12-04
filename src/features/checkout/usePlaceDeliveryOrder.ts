@@ -10,6 +10,7 @@ import { useAddressBook } from '../addresses/addressBook';
 import { selectSession } from '../auth/authSlice';
 import { linePricesUpdated, selectBasket } from '../basket/basketSlice';
 import { useGetMerchantQuery } from '../merchants/api/merchantsApi';
+import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
 import { useMenuCheckMutation, useValidatePromotionsMutation } from './api/checkoutApi';
 import { checkoutStarted, selectCheckout } from './checkoutSlice';
@@ -119,13 +120,21 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     navigation,
   ]);
 
-  // Back from sign-in with a session: carry on with the order.
+  // Back from sign-in with a session: carry on with the order, once the
+  // promotions have loaded again (signing in resets the cache).
   useEffect(() => {
-    if (isFocused && session && awaitingSignIn.current) {
+    if (
+      shouldResumeAfterSignIn({
+        awaiting: awaitingSignIn.current,
+        isFocused,
+        hasSession: Boolean(session),
+        status: promotions.status,
+      })
+    ) {
       awaitingSignIn.current = false;
       placeOrder();
     }
-  }, [isFocused, session, placeOrder]);
+  }, [isFocused, session, promotions.status, placeOrder]);
 
   return { placeOrder, isPlacing: isChecking, error };
 }
