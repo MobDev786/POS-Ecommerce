@@ -1,6 +1,7 @@
 import type { BasketLine } from '../basket/basketSlice';
 import type { MerchantId, ProductId } from '../../types';
 import type { Money } from '../../utils/format';
+import type { PromotionMap } from '../promotions/promotionEngine';
 import { menuVerdict, type MenuSnapshot } from './menuCheck';
 
 /** The web's copy for each way the check can stop an order. */
@@ -11,7 +12,12 @@ export const PRE_ORDER_TEXT = {
   failed: "We couldn't check your basket. Please try again.",
 };
 
-export type ValidateRequest = { lines: readonly BasketLine[]; siteHash: string; outletId: number };
+export type ValidateRequest = {
+  lines: readonly BasketLine[];
+  siteHash: string;
+  outletId: number;
+  discounts: PromotionMap;
+};
 
 export type PreOrderDeps = {
   lines: readonly BasketLine[];
@@ -20,6 +26,8 @@ export type PreOrderDeps = {
   now: Date;
   siteHash: string;
   outletId: number;
+  /** Each line's discount, from the same basket as `lines`. */
+  discounts?: PromotionMap;
   menuCheck: (request: { merchantId: MerchantId }) => Promise<MenuSnapshot>;
   /** Rejects with the backend's message when it refuses the basket. */
   validate: (request: ValidateRequest) => Promise<unknown>;
@@ -64,7 +72,12 @@ export async function runPreOrderChecks(
   }
 
   try {
-    await deps.validate({ lines: deps.lines, siteHash: deps.siteHash, outletId: deps.outletId });
+    await deps.validate({
+      lines: deps.lines,
+      siteHash: deps.siteHash,
+      outletId: deps.outletId,
+      discounts: deps.discounts ?? {},
+    });
   } catch (error) {
     return { ok: false, message: messageOf(error) };
   }

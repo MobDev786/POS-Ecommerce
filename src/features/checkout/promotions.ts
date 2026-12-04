@@ -1,11 +1,13 @@
 import type { BasketLine } from '../basket/basketSlice';
 import { decodeProductId } from '../../services/remote/mappers/common';
 import { RemoteError } from '../../services/remote/httpClient';
+import { lineKey } from '../basket/recipeLines';
+import type { PromotionMap } from '../promotions/promotionEngine';
 
 /**
- * The web's ValidateEcommercePromotions step. The app applies no promotions
- * yet, so every line claims a discount of 0; the backend still gets the
- * chance to refuse the basket.
+ * The web's ValidateEcommercePromotions step: each line's discount, worked
+ * out by the web's engine (promotions/promotionEngine), for the backend to
+ * check before the order is placed.
  */
 
 export type PromotionValidationBody = {
@@ -25,7 +27,9 @@ export function validationBody(
   siteHash: string,
   outletId: number,
   enc: (id: number | string) => string,
+  discounts: PromotionMap = {},
 ): PromotionValidationBody {
+  const euros = (line: BasketLine) => (discounts[lineKey(line)]?.amount ?? 0) / 100;
   return {
     // The same product id the sale line carries as E_ProductID, as on the web.
     lines: lines.map(line => ({
@@ -33,9 +37,9 @@ export function validationBody(
       quantity: line.quantity,
       siteHash,
       outletId: enc(outletId),
-      clientDiscount: 0,
+      clientDiscount: euros(line),
     })),
-    clientTotalDiscount: 0,
+    clientTotalDiscount: Object.values(discounts).reduce((sum, promo) => sum + promo.amount, 0) / 100,
   };
 }
 

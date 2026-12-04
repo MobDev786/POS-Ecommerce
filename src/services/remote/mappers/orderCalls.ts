@@ -101,20 +101,23 @@ export function paymentBody(salesOrderID: string, total: number) {
 
 export type OrderRef = { salesOrderID: string; outletEnc: string; total: number };
 
-/** No promotions yet, so no promo codes and no savings. */
+/** The order's promotions: their ids, and what they saved in euros. */
+export type StatusPromotions = { ids: string[]; savings: number };
+
 export function statusBody(
   order: OrderRef,
   statusId: number,
   enc: (id: number | string) => string = id => suffixId(id),
+  promotions: StatusPromotions = { ids: [], savings: 0 },
 ) {
   return {
     BehaviorName: 3,
     SalesOrderID: order.salesOrderID,
     SalesOrderStatusID: enc(statusId),
     CreditAmount: 0,
-    PromoCodeID: [] as string[],
+    PromoCodeID: promotions.ids,
     OutletID: order.outletEnc,
-    TotalSavings: 0,
+    TotalSavings: promotions.savings,
     Balance: order.total,
     Change: 0,
     ActionLog: [] as unknown[],

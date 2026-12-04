@@ -404,10 +404,10 @@ const handlers: Record<string, Handler> = {
 
   'checkout/validate': async (request, context) => {
     const { suffixId } = await import('./mappers/common');
-    const { lines, siteHash, outletId } = request.body as ValidateRequest;
+    const { lines, siteHash, outletId, discounts } = request.body as ValidateRequest;
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.promotions.validate,
-      body: validationBody(lines, siteHash, outletId, id => suffixId(id)),
+      body: validationBody(lines, siteHash, outletId, id => suffixId(id), discounts),
       token: context.token,
     });
     assertPromotionsValid(envelope);

@@ -119,6 +119,11 @@ describe('paymentBody', () => {
 });
 
 describe('statusBody', () => {
+  it("sends the order's promotion ids and its savings", () => {
+    const body = statusBody({ salesOrderID: '4&&_y', outletEnc: '1&&_o', total: 3.5 }, 6, enc, { ids: ['1&&_a'], savings: 2.5 });
+    expect(body).toMatchObject({ PromoCodeID: ['1&&_a'], TotalSavings: 2.5, Balance: 3.5 });
+  });
+
   it('posts the encoded status for the order', () => {
     expect(statusBody({ salesOrderID: '456&&_y', outletEnc: '1&&_o', total: 12.5 }, 6, enc)).toEqual({
       BehaviorName: 3,

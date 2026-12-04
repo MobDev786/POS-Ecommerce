@@ -26,7 +26,14 @@ describe('runPreOrderChecks', () => {
   it('checks the menu, then validates, and passes', async () => {
     const deps = base();
     await expect(runPreOrderChecks(deps)).resolves.toEqual({ ok: true });
-    expect(deps.validate).toHaveBeenCalledWith({ lines: [line], siteHash: 'hash', outletId: 1 });
+    expect(deps.validate).toHaveBeenCalledWith({ lines: [line], siteHash: 'hash', outletId: 1, discounts: {} });
+  });
+
+  it("validates the basket's discounts, the ones the order will carry", async () => {
+    const discounts = { k: { id: '1&&_a', name: 'Sep Offer', amount: 100, percentage: 50, names: ['Sep Offer'] } };
+    const deps = { ...base(), discounts };
+    await runPreOrderChecks(deps);
+    expect(deps.validate).toHaveBeenCalledWith(expect.objectContaining({ discounts }));
   });
 
   it('stops on a changed price, updating the basket, without validating', async () => {

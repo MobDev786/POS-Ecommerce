@@ -1,5 +1,6 @@
 import { assertPromotionsValid, validationBody } from '../src/features/checkout/promotions';
 import type { BasketLine } from '../src/features/basket/basketSlice';
+import { lineKey } from '../src/features/basket/recipeLines';
 import type { ProductId } from '../src/types';
 
 const enc = (id: number | string) => `${id}&&_x`;
@@ -50,5 +51,16 @@ describe('assertPromotionsValid', () => {
     expect(() => assertPromotionsValid({ isValid: false })).toThrow(
       'Promotion validation failed. Please review your basket.',
     );
+  });
+});
+
+describe('validationBody with discounts', () => {
+  it("sends each line's discount and the total, in euros", () => {
+    const phone: BasketLine = { productId: '20.348.1|51' as ProductId, name: 'S26', imageUrl: '', unitPrice: 30300000, quantity: 1 };
+    const water: BasketLine = { productId: '20.348.1|52' as ProductId, name: 'Water', imageUrl: '', unitPrice: 100, quantity: 1 };
+    const discounts = { [lineKey(phone)]: { id: '1&&_a', name: 'Sep Offer', amount: 15150000, percentage: 50, names: ['Sep Offer'] } };
+    const body = validationBody([phone, water], 'h', 1, enc, discounts);
+    expect(body.lines.map(line => line.clientDiscount)).toEqual([151500, 0]);
+    expect(body.clientTotalDiscount).toBe(151500);
   });
 });
