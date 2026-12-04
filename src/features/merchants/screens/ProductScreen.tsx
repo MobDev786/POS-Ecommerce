@@ -113,6 +113,7 @@ export function ProductScreen() {
             quantity: selection.quantity,
             optionsSummary: selection.optionsSummary,
             stock: product.stock,
+            categoryId: product.categoryId,
           },
         }),
       );

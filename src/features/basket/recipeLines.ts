@@ -156,6 +156,7 @@ export function buildRecipeAdd(input: {
     unitPrice: product.price,
     quantity,
     stock: product.stock,
+    categoryId: product.categoryId,
     recipe: info,
   };
   const summary = recipeLineSummary(info);

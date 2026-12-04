@@ -6,6 +6,7 @@ import { colors, radii, shadows, SCREEN_GUTTER, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketSummary } from '../basketSlice';
+import { useBasketPromotions } from '../../promotions/useBasketPromotions';
 
 export type BasketBarProps = {
   onPress: () => void;
@@ -24,7 +25,11 @@ export type BasketBarProps = {
  */
 function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
   const insets = useSafeAreaInsets();
-  const { itemCount, total, isEmpty } = useAppSelector(selectBasketSummary);
+  const summary = useAppSelector(selectBasketSummary);
+  const { itemCount, isEmpty } = summary;
+  // Net of promotions once they're in; until then the plain total, never a 0 discount.
+  const promotions = useBasketPromotions();
+  const total = summary.total - (promotions.status === 'ready' ? promotions.discount : 0);
 
   const bottom = bottomOffset ?? Math.max(insets.bottom, spacing.sm) + spacing.md;
 

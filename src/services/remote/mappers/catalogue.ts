@@ -27,7 +27,9 @@ export function mapProduct(
   product: ProductDto,
   merchantId: MerchantId,
   isPopular = false,
+  categoryID?: number | string,
 ): Product {
+  const category = product.categoryID ?? categoryID;
   return {
     // Bare id: the backend's suffix changes per fetch, the product does not.
     id: encodeProductId(merchantId, stripIdSuffix(product.productID ?? '')) as ProductId,
@@ -38,6 +40,7 @@ export function mapProduct(
     price: toMoney(product.retailPrice),
     isPopular,
     stock: Number(product.totalInventoryCount ?? 0) || 0,
+    categoryId: category != null && category !== '' ? stripIdSuffix(category) : undefined,
   };
 }
 
@@ -48,7 +51,9 @@ const sectionFrom = (
 ): MenuSection => ({
   id: String(category.categoryID ?? `section-${index}`) as SectionId,
   name: text(category.categoryName, 'Menu'),
-  products: (category.products ?? []).filter(isSellable).map(product => mapProduct(product, merchantId)),
+  products: (category.products ?? [])
+    .filter(isSellable)
+    .map(product => mapProduct(product, merchantId, false, category.categoryID)),
 });
 
 export function mapStoreToMerchantDetail(

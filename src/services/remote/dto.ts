@@ -60,6 +60,7 @@ export type ProductDto = {
   totalInventoryCount?: number | string;
   isActiveOnSale?: boolean;
   tags?: ProductTagDto[];
+  categoryID?: number | string;
 };
 
 export type ProductCategoryDto = {

@@ -189,6 +189,7 @@ export function MerchantScreen() {
               unitPrice: product.price,
               quantity: 1,
               stock: product.stock,
+              categoryId: product.categoryId,
             },
           }),
         ),

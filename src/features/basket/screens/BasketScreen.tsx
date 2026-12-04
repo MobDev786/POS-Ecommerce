@@ -12,7 +12,6 @@ import {
   Button,
   Icon,
   QuantityStepper,
-  TextField,
 } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
@@ -35,7 +34,9 @@ import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
 import { DeliveryOrderFooter } from '../../checkout/components/DeliveryOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
 import { isTableBasket } from '../../dineIn/tableCheckout';
+import type { LinePromotion } from '../../promotions/promotionEngine';
 import { useBasketPromotions } from '../../promotions/useBasketPromotions';
+import type { Money } from '../../../utils/format';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -87,12 +88,13 @@ export function BasketScreen() {
     );
   }
 
-  const vat = Math.round(summary.subtotal * VAT_RATE);
+  const discount = promotions.discount;
+  const vat = Math.round((summary.subtotal - discount) * VAT_RATE);
   // An extra's row names the recipe line it was chosen on.
   const recipeNames = new Map(
     basket.lines.flatMap(line => (line.recipe ? [[line.recipe.key, line.name] as const] : [])),
   );
-  const total = table ? summary.subtotal : summary.total;
+  const total = (table ? summary.subtotal : summary.total) - discount;
 
   return (
     <Screen edges={['top']}>
@@ -129,7 +131,10 @@ export function BasketScreen() {
                       : line.optionsSummary}
                   </AppText>
                 ) : null}
-                <AppText variant="price">{formatPrice(line.unitPrice * line.quantity)}</AppText>
+                <LinePrice
+                  amount={line.unitPrice * line.quantity}
+                  promotion={promotions.byLine[lineKey(line)]}
+                />
               </View>
 
               <QuantityStepper
@@ -178,19 +183,12 @@ export function BasketScreen() {
               <DetailRow icon="card" label="Payment" value="Visa •••• 4421" onChange={() => {}} last />
             </View>
 
-            <View style={styles.promo}>
-              <TextField icon="gift" placeholder="Promo code" containerStyle={styles.promoField} />
-              <Pressable accessibilityRole="button" style={styles.promoApply}>
-                <AppText variant="captionStrong" color="textAccent">
-                  Apply
-                </AppText>
-              </Pressable>
-            </View>
           </>
         )}
 
         <View style={styles.card}>
           <TotalRow label="Subtotal" value={formatPrice(summary.subtotal)} />
+          {discount > 0 ? <TotalRow label="You saved" value={`−${formatPrice(discount)}`} saving /> : null}
           {table ? null : <TotalRow label="Delivery" value={formatPrice(basket.deliveryFee)} />}
           <TotalRow label="VAT (18%) included" value={formatPrice(vat)} />
           <View style={styles.totalDivider} />
@@ -287,17 +285,44 @@ function TotalRow({
   label,
   value,
   emphasis = false,
+  saving = false,
 }: {
   label: string;
   value: string;
   emphasis?: boolean;
+  /** A promotion's saving, in the success colour as on the web. */
+  saving?: boolean;
 }) {
   return (
     <View style={styles.totalRow}>
-      <AppText variant={emphasis ? 'h2' : 'body'} color={emphasis ? 'text' : 'textMuted'}>
+      <AppText
+        variant={emphasis ? 'h2' : saving ? 'bodyStrong' : 'body'}
+        color={emphasis ? 'text' : saving ? 'success' : 'textMuted'}>
         {label}
       </AppText>
-      <AppText variant={emphasis ? 'priceLarge' : 'price'}>{value}</AppText>
+      <AppText variant={emphasis ? 'priceLarge' : 'price'} color={saving ? 'success' : undefined}>
+        {value}
+      </AppText>
+    </View>
+  );
+}
+
+/** A line's price; with a promotion, the old price struck through, the new one and its name. */
+function LinePrice({ amount, promotion }: { amount: Money; promotion?: LinePromotion }) {
+  if (!promotion) {
+    return <AppText variant="price">{formatPrice(amount)}</AppText>;
+  }
+  return (
+    <View>
+      <View style={styles.priceRow}>
+        <AppText variant="price">{formatPrice(Math.max(amount - promotion.amount, 0))}</AppText>
+        <AppText variant="caption" color="textSubtle" style={styles.struck}>
+          {formatPrice(amount)}
+        </AppText>
+      </View>
+      <AppText variant="caption" color="success" numberOfLines={1}>
+        {promotion.names.join(', ')}
+      </AppText>
     </View>
   );
 }
@@ -375,9 +400,8 @@ const styles = StyleSheet.create({
   },
   detailCopy: { flex: 1, gap: spacing.xxs },
 
-  promo: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  promoField: { flex: 1 },
-  promoApply: { paddingHorizontal: spacing.sm },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+  struck: { textDecorationLine: 'line-through' },
 
   totalRow: {
     flexDirection: 'row',

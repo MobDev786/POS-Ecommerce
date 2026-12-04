@@ -88,6 +88,8 @@ export type Product = {
   isPopular: boolean;
   /** Units in stock (totalInventoryCount); the sale payload reports it. */
   stock?: number;
+  /** The catalogue category, bare id; promotions can target it. */
+  categoryId?: string;
 };
 
 /* ------------------------------ recipes -------------------------------- */

@@ -270,7 +270,7 @@ const handlers: Record<string, Handler> = {
 
     const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
     const product = (stores?.[0]?.productsByCategory ?? [])
-      .flatMap(category => category.products ?? [])
+      .flatMap(category => (category.products ?? []).map(item => ({ ...item, categoryID: item.categoryID ?? category.categoryID })))
       .find(candidate => stripIdSuffix(candidate.productID ?? '') === stripIdSuffix(productID));
 
     if (!product) {

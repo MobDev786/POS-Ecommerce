@@ -120,6 +120,10 @@ describe('catalogue', () => {
     7,
   );
 
+  it("keeps each product's category, which promotions can target", () => {
+    expect(detail.sections[0].products[0].categoryId).toBe('5');
+  });
+
   it('gives a product the same id on every fetch, without the random suffix', () => {
     const fetched = (suffix: string) =>
       mapStoreToMerchantDetail(
