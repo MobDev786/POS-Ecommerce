@@ -1,7 +1,13 @@
-import React, { memo, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Modal, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../theme';
 import { AppText } from './Text';
@@ -22,18 +28,87 @@ export type SheetModalProps = {
  * backdrop is tappable because a sheet with only one way out traps anyone who
  * opened it by accident.
  */
+const OPEN = { duration: 260, easing: Easing.out(Easing.cubic) };
+const CLOSE = { duration: 180, easing: Easing.in(Easing.cubic) };
+/** Far enough to start off-screen before the sheet has been measured. */
+const OFF_SCREEN = 2000;
+
+/*
+ * The slide is a transform on a sheet laid out at the bottom, started only
+ * once the sheet has its size: no layout animation, which inside an Android
+ * Modal chases the window while it is still being sized (the sheet would
+ * jump up, drift, then settle seconds later). The window is edge-to-edge
+ * from its first frame, so nothing resizes under the sheet either.
+ */
 function SheetModalBase({ visible, title, onClose, children }: SheetModalProps) {
   const insets = useSafeAreaInsets();
+  // Stays mounted through the closing slide, then the Modal goes.
+  const [mounted, setMounted] = useState(false);
+  const shown = useRef(false);
+  const offset = useSharedValue(OFF_SCREEN);
+  const height = useSharedValue(OFF_SCREEN);
+  const dim = useSharedValue(0);
+
+  const mountedNow = useRef(mounted);
+  mountedNow.current = mounted;
+
+  useEffect(() => {
+    if (visible) {
+      if (mountedNow.current && !shown.current) {
+        // Reopened while still sliding away: no new layout will come.
+        shown.current = true;
+        offset.value = withTiming(0, OPEN);
+        dim.value = withTiming(1, OPEN);
+      }
+      setMounted(true);
+      return;
+    }
+    if (!shown.current) {
+      setMounted(false);
+      return;
+    }
+    shown.current = false;
+    dim.value = withTiming(0, CLOSE);
+    offset.value = withTiming(height.value, CLOSE, finished => {
+      if (finished) {
+        runOnJS(setMounted)(false);
+      }
+    });
+  }, [visible, dim, offset, height]);
+
+  const onSheetLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      height.value = event.nativeEvent.layout.height;
+      if (!visible || shown.current) {
+        return;
+      }
+      shown.current = true;
+      offset.value = height.value;
+      offset.value = withTiming(0, OPEN);
+      dim.value = withTiming(1, OPEN);
+    },
+    [visible, height, offset, dim],
+  );
+
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={styles.fill}>
-        <Pressable accessibilityLabel="Close" style={styles.backdrop} onPress={onClose} />
+    <Modal
+      visible={mounted}
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}>
+      <View style={styles.fill}>
+        <Animated.View style={[styles.backdrop, backdropStyle]}>
+          <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
+        </Animated.View>
 
         <Animated.View
-          entering={SlideInDown.springify().damping(20).stiffness(220)}
-          exiting={SlideOutDown.duration(180)}
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+          onLayout={onSheetLayout}
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }, sheetStyle]}>
           <View style={styles.grabber} />
 
           <View style={styles.header}>
@@ -52,7 +127,7 @@ function SheetModalBase({ visible, title, onClose, children }: SheetModalProps) 
 
           {children}
         </Animated.View>
-      </Animated.View>
+      </View>
     </Modal>
   );
 }
