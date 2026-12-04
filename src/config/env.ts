@@ -54,11 +54,13 @@ export const env = {
 
   /**
    * Whether order-placing calls (SelfCheckout, PostMainSale and the steps
-   * after it) reach the backend. Off in development: those calls place real
-   * orders at real restaurants, so a dev build answers them itself, with
-   * everything before them (menu check, validation) still live.
+   * after it) reach the backend, and the restaurant's answer comes from the
+   * real order hub. ON in development too, for end-to-end testing: every
+   * order placed from a dev build is a REAL order at a real restaurant, so
+   * test with a test store (e.g. 348). Set to `!__DEV__` to have a dev build
+   * answer them itself again (order "DEV", accepted after 5 seconds).
    */
-  liveOrders: !__DEV__,
+  liveOrders: true,
 
   /** Simulated latency in mock mode, so loading states stay honest. */
   mockLatencyMs: 450,
