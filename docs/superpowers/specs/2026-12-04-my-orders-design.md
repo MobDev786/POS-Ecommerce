@@ -74,13 +74,37 @@ Placed → waiting for the restaurant → accepted, or rejected. The web works t
 - **Connections:** both hubs disconnect when the screen closes. Checkout keeps its own use of the api hub.
 - **In development builds:** orders are simulated, so no real hub events arrive. The list itself is read live.
 
+### Order progress timeline (shared, matches the web's waiting step)
+
+The user supplied a screenshot of the web's version. It has four steps, and each step is done, in progress, rejected or not reached yet:
+
+| Status | Order sent | Restaurant accepts | Payment confirmed | Being prepared |
+|---|---|---|---|---|
+| Waiting (12) | done | in progress | not reached | not reached |
+| Accepted (6) | done | done | done | not reached |
+| Rejected (11) | done | rejected ("Rejected") | not reached | not reached |
+| Other, including 3 | done | not reached | not reached | not reached |
+
+- **Payment confirmed** counts as done once an order is accepted, because the payment is recorded automatically right after acceptance.
+- **Being prepared** stays not reached until a tracking API exists.
+- **Order number:** a card showing `#<receiptCode>`.
+
+It is used in two places:
+
+1. **Checkout's waiting screen** (`WaitingForRestaurant`), in the web's layout:
+   - an "Order sent" badge, the title "Waiting for the restaurant…", and "Your order has been sent. We'll confirm it as soon as the restaurant accepts.";
+   - the order number card, then the timeline;
+   - the footer "You can leave this screen. Your order will appear in My orders." The app has no push notifications, so it can't promise to notify.
+   - The steps follow the checkout state: the restaurant's answer arrives as a hub event, and payment is done once `paymentDone` is set.
+2. **My orders' order detail:** the order number card and the timeline at the top, then the items.
+
 ### Screens
 
 - **Orders tab:**
   - One list, newest first, pulled down to refresh.
   - Empty, error and signed-out states. Signed out shows the sign-in prompt, not an error.
   - The "live" section and filters become: All, Waiting, Accepted, Rejected.
-- **Order detail:** the fields above, and the per-item status when the hub has sent one.
+- **Order detail:** the timeline (above), the fields above, and the per-item status when the hub has sent one.
   - "Order again" and the restaurant link are hidden, because the order carries no store id.
 - **Tracking screen** (map, rider, arrival ring):
   - Kept in the code and in navigation, but nothing navigates to it.
