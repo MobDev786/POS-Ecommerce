@@ -101,13 +101,13 @@ export function OrderHistoryScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<HistorySkeleton />} errorTitle="We couldn't load your orders">
+      <QueryBoundary {...query} skeleton={<HistorySkeleton header={header} />} errorTitle="We couldn't load your orders">
         {orders => (
           <FlatList
             data={orders.filter(order => matchesFilter(order, filter))}
             renderItem={renderOrder}
             keyExtractor={order => order.key}
-            contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.xxl }]}
+            contentContainerStyle={[styles.content, styles.grow, { paddingBottom: clearance + spacing.xxl }]}
             ItemSeparatorComponent={Separator}
             showsVerticalScrollIndicator={false}
             refreshControl={
@@ -236,14 +236,16 @@ function OrderCard({
   );
 }
 
-function HistorySkeleton() {
+/** The real heading, with placeholders only where the orders will go. */
+function HistorySkeleton({ header }: { header: React.ReactNode }) {
   return (
-    <View style={styles.skeletonBody}>
-      <Skeleton height={34} width="60%" />
-      <Skeleton height={46} radius={10} />
-      <Skeleton height={120} radius={14} />
-      <Skeleton height={120} radius={14} />
-      <Skeleton height={120} radius={14} />
+    <View style={styles.content}>
+      {header}
+      <View style={styles.skeletonCards}>
+        <Skeleton height={120} radius={14} />
+        <Skeleton height={120} radius={14} />
+        <Skeleton height={120} radius={14} />
+      </View>
     </View>
   );
 }
@@ -278,7 +280,8 @@ const styles = StyleSheet.create({
 
   separator: { height: spacing.md },
   empty: { paddingTop: spacing.xl },
-  noOrders: { paddingTop: spacing.xxl },
+  grow: { flexGrow: 1 },
+  noOrders: { flex: 1, justifyContent: 'center' },
   message: { alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
   messageIcon: {
     width: 64,
@@ -289,5 +292,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.92 },
-  skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
+  skeletonCards: { marginTop: spacing.lg, gap: spacing.md },
 });
