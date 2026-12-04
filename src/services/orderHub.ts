@@ -1,4 +1,4 @@
-import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@microsoft/signalr';
+import { HttpTransportType, HubConnectionBuilder, HubConnectionState, type HubConnection } from '@microsoft/signalr';
 
 import { env } from '../config/env';
 import { parseOrderAccepted, STATUS_ACCEPTED, type HubEvent } from '../features/checkout/hubEvents';
@@ -41,7 +41,12 @@ export const orderHub = {
       return starting;
     }
     if (!connection) {
-      connection = new HubConnectionBuilder().withUrl(HUB_URL).withAutomaticReconnect().build();
+      // The hub offers Server-Sent Events and long polling, no WebSockets, and
+      // React Native has no EventSource: long polling is the one that works.
+      connection = new HubConnectionBuilder()
+        .withUrl(HUB_URL, { transport: HttpTransportType.LongPolling })
+        .withAutomaticReconnect()
+        .build();
       connection.on('OrderAccepted', raw => {
         const event = parseOrderAccepted(raw);
         if (event) {

@@ -1,4 +1,4 @@
-import { HubConnectionBuilder, type HubConnection } from '@microsoft/signalr';
+import { HttpTransportType, HubConnectionBuilder, type HubConnection } from '@microsoft/signalr';
 
 import { parseTrackingUpdated, type TrackingUpdate } from '../features/orders/trackingUpdates';
 
@@ -19,7 +19,10 @@ type Handlers = {
   onTracking: (update: TrackingUpdate) => void;
 };
 
-const build = (url: string) => new HubConnectionBuilder().withUrl(url).withAutomaticReconnect().build();
+// The hubs offer Server-Sent Events and long polling, no WebSockets, and
+// React Native has no EventSource: long polling is the one that works.
+const build = (url: string) =>
+  new HubConnectionBuilder().withUrl(url, { transport: HttpTransportType.LongPolling }).withAutomaticReconnect().build();
 
 const startQuietly = (connection: HubConnection) =>
   connection.start().catch(error => {
