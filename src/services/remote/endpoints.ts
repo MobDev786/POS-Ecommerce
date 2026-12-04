@@ -36,7 +36,7 @@ export const REMOTE = {
     confirm: { path: '/Reservation/ConfirmReservation', version: 'v1' },
   },
   promotions: {
-    /** Also 404 today; validate is the half that survived the rename. */
+    /** `/{enc(outlet)}?siteHash=`; answers an array of envelopes. */
     forOutlet: { path: '/Storefront/GetEcommerceSalePromotionDetails', version: 'v1' },
     validate: { path: '/Storefront/ValidateEcommercePromotions', version: 'v1' },
   },

@@ -4,6 +4,8 @@ import {
   basketPromotions,
   discountTotal,
   extractPromotionList,
+  promotionsStatus,
+  promotionsSuffix,
 } from '../src/features/promotions/promotionEngine';
 import { STORE_348_PROMOTIONS } from '../src/services/mock/promotionsSample';
 import type { ProductId } from '../src/types';
@@ -55,5 +57,30 @@ describe('extractPromotionList', () => {
       extractPromotionList([{ data: [a, b] }, { data: { promotions: [c] } }, { data: { data: [d] } }, { data: null }]),
     ).toEqual([a, c, d]);
     expect(extractPromotionList(undefined)).toEqual([]);
+  });
+});
+
+describe('promotionsSuffix', () => {
+  it('puts the encoded outlet in the path and the siteHash in the query, both escaped', () => {
+    expect(promotionsSuffix(1, 'ya4q+K/x', id => `${id}&&_u`)).toBe('/1%26%26_u?siteHash=ya4q%2BK%2Fx');
+  });
+});
+
+describe('promotionsStatus', () => {
+  const base = { hasLines: true, hasStore: true, isFetching: false, isError: false, hasData: true };
+
+  it('is ready with promotions loaded, or with nothing to price', () => {
+    expect(promotionsStatus(base)).toBe('ready');
+    expect(promotionsStatus({ ...base, hasLines: false, hasData: false })).toBe('ready');
+  });
+
+  it('is loading until the store is known and its promotions are in', () => {
+    expect(promotionsStatus({ ...base, hasStore: false, hasData: false })).toBe('loading');
+    expect(promotionsStatus({ ...base, isFetching: true })).toBe('loading');
+    expect(promotionsStatus({ ...base, hasData: false })).toBe('loading');
+  });
+
+  it('is an error when loading failed, so the order waits for a retry', () => {
+    expect(promotionsStatus({ ...base, isError: true })).toBe('error');
   });
 });

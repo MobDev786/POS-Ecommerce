@@ -43,6 +43,11 @@ import type {
 import { productUnavailable, type MenuSnapshot } from '../../features/checkout/menuCheck';
 import type { ValidateRequest } from '../../features/checkout/preOrderChecks';
 import { assertPromotionsValid, validationBody } from '../../features/checkout/promotions';
+import {
+  extractPromotionList,
+  promotionsSuffix,
+  type PromotionsRequest,
+} from '../../features/promotions/promotionEngine';
 import { timingsForOutlet } from '../../features/checkout/openingHours';
 import { env } from '../../config/env';
 import { REMOTE } from './endpoints';
@@ -382,6 +387,19 @@ const handlers: Record<string, Handler> = {
       products,
       timings: timingsForOutlet(store.outletTimings, outletID),
     } satisfies MenuSnapshot;
+  },
+
+  /** The basket store's promotions, as the web loads them at checkout. A read. */
+  'promotions/list': async (request, context) => {
+    const { suffixId } = await import('./mappers/common');
+    const { siteHash, outletId } = request.body as PromotionsRequest;
+    const response = await remoteRequest<unknown>({
+      endpoint: REMOTE.promotions.forOutlet,
+      method: 'GET',
+      suffix: promotionsSuffix(outletId, siteHash, id => suffixId(id)),
+      token: context.token,
+    });
+    return extractPromotionList(response);
   },
 
   'checkout/validate': async (request, context) => {

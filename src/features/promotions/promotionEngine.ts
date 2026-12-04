@@ -96,3 +96,34 @@ export function basketPromotions(
 
 export const discountTotal = (map: PromotionMap): Money =>
   Object.values(map).reduce((sum, promo) => sum + promo.amount, 0);
+
+/** GetEcommerceSalePromotionDetails' path and query: `/{enc(outlet)}?siteHash=`. */
+export const promotionsSuffix = (
+  outletId: number,
+  siteHash: string,
+  enc: (id: number | string) => string,
+): string => `/${encodeURIComponent(enc(outletId))}?siteHash=${encodeURIComponent(siteHash)}`;
+
+export type PromotionsRequest = { siteHash: string; outletId: number };
+
+export type PromotionsStatus = 'loading' | 'error' | 'ready';
+
+/**
+ * Where the basket's promotions stand. Place order waits for `ready`, so an
+ * order never goes out without the discounts the backend will expect.
+ */
+export function promotionsStatus(state: {
+  hasLines: boolean;
+  hasStore: boolean;
+  isFetching: boolean;
+  isError: boolean;
+  hasData: boolean;
+}): PromotionsStatus {
+  if (!state.hasLines) {
+    return 'ready';
+  }
+  if (state.isError) {
+    return 'error';
+  }
+  return state.hasStore && state.hasData && !state.isFetching ? 'ready' : 'loading';
+}

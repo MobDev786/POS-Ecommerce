@@ -205,6 +205,9 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   'dine-in/self-checkout': () => ok({ reference: 'T-1042' }),
 
+  // Mock stores run no promotions.
+  'promotions/list': () => ok([]),
+
   'checkout/validate': () => ok({ valid: true }),
 
   'orders/sale': ({ body }) => {

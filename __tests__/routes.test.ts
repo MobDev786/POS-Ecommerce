@@ -41,3 +41,11 @@ describe('orders/history', () => {
     await expect(found.handler(found.request, { token: null })).rejects.toMatchObject({ status: 401 });
   });
 });
+
+describe('promotions/list', () => {
+  it('is answered by both transports', () => {
+    for (const resolve of [resolveMockHandler, resolveGatewayHandler]) {
+      expect(resolve({ url: 'promotions/list', method: 'POST' } as never)).toBeDefined();
+    }
+  });
+});
