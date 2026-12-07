@@ -84,7 +84,7 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
-        void runner.catchUp();
+        runner.catchUp();
       }
     });
     return () => subscription.remove();

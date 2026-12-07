@@ -457,11 +457,17 @@ const handlers: Record<string, Handler> = {
     // One encoded outlet id for the sale and every call after it, as the web.
     const sale = { ...buildSalePayload(lines, outletId, undefined, discounts), E_OutletID: outletEnc };
     const total = sale.AmountToPay;
+    // The order in progress keeps the store order's figures, as the web does.
+    const figures = {
+      subtotal: Number(sale.Products.reduce((sum, line) => sum + Number(line.UnitPrice || 0), 0).toFixed(2)),
+      tax: Number(sale.TotalTax) || 0,
+      discount: Number(sale.TotalDiscount) || 0,
+    };
 
     if (!env.liveOrders) {
       const orderId = 900000 + (Date.now() % 100000);
       helperBody({ result: `${orderId}&&_dev` }, outletEnc);
-      return { salesOrderID: `${orderId}&&_dev`, orderId, receiptCode: 'DEV', outletEnc, total } satisfies PlacedSale;
+      return { salesOrderID: `${orderId}&&_dev`, orderId, receiptCode: 'DEV', outletEnc, total, ...figures } satisfies PlacedSale;
     }
 
     const query = `?sitehash=${encodeURIComponent(siteHash)}`;
@@ -488,6 +494,7 @@ const handlers: Record<string, Handler> = {
       receiptCode: String(saleData.receiptCode ?? ''),
       outletEnc,
       total,
+      ...figures,
     } satisfies PlacedSale;
   },
 

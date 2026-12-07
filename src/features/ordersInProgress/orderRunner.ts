@@ -174,7 +174,7 @@ export function createOrderRunner(deps: RunnerDeps) {
       return;
     }
     update(order.key, { statusId: answered.statusId });
-    void processOrder(order.key);
+    processOrder(order.key);
   }
 
   /**
@@ -204,7 +204,9 @@ export function createOrderRunner(deps: RunnerDeps) {
     start() {
       unsubscribe?.();
       const offEvent = deps.hub.subscribe(onEvent);
-      const offReconnect = deps.hub.onReconnected(() => void catchUp());
+      const offReconnect = deps.hub.onReconnected(() => {
+        catchUp();
+      });
       unsubscribe = () => {
         offEvent();
         offReconnect();
@@ -215,7 +217,7 @@ export function createOrderRunner(deps: RunnerDeps) {
         deps.dispatch(ordersReplaced(kept));
       }
       // Answered before the app closed, but not finished.
-      kept.filter(order => nextAction(order)).forEach(order => void processOrder(order.key));
+      kept.filter(order => nextAction(order)).forEach(order => processOrder(order.key));
       sync();
     },
 
@@ -263,7 +265,7 @@ export function createOrderRunner(deps: RunnerDeps) {
       };
       deps.dispatch(orderAdded(order));
       if (earlyStatus !== undefined) {
-        void processOrder(key);
+        processOrder(key);
       }
       sync();
       return order;
@@ -272,7 +274,7 @@ export function createOrderRunner(deps: RunnerDeps) {
     /** "Retry" on an order that needs attention. */
     retry(key: string) {
       update(key, { status: 'pending', error: '' });
-      void processOrder(key);
+      processOrder(key);
     },
 
     catchUp,

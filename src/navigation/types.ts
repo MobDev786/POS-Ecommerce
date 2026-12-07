@@ -94,7 +94,8 @@ export type RootStackParamList = {
   /** Without an id, a new address. */
   AddressForm: { id?: string };
   /** A delivery order in flight (see features/checkout). */
-  WaitingForRestaurant: undefined;
+  /** The orders one Place order created; without keys, every order in progress. */
+  WaitingForRestaurant: { keys?: string[] } | undefined;
   OrderCompleted: { merchantName: string; receiptCode: string };
 };
 

@@ -2,59 +2,60 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import { toastBus } from '../../components/ui/toastBus';
 import type { RootStackParamList } from '../../navigation/types';
-import { decodeMerchantId } from '../../services/remote/mappers/common';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { ADDRESS_ERROR_TEXT, validateAddress } from '../addresses/addressRules';
 import { useAddressBook } from '../addresses/addressBook';
 import { selectSession } from '../auth/authSlice';
-import { basketStores, linePricesUpdated, selectBasket } from '../basket/basketSlice';
-import { useGetMerchantQuery } from '../merchants/api/merchantsApi';
+import { linePricesUpdated, selectBasketStores, storeLinesRemoved } from '../basket/basketSlice';
+import { CHECKOUT } from '../ordersInProgress/copy';
+import { useOrdersInProgress } from '../ordersInProgress/OrderRunnerProvider';
 import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
-import { useMenuCheckMutation, useValidatePromotionsMutation } from './api/checkoutApi';
-import { checkoutStarted, selectCheckout } from './checkoutSlice';
+import {
+  useMenuCheckMutation,
+  usePlaceSaleMutation,
+  useSaveDeliveryMutation,
+  useValidatePromotionsMutation,
+} from './api/checkoutApi';
+import { failureMessage, placeStoreOrders } from './placeStoreOrders';
 import { runPreOrderChecks } from './preOrderChecks';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
-const NO_STORE = 'This restaurant is not taking orders right now.';
-
 /**
  * Place order for a delivery basket, as the web does it: signed in, a valid
- * address, a fresh menu check and promotion validation — then the order is
- * handed to the checkout runner and the customer waits for the restaurant.
+ * address, a fresh check of every store's menu and one promotion validation,
+ * then one sale per store. Each placed store order leaves the basket at once
+ * and waits for its restaurant in the background (the order runner), so the
+ * customer can keep shopping, and even order again, meanwhile.
  */
 export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
   const session = useAppSelector(selectSession);
-  const basket = useAppSelector(selectBasket);
-  const checkout = useAppSelector(selectCheckout);
+  const stores = useAppSelector(selectBasketStores);
   const { defaultAddress } = useAddressBook();
-  const { data: merchant } = useGetMerchantQuery(basket.merchantId ?? ('' as never), {
-    skip: !basket.merchantId,
-  });
+  const { runner } = useOrdersInProgress();
   const [menuCheck] = useMenuCheckMutation();
   const [validatePromotions] = useValidatePromotionsMutation();
+  const [placeSale] = usePlaceSaleMutation();
+  const [saveDelivery] = useSaveDeliveryMutation();
 
   const [error, setError] = useState<string | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
+  const [isPlacing, setIsPlacing] = useState(false);
+  const placing = useRef(false);
   const awaitingSignIn = useRef(false);
 
   const placeOrder = useCallback(async () => {
-    // Never without the discounts the backend will expect.
-    if (isChecking || basket.lines.length === 0 || !basket.merchantId || promotions.status !== 'ready') {
+    // One Place order at a time, and never without the discounts the backend expects.
+    if (placing.current || stores.length === 0 || promotions.status !== 'ready') {
       return;
     }
     setError(null);
 
-    // One order at a time: an order already in flight is shown instead.
-    if (checkout.phase !== 'idle') {
-      navigation.navigate('WaitingForRestaurant');
-      return;
-    }
     if (!session) {
       awaitingSignIn.current = true;
       navigation.navigate('SignIn');
@@ -65,55 +66,90 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
       navigation.navigate('AddressForm', {});
       return;
     }
-    const address = validateAddress(defaultAddress);
-    if (!address.ok) {
-      setError(ADDRESS_ERROR_TEXT[address.error]);
+    const valid = validateAddress(defaultAddress);
+    if (!valid.ok) {
+      setError(ADDRESS_ERROR_TEXT[valid.error]);
       navigation.navigate('AddressForm', { id: defaultAddress.id });
       return;
     }
-    if (!merchant?.siteHash) {
-      setError(NO_STORE);
-      return;
-    }
 
-    const outletId = decodeMerchantId(basket.merchantId).outletID;
-    setIsChecking(true);
-    const checks = await runPreOrderChecks({
-      stores: basketStores(basket.lines),
-      isTable: false,
-      now: new Date(),
-      discounts: promotions.byLine,
-      menuCheck: request => menuCheck(request).unwrap(),
-      validate: request => validatePromotions(request).unwrap(),
-      onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
-    });
-    setIsChecking(false);
-    if (!checks.ok) {
-      setError(checks.message);
-      return;
-    }
+    placing.current = true;
+    setIsPlacing(true);
+    // Listening before anything is sent, so a fast answer isn't missed.
+    runner.beginPlacing();
+    try {
+      const checks = await runPreOrderChecks({
+        stores,
+        isTable: false,
+        now: new Date(),
+        discounts: promotions.byLine,
+        menuCheck: request => menuCheck(request).unwrap(),
+        validate: request => validatePromotions(request).unwrap(),
+        onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
+      });
+      if (!checks.ok) {
+        setError(checks.message);
+        return;
+      }
 
-    dispatch(
-      checkoutStarted({
-        merchantId: basket.merchantId,
-        merchantName: basket.merchantName ?? undefined,
-        lines: basket.lines,
+      const result = await placeStoreOrders({
+        stores,
+        discounts: promotions.byLine,
         address: defaultAddress,
-        orders: [{ siteHash: merchant.siteHash, outletId }],
-        promotions: promotions.byLine,
-      }),
-    );
-    navigation.navigate('WaitingForRestaurant');
+        placeSale: store =>
+          placeSale({
+            siteHash: store.siteHash ?? '',
+            outletId: store.outletId,
+            lines: store.lines,
+            discounts: promotions.byLine,
+          }).unwrap(),
+        saveDelivery: (store, sale) =>
+          saveDelivery({
+            salesOrderID: sale.salesOrderID,
+            outletEnc: sale.outletEnc,
+            siteHash: store.siteHash ?? '',
+            address: defaultAddress,
+          }).unwrap(),
+        addOrder: runner.addOrder,
+        removeStore: merchantId => dispatch(storeLinesRemoved({ merchantId })),
+      });
+
+      if (result.failed.length > 0) {
+        setError(failureMessage(result.failed, result.placed.length));
+      }
+      if (result.placed.length > 0) {
+        const keys = result.placed.map(order => order.key);
+        toastBus.show({
+          key: `checkout:${keys.join('-')}:placed`,
+          type: 'info',
+          title: CHECKOUT.placedTitle,
+          message: CHECKOUT.placedMessage,
+        });
+        if (result.deliveryWarning) {
+          toastBus.show({
+            key: `checkout:${keys.join('-')}:delivery`,
+            type: 'error',
+            title: 'Delivery details',
+            message: result.deliveryWarning,
+          });
+        }
+        navigation.navigate('WaitingForRestaurant', { keys });
+      }
+    } finally {
+      runner.endPlacing();
+      placing.current = false;
+      setIsPlacing(false);
+    }
   }, [
-    isChecking,
-    basket,
-    checkout.phase,
+    stores,
+    promotions,
     session,
     defaultAddress,
-    merchant,
-    promotions,
+    runner,
     menuCheck,
     validatePromotions,
+    placeSale,
+    saveDelivery,
     dispatch,
     navigation,
   ]);
@@ -134,5 +170,5 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     }
   }, [isFocused, session, promotions.status, placeOrder]);
 
-  return { placeOrder, isPlacing: isChecking, error };
+  return { placeOrder, isPlacing, error };
 }

@@ -8,7 +8,6 @@ import type { RootStackParamList } from './types';
 import { navigationRef } from './navigationRef';
 import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
 import { TableResumePrompt } from '../features/dineIn/components/TableResumePrompt';
-import { CheckoutRunner } from '../features/checkout/components/CheckoutRunner';
 import { OrderCompletedScreen } from '../features/checkout/screens/OrderCompletedScreen';
 import { WaitingForRestaurantScreen } from '../features/checkout/screens/WaitingForRestaurantScreen';
 import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
@@ -29,6 +28,7 @@ import { SearchScreen } from '../features/search/screens/SearchScreen';
 import { AddressesScreen } from '../features/account/screens/AddressesScreen';
 import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
+import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
 import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from '../features/orders/screens/OrderConfirmationScreen';
 import { OrderDetailScreen } from '../features/orders/screens/OrderDetailScreen';
@@ -72,15 +72,17 @@ export function RootNavigator() {
   const [isReady, setIsReady] = useState(false);
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      theme={navigationTheme}
-      onReady={() => setIsReady(true)}>
-      <AppStack />
-      <DineInLinkRouter isNavigationReady={isReady} />
-      <TableResumePrompt isNavigationReady={isReady} />
-      <CheckoutRunner isNavigationReady={isReady} />
-    </NavigationContainer>
+    // One listener for the whole app finishes every order in progress.
+    <OrderRunnerProvider>
+      <NavigationContainer
+        ref={navigationRef}
+        theme={navigationTheme}
+        onReady={() => setIsReady(true)}>
+        <AppStack />
+        <DineInLinkRouter isNavigationReady={isReady} />
+        <TableResumePrompt isNavigationReady={isReady} />
+      </NavigationContainer>
+    </OrderRunnerProvider>
   );
 }
 

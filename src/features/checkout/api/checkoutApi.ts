@@ -15,8 +15,17 @@ export type PlaceSaleRequest = {
   lines: readonly BasketLine[];
   discounts?: PromotionMap;
 };
-/** A placed order: what payment and status need. `total` is in euros. */
-export type PlacedSale = OrderRef & { orderId: number; receiptCode: string };
+/**
+ * A placed store order: what payment and status need, and the sale's figures
+ * the order in progress keeps. All amounts in euros, as the sale payload.
+ */
+export type PlacedSale = OrderRef & {
+  orderId: number;
+  receiptCode: string;
+  subtotal: number;
+  tax: number;
+  discount: number;
+};
 export type SaveDeliveryRequest = {
   salesOrderID: string;
   outletEnc: string;
