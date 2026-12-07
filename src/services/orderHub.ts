@@ -19,6 +19,7 @@ const SIMULATED_DELAY_MS = 5000;
 type Listener = (event: HubEvent) => void;
 
 const listeners = new Set<Listener>();
+const reconnectListeners = new Set<() => void>();
 let connection: HubConnection | null = null;
 let starting: Promise<void> | null = null;
 const simulated = new Map<string, ReturnType<typeof setTimeout>>();
@@ -47,6 +48,8 @@ export const orderHub = {
         .withUrl(HUB_URL, { transport: HttpTransportType.LongPolling })
         .withAutomaticReconnect()
         .build();
+      // Back after a drop: answers sent meanwhile were missed (see catch-up).
+      connection.onreconnected(() => reconnectListeners.forEach(listener => listener()));
       connection.on('OrderAccepted', raw => {
         const event = parseOrderAccepted(raw);
         if (event) {
@@ -73,7 +76,16 @@ export const orderHub = {
 
   subscribe(listener: Listener): () => void {
     listeners.add(listener);
-    return () => listeners.delete(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+
+  onReconnected(listener: () => void): () => void {
+    reconnectListeners.add(listener);
+    return () => {
+      reconnectListeners.delete(listener);
+    };
   },
 
   /** An order now waiting for the restaurant. Only the simulation acts on it. */
