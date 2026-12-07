@@ -139,4 +139,29 @@ describe('migrateRoot', () => {
     const state = migrateRoot({ checkout: oldCheckout({}), ordersInProgress: saved } as never) as Record<string, unknown>;
     expect((state.ordersInProgress as { orders: OrderInProgress[] }).orders).toHaveLength(1);
   });
+
+  const basketWith = () => ({
+    merchantId: '4.351.1',
+    merchantName: 'Antalya Kebab',
+    merchantImageUrl: '',
+    lines: [
+      { ...line },
+      { ...line, productId: '4.348.7|5' as ProductId, name: 'Water', merchantId: '4.348.7', merchantName: 'Cafe B' },
+    ],
+  });
+  const productIds = (state: Record<string, unknown>) =>
+    (state.basket as { lines: { productId: string }[] }).lines.map(l => l.productId);
+
+  it('takes a carried order\'s lines out of the basket, so they are not ordered again', () => {
+    const state = migrateRoot({ checkout: oldCheckout({}), basket: basketWith() } as never) as Record<string, unknown>;
+    expect(productIds(state)).toEqual(['4.348.7|5']);
+  });
+
+  it('leaves the basket alone when the carried order was rejected', () => {
+    const state = migrateRoot({
+      checkout: oldCheckout({ statusId: 11, statusDone: true }),
+      basket: basketWith(),
+    } as never) as Record<string, unknown>;
+    expect(productIds(state)).toEqual(['4.351.1|31', '4.348.7|5']);
+  });
 });

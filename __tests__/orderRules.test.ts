@@ -80,6 +80,13 @@ describe('applyStatus', () => {
     expect(applyStatus(makeOrder(), 6, NOW + 1)).toMatchObject({ statusId: 6, updatedAt: NOW + 1 });
   });
 
+  it('keeps the decision when a later event carries another status', () => {
+    const accepted = makeOrder({ statusId: 6, status: 'attention' });
+    expect(applyStatus(accepted, 14, NOW)).toBe(accepted);
+    const rejected = makeOrder({ statusId: 11 });
+    expect(applyStatus(rejected, 13, NOW)).toBe(rejected);
+  });
+
   it('ignores an event for a settled order (our own status echoing back)', () => {
     const settled = makeOrder({ statusId: 6, statusDone: true });
     expect(applyStatus(settled, 11, NOW)).toBe(settled);

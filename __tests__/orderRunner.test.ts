@@ -43,6 +43,7 @@ function setup(seed: OrderInProgress[] = []) {
   });
   let listener: ((event: HubEvent) => void) | null = null;
   let reconnected: (() => void) | null = null;
+  let closed: (() => void) | null = null;
   const hub = {
     connect: jest.fn(async () => undefined),
     disconnect: jest.fn(),
@@ -56,6 +57,12 @@ function setup(seed: OrderInProgress[] = []) {
       reconnected = cb;
       return () => {
         reconnected = null;
+      };
+    }),
+    onClosed: jest.fn((cb: () => void) => {
+      closed = cb;
+      return () => {
+        closed = null;
       };
     }),
     watch: jest.fn(),
@@ -73,7 +80,7 @@ function setup(seed: OrderInProgress[] = []) {
   } satisfies RunnerDeps;
   const runner = createOrderRunner(deps);
   const fire = (event: HubEvent) => listener?.(event);
-  return { store, deps, hub, runner, fire, reconnect: () => reconnected?.() };
+  return { store, deps, hub, runner, fire, reconnect: () => reconnected?.(), close: () => closed?.() };
 }
 
 const orderOf = (store: { getState(): { ordersInProgress: { orders: OrderInProgress[] } } }, orderId: number) =>
@@ -229,6 +236,46 @@ describe('the order runner', () => {
     expect(orderOf(store, 57)).toMatchObject({ status: 'confirmed', paymentDone: true });
     expect(deps.pay).toHaveBeenCalledTimes(2);
     expect(deps.postStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('reconnects when the hub gives up after a long drop', async () => {
+    const { hub, runner, close } = setup();
+    runner.start();
+    runner.addOrder(newOrder(57));
+    await flush();
+    expect(hub.connect).toHaveBeenCalledTimes(1);
+
+    close();
+    await flush();
+    expect(hub.connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('tries a failed connect again when the app comes back to the foreground', async () => {
+    const { hub, runner } = setup();
+    hub.connect.mockRejectedValueOnce(new Error('Offline'));
+    runner.start();
+    runner.addOrder(newOrder(57));
+    await flush();
+
+    runner.resume();
+    await flush();
+    expect(hub.connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('a stray status after the accept does not stop retry paying', async () => {
+    const { store, deps, runner, fire } = setup();
+    runner.start();
+    runner.addOrder(newOrder(57));
+    deps.pay.mockRejectedValueOnce(new Error('Card declined'));
+    fire({ orderId: 57, statusId: 6, siteHash: 'hash+A' });
+    await flush();
+    fire({ orderId: 57, statusId: 14, siteHash: 'hash+A' });
+
+    runner.retry(orderKey('hash+A', 57));
+    await flush();
+    expect(deps.pay).toHaveBeenCalledTimes(2);
+    expect(deps.postStatus).toHaveBeenCalledWith(expect.anything(), 6);
+    expect(orderOf(store, 57)?.status).toBe('confirmed');
   });
 
   it('a status failure after paying never pays again on retry', async () => {

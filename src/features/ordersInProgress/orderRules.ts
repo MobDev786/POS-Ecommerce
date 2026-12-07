@@ -86,6 +86,12 @@ export function applyStatus(order: OrderInProgress, statusId: number, now: numbe
   if (order.statusDone || order.statusId === statusId) {
     return order;
   }
+  // Once the restaurant has accepted or rejected, a later status (the POS
+  // moving the order along) must not erase what is still to be done.
+  const decided = (id: number | null) => id === STATUS_ACCEPTED || id === STATUS_REJECTED;
+  if (decided(order.statusId) && !decided(statusId)) {
+    return order;
+  }
   return { ...order, statusId, updatedAt: now };
 }
 

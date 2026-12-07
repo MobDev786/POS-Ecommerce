@@ -102,7 +102,14 @@ export async function remoteRequest<T>({
   clearTimeout(timeout);
 
   const text = await response.text();
-  const payload = text ? (JSON.parse(text) as RemoteEnvelope<T>) : {};
+  let payload: RemoteEnvelope<T> = {};
+  try {
+    payload = text ? (JSON.parse(text) as RemoteEnvelope<T>) : {};
+  } catch {
+    // The server sometimes answers with a plain-text exception (an expired
+    // session, for one): a failure the caller can read, not a parse error.
+    throw new RemoteError(response.ok ? 502 : response.status, 'Something went wrong. Please try again.');
+  }
 
   if (!response.ok) {
     throw new RemoteError(

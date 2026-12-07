@@ -30,6 +30,8 @@ export type RunnerHub = {
   disconnect(): void;
   subscribe(listener: (event: HubEvent) => void): () => void;
   onReconnected(listener: () => void): () => void;
+  /** The connection has ended for good (automatic reconnect gave up). */
+  onClosed(listener: () => void): () => void;
   /** Development simulation only: an order now waiting for an answer. */
   watch(order: { orderId: number; siteHash: string }): void;
 };
@@ -207,9 +209,15 @@ export function createOrderRunner(deps: RunnerDeps) {
       const offReconnect = deps.hub.onReconnected(() => {
         catchUp();
       });
+      // Closed for good: connect again while orders still wait for an answer.
+      const offClosed = deps.hub.onClosed(() => {
+        connected = false;
+        sync();
+      });
       unsubscribe = () => {
         offEvent();
         offReconnect();
+        offClosed();
       };
       const orders = deps.getOrders();
       const kept = pruneOrders(orders, deps.now());
@@ -275,6 +283,16 @@ export function createOrderRunner(deps: RunnerDeps) {
     retry(key: string) {
       update(key, { status: 'pending', error: '' });
       processOrder(key);
+    },
+
+    /** Back in the foreground: connect if the hub is down, and look for missed answers. */
+    resume() {
+      if (connected) {
+        catchUp();
+      } else {
+        // Connecting catches up once it is up; with nothing open there is nothing to miss.
+        sync();
+      }
     },
 
     catchUp,

@@ -20,6 +20,7 @@ type Listener = (event: HubEvent) => void;
 
 const listeners = new Set<Listener>();
 const reconnectListeners = new Set<() => void>();
+const closeListeners = new Set<() => void>();
 let connection: HubConnection | null = null;
 let starting: Promise<void> | null = null;
 const simulated = new Map<string, ReturnType<typeof setTimeout>>();
@@ -50,6 +51,17 @@ export const orderHub = {
         .build();
       // Back after a drop: answers sent meanwhile were missed (see catch-up).
       connection.onreconnected(() => reconnectListeners.forEach(listener => listener()));
+      // Automatic reconnect gave up: forget this connection so the next
+      // connect() builds a fresh one. A connection we stopped ourselves is
+      // already forgotten and says nothing.
+      const built = connection;
+      built.onclose(() => {
+        if (connection !== built) {
+          return;
+        }
+        connection = null;
+        closeListeners.forEach(listener => listener());
+      });
       connection.on('OrderAccepted', raw => {
         const event = parseOrderAccepted(raw);
         if (event) {
@@ -85,6 +97,13 @@ export const orderHub = {
     reconnectListeners.add(listener);
     return () => {
       reconnectListeners.delete(listener);
+    };
+  },
+
+  onClosed(listener: () => void): () => void {
+    closeListeners.add(listener);
+    return () => {
+      closeListeners.delete(listener);
     };
   },
 

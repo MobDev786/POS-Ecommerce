@@ -7,7 +7,7 @@ import type { RootStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { ADDRESS_ERROR_TEXT, validateAddress } from '../addresses/addressRules';
 import { useAddressBook } from '../addresses/addressBook';
-import { selectSession } from '../auth/authSlice';
+import { isSessionExpired, selectSession, signedOut } from '../auth/authSlice';
 import { linePricesUpdated, selectBasketStores, storeLinesRemoved } from '../basket/basketSlice';
 import { CHECKOUT } from '../ordersInProgress/copy';
 import { useOrdersInProgress } from '../ordersInProgress/OrderRunnerProvider';
@@ -56,7 +56,12 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     }
     setError(null);
 
-    if (!session) {
+    // An expired token is refused by the server: sign in again first.
+    const expired = isSessionExpired(session, Date.now());
+    if (expired) {
+      dispatch(signedOut());
+    }
+    if (!session || expired) {
       awaitingSignIn.current = true;
       navigation.navigate('SignIn');
       return;
