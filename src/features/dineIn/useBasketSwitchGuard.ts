@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { Alert } from 'react-native';
 
-import { useAppSelector } from '../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { MerchantId } from '../../types';
-import { selectBasket } from '../basket/basketSlice';
+import { basketCleared, selectBasket } from '../basket/basketSlice';
 import { selectActiveTable } from './dineInSlice';
 import { basketSwitchPrompt } from './tableCheckout';
 
@@ -14,6 +14,7 @@ import { basketSwitchPrompt } from './tableCheckout';
 export function useBasketSwitchGuard() {
   const table = useAppSelector(state => selectActiveTable(state));
   const basket = useAppSelector(selectBasket);
+  const dispatch = useAppDispatch();
 
   return useCallback(
     (merchantId: MerchantId, add: () => void) => {
@@ -29,9 +30,18 @@ export function useBasketSwitchGuard() {
           : `Your basket has items from ${basket.merchantName}. Ordering to table ${table.tableId} will remove them.`;
       Alert.alert('Start a new basket?', message, [
         { text: 'Keep my basket', style: 'cancel' },
-        { text: 'Start new basket', style: 'destructive', onPress: add },
+        {
+          text: 'Start new basket',
+          style: 'destructive',
+          // Adding no longer replaces the basket (it holds several stores), so
+          // a table order and a delivery basket never mix: start over first.
+          onPress: () => {
+            dispatch(basketCleared());
+            add();
+          },
+        },
       ]);
     },
-    [table, basket.merchantId, basket.merchantName, basket.lines.length],
+    [table, basket.merchantId, basket.merchantName, basket.lines.length, dispatch],
   );
 }

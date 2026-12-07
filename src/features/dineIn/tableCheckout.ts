@@ -1,9 +1,12 @@
 import type { MerchantId } from '../../types';
 import type { TableSession } from './dineInSlice';
 
-/** The basket is a table order when it holds the table restaurant's items. */
-export function isTableBasket(table: TableSession | null, basketMerchantId: MerchantId | null) {
-  return Boolean(table && basketMerchantId && table.merchantId === basketMerchantId);
+/**
+ * The basket is a table order when every line is the table restaurant's, as
+ * on the web: a basket with another store's items is a delivery order.
+ */
+export function isTableBasket(table: TableSession | null, stores: readonly { merchantId: MerchantId }[]) {
+  return Boolean(table && stores.length === 1 && stores[0].merchantId === table.merchantId);
 }
 
 /**

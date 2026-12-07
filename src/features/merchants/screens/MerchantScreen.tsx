@@ -182,6 +182,7 @@ export function MerchantScreen() {
             merchantId: detail.merchant.id,
             merchantName: detail.merchant.name,
             merchantImageUrl: detail.merchant.imageUrl,
+            siteHash: detail.siteHash,
             line: {
               productId: product.id,
               name: product.name,

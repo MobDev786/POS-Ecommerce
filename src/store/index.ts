@@ -17,6 +17,7 @@ import { checkoutReducer } from '../features/checkout/checkoutSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
+import { migrateRoot } from './migrations';
 import { sessionReset } from './sessionReset';
 
 const rootReducer = combineReducers({
@@ -44,9 +45,11 @@ const rootReducer = combineReducers({
 const persistedReducer = persistReducer(
   {
     key: 'buzztill-root',
-    version: 1,
+    version: 2,
     storage: AsyncStorage,
     whitelist: ['basket', 'auth', 'addresses', 'checkout'],
+    // Saved basket lines gain their store (v2). Idempotent, so it runs on every load.
+    migrate: state => Promise.resolve(migrateRoot(state as never)),
   },
   rootReducer,
 );

@@ -45,6 +45,11 @@ export function planArrivalBasket(
   if (!sameOutlet(basket.merchantId, arrivalMerchantId)) {
     return { kind: 'cleared', from: basket.merchantName ?? 'another restaurant' };
   }
+  // A basket holding several stores: the table order is this restaurant's only.
+  const other = basket.lines.find(line => line.merchantId && !sameOutlet(line.merchantId, arrivalMerchantId));
+  if (other) {
+    return { kind: 'cleared', from: other.merchantName ?? 'another restaurant' };
+  }
 
   const byStableId = new Map(menu.map(p => [stableProductId(p.id), p]));
   const lines: BasketLine[] = [];

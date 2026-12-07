@@ -84,6 +84,7 @@ export function ProductScreen() {
             merchantId: merchant.id,
             merchantName: merchant.name,
             merchantImageUrl: merchant.imageUrl,
+            siteHash: merchantDetail.siteHash,
             ...buildRecipeAdd({
               product,
               merchantId: merchant.id,
@@ -105,6 +106,7 @@ export function ProductScreen() {
           merchantId: merchantDetail.merchant.id,
           merchantName: merchantDetail.merchant.name,
           merchantImageUrl: merchantDetail.merchant.imageUrl,
+          siteHash: merchantDetail.siteHash,
           line: {
             productId: product.id,
             name: product.name,

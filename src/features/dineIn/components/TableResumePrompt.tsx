@@ -5,7 +5,7 @@ import { AppText, Button, SheetModal } from '../../../components/ui';
 import { navigationRef } from '../../../navigation/navigationRef';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { spacing } from '../../../theme';
-import { selectBasket } from '../../basket/basketSlice';
+import { basketStores, selectBasket } from '../../basket/basketSlice';
 import { deliverySwitchDestination, shouldOfferTableResume } from '../arrivalBasket';
 import { selectActiveTable, tableEnded } from '../dineInSlice';
 import { isTableBasket } from '../tableCheckout';
@@ -66,7 +66,7 @@ export function TableResumePrompt({ isNavigationReady }: { isNavigationReady: bo
     return null;
   }
 
-  const itemCount = isTableBasket(table, basket.merchantId)
+  const itemCount = isTableBasket(table, basketStores(basket.lines))
     ? basket.lines.reduce((sum, line) => sum + line.quantity, 0)
     : 0;
   const message =

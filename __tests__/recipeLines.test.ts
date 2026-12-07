@@ -178,7 +178,7 @@ describe('recipe lines in the basket', () => {
     expect(extraLines(state)[0].quantity).toBe(1);
   });
 
-  it('starts a fresh basket when the recipe comes from another merchant', () => {
+  it('keeps another store’s lines when a recipe is added (a basket holds several stores)', () => {
     let state = basketReducer(
       undefined,
       lineAdded({
@@ -187,8 +187,8 @@ describe('recipe lines in the basket', () => {
       }),
     );
     state = dispatchAdd(state, [], []);
-    expect(state.merchantId).toBe(MERCHANT);
-    expect(state.lines.map(l => l.name)).toEqual(['Cheese Burger']);
+    expect(state.merchantId).toBe('x.1.1');
+    expect(state.lines.map(l => l.name)).toEqual(['Other', 'Cheese Burger']);
   });
 
   it('keeps a basket saved before recipes working by product id', () => {

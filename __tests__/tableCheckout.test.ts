@@ -25,13 +25,13 @@ const table: TableSession = {
 
 describe('isTableBasket', () => {
   it("is a table order when the basket belongs to the table's restaurant", () => {
-    expect(isTableBasket(table, here)).toBe(true);
+    expect(isTableBasket(table, [{ merchantId: here }])).toBe(true);
   });
 
   it('is a normal order for another restaurant, an empty basket or no table', () => {
-    expect(isTableBasket(table, elsewhere)).toBe(false);
-    expect(isTableBasket(table, null)).toBe(false);
-    expect(isTableBasket(null, here)).toBe(false);
+    expect(isTableBasket(table, [{ merchantId: elsewhere }])).toBe(false);
+    expect(isTableBasket(table, [])).toBe(false);
+    expect(isTableBasket(null, [{ merchantId: here }])).toBe(false);
   });
 });
 

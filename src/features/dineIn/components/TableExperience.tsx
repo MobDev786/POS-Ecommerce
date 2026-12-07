@@ -53,6 +53,7 @@ export function TableExperience({ detail, arrival }: TableExperienceProps) {
           merchantId: detail.merchant.id,
           merchantName: detail.merchant.name,
           merchantImageUrl: detail.merchant.imageUrl,
+          siteHash: detail.siteHash,
           lines: plan.lines,
         }),
       );

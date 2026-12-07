@@ -1,5 +1,6 @@
 import { createSelector, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { MerchantId, ProductId } from '../../types';
+import { decodeMerchantId } from '../../services/remote/mappers/common';
 import type { Money } from '../../utils/format';
 import {
   lineKey,
@@ -25,6 +26,24 @@ export type BasketLine = {
   recipeExtra?: RecipeExtraInfo;
   /** The product's category, which promotions can target. */
   categoryId?: string;
+  /**
+   * The store the line is ordered from. A basket can hold several stores, as
+   * on the web; Place order makes one sale per store. Optional only so a line
+   * built before it is stamped type-checks: the reducers always set it.
+   */
+  merchantId?: MerchantId;
+  merchantName?: string;
+  /** The store's siteHash; filled in later (useStoreSiteHashes) when unknown. */
+  siteHash?: string;
+};
+
+/** One store's share of the basket. */
+export type BasketStore = {
+  merchantId: MerchantId;
+  merchantName: string;
+  siteHash?: string;
+  outletId: number;
+  lines: BasketLine[];
 };
 
 /**
@@ -37,7 +56,7 @@ export type BasketLine = {
 export type DeliverySlot = { label: string; detail: string } | null;
 
 export type BasketState = {
-  /** A basket belongs to exactly one merchant; switching clears it. */
+  /** The first line's store (null when empty); kept for single-store readers such as dine-in. */
   merchantId: MerchantId | null;
   merchantName: string | null;
   /** Kept so the order can carry it without re-fetching the merchant. */
@@ -56,6 +75,73 @@ const initialState: BasketState = {
   scheduledFor: null,
 };
 
+type StoreInfo = { merchantId: MerchantId; merchantName: string; merchantImageUrl?: string; siteHash?: string };
+
+const stamp = (line: BasketLine, store: StoreInfo): BasketLine => ({
+  ...line,
+  merchantId: store.merchantId,
+  merchantName: store.merchantName,
+  siteHash: store.siteHash ?? line.siteHash,
+});
+
+/** Same line in the same store: product ids embed the store, lineKey adds options and recipes. */
+const sameLine = (a: BasketLine, b: BasketLine) => a.merchantId === b.merchantId && lineKey(a) === lineKey(b);
+
+/** The basket-level store fields follow the first line. */
+function syncStore(state: BasketState, image?: { merchantId: MerchantId; url: string }) {
+  const first = state.lines[0];
+  if (!first) {
+    state.merchantId = null;
+    state.merchantName = null;
+    state.merchantImageUrl = null;
+    return;
+  }
+  if (state.merchantId !== first.merchantId) {
+    state.merchantImageUrl = image && image.merchantId === first.merchantId ? image.url : null;
+  } else if (image && image.merchantId === first.merchantId) {
+    state.merchantImageUrl = image.url;
+  }
+  state.merchantId = first.merchantId ?? null;
+  state.merchantName = first.merchantName ?? null;
+}
+
+/** Lines saved before they carried a store take the basket's (persist migration). */
+export function migrateBasket(state: BasketState): BasketState {
+  if (!state || !Array.isArray(state.lines) || !state.merchantId) {
+    return state;
+  }
+  return {
+    ...state,
+    lines: state.lines.map(line =>
+      line.merchantId
+        ? line
+        : { ...line, merchantId: state.merchantId ?? undefined, merchantName: state.merchantName ?? undefined },
+    ),
+  };
+}
+
+/** The basket grouped by store, in the order the stores were first added. */
+export function basketStores(lines: readonly BasketLine[]): BasketStore[] {
+  const stores = new Map<string, BasketStore>();
+  for (const line of lines) {
+    const merchantId = (line.merchantId ?? '') as MerchantId;
+    let store = stores.get(merchantId);
+    if (!store) {
+      store = {
+        merchantId,
+        merchantName: line.merchantName ?? '',
+        siteHash: line.siteHash,
+        outletId: decodeMerchantId(merchantId).outletID,
+        lines: [],
+      };
+      stores.set(merchantId, store);
+    }
+    store.siteHash = store.siteHash || line.siteHash;
+    store.lines.push(line);
+  }
+  return [...stores.values()];
+}
+
 const basketSlice = createSlice({
   name: 'basket',
   initialState,
@@ -66,27 +152,26 @@ const basketSlice = createSlice({
         merchantId: MerchantId;
         merchantName: string;
         merchantImageUrl: string;
+        siteHash?: string;
         line: BasketLine;
       }>,
     ) => {
-      const { merchantId, merchantName, merchantImageUrl, line } = action.payload;
-
-      // Ordering from a different merchant starts a fresh basket.
-      if (state.merchantId && state.merchantId !== merchantId) {
-        state.lines = [];
-      }
-      state.merchantId = merchantId;
-      state.merchantName = merchantName;
-      state.merchantImageUrl = merchantImageUrl;
-
+      const { merchantId, merchantImageUrl } = action.payload;
+      // Another store's item joins the basket, as on the web.
+      const line = stamp(action.payload.line, action.payload);
       const existing = state.lines.find(
-        l => l.productId === line.productId && l.optionsSummary === line.optionsSummary,
+        l =>
+          l.merchantId === merchantId &&
+          l.productId === line.productId &&
+          l.optionsSummary === line.optionsSummary,
       );
       if (existing) {
         existing.quantity += line.quantity;
+        existing.siteHash = existing.siteHash || line.siteHash;
       } else {
         state.lines.push(line);
       }
+      syncStore(state, { merchantId, url: merchantImageUrl });
     },
 
     recipeLineAdded: (
@@ -95,22 +180,18 @@ const basketSlice = createSlice({
         merchantId: MerchantId;
         merchantName: string;
         merchantImageUrl: string;
+        siteHash?: string;
         line: BasketLine;
         extraLines: BasketLine[];
       }>,
     ) => {
-      const { merchantId, merchantName, merchantImageUrl, line, extraLines } = action.payload;
-
-      if (state.merchantId && state.merchantId !== merchantId) {
-        state.lines = [];
-      }
-      state.merchantId = merchantId;
-      state.merchantName = merchantName;
-      state.merchantImageUrl = merchantImageUrl;
+      const { merchantId, merchantImageUrl } = action.payload;
+      const line = stamp(action.payload.line, action.payload);
+      const extraLines = action.payload.extraLines.map(extra => stamp(extra, action.payload));
 
       // Same product, outlet and removals is the same line; the new extras
       // add to the ones it already has, as on the web storefront.
-      const existing = state.lines.find(l => lineKey(l) === lineKey(line));
+      const existing = state.lines.find(l => sameLine(l, line));
       if (existing?.recipe && line.recipe) {
         existing.quantity += line.quantity;
         existing.recipe.extras = mergeRecipeExtras(existing.recipe.extras, line.recipe.extras);
@@ -121,13 +202,14 @@ const basketSlice = createSlice({
       }
 
       for (const extra of extraLines) {
-        const same = state.lines.find(l => lineKey(l) === lineKey(extra));
+        const same = state.lines.find(l => sameLine(l, extra));
         if (same) {
           same.quantity += extra.quantity;
         } else {
           state.lines.push(extra);
         }
       }
+      syncStore(state, { merchantId, url: merchantImageUrl });
     },
 
     /**
@@ -153,11 +235,7 @@ const basketSlice = createSlice({
           line.quantity = quantity;
         }
       }
-      if (state.lines.length === 0) {
-        state.merchantId = null;
-        state.merchantName = null;
-        state.merchantImageUrl = null;
-      }
+      syncStore(state);
     },
 
     deliverySlotChosen: (state, action: PayloadAction<DeliverySlot>) => {
@@ -171,6 +249,7 @@ const basketSlice = createSlice({
         merchantId: MerchantId;
         merchantName: string;
         merchantImageUrl: string;
+        siteHash?: string;
         lines: BasketLine[];
       }>,
     ) => {
@@ -181,7 +260,34 @@ const basketSlice = createSlice({
       state.merchantId = merchantId;
       state.merchantName = merchantName;
       state.merchantImageUrl = merchantImageUrl;
-      state.lines = lines;
+      state.lines = lines.map(line => stamp(line, action.payload));
+    },
+
+    /** One store's lines leave the basket: its order was placed. */
+    storeLinesRemoved: (state, action: PayloadAction<{ merchantId: MerchantId }>) => {
+      state.lines = state.lines.filter(line => line.merchantId !== action.payload.merchantId);
+      syncStore(state);
+    },
+
+    /** A not-accepted order's lines go back, next to what is there (the web's addToCart). */
+    linesRestored: (state, action: PayloadAction<{ lines: BasketLine[] }>) => {
+      for (const line of action.payload.lines) {
+        const same = state.lines.find(l => sameLine(l, line));
+        if (same) {
+          same.quantity += line.quantity;
+        } else {
+          state.lines.push({ ...line });
+        }
+      }
+      syncStore(state);
+    },
+
+    storeSiteHashResolved: (state, action: PayloadAction<{ merchantId: MerchantId; siteHash: string }>) => {
+      for (const line of state.lines) {
+        if (line.merchantId === action.payload.merchantId) {
+          line.siteHash = action.payload.siteHash;
+        }
+      }
     },
 
     /**
@@ -210,6 +316,9 @@ export const {
   basketReplaced,
   linePricesUpdated,
   basketCleared,
+  storeLinesRemoved,
+  linesRestored,
+  storeSiteHashResolved,
 } = basketSlice.actions;
 export const basketReducer = basketSlice.reducer;
 
@@ -219,6 +328,7 @@ type RootSlice = { basket: BasketState };
 
 export const selectBasket = (state: RootSlice) => state.basket;
 export const selectBasketLines = (state: RootSlice) => state.basket.lines;
+export const selectBasketStores = createSelector([selectBasketLines], lines => basketStores(lines));
 /** Coalesced, because a basket persisted before this field existed has none. */
 export const selectDeliverySlot = (state: RootSlice): DeliverySlot =>
   state.basket.scheduledFor ?? null;

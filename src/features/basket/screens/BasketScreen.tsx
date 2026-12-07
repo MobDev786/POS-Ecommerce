@@ -22,6 +22,7 @@ import {
   deliverySlotChosen,
   lineQuantityChanged,
   selectBasket,
+  selectBasketStores,
   selectBasketSummary,
   selectDeliverySlot,
   type BasketLine,
@@ -55,7 +56,8 @@ export function BasketScreen() {
   const [whenOpen, setWhenOpen] = useState(false);
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
-  const table = isTableBasket(activeTable, basket.merchantId) ? activeTable : null;
+  const stores = useAppSelector(selectBasketStores);
+  const table = isTableBasket(activeTable, stores) ? activeTable : null;
   // Loaded fresh each time the basket opens, as the web does at checkout.
   const promotions = useBasketPromotions({ fresh: true });
 
