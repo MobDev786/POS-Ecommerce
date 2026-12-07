@@ -21,8 +21,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/components/ActiveOrderBar';
-import { activeOrderCard } from '../../checkout/activeOrder';
-import { selectCheckout } from '../../checkout/checkoutSlice';
+import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 
 import { useGetHomeFeedQuery } from '../api/homeApi';
 import { CategoryRail } from '../components/CategoryRail';
@@ -70,7 +69,7 @@ const AnimatedFlatList = Animated.createAnimatedComponent(
 export function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const { clearance } = useTabBarMetrics();
-  const hasOrderCard = useAppSelector(state => activeOrderCard(selectCheckout(state)) !== null);
+  const hasOrderCard = useAppSelector(state => selectOrdersInProgress(state).length > 0);
 
   // Kept on the UI thread so the sticky bar tracks the finger even while the
   // feed is busy rendering rows.

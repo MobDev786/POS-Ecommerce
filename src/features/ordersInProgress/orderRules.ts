@@ -2,6 +2,7 @@ import type { BasketLine } from '../basket/basketSlice';
 import { normaliseSiteHash, STATUS_ACCEPTED, STATUS_REJECTED, type HubEvent } from '../checkout/hubEvents';
 import type { MerchantId } from '../../types';
 import type { Money } from '../../utils/format';
+import { IN_PROGRESS } from './copy';
 
 /**
  * Orders in progress, as the web storefront keeps them: one entry per store
@@ -190,4 +191,33 @@ export function sentAgo(createdAt: number, now: number): { key: 'justNow' | 'min
 /** The lines "Add items to basket" puts back. */
 export function restoreLines(order: OrderInProgress): BasketLine[] {
   return order.items.filter(item => item.line && item.qty > 0).map(item => ({ ...item.line, quantity: item.qty }));
+}
+
+export type OrdersSummary = {
+  title: string;
+  subtitle: string;
+  /** An order was not accepted or needs a retry. */
+  alert: boolean;
+  /** Nothing is open: the finished orders can be dismissed at once. */
+  dismissible: boolean;
+  look: 'waiting' | 'accepted' | 'alert';
+};
+
+/** The Home card and basket pill: the orders in progress in one line (newest first). */
+export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary | null {
+  if (orders.length === 0) {
+    return null;
+  }
+  const open = orders.filter(isOpen);
+  const needing = orders.find(order => order.status === 'rejected' || order.status === 'attention');
+  const shown = needing ?? open[0] ?? orders[0];
+  const subtitle = `${shown.storeName || IN_PROGRESS.theRestaurant} · #${shown.receiptCode || shown.orderId}`;
+  const dismissible = open.length === 0;
+  if (needing) {
+    return { title: IN_PROGRESS.pillAlert, subtitle, alert: true, dismissible, look: 'alert' };
+  }
+  if (open.length > 0) {
+    return { title: IN_PROGRESS.pill(open.length), subtitle, alert: false, dismissible, look: 'waiting' };
+  }
+  return { title: IN_PROGRESS.stage.confirmed, subtitle, alert: false, dismissible, look: 'accepted' };
 }

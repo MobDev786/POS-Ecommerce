@@ -13,7 +13,6 @@ import {
 } from 'redux-persist';
 import { apiSlice } from '../services/api';
 import { addressesReducer } from '../features/addresses/addressesSlice';
-import { checkoutReducer } from '../features/checkout/checkoutSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
@@ -25,7 +24,6 @@ const rootReducer = combineReducers({
   [apiSlice.reducerPath]: apiSlice.reducer,
   auth: authReducer,
   addresses: addressesReducer,
-  checkout: checkoutReducer,
   basket: basketReducer,
   ordersInProgress: ordersInProgressReducer,
   // Persisted on its own so only the table survives a restart; a pending link

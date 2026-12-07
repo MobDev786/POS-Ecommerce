@@ -38,6 +38,9 @@ import { isTableBasket } from '../../dineIn/tableCheckout';
 import type { LinePromotion } from '../../promotions/promotionEngine';
 import { useBasketPromotions } from '../../promotions/useBasketPromotions';
 import type { Money } from '../../../utils/format';
+import { IN_PROGRESS } from '../../ordersInProgress/copy';
+import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
+import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -57,6 +60,7 @@ export function BasketScreen() {
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
   const stores = useAppSelector(selectBasketStores);
+  const hasOrdersInProgress = useAppSelector(state => selectOrdersInProgress(state).length > 0);
   const table = isTableBasket(activeTable, stores) ? activeTable : null;
   // Loaded fresh each time the basket opens, as the web does at checkout.
   const promotions = useBasketPromotions({ fresh: true });
@@ -77,6 +81,12 @@ export function BasketScreen() {
     return (
       <Screen edges={['top']}>
         <ScreenHeader title="Your basket" />
+        {hasOrdersInProgress ? (
+          // Orders placed from this basket wait here, even once it is empty.
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <OrdersInProgressList />
+          </ScrollView>
+        ) : null}
         <View style={styles.empty}>
           <AppText variant="h2" align="center">
             Your basket is empty
@@ -102,7 +112,7 @@ export function BasketScreen() {
     <Screen edges={['top']}>
       <ScreenHeader
         title={table ? `Ordering to Table ${table.tableId}` : 'Your basket'}
-        subtitle={summary.merchantName ?? undefined}
+        subtitle={stores.length > 1 ? `${stores.length} stores` : (summary.merchantName ?? undefined)}
         action={
           <Pressable accessibilityRole="button" hitSlop={8} onPress={clear}>
             <AppText variant="captionStrong" color="textAccent">
@@ -115,36 +125,60 @@ export function BasketScreen() {
       {table ? null : <ProgressBar />}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {hasOrdersInProgress ? (
+          <>
+            <OrdersInProgressList />
+            <AppText variant="h2" style={styles.sectionTitle}>
+              {IN_PROGRESS.basketHeading}
+            </AppText>
+          </>
+        ) : null}
+
         <View style={styles.card}>
-          {basket.lines.map((line, index) => (
-            <View
-              key={lineKey(line)}
-              style={[styles.line, index === basket.lines.length - 1 && styles.lineLast]}>
-              <AppImage source={{ uri: line.imageUrl }} style={styles.thumb} />
-
-              <View style={styles.lineBody}>
-                <AppText variant="bodyStrong" numberOfLines={1}>
-                  {line.name}
-                </AppText>
-                {line.recipeExtra || line.optionsSummary ? (
-                  <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                    {line.recipeExtra
-                      ? `Extra · ${recipeNames.get(line.recipeExtra.parentKey) ?? ''}`
-                      : line.optionsSummary}
+          {stores.map((store, storeIndex) => (
+            <View key={store.merchantId} style={storeIndex > 0 ? styles.storeDivider : undefined}>
+              {/* Each store is its own order; its lines and subtotal together. */}
+              {stores.length > 1 ? (
+                <View style={styles.storeHeader}>
+                  <AppText variant="bodyStrong" numberOfLines={1} style={styles.storeName}>
+                    {store.merchantName}
                   </AppText>
-                ) : null}
-                <LinePrice
-                  amount={line.unitPrice * line.quantity}
-                  promotion={promotions.byLine[lineKey(line)]}
-                />
-              </View>
+                  <AppText variant="caption" color="textMuted">
+                    {formatPrice(store.lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))}
+                  </AppText>
+                </View>
+              ) : null}
+              {store.lines.map((line, index) => (
+                <View
+                  key={lineKey(line)}
+                  style={[styles.line, index === store.lines.length - 1 && styles.lineLast]}>
+                  <AppImage source={{ uri: line.imageUrl }} style={styles.thumb} />
 
-              <QuantityStepper
-                compact
-                quantity={line.quantity}
-                onIncrement={() => setQuantity(line, line.quantity + 1)}
-                onDecrement={() => setQuantity(line, line.quantity - 1)}
-              />
+                  <View style={styles.lineBody}>
+                    <AppText variant="bodyStrong" numberOfLines={1}>
+                      {line.name}
+                    </AppText>
+                    {line.recipeExtra || line.optionsSummary ? (
+                      <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                        {line.recipeExtra
+                          ? `Extra · ${recipeNames.get(line.recipeExtra.parentKey) ?? ''}`
+                          : line.optionsSummary}
+                      </AppText>
+                    ) : null}
+                    <LinePrice
+                      amount={line.unitPrice * line.quantity}
+                      promotion={promotions.byLine[lineKey(line)]}
+                    />
+                  </View>
+
+                  <QuantityStepper
+                    compact
+                    quantity={line.quantity}
+                    onIncrement={() => setQuantity(line, line.quantity + 1)}
+                    onDecrement={() => setQuantity(line, line.quantity - 1)}
+                  />
+                </View>
+              ))}
             </View>
           ))}
 
@@ -383,6 +417,9 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: { marginTop: spacing.xs },
+  storeHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
+  storeName: { flex: 1 },
+  storeDivider: { borderTopWidth: 1, borderTopColor: colors.border },
 
   detailRow: {
     flexDirection: 'row',

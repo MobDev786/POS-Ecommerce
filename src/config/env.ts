@@ -62,6 +62,13 @@ export const env = {
    */
   liveOrders: true,
 
+  /**
+   * Where "Contact support" on an order in progress writes to. Empty hides
+   * the button, as the web hides its email when VITE_SUPPORT_EMAIL is unset
+   * (it is, in production today).
+   */
+  supportEmail: '',
+
   /** Simulated latency in mock mode, so loading states stay honest. */
   mockLatencyMs: 450,
 } as const;

@@ -6,62 +6,43 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppText, Icon, type IconName } from '../../../components/ui';
 import { colors, radii, shadows, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { orderSteps, stageForCheckout, type ProgressStage, type StepState } from '../../orders/orderProgress';
-import { activeOrderCard, type ActiveOrderCard } from '../activeOrder';
-import { activeOrderDismissed, selectCheckout } from '../checkoutSlice';
+import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
+import { ordersSummary, type OrdersSummary } from '../../ordersInProgress/orderRules';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
 /** The card's height, so a list under it can leave room. */
 export const ACTIVE_ORDER_BAR_HEIGHT = 84;
 
-const LOOK: Record<ActiveOrderCard['state'], { icon: IconName; color: string; surface: string }> = {
+const LOOK: Record<OrdersSummary['look'], { icon: IconName; color: string; surface: string }> = {
   waiting: { icon: 'store', color: colors.accent, surface: colors.accentSurface },
   accepted: { icon: 'check', color: colors.success, surface: colors.successSurface },
-  rejected: { icon: 'close', color: colors.danger, surface: colors.dangerSurface },
-  failed: { icon: 'bell', color: colors.danger, surface: colors.dangerSurface },
-};
-
-const SEGMENT: Record<StepState, string> = {
-  done: colors.success,
-  current: colors.accent,
-  rejected: colors.danger,
-  todo: colors.surfaceMuted,
+  alert: { icon: 'bell', color: colors.danger, surface: colors.dangerSurface },
 };
 
 /**
- * The latest delivery order, pinned above the tab bar on Home: waiting for
- * the restaurant, then its answer. Tapping it opens the order's progress.
+ * The orders in progress, pinned above the tab bar on Home, as one line:
+ * how many wait for their restaurant, or that one needs the customer.
+ * Tapping it opens the basket, where each order has its row.
  */
 function ActiveOrderBarBase({ bottom }: { bottom: number }) {
   const navigation = useNavigation<Navigation>();
-  const dispatch = useAppDispatch();
-  const checkout = useAppSelector(selectCheckout);
-  const card = activeOrderCard(checkout);
+  const { orders, dismiss } = useOrdersInProgress();
+  const summary = ordersSummary(orders);
 
-  const open = useCallback(() => navigation.navigate('WaitingForRestaurant'), [navigation]);
-  const dismiss = useCallback(() => dispatch(activeOrderDismissed()), [dispatch]);
+  const open = useCallback(() => navigation.navigate('Basket'), [navigation]);
+  const dismissAll = useCallback(() => orders.forEach(order => dismiss(order.key)), [orders, dismiss]);
 
-  if (!card) {
+  if (!summary) {
     return null;
   }
-
-  const look = LOOK[card.state];
-  const stage: ProgressStage | null =
-    card.state === 'accepted'
-      ? 'accepted'
-      : card.state === 'rejected'
-        ? 'rejected'
-        : card.state === 'waiting'
-          ? stageForCheckout(checkout)
-          : null;
+  const look = LOOK[summary.look];
 
   return (
     <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${card.title}. ${card.subtitle}. Open order`}
+        accessibilityLabel={`${summary.title}. ${summary.subtitle}. Open`}
         onPress={open}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
         <View style={[styles.mark, { backgroundColor: look.surface }]}>
@@ -69,27 +50,18 @@ function ActiveOrderBarBase({ bottom }: { bottom: number }) {
         </View>
         <View style={styles.text}>
           <AppText variant="bodyStrong" numberOfLines={1}>
-            {card.title}
+            {summary.title}
           </AppText>
-          {card.subtitle ? (
-            <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              {card.subtitle}
-            </AppText>
-          ) : null}
-          {stage ? (
-            <View style={styles.progress}>
-              {orderSteps(stage).map(step => (
-                <View key={step.key} style={[styles.segment, { backgroundColor: SEGMENT[step.state] }]} />
-              ))}
-            </View>
-          ) : null}
+          <AppText variant="caption" color="textMuted" numberOfLines={1}>
+            {summary.subtitle}
+          </AppText>
         </View>
-        {card.dismissible ? (
+        {summary.dismissible ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Dismiss"
             hitSlop={12}
-            onPress={dismiss}
+            onPress={dismissAll}
             style={styles.close}>
             <Icon name="close" size={16} color={colors.textMuted} />
           </Pressable>
@@ -117,8 +89,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.94 },
   mark: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: spacing.xxs },
-  progress: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs },
-  segment: { flex: 1, height: 4, borderRadius: radii.pill },
   close: {
     width: 30,
     height: 30,

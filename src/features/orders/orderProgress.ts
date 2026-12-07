@@ -1,4 +1,3 @@
-import type { CheckoutState } from '../checkout/checkoutSlice';
 import { STATUS_ACCEPTED, STATUS_REJECTED } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
 
@@ -100,18 +99,4 @@ export function stageForStatusId(statusId: number): ProgressStage {
     default:
       return 'placed';
   }
-}
-
-export function stageForCheckout(state: CheckoutState): ProgressStage {
-  const { orders } = state;
-  if (state.rejected) {
-    return 'rejected';
-  }
-  if (!orders.some(order => order.salesOrderID)) {
-    return 'sending';
-  }
-  if (orders.length > 0 && orders.every(order => order.statusId === STATUS_ACCEPTED || order.paymentDone)) {
-    return 'accepted';
-  }
-  return 'waiting';
 }

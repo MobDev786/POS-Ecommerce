@@ -5,6 +5,7 @@ import {
   missedRejections,
   nextAction,
   orderKey,
+  ordersSummary,
   pruneOrders,
   restoreLines,
   scenarioOf,
@@ -198,5 +199,31 @@ describe('restoreLines', () => {
       ],
     });
     expect(restoreLines(order)).toEqual([{ ...line, quantity: 2 }]);
+  });
+});
+
+describe('ordersSummary', () => {
+  it('counts the open orders', () => {
+    const summary = ordersSummary([makeOrder(), makeOrder({ key: 'b', storeName: 'Pizza' })]);
+    expect(summary).toMatchObject({ title: '2 orders in progress', alert: false, dismissible: false });
+  });
+
+  it('asks the customer to look when an order needs them', () => {
+    expect(ordersSummary([makeOrder(), makeOrder({ key: 'b', status: 'rejected' })])).toMatchObject({
+      title: 'Order update · tap to see',
+      alert: true,
+    });
+  });
+
+  it("shows the latest answer once nothing is open, and can be dismissed", () => {
+    expect(ordersSummary([makeOrder({ status: 'confirmed' })])).toMatchObject({
+      title: 'Confirmed · being prepared',
+      subtitle: 'Antalya Kebab · #R-57',
+      dismissible: true,
+    });
+  });
+
+  it('is nothing without orders', () => {
+    expect(ordersSummary([])).toBeNull();
   });
 });

@@ -7,6 +7,8 @@ import { formatPrice } from '../../../utils';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketSummary } from '../basketSlice';
 import { useBasketPromotions } from '../../promotions/useBasketPromotions';
+import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { ordersSummary } from '../../ordersInProgress/orderRules';
 
 export type BasketBarProps = {
   onPress: () => void;
@@ -31,14 +33,40 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
   const promotions = useBasketPromotions();
   const total = summary.total - (promotions.status === 'ready' ? promotions.discount : 0);
 
+  const orders = useAppSelector(selectOrdersInProgress);
+  const inProgress = ordersSummary(orders);
+
   const bottom = bottomOffset ?? Math.max(insets.bottom, spacing.sm) + spacing.md;
 
-  if (isEmpty) {
+  if (isEmpty && !inProgress) {
     return null;
+  }
+
+  // Orders already placed wait in the basket, even when nothing new is in it.
+  const pill = inProgress ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={inProgress.title}
+      onPress={onPress}
+      style={({ pressed }) => [styles.pill, inProgress.alert && styles.pillAlert, pressed && styles.pressed]}>
+      <Icon name={inProgress.alert ? 'bell' : 'store'} size={14} color={inProgress.alert ? colors.danger : colors.accentPressed} />
+      <AppText variant="captionStrong" color={inProgress.alert ? 'danger' : 'text'}>
+        {inProgress.title}
+      </AppText>
+    </Pressable>
+  ) : null;
+
+  if (isEmpty) {
+    return (
+      <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
+        {pill}
+      </View>
+    );
   }
 
   return (
     <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
+      {pill}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`View basket, ${itemCount} items, ${formatPrice(total)}`}
@@ -85,6 +113,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: { flex: 1 },
+  pill: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
+    ...shadows.card,
+  },
+  pillAlert: { backgroundColor: colors.dangerSurface },
   pressed: { opacity: 0.92 },
 });
 

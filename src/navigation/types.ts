@@ -96,7 +96,6 @@ export type RootStackParamList = {
   /** A delivery order in flight (see features/checkout). */
   /** The orders one Place order created; without keys, every order in progress. */
   WaitingForRestaurant: { keys?: string[] } | undefined;
-  OrderCompleted: { merchantName: string; receiptCode: string };
 };
 
 /**

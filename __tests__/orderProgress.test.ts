@@ -1,16 +1,8 @@
-import {
-  checkoutReducer,
-  checkoutStarted,
-  hubEventReceived,
-  orderPlaced,
-  paymentDone,
-} from '../src/features/checkout/checkoutSlice';
 import type { CustomerOrder } from '../src/features/orders/customerOrder';
 import {
   matchesFilter,
   orderSteps,
   placedOnLabel,
-  stageForCheckout,
   stageForStatusId,
   statusLabel,
   waitingCount,
@@ -73,28 +65,6 @@ describe('stageForStatusId', () => {
     expect(stageForStatusId(6)).toBe('accepted');
     expect(stageForStatusId(11)).toBe('rejected');
     expect(stageForStatusId(3)).toBe('placed');
-  });
-});
-
-describe('stageForCheckout', () => {
-  const HASH = 'h';
-  const started = checkoutReducer(
-    undefined,
-    checkoutStarted({ merchantId: 'm' as never, lines: [], address: null, orders: [{ siteHash: HASH, outletId: 1 }] }),
-  );
-  const placed = checkoutReducer(
-    started,
-    orderPlaced({ siteHash: HASH, salesOrderID: '7&&_x', orderId: 7, receiptCode: 'R', outletEnc: '1&&_o', total: 1 }),
-  );
-  const event = (statusId: number) => hubEventReceived({ orderId: 7, statusId, siteHash: HASH });
-
-  it("follows checkout's progress", () => {
-    expect(stageForCheckout(started)).toBe('sending');
-    expect(stageForCheckout(placed)).toBe('waiting');
-    const accepted = checkoutReducer(placed, event(6));
-    expect(stageForCheckout(accepted)).toBe('accepted');
-    expect(stageForCheckout(checkoutReducer(accepted, paymentDone({ siteHash: HASH })))).toBe('accepted');
-    expect(stageForCheckout(checkoutReducer(placed, event(11)))).toBe('rejected');
   });
 });
 

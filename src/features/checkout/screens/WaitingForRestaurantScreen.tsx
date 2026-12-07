@@ -1,160 +1,93 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen } from '../../../components/layout';
 import { AppText, Badge, Button, Icon } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { OrderNumberCard } from '../../orders/components/OrderNumberCard';
 import { OrderTimeline } from '../../orders/components/OrderTimeline';
-import { orderSteps, stageForCheckout } from '../../orders/orderProgress';
-import { checkoutCleared, phaseChanged, selectCheckout } from '../checkoutSlice';
+import { orderSteps, type ProgressStage } from '../../orders/orderProgress';
+import { CHECKOUT, IN_PROGRESS } from '../../ordersInProgress/copy';
+import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
+import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
+import { scenarioOf, type Scenario } from '../../ordersInProgress/orderRules';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
+const STAGE: Record<Scenario, ProgressStage> = {
+  waiting: 'waiting',
+  completing: 'accepted',
+  completed: 'accepted',
+  cancelled: 'rejected',
+};
+
 /**
- * A delivery order between Place order and the restaurant's answer. The
- * order runs on without this screen (see useCheckoutRunner), so leaving it
- * is fine; it is where a rejection or a failure is shown.
+ * After Place order: where the orders it created stand (waiting, completing,
+ * completed or cancelled, as the web says it). Never blocks: the orders are
+ * finished in the background, so the customer can keep shopping.
  */
 export function WaitingForRestaurantScreen() {
   const navigation = useNavigation<Navigation>();
-  const dispatch = useAppDispatch();
-  const checkout = useAppSelector(selectCheckout);
+  const route = useRoute<RouteProp<RootStackParamList, 'WaitingForRestaurant'>>();
+  const keys = route.params?.keys;
+  const { orders: all } = useOrdersInProgress();
+  const orders = useMemo(() => (keys ? all.filter(order => keys.includes(order.key)) : all), [all, keys]);
+  const scenario = scenarioOf(orders);
+  const copy = CHECKOUT.scenario[scenario];
+  const done = scenario === 'completed' || scenario === 'completing';
+  const cancelled = scenario === 'cancelled';
 
   const home = useCallback(
     () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] }),
     [navigation],
   );
-  const backToBasket = useCallback(() => {
-    dispatch(checkoutCleared());
-    navigation.reset({
-      index: 1,
-      routes: [{ name: 'Main', params: { screen: 'HomeTab' } }, { name: 'Basket' }],
-    });
-  }, [dispatch, navigation]);
-  const retry = useCallback(() => dispatch(phaseChanged('placing')), [dispatch]);
-
-  if (checkout.outcome === 'rejected') {
-    return (
-      <Message
-        title="The restaurant couldn't accept your order"
-        body="Your order was cancelled and nothing was charged. Your basket is still here if you'd like to change it and try again."
-        action={<Button label="Back to basket" onPress={backToBasket} />}
-      />
-    );
-  }
-
-  if (checkout.phase === 'failed') {
-    return (
-      <Message
-        title="We couldn't finish your order"
-        body={checkout.error ?? 'Something went wrong. Please try again.'}
-        action={
-          <View style={styles.actions}>
-            <Button label="Retry" onPress={retry} />
-            <Button label="Close" variant="ghost" onPress={home} />
-          </View>
-        }
-      />
-    );
-  }
-
-  const accepted = checkout.phase === 'idle' && checkout.outcome === 'completed';
-  if (checkout.phase === 'idle' && !accepted) {
-    return <Message title="No order in progress" body="" action={<Button label="Done" onPress={home} />} />;
-  }
-
-  const stage = accepted ? 'accepted' : stageForCheckout(checkout);
-  const title = accepted
-    ? 'Your order was accepted'
-    : checkout.phase === 'placing'
-      ? 'Placing your order…'
-      : checkout.phase === 'cancelling'
-        ? 'Cancelling your order…'
-        : checkout.phase === 'completing'
-          ? 'Finishing your order…'
-          : 'Waiting for the restaurant…';
-  const body = accepted
-    ? `${checkout.merchantName || 'The restaurant'} accepted your order.`
-    : "Your order has been sent. We'll confirm it as soon as the restaurant accepts.";
+  const myOrders = useCallback(
+    () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'OrdersTab' } }] }),
+    [navigation],
+  );
 
   return (
     <Screen gutter>
-      <ScrollView contentContainerStyle={styles.progress} showsVerticalScrollIndicator={false}>
-        <View style={[styles.hero, accepted && styles.heroDone]}>
-          <Icon name={accepted ? 'check' : 'store'} size={40} color={accepted ? colors.success : colors.accent} />
-        </View>
-        {stage === 'sending' ? null : (
-          <Badge
-            label={accepted ? 'Order accepted' : 'Order sent'}
-            tone={accepted ? 'success' : 'accent'}
-            style={styles.badge}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={[styles.hero, done && styles.heroDone, cancelled && styles.heroCancelled]}>
+          <Icon
+            name={cancelled ? 'close' : done ? 'check' : 'store'}
+            size={40}
+            color={cancelled ? colors.danger : done ? colors.success : colors.accent}
           />
-        )}
+        </View>
+        <Badge label={copy.badge} tone={cancelled ? 'danger' : done ? 'success' : 'accent'} style={styles.badge} />
         <AppText variant="h2" align="center">
-          {title}
+          {copy.title}
         </AppText>
         <AppText variant="body" color="textMuted" align="center">
-          {body}
+          {copy.text}
         </AppText>
-        {checkout.deliveryWarning ? (
-          <AppText variant="caption" color="danger" align="center">
-            {checkout.deliveryWarning}
-          </AppText>
-        ) : null}
         <View style={styles.details}>
-          <OrderNumberCard receiptCode={checkout.orders[0]?.receiptCode ?? checkout.receiptCode} />
-          <OrderTimeline steps={orderSteps(stage)} />
+          <OrderTimeline steps={orderSteps(STAGE[scenario])} />
+          <OrdersInProgressList keys={keys} />
         </View>
-        <View style={styles.note}>
-          <Icon name="bell" size={16} color={colors.accent} />
-          <AppText variant="caption" color="textMuted" style={styles.noteText}>
-            You can leave this screen. Your order will appear in My orders.
-          </AppText>
-        </View>
+        {scenario === 'waiting' ? (
+          <View style={styles.note}>
+            <Icon name="bell" size={16} color={colors.accent} />
+            <AppText variant="caption" color="textMuted" style={styles.noteText}>
+              {IN_PROGRESS.keepShopping}
+            </AppText>
+          </View>
+        ) : null}
       </ScrollView>
       <View style={styles.footer}>
-        <Button label={accepted ? 'Back to home' : 'Keep browsing'} variant="ghost" onPress={home} />
+        <Button label={IN_PROGRESS.continueShopping} onPress={home} />
+        <Button label={IN_PROGRESS.myOrders} variant="ghost" onPress={myOrders} />
       </View>
-    </Screen>
-  );
-}
-
-function Message({
-  title,
-  body,
-  action,
-}: {
-  title: string;
-  body: string;
-  action: React.ReactNode;
-}) {
-  return (
-    <Screen gutter>
-      <View style={styles.centered}>
-        <AppText variant="h2" align="center">
-          {title}
-        </AppText>
-        {body ? (
-          <AppText variant="body" color="textMuted" align="center">
-            {body}
-          </AppText>
-        ) : null}
-      </View>
-      <View style={styles.footer}>{action}</View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  footer: { marginBottom: spacing.xl },
-  actions: { gap: spacing.sm },
-  progress: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
+  content: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
   hero: {
     width: 96,
     height: 96,
@@ -167,8 +100,10 @@ const styles = StyleSheet.create({
     borderColor: colors.accentSoft,
   },
   heroDone: { backgroundColor: colors.successSurface, borderColor: colors.success, borderStyle: 'solid' },
-  details: { alignSelf: 'stretch', gap: spacing.xl, marginTop: spacing.md },
+  heroCancelled: { backgroundColor: colors.dangerSurface, borderColor: colors.danger, borderStyle: 'solid' },
   badge: { alignSelf: 'center' },
+  details: { alignSelf: 'stretch', gap: spacing.xl, marginTop: spacing.md },
   note: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
   noteText: { flex: 1 },
+  footer: { gap: spacing.sm, marginBottom: spacing.xl },
 });

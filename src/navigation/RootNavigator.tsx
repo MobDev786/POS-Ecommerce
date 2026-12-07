@@ -8,7 +8,6 @@ import type { RootStackParamList } from './types';
 import { navigationRef } from './navigationRef';
 import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
 import { TableResumePrompt } from '../features/dineIn/components/TableResumePrompt';
-import { OrderCompletedScreen } from '../features/checkout/screens/OrderCompletedScreen';
 import { WaitingForRestaurantScreen } from '../features/checkout/screens/WaitingForRestaurantScreen';
 import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
 import { TableOrderSentScreen } from '../features/dineIn/screens/TableOrderSentScreen';
@@ -29,6 +28,7 @@ import { AddressesScreen } from '../features/account/screens/AddressesScreen';
 import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
 import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
+import { ToastHost } from '../components/ui/ToastHost';
 import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from '../features/orders/screens/OrderConfirmationScreen';
 import { OrderDetailScreen } from '../features/orders/screens/OrderDetailScreen';
@@ -82,6 +82,7 @@ export function RootNavigator() {
         <DineInLinkRouter isNavigationReady={isReady} />
         <TableResumePrompt isNavigationReady={isReady} />
       </NavigationContainer>
+      <ToastHost />
     </OrderRunnerProvider>
   );
 }
@@ -136,11 +137,6 @@ function AppStack() {
         name="WaitingForRestaurant"
         component={WaitingForRestaurantScreen}
         options={{ animation: 'fade' }}
-      />
-      <Stack.Screen
-        name="OrderCompleted"
-        component={OrderCompletedScreen}
-        options={{ gestureEnabled: false, animation: 'fade' }}
       />
       <Stack.Screen
         name="Checkout"
