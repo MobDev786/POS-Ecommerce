@@ -26,10 +26,10 @@ const rootReducer = combineReducers({
   addresses: addressesReducer,
   basket: basketReducer,
   ordersInProgress: ordersInProgressReducer,
-  // Persisted on its own so only the table survives a restart; a pending link
+  // Persisted on its own so the table and waiter-call cooldowns survive a restart; a pending link
   // is for this launch only. The root whitelist below leaves it alone.
   dineIn: persistReducer(
-    { key: 'buzztill-dine-in', storage: AsyncStorage, whitelist: ['table'] },
+    { key: 'buzztill-dine-in', storage: AsyncStorage, whitelist: ['table', 'waiterCalls'] },
     dineInReducer,
   ),
 });

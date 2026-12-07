@@ -1,0 +1,28 @@
+{
+  "callWaiter": {
+    "welcomeTitle": "Welcome! You are seated",
+    "welcomeMessage": "How can we help?",
+    "table": "Table {{table}}",
+    "callOption": "Call a waiter",
+    "callOptionHint": "A member of staff will come to your table",
+    "menuOption": "View menu",
+    "menuOptionHint": "Browse dishes and order from your table",
+    "menuShort": "Menu",
+    "tapToCall": "Tap to call a waiter",
+    "tapToMenu": "Tap to view the menu",
+    "tapToRetry": "Tap to try again",
+    "preparing": "Getting ready…",
+    "sending": "Calling…",
+    "sendingHint": "Letting the staff know…",
+    "locatingHint": "Checking you're at the restaurant…",
+    "onTheWay": "Waiter on the way",
+    "onTheWayHint": "Staff have been notified and are coming to your table",
+    "retry": "Try again",
+    "errorHint": "Tap to send your call again",
+    "errorTitle": "Couldn't call a waiter",
+    "close": "Close",
+    "successTitle": "Request received",
+    "successMessage": "Your request has been received. A waiter will assist you shortly.",
+    "seconds": "{{seconds}}s"
+  }
+}

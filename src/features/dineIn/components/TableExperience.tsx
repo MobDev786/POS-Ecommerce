@@ -14,9 +14,11 @@ import { planArrivalBasket } from '../arrivalBasket';
 import { tableCoordinates } from '../proximity';
 import { useProximityCheck } from '../useProximityCheck';
 import { useWaiterCall } from '../useWaiterCall';
+import { callCoinState } from '../tableWelcome';
+import { seatKey, shouldShowWelcome, welcomeShown } from '../welcomeSeen';
 import { ProximityGate } from './ProximityGate';
 import { TableBar } from './TableBar';
-import { TableChoiceSheet } from './TableChoiceSheet';
+import { TableWelcomeSheet } from './TableWelcomeSheet';
 
 export type TableExperienceProps = {
   detail: MerchantDetail;
@@ -27,7 +29,7 @@ export type TableExperienceProps = {
 /**
  * Everything the restaurant screen shows for a table: it starts the session
  * once the store's siteHash is known, then renders the table bar, the
- * waiter / self-checkout choice and the location gate.
+ * table welcome and the location gate.
  */
 export function TableExperience({ detail, arrival }: TableExperienceProps) {
   const dispatch = useAppDispatch();
@@ -93,40 +95,64 @@ function ActiveTable({
   const dispatch = useAppDispatch();
   const proximity = useProximityCheck(table.coordinates);
   const waiter = useWaiterCall(table);
+  const seat = seatKey(table);
 
-  const [choiceOpen, setChoiceOpen] = useState(askOnArrival);
+  // Once per entry through a table link; not again on moving around the app.
+  const [choiceOpen, setChoiceOpen] = useState(() => askOnArrival && shouldShowWelcome(seat));
   const [gateOpen, setGateOpen] = useState(false);
+  const [welcomeUp, setWelcomeUp] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+
+  useEffect(() => {
+    if (choiceOpen) {
+      welcomeShown(seat);
+    }
+  }, [choiceOpen, seat]);
 
   // A failed check raises the gate (once per result), whatever opened it.
   const result = proximity.result;
+  const failed = Boolean(result && !result.ok);
   useEffect(() => {
     if (result && !result.ok) {
       setGateOpen(true);
     }
   }, [result]);
 
-  const isNear = Boolean(result?.ok);
+  /** Re-checks the venue, then calls; a failed check raises the gate instead. */
+  const callWaiter = useCallback(async () => {
+    setIsLocating(true);
+    let near = false;
+    try {
+      near = (await proximity.ensureFresh()).ok;
+    } catch {
+      near = false;
+    }
+    if (near) {
+      // Same tick as the call's own loading state, so the coin never flickers idle.
+      const sent = waiter.call();
+      setIsLocating(false);
+      await sent;
+    } else {
+      setIsLocating(false);
+      setGateOpen(true);
+    }
+  }, [proximity, waiter]);
 
-  /** Runs `action` only once the customer is confirmed at the venue. */
-  const whenNear = useCallback(
-    async (action: () => void) => {
-      const fresh = await proximity.ensureFresh();
-      if (fresh.ok) {
-        action();
-      } else {
-        setGateOpen(true);
-      }
-    },
-    [proximity],
-  );
+  const callState = callCoinState({
+    ready: Boolean(result?.ok),
+    isLocating,
+    isCalling: waiter.isCalling,
+    isOnTheWay: waiter.isOnTheWay,
+    error: waiter.error,
+  });
 
-  const callWaiter = useCallback(() => {
-    whenNear(() => {
-      waiter.call();
-    });
-  }, [whenNear, waiter]);
-
-  const openChoices = useCallback(() => setChoiceOpen(true), []);
+  // After a failed venue check the welcome cannot show; the gate says why instead.
+  const openChoices = useCallback(() => {
+    setChoiceOpen(true);
+    if (failed) {
+      setGateOpen(true);
+    }
+  }, [failed]);
   const closeChoices = useCallback(() => setChoiceOpen(false), []);
   const leave = useCallback(() => dispatch(tableEnded()), [dispatch]);
 
@@ -135,28 +161,32 @@ function ActiveTable({
       <TableBar
         tableId={table.tableId}
         waiterLabel={waiter.isOnTheWay ? `On the way · ${waiter.secondsLeft}s` : 'Call waiter'}
-        waiterDisabled={waiter.isOnTheWay || waiter.isCalling}
+        waiterDisabled={waiter.isOnTheWay || waiter.isCalling || isLocating}
         onOpenChoices={openChoices}
         onCallWaiter={callWaiter}
         onLeave={leave}
       />
 
-      <TableChoiceSheet
-        visible={choiceOpen && isNear && !gateOpen}
+      {/* Opens at once ("Getting ready…" while the venue is checked); steps aside for the gate. */}
+      <TableWelcomeSheet
+        visible={choiceOpen && !failed && !gateOpen}
         tableId={table.tableId}
         restaurantName={table.restaurantName}
-        isCalling={waiter.isCalling}
-        isOnTheWay={waiter.isOnTheWay}
+        callState={callState}
+        isLocating={isLocating}
         secondsLeft={waiter.secondsLeft}
+        totalSeconds={waiter.totalSeconds}
         error={waiter.error}
         notice={notice}
         onCallWaiter={callWaiter}
-        onSelfCheckout={closeChoices}
+        onViewMenu={closeChoices}
         onClose={closeChoices}
+        onPresenceChange={setWelcomeUp}
       />
 
+      {/* Waits for the welcome's exit, so the two sheets never cross. */}
       <ProximityGate
-        visible={gateOpen && Boolean(result && !result.ok)}
+        visible={gateOpen && failed && !welcomeUp}
         result={result}
         restaurantName={table.restaurantName}
         isChecking={proximity.status === 'checking'}
@@ -167,7 +197,10 @@ function ActiveTable({
           }
         }}
         onOpenSettings={proximity.openSettings}
-        onClose={() => setGateOpen(false)}
+        onClose={() => {
+          setGateOpen(false);
+          setChoiceOpen(false);
+        }}
       />
     </>
   );

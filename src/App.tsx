@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
+import './i18n';
 import { SplashScreen } from './features/splash/SplashScreen';
 import { useTableLinks } from './features/dineIn/useTableLinks';
 import { RootNavigator } from './navigation/RootNavigator';

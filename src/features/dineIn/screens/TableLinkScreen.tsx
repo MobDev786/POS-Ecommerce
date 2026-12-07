@@ -11,6 +11,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { guestSessionStarted, selectIsAuthenticated } from '../../auth/authSlice';
 import { useResolveTableLinkQuery } from '../api/dineInApi';
 import { linkHandled, selectPendingLink, tableEnded } from '../dineInSlice';
+import { seatKey, tableEntered } from '../welcomeSeen';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -54,6 +55,14 @@ export function TableLinkScreen() {
       dispatch(tableEnded());
       navigation.replace('Merchant', { merchantId: restaurant.merchantId });
     } else {
+      // A fresh entry: the welcome opens for this table again.
+      tableEntered(
+        seatKey({
+          merchantId: restaurant.merchantId,
+          floorId: link.link.floorId,
+          tableId: link.link.tableId,
+        }),
+      );
       navigation.replace('Merchant', {
         merchantId: restaurant.merchantId,
         tableArrival: {

@@ -6,7 +6,10 @@ import {
   selectPendingLink,
   TABLE_SESSION_TTL_MS,
   tableEnded,
+  tableKey,
   tableStarted,
+  selectWaiterUntil,
+  waiterCalled,
   type DineInState,
   type TableSession,
 } from '../src/features/dineIn/dineInSlice';
@@ -73,5 +76,39 @@ describe('dineIn slice', () => {
       link: { storeId: 351, outletId: 1, businessTypeId: 4, tableId: 0, floorId: null },
     } as const;
     expect(run(tableStarted(tableA), linkReceived(storeLink)).table).toEqual(tableA);
+  });
+});
+
+describe('waiter call cooldown, per table', () => {
+  const until = STARTED + 60_000;
+
+  it('keys a table by store, floor and table', () => {
+    expect(tableKey(tableA)).toBe('D5FaTazsmwM^:20:39');
+    expect(tableKey(tableB)).toBe('D5FaTazsmwM^:-:12');
+  });
+
+  it('remembers when the cooldown ends for that table only', () => {
+    const state = root(run(waiterCalled({ key: tableKey(tableA), until, now: STARTED })));
+    expect(selectWaiterUntil(state, tableKey(tableA))).toBe(until);
+    expect(selectWaiterUntil(state, tableKey(tableB))).toBe(0);
+  });
+
+  it('survives the table being started again (a re-scan)', () => {
+    const state = root(
+      run(
+        tableStarted(tableA),
+        waiterCalled({ key: tableKey(tableA), until, now: STARTED }),
+        tableStarted(tableA),
+      ),
+    );
+    expect(selectWaiterUntil(state, tableKey(tableA))).toBe(until);
+  });
+
+  it('drops cooldowns that are over when another call is saved', () => {
+    const state = run(
+      waiterCalled({ key: tableKey(tableB), until, now: STARTED }),
+      waiterCalled({ key: tableKey(tableA), until: until + 120_000, now: until + 60_000 }),
+    );
+    expect(Object.keys(state.waiterCalls)).toEqual([tableKey(tableA)]);
   });
 });

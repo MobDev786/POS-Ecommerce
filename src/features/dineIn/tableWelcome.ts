@@ -1,38 +1,135 @@
 /**
- * The welcome a table QR link opens with, worded as the web's: who you are
- * seated with, then the two things a guest wants — a waiter, or the menu.
+ * The welcome a table QR link opens with, as on the web: two coins — call a
+ * waiter, or view the menu. These are its rules, apart from how it is drawn,
+ * so they can be tested and kept in step with the web.
  */
-export const TABLE_WELCOME = {
-  pill: (tableId: number) => `TABLE ${tableId}`,
-  title: 'Welcome! You are seated',
-  question: 'HOW CAN WE HELP?',
-  waiterRing: 'TAP TO CALL A WAITER',
-  menuRing: 'TAP TO VIEW THE MENU',
-  menuLabel: 'Menu',
-  menuTitle: 'View menu',
-  menuSubtitle: 'Browse dishes and order from your table',
-} as const;
 
-export type WaiterState = {
-  tableId: number;
+export type CallCoinState = 'preparing' | 'idle' | 'sending' | 'sent' | 'error';
+
+export type CoinTone = 'copper' | 'navy' | 'green' | 'ember';
+
+export type CoinIcon = 'spinner' | 'bell' | 'tick' | 'retry' | 'cutlery';
+
+/** An i18n key under callWaiter.* */
+export type WelcomeKey = `callWaiter.${string}`;
+
+export type CallCoinView = {
+  tone: CoinTone;
+  /** Written round the rim. */
+  ring: WelcomeKey;
+  icon: CoinIcon;
+  /** Under the icon: "Table 39", or the seconds left of the cooldown. */
+  caption: 'table' | 'seconds';
+  title: WelcomeKey;
+  hint: WelcomeKey;
+  /** The expanding rings that mark the suggested action. */
+  halo: boolean;
+  disabled: boolean;
+};
+
+export type CallCoinInput = {
+  /** The restaurant is loaded and the diner is confirmed at it. */
+  ready: boolean;
+  /** Re-checking the location before a call goes out. */
+  isLocating: boolean;
   isCalling: boolean;
+  /** A call went through and its cooldown is running. */
   isOnTheWay: boolean;
-  secondsLeft: number;
   error: string | null;
 };
 
-export type WaiterCopy = { title: string; subtitle: string; disabled: boolean; isError: boolean };
-
-/** What the waiter disc says, through a call and its cooldown. */
-export function waiterCopy({ isCalling, isOnTheWay, secondsLeft, error }: WaiterState): WaiterCopy {
+export function callCoinState({
+  ready,
+  isLocating,
+  isCalling,
+  isOnTheWay,
+  error,
+}: CallCoinInput): CallCoinState {
   if (isOnTheWay) {
-    return { title: 'Waiter on the way', subtitle: `You can call again in ${secondsLeft}s`, disabled: true, isError: false };
+    return 'sent';
   }
-  if (isCalling) {
-    return { title: 'Calling…', subtitle: 'A member of staff will come to your table', disabled: true, isError: false };
+  if (isLocating || isCalling) {
+    return 'sending';
   }
-  if (error) {
-    return { title: 'Try again', subtitle: error, disabled: false, isError: true };
+  if (!ready) {
+    return 'preparing';
   }
-  return { title: 'Call a waiter', subtitle: 'A member of staff will come to your table', disabled: false, isError: false };
+  return error ? 'error' : 'idle';
 }
+
+export const CALL_COIN: Record<CallCoinState, CallCoinView> = {
+  preparing: {
+    tone: 'copper',
+    ring: 'callWaiter.preparing',
+    icon: 'spinner',
+    caption: 'table',
+    title: 'callWaiter.callOption',
+    hint: 'callWaiter.preparing',
+    halo: false,
+    disabled: true,
+  },
+  idle: {
+    tone: 'copper',
+    ring: 'callWaiter.tapToCall',
+    icon: 'bell',
+    caption: 'table',
+    title: 'callWaiter.callOption',
+    hint: 'callWaiter.callOptionHint',
+    halo: true,
+    disabled: false,
+  },
+  sending: {
+    tone: 'copper',
+    ring: 'callWaiter.sending',
+    icon: 'spinner',
+    caption: 'table',
+    title: 'callWaiter.sending',
+    hint: 'callWaiter.sendingHint',
+    halo: false,
+    disabled: true,
+  },
+  sent: {
+    tone: 'green',
+    ring: 'callWaiter.onTheWay',
+    icon: 'tick',
+    caption: 'seconds',
+    title: 'callWaiter.onTheWay',
+    hint: 'callWaiter.onTheWayHint',
+    halo: false,
+    disabled: true,
+  },
+  error: {
+    tone: 'ember',
+    ring: 'callWaiter.tapToRetry',
+    icon: 'retry',
+    caption: 'table',
+    title: 'callWaiter.retry',
+    hint: 'callWaiter.errorHint',
+    halo: true,
+    disabled: false,
+  },
+};
+
+/** Once a waiter is coming, the menu is the next step, so it gets the halo. */
+export const menuCoinHalo = (state: CallCoinState): boolean => state === 'sent';
+
+/** Where screen-reader focus starts when the welcome opens. */
+export const welcomeFocus = (state: CallCoinState): 'call' | 'menu' =>
+  state === 'sent' ? 'menu' : 'call';
+
+/** The ring is r = 76 in a 200 viewBox; a 12.5 pt capital runs about 8.4 wide. */
+const RING_CIRCUMFERENCE = 2 * Math.PI * 76;
+const GLYPH_WIDTH = 8.4;
+
+/** How many times a rim phrase fits round the coin, as the web computes it. */
+export const ringRepeat = (unit: string): number =>
+  Math.max(1, Math.floor(RING_CIRCUMFERENCE / (unit.length * GLYPH_WIDTH)));
+
+/** The rim text: "TEXT  •  " repeated as many times as fits. */
+export function ringLine(text: string): string {
+  const unit = `${text.toUpperCase()}  •  `;
+  return unit.repeat(ringRepeat(unit));
+}
+
+/** Each coin is announced as "{title}. {hint}". */
+export const coinLabel = (title: string, hint: string): string => `${title}. ${hint}`;
