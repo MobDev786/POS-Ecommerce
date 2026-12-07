@@ -47,6 +47,7 @@ import {
   extractPromotionList,
   promotionsSuffix,
   type PromotionsRequest,
+  type StoresPromotionsRequest,
 } from '../../features/promotions/promotionEngine';
 import { timingsForOutlet } from '../../features/checkout/openingHours';
 import { env } from '../../config/env';
@@ -200,6 +201,18 @@ async function fetchSiteHash(
     outletID: outletID || Number(store.outlets?.[0]?.storeOutletID ?? 0),
     merchantName: store.storeName ?? `Store ${storeRequestID}`,
   };
+}
+
+/** GetEcommerceSalePromotionDetails for one outlet; active promotions only. */
+async function outletPromotions(siteHash: string, outletId: number, context: GatewayContext) {
+  const { suffixId } = await import('./mappers/common');
+  const response = await remoteRequest<unknown>({
+    endpoint: REMOTE.promotions.forOutlet,
+    method: 'GET',
+    suffix: promotionsSuffix(outletId, siteHash, id => suffixId(id)),
+    token: context.token,
+  });
+  return extractPromotionList(response);
 }
 
 /* -------------------------------- handlers ------------------------------ */
@@ -391,23 +404,25 @@ const handlers: Record<string, Handler> = {
 
   /** The basket store's promotions, as the web loads them at checkout. A read. */
   'promotions/list': async (request, context) => {
-    const { suffixId } = await import('./mappers/common');
     const { siteHash, outletId } = request.body as PromotionsRequest;
-    const response = await remoteRequest<unknown>({
-      endpoint: REMOTE.promotions.forOutlet,
-      method: 'GET',
-      suffix: promotionsSuffix(outletId, siteHash, id => suffixId(id)),
-      token: context.token,
-    });
-    return extractPromotionList(response);
+    return outletPromotions(siteHash, outletId, context);
+  },
+
+  /** Every store in the basket, as the web loads them: one call per store. */
+  'promotions/for-stores': async (request, context) => {
+    const { stores } = request.body as StoresPromotionsRequest;
+    const lists = await Promise.all(
+      stores.map(store => outletPromotions(store.siteHash, store.outletId, context)),
+    );
+    return Object.fromEntries(stores.map((store, index) => [store.merchantId, lists[index]]));
   },
 
   'checkout/validate': async (request, context) => {
     const { suffixId } = await import('./mappers/common');
-    const { lines, siteHash, outletId, discounts } = request.body as ValidateRequest;
+    const { lines, discounts } = request.body as ValidateRequest;
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.promotions.validate,
-      body: validationBody(lines, siteHash, outletId, id => suffixId(id), discounts),
+      body: validationBody(lines, id => suffixId(id), discounts),
       token: context.token,
     });
     assertPromotionsValid(envelope);

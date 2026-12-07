@@ -94,6 +94,27 @@ export function basketPromotions(
   return map;
 }
 
+/**
+ * The basket's discounts when it holds several stores, as the web works them
+ * out: each store's lines priced with that store's promotions and outlet.
+ * Line keys can't collide across stores (product ids embed the store). Null
+ * when any store's promotions can't be priced.
+ */
+export function storesPromotions(
+  stores: readonly { merchantId: string; outletId: number; lines: readonly BasketLine[] }[],
+  lists: Readonly<Record<string, readonly RawPromotion[]>>,
+): PromotionMap | null {
+  const map: PromotionMap = {};
+  for (const store of stores) {
+    const priced = safeBasketPromotions(store.lines, lists[store.merchantId] ?? [], store.outletId);
+    if (priced === null) {
+      return null;
+    }
+    Object.assign(map, priced);
+  }
+  return map;
+}
+
 export const discountTotal = (map: PromotionMap): Money =>
   Object.values(map).reduce((sum, promo) => sum + promo.amount, 0);
 
@@ -105,6 +126,9 @@ export const promotionsSuffix = (
 ): string => `/${encodeURIComponent(enc(outletId))}?siteHash=${encodeURIComponent(siteHash)}`;
 
 export type PromotionsRequest = { siteHash: string; outletId: number };
+
+/** Several stores' promotions in one request, keyed by merchant id in the answer. */
+export type StoresPromotionsRequest = { stores: { merchantId: string; siteHash: string; outletId: number }[] };
 
 export type PromotionsStatus = 'loading' | 'error' | 'ready';
 

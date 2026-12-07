@@ -1,15 +1,13 @@
 import { useCallback, useMemo } from 'react';
 
-import { decodeMerchantId } from '../../services/remote/mappers/common';
 import { useAppSelector } from '../../store/hooks';
-import { selectBasket } from '../basket/basketSlice';
-import { selectActiveTable } from '../dineIn/dineInSlice';
-import { useGetMerchantQuery } from '../merchants/api/merchantsApi';
-import { useGetPromotionsQuery } from './api/promotionsApi';
+import { selectBasketStores } from '../basket/basketSlice';
+import { useStoreSiteHashes } from '../basket/useStoreSiteHashes';
+import { useGetStoresPromotionsQuery } from './api/promotionsApi';
 import {
   discountTotal,
   promotionsStatus,
-  safeBasketPromotions,
+  storesPromotions,
   type PromotionMap,
   type PromotionsStatus,
 } from './promotionEngine';
@@ -24,48 +22,56 @@ export type BasketPromotions = {
 };
 
 /**
- * The basket's discounts, worked out as the web does. `fresh` loads the
- * store's promotions again on mount (the basket screen, as the web does each
- * time checkout opens); without it the last loaded list is reused.
+ * The basket's discounts, worked out as the web does: each store's
+ * promotions, loaded for that store and applied to its own lines. `fresh`
+ * loads them again on mount (the basket screen, as the web does each time
+ * checkout opens); without it the last loaded lists are reused.
  */
 export function useBasketPromotions({ fresh = false }: { fresh?: boolean } = {}): BasketPromotions {
-  const basket = useAppSelector(selectBasket);
-  const table = useAppSelector(state => selectActiveTable(state));
-  const merchantId = basket.merchantId;
-  const tableHash = table && table.merchantId === merchantId ? table.siteHash : undefined;
+  const stores = useAppSelector(selectBasketStores);
+  const siteHashes = useStoreSiteHashes();
+  const hasLines = stores.length > 0;
+  const allKnown = stores.every(store => Boolean(store.siteHash));
 
-  const merchantQuery = useGetMerchantQuery(merchantId ?? ('' as never), {
-    skip: !merchantId || Boolean(tableHash),
-  });
-  const siteHash = tableHash ?? merchantQuery.data?.siteHash;
-  const outletId = merchantId ? decodeMerchantId(merchantId).outletID : 0;
-  const hasLines = basket.lines.length > 0;
-
-  const query = useGetPromotionsQuery(
-    { siteHash: siteHash ?? '', outletId },
-    { skip: !hasLines || !siteHash, refetchOnMountOrArgChange: fresh },
+  const storesKey = stores.map(store => `${store.merchantId}@${store.siteHash ?? ''}`).join(',');
+  const request = useMemo(
+    () => ({
+      stores: stores.map(store => ({
+        merchantId: store.merchantId,
+        siteHash: store.siteHash ?? '',
+        outletId: store.outletId,
+      })),
+    }),
+    // The stores' identities, not the lines in them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [storesKey],
   );
+  const skip = !hasLines || !allKnown;
+  const query = useGetStoresPromotionsQuery(request, {
+    skip,
+    refetchOnMountOrArgChange: fresh,
+  });
 
   const priced = useMemo(
-    () => (query.data ? safeBasketPromotions(basket.lines, query.data, outletId) : {}),
-    [query.data, basket.lines, outletId],
+    () => (query.data ? storesPromotions(stores, query.data) : {}),
+    [query.data, stores],
   );
   const byLine = priced ?? NO_PROMOTIONS;
-  const storeFailed = !tableHash && merchantQuery.isError;
-  const { refetch: refetchMerchant } = merchantQuery;
-  const { refetch: refetchPromotions } = query;
+  const storeFailed = siteHashes.status === 'error';
+  const { refetch } = query;
+  const retrySiteHashes = siteHashes.retry;
   const retry = useCallback(() => {
     if (storeFailed) {
-      refetchMerchant();
-    } else {
-      refetchPromotions();
+      retrySiteHashes();
+    } else if (!skip) {
+      refetch();
     }
-  }, [storeFailed, refetchMerchant, refetchPromotions]);
+  }, [storeFailed, skip, retrySiteHashes, refetch]);
 
   return {
     status: promotionsStatus({
       hasLines,
-      hasStore: Boolean(siteHash),
+      hasStore: allKnown,
       isFetching: query.isFetching,
       isError: query.isError,
       hasData: query.data !== undefined,

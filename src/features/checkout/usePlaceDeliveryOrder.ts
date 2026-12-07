@@ -8,7 +8,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { ADDRESS_ERROR_TEXT, validateAddress } from '../addresses/addressRules';
 import { useAddressBook } from '../addresses/addressBook';
 import { selectSession } from '../auth/authSlice';
-import { linePricesUpdated, selectBasket } from '../basket/basketSlice';
+import { basketStores, linePricesUpdated, selectBasket } from '../basket/basketSlice';
 import { useGetMerchantQuery } from '../merchants/api/merchantsApi';
 import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
@@ -79,12 +79,9 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     const outletId = decodeMerchantId(basket.merchantId).outletID;
     setIsChecking(true);
     const checks = await runPreOrderChecks({
-      lines: basket.lines,
-      merchantId: basket.merchantId,
+      stores: basketStores(basket.lines),
       isTable: false,
       now: new Date(),
-      siteHash: merchant.siteHash,
-      outletId,
       discounts: promotions.byLine,
       menuCheck: request => menuCheck(request).unwrap(),
       validate: request => validatePromotions(request).unwrap(),

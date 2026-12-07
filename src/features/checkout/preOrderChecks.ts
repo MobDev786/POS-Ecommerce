@@ -1,4 +1,4 @@
-import type { BasketLine } from '../basket/basketSlice';
+import type { BasketLine, BasketStore } from '../basket/basketSlice';
 import type { MerchantId, ProductId } from '../../types';
 import type { Money } from '../../utils/format';
 import type { PromotionMap } from '../promotions/promotionEngine';
@@ -14,19 +14,15 @@ export const PRE_ORDER_TEXT = {
 
 export type ValidateRequest = {
   lines: readonly BasketLine[];
-  siteHash: string;
-  outletId: number;
   discounts: PromotionMap;
 };
 
 export type PreOrderDeps = {
-  lines: readonly BasketLine[];
-  merchantId: MerchantId;
+  /** The basket by store (basketStores): every store's menu is checked. */
+  stores: readonly BasketStore[];
   isTable: boolean;
   now: Date;
-  siteHash: string;
-  outletId: number;
-  /** Each line's discount, from the same basket as `lines`. */
+  /** Each line's discount, from the same basket as `stores`. */
   discounts?: PromotionMap;
   menuCheck: (request: { merchantId: MerchantId }) => Promise<MenuSnapshot>;
   /** Rejects with the backend's message when it refuses the basket. */
@@ -39,43 +35,44 @@ const messageOf = (error: unknown) =>
   (error as { message?: string } | null)?.message || PRE_ORDER_TEXT.failed;
 
 /**
- * Both order paths run this before anything is sent: a fresh menu check,
- * then promotion validation. A stop comes back as the message to show.
+ * Both order paths run this before anything is sent: a fresh menu check for
+ * every store in the basket, then one promotion validation over all of it. A
+ * stop comes back as the message to show.
  */
 export async function runPreOrderChecks(
   deps: PreOrderDeps,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  let menu: MenuSnapshot;
-  try {
-    menu = await deps.menuCheck({ merchantId: deps.merchantId });
-  } catch (error) {
-    return { ok: false, message: messageOf(error) };
-  }
-
-  const verdict = menuVerdict(deps.lines, menu, { isTable: deps.isTable, now: deps.now });
-  if (!verdict.ok) {
-    if (verdict.priceChanges.length > 0) {
-      deps.onPricesChanged(
-        Object.fromEntries(verdict.priceChanges.map(change => [change.productId, change.to])) as Record<
-          ProductId,
-          Money
-        >,
-      );
+  for (const store of deps.stores) {
+    let menu: MenuSnapshot;
+    try {
+      menu = await deps.menuCheck({ merchantId: store.merchantId });
+    } catch (error) {
+      return { ok: false, message: messageOf(error) };
     }
-    const message =
-      verdict.unavailable.length > 0
-        ? PRE_ORDER_TEXT.unavailable
-        : verdict.closed
-          ? PRE_ORDER_TEXT.closed
-          : PRE_ORDER_TEXT.pricesChanged;
-    return { ok: false, message };
+
+    const verdict = menuVerdict(store.lines, menu, { isTable: deps.isTable, now: deps.now });
+    if (!verdict.ok) {
+      if (verdict.priceChanges.length > 0) {
+        deps.onPricesChanged(
+          Object.fromEntries(verdict.priceChanges.map(change => [change.productId, change.to])) as Record<
+            ProductId,
+            Money
+          >,
+        );
+      }
+      const message =
+        verdict.unavailable.length > 0
+          ? PRE_ORDER_TEXT.unavailable
+          : verdict.closed
+            ? PRE_ORDER_TEXT.closed
+            : PRE_ORDER_TEXT.pricesChanged;
+      return { ok: false, message };
+    }
   }
 
   try {
     await deps.validate({
-      lines: deps.lines,
-      siteHash: deps.siteHash,
-      outletId: deps.outletId,
+      lines: deps.stores.flatMap(store => store.lines),
       discounts: deps.discounts ?? {},
     });
   } catch (error) {

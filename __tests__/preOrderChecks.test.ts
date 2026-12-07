@@ -1,6 +1,6 @@
 import { runPreOrderChecks, PRE_ORDER_TEXT } from '../src/features/checkout/preOrderChecks';
 import type { MenuSnapshot } from '../src/features/checkout/menuCheck';
-import type { BasketLine } from '../src/features/basket/basketSlice';
+import type { BasketLine, BasketStore } from '../src/features/basket/basketSlice';
 import type { MerchantId, ProductId } from '../src/types';
 
 const line: BasketLine = { productId: 'm|1' as ProductId, name: 'Kebab', imageUrl: '', unitPrice: 800, quantity: 1 };
@@ -10,14 +10,19 @@ const menu = (overrides: Partial<MenuSnapshot['products'][number]> = {}, timings
     timings,
   });
 
-const base = () => ({
-  lines: [line],
-  merchantId: 'm' as MerchantId,
-  isTable: false,
-  now: new Date(2026, 11, 7, 10),
+const store = (merchantId: string, lines: BasketLine[]): BasketStore => ({
+  merchantId: merchantId as MerchantId,
+  merchantName: merchantId,
   siteHash: 'hash',
   outletId: 1,
-  menuCheck: menu(),
+  lines,
+});
+
+const base = () => ({
+  stores: [store('m', [line])],
+  isTable: false,
+  now: new Date(2026, 11, 7, 10),
+  menuCheck: jest.fn(menu()),
   validate: jest.fn(async () => undefined),
   onPricesChanged: jest.fn(),
 });
@@ -26,7 +31,7 @@ describe('runPreOrderChecks', () => {
   it('checks the menu, then validates, and passes', async () => {
     const deps = base();
     await expect(runPreOrderChecks(deps)).resolves.toEqual({ ok: true });
-    expect(deps.validate).toHaveBeenCalledWith({ lines: [line], siteHash: 'hash', outletId: 1, discounts: {} });
+    expect(deps.validate).toHaveBeenCalledWith({ lines: [line], discounts: {} });
   });
 
   it("validates the basket's discounts, the ones the order will carry", async () => {
@@ -57,6 +62,35 @@ describe('runPreOrderChecks', () => {
   it("shows the validation's own message when it refuses", async () => {
     const deps = { ...base(), validate: jest.fn(async () => Promise.reject(new Error('Promo ended.'))) };
     await expect(runPreOrderChecks(deps)).resolves.toEqual({ ok: false, message: 'Promo ended.' });
+  });
+
+  it("checks every store's menu, and stops at the first that fails", async () => {
+    const other: BasketLine = { productId: 'n|2' as ProductId, name: 'Pizza', imageUrl: '', unitPrice: 900, quantity: 1 };
+    const menuCheck = jest.fn(async ({ merchantId }: { merchantId: MerchantId }): Promise<MenuSnapshot> =>
+      merchantId === 'm'
+        ? { products: [{ id: 'm|1' as ProductId, price: 800, unavailable: false }], timings: null }
+        : { products: [{ id: 'n|2' as ProductId, price: 900, unavailable: true }], timings: null },
+    );
+    const deps = { ...base(), stores: [store('m', [line]), store('n', [other])], menuCheck };
+    await expect(runPreOrderChecks(deps)).resolves.toEqual({ ok: false, message: PRE_ORDER_TEXT.unavailable });
+    expect(menuCheck.mock.calls.map(([request]) => request.merchantId)).toEqual(['m', 'n']);
+    expect(deps.validate).not.toHaveBeenCalled();
+  });
+
+  it('validates every store’s lines in one call', async () => {
+    const other: BasketLine = { productId: 'n|2' as ProductId, name: 'Pizza', imageUrl: '', unitPrice: 900, quantity: 1 };
+    const menuCheck = jest.fn(async ({ merchantId }: { merchantId: MerchantId }): Promise<MenuSnapshot> => ({
+      products: [
+        merchantId === 'm'
+          ? { id: 'm|1' as ProductId, price: 800, unavailable: false }
+          : { id: 'n|2' as ProductId, price: 900, unavailable: false },
+      ],
+      timings: null,
+    }));
+    const deps = { ...base(), stores: [store('m', [line]), store('n', [other])], menuCheck };
+    await expect(runPreOrderChecks(deps)).resolves.toEqual({ ok: true });
+    expect(deps.validate).toHaveBeenCalledTimes(1);
+    expect(deps.validate).toHaveBeenCalledWith({ lines: [line, other], discounts: {} });
   });
 
   it('reports a failed menu read', async () => {

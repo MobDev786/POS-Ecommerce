@@ -8,7 +8,9 @@ import {
   promotionsSuffix,
   safeBasketPromotions,
   statusPromotions,
+  storesPromotions,
 } from '../src/features/promotions/promotionEngine';
+import type { BasketStore } from '../src/features/basket/basketSlice';
 import { STORE_348_PROMOTIONS } from '../src/services/mock/promotionsSample';
 import type { ProductId } from '../src/types';
 
@@ -112,5 +114,24 @@ describe('statusPromotions', () => {
     const promo = (id: string, amount: number) => ({ id, name: id, amount, percentage: 0, names: [id] });
     expect(statusPromotions({ a: promo('1&&_a', 250), b: promo('1&&_a', 100) })).toEqual({ ids: ['1&&_a', '1&&_a'], savings: 3.5 });
     expect(statusPromotions({})).toEqual({ ids: [], savings: 0 });
+  });
+});
+
+describe('storesPromotions', () => {
+  const store = (merchantId: string, outletId: number, lines: BasketLine[]) =>
+    ({ merchantId, merchantName: merchantId, siteHash: 'h', outletId, lines }) as BasketStore;
+
+  it("keeps each store's discount on its own lines", () => {
+    const phone = line(1);
+    const other: BasketLine = { productId: '4.99.2|51' as ProductId, name: 'Other S26', imageUrl: '', unitPrice: 30300000, quantity: 1 };
+    const stores = [store('20.348.1', OUTLET, [phone]), store('4.99.2', 2, [other])];
+    const map = storesPromotions(stores, { '20.348.1': promos() });
+    expect(map?.[lineKey(phone)]).toMatchObject({ name: 'Sep Offer' });
+    expect(map?.[lineKey(other)]).toBeUndefined();
+  });
+
+  it('is null when one store cannot be priced', () => {
+    const broken = promos().map(promo => ({ ...promo, outletIDs: 7 as never }));
+    expect(storesPromotions([store('20.348.1', OUTLET, [line(1)])], { '20.348.1': broken })).toBeNull();
   });
 });

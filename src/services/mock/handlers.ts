@@ -207,6 +207,7 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   // Mock stores run no promotions.
   'promotions/list': () => ok([]),
+  'promotions/for-stores': () => ok({}),
 
   'checkout/validate': () => ok({ valid: true }),
 

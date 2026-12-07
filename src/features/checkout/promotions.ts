@@ -1,5 +1,5 @@
 import type { BasketLine } from '../basket/basketSlice';
-import { decodeProductId } from '../../services/remote/mappers/common';
+import { decodeMerchantId, decodeProductId } from '../../services/remote/mappers/common';
 import { RemoteError } from '../../services/remote/httpClient';
 import { lineKey } from '../basket/recipeLines';
 import type { PromotionMap } from '../promotions/promotionEngine';
@@ -21,11 +21,12 @@ export type PromotionValidationBody = {
   clientTotalDiscount: number;
 };
 
-/** `enc` suffixes an id the way every POS call wants it (see suffixId). */
+/**
+ * `enc` suffixes an id the way every POS call wants it (see suffixId). Each
+ * line names its own store: one call covers a basket of several stores.
+ */
 export function validationBody(
   lines: readonly BasketLine[],
-  siteHash: string,
-  outletId: number,
   enc: (id: number | string) => string,
   discounts: PromotionMap = {},
 ): PromotionValidationBody {
@@ -35,8 +36,8 @@ export function validationBody(
     lines: lines.map(line => ({
       productId: enc(decodeProductId(line.productId).productID),
       quantity: line.quantity,
-      siteHash,
-      outletId: enc(outletId),
+      siteHash: line.siteHash ?? '',
+      outletId: enc(decodeMerchantId(line.merchantId ?? '').outletID),
       clientDiscount: euros(line),
     })),
     clientTotalDiscount: Object.values(discounts).reduce((sum, promo) => sum + promo.amount, 0) / 100,

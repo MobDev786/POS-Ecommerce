@@ -46,13 +46,18 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
     }
     setError(null);
     setIsChecking(true);
-    const checks = await runPreOrderChecks({
-      lines,
+    // The table's restaurant is the basket's one store (isTableBasket).
+    const store = {
       merchantId: table.merchantId,
-      isTable: true,
-      now: new Date(),
+      merchantName: table.restaurantName,
       siteHash: table.siteHash,
       outletId: table.outletId,
+      lines: lines.map(line => ({ ...line, merchantId: table.merchantId, siteHash: table.siteHash })),
+    };
+    const checks = await runPreOrderChecks({
+      stores: [store],
+      isTable: true,
+      now: new Date(),
       discounts: promotions.byLine,
       menuCheck: request => menuCheck(request).unwrap(),
       validate: request => validatePromotions(request).unwrap(),
