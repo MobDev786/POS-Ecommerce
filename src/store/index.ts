@@ -17,6 +17,7 @@ import { checkoutReducer } from '../features/checkout/checkoutSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
+import { ordersInProgressReducer } from '../features/ordersInProgress/ordersInProgressSlice';
 import { migrateRoot } from './migrations';
 import { sessionReset } from './sessionReset';
 
@@ -26,6 +27,7 @@ const rootReducer = combineReducers({
   addresses: addressesReducer,
   checkout: checkoutReducer,
   basket: basketReducer,
+  ordersInProgress: ordersInProgressReducer,
   // Persisted on its own so only the table survives a restart; a pending link
   // is for this launch only. The root whitelist below leaves it alone.
   dineIn: persistReducer(
@@ -47,8 +49,10 @@ const persistedReducer = persistReducer(
     key: 'buzztill-root',
     version: 2,
     storage: AsyncStorage,
-    whitelist: ['basket', 'auth', 'addresses', 'checkout'],
-    // Saved basket lines gain their store (v2). Idempotent, so it runs on every load.
+    // A checkout saved before orders in progress is carried over by migrateRoot.
+    whitelist: ['basket', 'auth', 'addresses', 'ordersInProgress'],
+    // v2: basket lines gain their store; an old checkout becomes orders in
+    // progress. Idempotent, so it runs on every load.
     migrate: state => Promise.resolve(migrateRoot(state as never)),
   },
   rootReducer,
