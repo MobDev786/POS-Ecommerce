@@ -220,3 +220,35 @@ describe('reservations', () => {
     expect(availability.maxGuests).toBe(8);
   });
 });
+
+describe('store coordinates (GetAllStoresWithProducts storeInfo)', () => {
+  const STORE_INFO = {
+    storeOutletID: 0,
+    outletName: 'Main Outlet',
+    storeAddress: '',
+    zipCode: '0',
+    latitude: 24.8595,
+    longitude: 67.0665,
+  };
+  const detailOf = (store: Record<string, unknown>) =>
+    mapStoreToMerchantDetail({ ...STORE, productsByCategory: [], ...store }, '1.42.7' as MerchantId, 7);
+
+  it("reads the store's position from storeInfo", () => {
+    expect(detailOf({ storeInfo: STORE_INFO }).coordinates).toEqual({ latitude: 24.8595, longitude: 67.0665 });
+  });
+
+  it("prefers storeInfo over the outlet row's own", () => {
+    const outlets = [{ storeOutletID: 7, latitude: 35.9, longitude: 14.5 }];
+    expect(detailOf({ storeInfo: STORE_INFO, outlets }).coordinates).toEqual({ latitude: 24.8595, longitude: 67.0665 });
+  });
+
+  it('falls back to the outlet row when storeInfo has no position', () => {
+    const outlets = [{ storeOutletID: 7, latitude: 35.9, longitude: 14.5 }];
+    const blank = { ...STORE_INFO, latitude: 0, longitude: 0 };
+    expect(detailOf({ storeInfo: blank, outlets }).coordinates).toEqual({ latitude: 35.9, longitude: 14.5 });
+  });
+
+  it('has none when neither carries a position', () => {
+    expect(detailOf({}).coordinates).toBeNull();
+  });
+});

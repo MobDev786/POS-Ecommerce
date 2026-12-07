@@ -45,9 +45,9 @@ export const env = {
     /** How close the phone must be to the outlet to order to a table. */
     maxDistanceMeters: 150,
     /**
-     * Outlets carry no coordinates yet. While false, an outlet without them
-     * skips the distance check; set true to refuse instead once every outlet
-     * has them.
+     * Stores now carry coordinates (GetAllStoresWithProducts storeInfo). While
+     * false, a store still without them skips the distance check; set true to
+     * refuse instead once every store has them.
      */
     requireOutletCoordinates: false,
   },

@@ -70,6 +70,8 @@ export type ProductCategoryDto = {
 };
 
 export type StoreWithProductsDto = StoreDto & {
+  /** The store's own record, with its position (latitude / longitude). */
+  storeInfo?: OutletDto;
   productsByCategory?: ProductCategoryDto[];
   /** Per outlet; read by the pre-order check (features/checkout/openingHours). */
   outletTimings?: OutletTimingsEntry[];

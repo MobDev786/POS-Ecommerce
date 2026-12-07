@@ -56,3 +56,15 @@ export function evaluateProximity(
     ? { ok: true, skipped: false }
     : { ok: false, reason: 'too-far', distanceMeters: distance };
 }
+
+/**
+ * Where a table's restaurant is: the store's own position from its catalogue
+ * (GetAllStoresWithProducts storeInfo), else the outlet list's from the link
+ * lookup. Null when neither has one.
+ */
+export function tableCoordinates(
+  store: LatLng | null | undefined,
+  outlet: LatLng | null | undefined,
+): LatLng | null {
+  return store ?? outlet ?? null;
+}

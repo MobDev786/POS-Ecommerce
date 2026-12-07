@@ -10,6 +10,7 @@ import type {
 import type { ProductCategoryDto, ProductDto, StoreWithProductsDto } from '../dto';
 import { PRODUCT_PLACEHOLDER_IMAGE } from '../staticContent';
 import { encodeProductId, text, toMoney, stripIdSuffix } from './common';
+import { outletCoordinates } from './dineIn';
 import { kindForBusinessType, mapOutletToMerchant } from './stores';
 
 /**
@@ -86,6 +87,8 @@ export function mapStoreToMerchantDetail(
     pickupMaxMinutes: 25,
     address: text(outlet.storeAddress, text(outlet.storeCityName)),
     siteHash: text(store.siteHash) || undefined,
+    // The store's own position (storeInfo), else its outlet row's.
+    coordinates: outletCoordinates(store.storeInfo ?? {}) ?? outletCoordinates(outlet),
   };
 }
 

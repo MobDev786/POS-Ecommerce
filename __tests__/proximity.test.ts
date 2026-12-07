@@ -1,4 +1,4 @@
-import { distanceMeters, evaluateProximity } from '../src/features/dineIn/proximity';
+import { distanceMeters, evaluateProximity, tableCoordinates } from '../src/features/dineIn/proximity';
 
 const VALLETTA = { latitude: 35.8989, longitude: 14.5146 };
 const SLIEMA = { latitude: 35.9122, longitude: 14.5042 };
@@ -51,5 +51,20 @@ describe('evaluateProximity', () => {
 
   it('treats a missing fix as unavailable', () => {
     expect(evaluateProximity(VALLETTA, null)).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('tableCoordinates', () => {
+  it("checks against the store's own position (storeInfo) first", () => {
+    expect(tableCoordinates(VALLETTA, SLIEMA)).toEqual(VALLETTA);
+  });
+
+  it("falls back to the outlet list's position", () => {
+    expect(tableCoordinates(null, SLIEMA)).toEqual(SLIEMA);
+    expect(tableCoordinates(undefined, SLIEMA)).toEqual(SLIEMA);
+  });
+
+  it('has none when neither source has one', () => {
+    expect(tableCoordinates(undefined, null)).toBeNull();
   });
 });

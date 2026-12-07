@@ -11,6 +11,7 @@ import {
 } from '../dineInSlice';
 import { basketCleared, basketReplaced, selectBasket } from '../../basket/basketSlice';
 import { planArrivalBasket } from '../arrivalBasket';
+import { tableCoordinates } from '../proximity';
 import { useProximityCheck } from '../useProximityCheck';
 import { useWaiterCall } from '../useWaiterCall';
 import { ProximityGate } from './ProximityGate';
@@ -64,7 +65,14 @@ export function TableExperience({ detail, arrival }: TableExperienceProps) {
       }
     }
 
-    dispatch(tableStarted({ ...arrival, siteHash: detail.siteHash, startedAt: Date.now() }));
+    dispatch(
+      tableStarted({
+        ...arrival,
+        coordinates: tableCoordinates(detail.coordinates, arrival.coordinates),
+        siteHash: detail.siteHash,
+        startedAt: Date.now(),
+      }),
+    );
   }, [arrival, detail, basket, dispatch]);
 
   if (!table || table.merchantId !== detail.merchant.id) {

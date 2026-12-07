@@ -186,6 +186,8 @@ export type MerchantDetail = {
   address: string;
   /** The store's siteHash; table calls (waiter, self checkout) need it. */
   siteHash?: string;
+  /** Where the store is (storeInfo); a table order checks the phone is near it. */
+  coordinates?: { latitude: number; longitude: number } | null;
 };
 
 /** A branch of a chain, as listed on the brand screen. */
