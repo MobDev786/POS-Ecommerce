@@ -5,13 +5,14 @@ import Geolocation from '@react-native-community/geolocation';
 import type { LatLng } from '../../services/remote/mappers/dineIn';
 import {
   evaluateProximity,
+  fixMaxAgeMs,
+  LOCATION_FRESH_MS,
   type LocationFix,
   type Proximity,
   type ProximityFailure,
 } from './proximity';
 
-/** A fix this recent is reused; older ones are taken again before an action. */
-export const LOCATION_FRESH_MS = 5 * 60 * 1000;
+export { LOCATION_FRESH_MS };
 
 const RATIONALE = {
   title: 'Confirm you are at the restaurant',
@@ -34,7 +35,7 @@ async function requestPermission(): Promise<ProximityFailure | null> {
   return result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN ? 'blocked' : 'denied';
 }
 
-const currentFix = () =>
+const currentFix = (attempt: 'first' | 'retry') =>
   new Promise<LocationFix>((resolve, reject) => {
     Geolocation.getCurrentPosition(
       position =>
@@ -43,7 +44,7 @@ const currentFix = () =>
           accuracy: position.coords.accuracy ?? 0,
         }),
       reject,
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: LOCATION_FRESH_MS },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: fixMaxAgeMs(attempt) },
     );
   });
 
@@ -60,7 +61,7 @@ export function useProximityCheck(outlet: LatLng | null) {
   const latitude = outlet?.latitude;
   const longitude = outlet?.longitude;
 
-  const check = useCallback(async (): Promise<Proximity> => {
+  const check = useCallback(async (attempt: 'first' | 'retry' = 'first'): Promise<Proximity> => {
     const target =
       latitude === undefined || longitude === undefined ? null : { latitude, longitude };
     setStatus('checking');
@@ -73,7 +74,7 @@ export function useProximityCheck(outlet: LatLng | null) {
         outcome = evaluateProximity(target, null, failure);
       } else {
         try {
-          outcome = evaluateProximity(target, await currentFix());
+          outcome = evaluateProximity(target, await currentFix(attempt));
         } catch {
           outcome = evaluateProximity(target, null, 'unavailable');
         }
@@ -96,9 +97,11 @@ export function useProximityCheck(outlet: LatLng | null) {
     [result, check],
   );
 
+  const retryCheck = useCallback(() => check('retry'), [check]);
+
   const openSettings = useCallback(() => {
     Linking.openSettings().catch(() => undefined);
   }, []);
 
-  return { status, result, retry: check, ensureFresh, openSettings };
+  return { status, result, retry: retryCheck, ensureFresh, openSettings };
 }

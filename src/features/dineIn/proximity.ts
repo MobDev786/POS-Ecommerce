@@ -20,6 +20,18 @@ export type Proximity =
 
 export type LocationFix = { coords: LatLng; accuracy: number };
 
+/** A fix this recent is reused; older ones are taken again before an action. */
+export const LOCATION_FRESH_MS = 5 * 60 * 1000;
+
+/**
+ * How old a stored position the phone may answer with. The first check takes
+ * a recent one; Try again asks for a new one, so a customer who has just
+ * walked in is not refused on where they stood a minute ago.
+ */
+export function fixMaxAgeMs(attempt: 'first' | 'retry'): number {
+  return attempt === 'retry' ? 0 : LOCATION_FRESH_MS;
+}
+
 const EARTH_RADIUS_M = 6371000;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 

@@ -1,4 +1,9 @@
-import { distanceMeters, evaluateProximity, tableCoordinates } from '../src/features/dineIn/proximity';
+import {
+  distanceMeters,
+  evaluateProximity,
+  fixMaxAgeMs,
+  tableCoordinates,
+} from '../src/features/dineIn/proximity';
 
 const VALLETTA = { latitude: 35.8989, longitude: 14.5146 };
 const SLIEMA = { latitude: 35.9122, longitude: 14.5042 };
@@ -70,5 +75,15 @@ describe('tableCoordinates', () => {
 
   it('has none when neither source has one', () => {
     expect(tableCoordinates(undefined, null)).toBeNull();
+  });
+});
+
+describe('fixMaxAgeMs', () => {
+  it('lets the first check use a recent position', () => {
+    expect(fixMaxAgeMs('first')).toBe(5 * 60 * 1000);
+  });
+
+  it('makes Try again ask for a new position', () => {
+    expect(fixMaxAgeMs('retry')).toBe(0);
   });
 });
