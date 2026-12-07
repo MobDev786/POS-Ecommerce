@@ -66,7 +66,8 @@ export function useProximityCheck(outlet: LatLng | null) {
     setStatus('checking');
 
     let outcome = evaluateProximity(target, null);
-    if (!(outcome.ok && outcome.skipped)) {
+    const settled = outcome.ok ? outcome.skipped : outcome.reason === 'no-venue-location';
+    if (!settled) {
       const failure = await requestPermission();
       if (failure) {
         outcome = evaluateProximity(target, null, failure);

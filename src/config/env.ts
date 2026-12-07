@@ -49,7 +49,7 @@ export const env = {
      * false, a store still without them skips the distance check; set true to
      * refuse instead once every store has them.
      */
-    requireOutletCoordinates: false,
+    requireOutletCoordinates: true,
   },
 
   /**

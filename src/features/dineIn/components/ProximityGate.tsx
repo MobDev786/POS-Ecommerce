@@ -26,6 +26,11 @@ function explain(result: Proximity | null, restaurantName: string) {
         title: 'You seem to be away from the restaurant',
         message: `You need to be at ${restaurantName} to order to this table.`,
       };
+    case 'no-venue-location':
+      return {
+        title: 'Table ordering unavailable',
+        message: `${restaurantName} hasn't set its location yet, so orders to this table can't be confirmed. You can still browse the menu.`,
+      };
     case 'denied':
     case 'blocked':
       return {
@@ -55,6 +60,7 @@ function ProximityGateBase({
 }: ProximityGateProps) {
   const { title, message } = explain(result, restaurantName);
   const isBlocked = result && !result.ok && result.reason === 'blocked';
+  const canRetry = !(result && !result.ok && result.reason === 'no-venue-location');
 
   return (
     <SheetModal visible={visible} title={title} onClose={onClose}>
@@ -63,12 +69,14 @@ function ProximityGateBase({
           {message}
         </AppText>
         {isBlocked ? <Button label="Open settings" onPress={onOpenSettings} /> : null}
-        <Button
-          label="Try again"
-          variant={isBlocked ? 'outline' : 'primary'}
-          loading={isChecking}
-          onPress={onRetry}
-        />
+        {canRetry ? (
+          <Button
+            label="Try again"
+            variant={isBlocked ? 'outline' : 'primary'}
+            loading={isChecking}
+            onPress={onRetry}
+          />
+        ) : null}
       </View>
     </SheetModal>
   );

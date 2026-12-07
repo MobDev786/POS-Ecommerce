@@ -109,7 +109,9 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
         setError(
           near.ok || near.reason === 'too-far'
             ? `You need to be at ${table.restaurantName} to order to this table.`
-            : "Allow location so we can confirm you're at the restaurant, then try again.",
+            : near.reason === 'no-venue-location'
+              ? `${table.restaurantName} hasn't set its location yet, so this table can't take orders.`
+              : "Allow location so we can confirm you're at the restaurant, then try again.",
         );
         return;
       case 'sign-in':

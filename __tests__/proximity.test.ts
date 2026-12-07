@@ -41,8 +41,12 @@ describe('evaluateProximity', () => {
     });
   });
 
-  it('skips the check for an outlet without coordinates', () => {
-    expect(evaluateProximity(null, null)).toEqual({ ok: true, skipped: true });
+  it('refuses a store without coordinates, without asking for a GPS fix', () => {
+    expect(evaluateProximity(null, null)).toEqual({ ok: false, reason: 'no-venue-location' });
+    expect(evaluateProximity(null, { coords: VALLETTA, accuracy: 5 })).toEqual({
+      ok: false,
+      reason: 'no-venue-location',
+    });
   });
 
   it('reports a blocked permission', () => {

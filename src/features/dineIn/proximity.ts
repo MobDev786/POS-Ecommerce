@@ -14,7 +14,9 @@ export type ProximityFailure = 'denied' | 'blocked' | 'unavailable';
 export type Proximity =
   | { ok: true; skipped: boolean }
   | { ok: false; reason: 'too-far'; distanceMeters: number }
-  | { ok: false; reason: ProximityFailure };
+  | { ok: false; reason: ProximityFailure }
+  /** The store has no coordinates, so nobody can be confirmed at it. */
+  | { ok: false; reason: 'no-venue-location' };
 
 export type LocationFix = { coords: LatLng; accuracy: number };
 
@@ -41,13 +43,15 @@ export function evaluateProximity(
   fix: LocationFix | null,
   failure?: ProximityFailure,
 ): Proximity {
-  if (!outlet && !env.dineIn.requireOutletCoordinates) {
-    return { ok: true, skipped: true };
+  if (!outlet) {
+    return env.dineIn.requireOutletCoordinates
+      ? { ok: false, reason: 'no-venue-location' }
+      : { ok: true, skipped: true };
   }
   if (failure) {
     return { ok: false, reason: failure };
   }
-  if (!outlet || !fix) {
+  if (!fix) {
     return { ok: false, reason: 'unavailable' };
   }
 
