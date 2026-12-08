@@ -34,11 +34,36 @@
     "noVenueTitle": "Table ordering unavailable",
     "noVenueMessage": "{{restaurant}} hasn't set its location yet, so orders to this table can't be confirmed. You can still browse the menu.",
     "deniedMessage": "Allow location so we can confirm you're at the restaurant.",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "tableOrderFailed": "Your order could not be sent to the table."
   },
   "callWaiter": {
     "seconds": "{{seconds}}s",
     "onTheWayBar": "On the way · {{seconds}}s",
     "failed": "Could not reach the restaurant."
+  },
+  "checkout": {
+    "orderingToTable": "Ordering to Table {{table}}",
+    "stores_one": "{{count}} store",
+    "stores_other": "{{count}} stores",
+    "clear": "Clear",
+    "extraFor": "Extra · {{item}}",
+    "addMore": "Add more items",
+    "addDeliveryAddress": "Add a delivery address",
+    "when": "When",
+    "standard": "Standard",
+    "standardTime": "30-40 min",
+    "vatIncluded": "VAT ({{percent}}%) included",
+    "whenTitle": "When would you like it?",
+    "asap": "As soon as possible",
+    "laterToday": "Later today",
+    "tomorrow": "Tomorrow",
+    "viewBasket": "View basket",
+    "viewBasketLabel_one": "View basket, {{count}} item, {{total}}",
+    "viewBasketLabel_other": "View basket, {{count}} items, {{total}}",
+    "openOrderLabel": "{{title}}. {{subtitle}}. Open",
+    "checkFailed": "We couldn't check your basket. Please try again.",
+    "promotionsFailed": "Promotion validation failed. Please review your basket.",
+    "deliveryNotSaved": "Delivery details could not be saved."
   }
 }

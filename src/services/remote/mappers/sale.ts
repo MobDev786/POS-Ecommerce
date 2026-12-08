@@ -2,6 +2,7 @@ import type { BasketLine } from '../../../features/basket/basketSlice';
 import { lineKey } from '../../../features/basket/recipeLines';
 import type { LinePromotion, PromotionMap } from '../../../features/promotions/promotionEngine';
 import { RemoteError } from '../httpClient';
+import { t } from '../../../i18n/setup';
 import { decodeProductId, randomUuidV4, suffixId } from './common';
 
 /**
@@ -295,7 +296,6 @@ export function tableQuery(
   return `?${parts.join('&')}`;
 }
 
-const TABLE_ORDER_FAILED = 'Your order could not be sent to the table.';
 
 type TableOrderEnvelope = {
   msgCode?: string;
@@ -312,12 +312,12 @@ export function assertTableOrderAccepted(envelope: unknown): Record<string, unkn
   const response = (envelope ?? {}) as TableOrderEnvelope;
 
   if (response.msgCode && response.msgCode !== 'GENERAL_SUCCESS') {
-    throw new RemoteError(400, response.msgDescription?.trim() || TABLE_ORDER_FAILED);
+    throw new RemoteError(400, response.msgDescription?.trim() || t('app.dineIn.tableOrderFailed'));
   }
 
   const data = response.data ?? (response as Record<string, unknown>);
   if ((data as { success?: boolean }).success === false) {
-    throw new RemoteError(400, String((data as { message?: string }).message || TABLE_ORDER_FAILED));
+    throw new RemoteError(400, String((data as { message?: string }).message || t('app.dineIn.tableOrderFailed')));
   }
 
   return data as Record<string, unknown>;

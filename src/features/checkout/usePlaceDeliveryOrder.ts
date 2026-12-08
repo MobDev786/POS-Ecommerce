@@ -21,6 +21,7 @@ import {
 } from './api/checkoutApi';
 import { failureMessage, placeStoreOrders } from './placeStoreOrders';
 import { runPreOrderChecks } from './preOrderChecks';
+import { t } from '../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -67,7 +68,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
       return;
     }
     if (!defaultAddress) {
-      setError('Add a delivery address to place your order.');
+      setError(t('checkout.addAddressFirst'));
       navigation.navigate('AddressForm', {});
       return;
     }
@@ -134,7 +135,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
           toastBus.show({
             key: `checkout:${keys.join('-')}:delivery`,
             type: 'error',
-            title: 'Delivery details',
+            title: t('checkout.deliveryDetails'),
             message: result.deliveryWarning,
           });
         }

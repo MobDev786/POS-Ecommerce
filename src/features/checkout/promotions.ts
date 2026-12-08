@@ -3,6 +3,7 @@ import { decodeMerchantId, decodeProductId } from '../../services/remote/mappers
 import { RemoteError } from '../../services/remote/httpClient';
 import { lineKey } from '../basket/recipeLines';
 import type { PromotionMap } from '../promotions/promotionEngine';
+import { t } from '../../i18n/setup';
 
 /**
  * The web's ValidateEcommercePromotions step: each line's discount, worked
@@ -44,7 +45,6 @@ export function validationBody(
   };
 }
 
-const FAILED = 'Promotion validation failed. Please review your basket.';
 
 type Verdict = {
   msgCode?: string;
@@ -69,5 +69,5 @@ export function assertPromotionsValid(envelope: unknown): void {
     return;
   }
   const errors = Array.isArray(data.errors) ? data.errors.join(' ') : '';
-  throw new RemoteError(400, errors || response.msgDescription || data.msgDescription || FAILED);
+  throw new RemoteError(400, errors || response.msgDescription || data.msgDescription || t('app.checkout.promotionsFailed'));
 }

@@ -41,6 +41,7 @@ import type { Money } from '../../../utils/format';
 import { IN_PROGRESS } from '../../ordersInProgress/copy';
 import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -80,7 +81,7 @@ export function BasketScreen() {
   if (summary.isEmpty) {
     return (
       <Screen edges={['top']}>
-        <ScreenHeader title="Your basket" />
+        <ScreenHeader title={t('headings.checkout.basket')} />
         {hasOrdersInProgress ? (
           // Orders placed from this basket wait here, even once it is empty.
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -89,12 +90,12 @@ export function BasketScreen() {
         ) : null}
         <View style={styles.empty}>
           <AppText variant="h2" align="center">
-            Your basket is empty
+            {t('headings.checkout.empty')}
           </AppText>
           <AppText variant="body" color="textMuted" align="center">
-            Add something from a restaurant or market and it will show up here.
+            {t('checkout.basketEmptyMessage')}
           </AppText>
-          <Button label="Start an order" fullWidth={false} onPress={navigation.goBack} />
+          <Button label={t('orders.empty.action')} fullWidth={false} onPress={navigation.goBack} />
         </View>
       </Screen>
     );
@@ -111,12 +112,12 @@ export function BasketScreen() {
   return (
     <Screen edges={['top']}>
       <ScreenHeader
-        title={table ? `Ordering to Table ${table.tableId}` : 'Your basket'}
-        subtitle={stores.length > 1 ? `${stores.length} stores` : (summary.merchantName ?? undefined)}
+        title={table ? t('app.checkout.orderingToTable', { table: table.tableId }) : t('headings.checkout.basket')}
+        subtitle={stores.length > 1 ? t('app.checkout.stores', { count: stores.length }) : (summary.merchantName ?? undefined)}
         action={
           <Pressable accessibilityRole="button" hitSlop={8} onPress={clear}>
             <AppText variant="captionStrong" color="textAccent">
-              Clear
+              {t('app.checkout.clear')}
             </AppText>
           </Pressable>
         }
@@ -161,7 +162,7 @@ export function BasketScreen() {
                     {line.recipeExtra || line.optionsSummary ? (
                       <AppText variant="caption" color="textMuted" numberOfLines={1}>
                         {line.recipeExtra
-                          ? `Extra · ${recipeNames.get(line.recipeExtra.parentKey) ?? ''}`
+                          ? t('app.checkout.extraFor', { item: recipeNames.get(line.recipeExtra.parentKey) ?? '' })
                           : line.optionsSummary}
                       </AppText>
                     ) : null}
@@ -188,7 +189,7 @@ export function BasketScreen() {
             style={styles.addMore}>
             <Icon name="plus" size={16} color={colors.accentPressed} />
             <AppText variant="captionStrong" color="textAccent">
-              Add more items
+              {t('app.checkout.addMore')}
             </AppText>
           </Pressable>
         </View>
@@ -196,14 +197,14 @@ export function BasketScreen() {
         {table ? null : (
           <>
             <AppText variant="h2" style={styles.sectionTitle}>
-              Delivery details
+              {t('checkout.deliveryDetails')}
             </AppText>
 
             <View style={styles.card}>
               <DetailRow
                 icon="pin"
-                label="Delivery address"
-                value={defaultAddress ? addressSummary(defaultAddress) : 'Add a delivery address'}
+                label={t('checkout.deliveryAddress')}
+                value={defaultAddress ? addressSummary(defaultAddress) : t('app.checkout.addDeliveryAddress')}
                 onChange={() =>
                   defaultAddress || !isSignedIn
                     ? navigation.navigate('Addresses')
@@ -212,23 +213,23 @@ export function BasketScreen() {
               />
               <DetailRow
                 icon="clock"
-                label="When"
-                value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : 'Standard'}
+                label={t('app.checkout.when')}
+                value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : t('app.checkout.standard')}
                 onChange={() => setWhenOpen(true)}
               />
-              <DetailRow icon="card" label="Payment" value="Visa •••• 4421" onChange={() => {}} last />
+              <DetailRow icon="card" label={t('orders.payment')} value="Visa •••• 4421" onChange={() => {}} last />
             </View>
 
           </>
         )}
 
         <View style={styles.card}>
-          <TotalRow label="Subtotal" value={formatPrice(summary.subtotal)} />
-          {discount > 0 ? <TotalRow label="You saved" value={`−${formatPrice(discount)}`} saving /> : null}
-          {table ? null : <TotalRow label="Delivery" value={formatPrice(basket.deliveryFee)} />}
-          <TotalRow label="VAT (18%) included" value={formatPrice(vat)} />
+          <TotalRow label={t('checkout.subtotal')} value={formatPrice(summary.subtotal)} />
+          {discount > 0 ? <TotalRow label={t('checkout.youSaved')} value={`−${formatPrice(discount)}`} saving /> : null}
+          {table ? null : <TotalRow label={t('checkout.delivery')} value={formatPrice(basket.deliveryFee)} />}
+          <TotalRow label={t('app.checkout.vatIncluded', { percent: VAT_RATE * 100 })} value={formatPrice(vat)} />
           <View style={styles.totalDivider} />
-          <TotalRow label="Total" value={formatPrice(total)} emphasis />
+          <TotalRow label={t('checkout.total')} value={formatPrice(total)} emphasis />
         </View>
       </ScrollView>
 
@@ -242,7 +243,7 @@ export function BasketScreen() {
 
       <DeliveryTimeSheet
         visible={whenOpen}
-        standardLabel="30-40 min"
+        standardLabel={t('app.checkout.standardTime')}
         value={scheduledFor}
         onChange={slot => dispatch(deliverySlotChosen(slot))}
         onClose={() => setWhenOpen(false)}
@@ -261,7 +262,7 @@ function ProgressBar() {
             1
           </AppText>
         </View>
-        <AppText variant="captionStrong">Review</AppText>
+        <AppText variant="captionStrong">{t('checkout.review')}</AppText>
       </View>
 
       <View style={styles.progressTrack}>
@@ -275,7 +276,7 @@ function ProgressBar() {
           </AppText>
         </View>
         <AppText variant="captionStrong" color="textMuted">
-          Confirm
+          {t('checkout.confirm')}
         </AppText>
       </View>
     </View>
@@ -310,7 +311,7 @@ function DetailRow({
       </View>
       <Pressable accessibilityRole="button" hitSlop={8} onPress={onChange}>
         <AppText variant="captionStrong" color="textAccent">
-          Change
+          {t('checkout.change')}
         </AppText>
       </Pressable>
     </View>

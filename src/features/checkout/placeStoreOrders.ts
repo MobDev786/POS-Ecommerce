@@ -3,6 +3,7 @@ import type { BasketStore } from '../basket/basketSlice';
 import { lineKey } from '../basket/recipeLines';
 import type { PromotionMap } from '../promotions/promotionEngine';
 import { CHECKOUT } from '../ordersInProgress/copy';
+import { t } from '../../i18n/setup';
 import type { NewOrder } from '../ordersInProgress/orderRunner';
 import type { OrderInProgress } from '../ordersInProgress/orderRules';
 import type { MerchantId } from '../../types';
@@ -84,7 +85,7 @@ export async function placeStoreOrders(deps: PlaceStoreOrdersDeps): Promise<Plac
         message: (error as { message?: string } | null)?.message,
       }));
       if (!delivery.saved) {
-        deliveryWarning = delivery.message || 'Delivery details could not be saved.';
+        deliveryWarning = delivery.message || t('app.checkout.deliveryNotSaved');
       }
     } catch (error) {
       if (__DEV__) {

@@ -9,6 +9,7 @@ import { footerNotice } from '../../promotions/orderGate';
 import { PromotionsNotice } from '../../promotions/components/PromotionsNotice';
 import type { BasketPromotions } from '../../promotions/useBasketPromotions';
 import { usePlaceDeliveryOrder } from '../usePlaceDeliveryOrder';
+import { t } from '../../../i18n/setup';
 
 /** The basket footer for a delivery order: the checks, then the restaurant. */
 export function DeliveryOrderFooter({
@@ -34,12 +35,12 @@ export function DeliveryOrderFooter({
         <View style={styles.note}>
           <Icon name="shield" size={14} color={colors.success} />
           <AppText variant="caption" color="textMuted">
-            Secure checkout
+            {t('checkout.secure')}
           </AppText>
         </View>
       )}
       <Button
-        label="Place order"
+        label={t('checkout.placeOrder')}
         trailingLabel={formatPrice(total)}
         iconRight="arrowRight"
         loading={isPlacing || promotions.status === 'loading'}

@@ -5,19 +5,28 @@ import appEn from '../src/i18n/locales/app/en.json';
 declare const __dirname: string;
 const fs = require('fs') as {
   readFileSync(file: string, encoding: 'utf8'): string;
-  readdirSync(dir: string, options: { withFileTypes: true }): { name: string; isDirectory(): boolean }[];
+  readdirSync(
+    dir: string,
+    options: { withFileTypes: true },
+  ): { name: string; isDirectory(): boolean }[];
 };
 const path = require('path') as { join(...parts: string[]): string };
 
 const strings = { ...en, app: appEn } as unknown as Record<string, unknown>;
 
 const lookup = (key: string): unknown =>
-  key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], strings);
+  key
+    .split('.')
+    .reduce<unknown>(
+      (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+      strings,
+    );
 
 /** A key exists when it has a string, or the _one/_other pair a count picks from. */
 const hasString = (key: string) =>
   typeof lookup(key) === 'string' ||
-  (typeof lookup(`${key}_one`) === 'string' && typeof lookup(`${key}_other`) === 'string');
+  (typeof lookup(`${key}_one`) === 'string' &&
+    typeof lookup(`${key}_other`) === 'string');
 
 function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -32,7 +41,9 @@ function sourceFiles(dir: string): string[] {
 function keysUsedIn(dir: string): string[] {
   const used = new Set<string>();
   for (const file of sourceFiles(dir)) {
-    for (const match of fs.readFileSync(file, 'utf8').matchAll(/\bt\(\s*'([A-Za-z0-9_.]+)'/g)) {
+    for (const match of fs
+      .readFileSync(file, 'utf8')
+      .matchAll(/\bt\(\s*'([A-Za-z0-9_.]+)'/g)) {
       used.add(match[1]);
     }
   }
@@ -40,11 +51,14 @@ function keysUsedIn(dir: string): string[] {
 }
 
 describe('translation keys', () => {
-  it.each(['dineIn'])('has an English string for every key %s asks for', feature => {
-    const used = keysUsedIn(path.join(__dirname, '../src/features', feature));
-    expect(used.length).toBeGreaterThan(10);
-    expect(used.filter(key => !hasString(key))).toEqual([]);
-  });
+  it.each(['dineIn', 'checkout', 'basket', 'ordersInProgress'])(
+    'has an English string for every key %s asks for',
+    feature => {
+      const used = keysUsedIn(path.join(__dirname, '../src/features', feature));
+      expect(used.length).toBeGreaterThan(0);
+      expect(used.filter(key => !hasString(key))).toEqual([]);
+    },
+  );
 
   it('keeps app-only strings under app, never clashing with the web files', () => {
     expect((en as Record<string, unknown>).app).toBeUndefined();

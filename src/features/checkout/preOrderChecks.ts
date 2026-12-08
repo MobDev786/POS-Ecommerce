@@ -3,13 +3,22 @@ import type { MerchantId, ProductId } from '../../types';
 import type { Money } from '../../utils/format';
 import type { PromotionMap } from '../promotions/promotionEngine';
 import { menuVerdict, type MenuSnapshot } from './menuCheck';
+import { t } from '../../i18n/setup';
 
-/** The web's copy for each way the check can stop an order. */
+/** The web's copy for each way the check can stop an order, in the current language. */
 export const PRE_ORDER_TEXT = {
-  unavailable: 'Some items are no longer available. Remove them to place your order.',
-  closed: 'A store in your basket is closed now.',
-  pricesChanged: 'Some prices have changed. Please review your basket, then place the order.',
-  failed: "We couldn't check your basket. Please try again.",
+  get unavailable() {
+    return t('checkout.removeUnavailable');
+  },
+  get closed() {
+    return t('checkout.storeClosedShort');
+  },
+  get pricesChanged() {
+    return t('checkout.pricesChangedReview');
+  },
+  get failed() {
+    return t('app.checkout.checkFailed');
+  },
 };
 
 export type ValidateRequest = {

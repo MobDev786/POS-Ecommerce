@@ -9,6 +9,8 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
 import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
 import { ordersCard, type OrdersSummary } from '../../ordersInProgress/orderRules';
+import { IN_PROGRESS } from '../../ordersInProgress/copy';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -54,7 +56,7 @@ function ActiveOrderBarBase({ bottom }: { bottom: number }) {
     <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${summary.title}. ${summary.subtitle}. Open`}
+        accessibilityLabel={t('app.checkout.openOrderLabel', { title: summary.title, subtitle: summary.subtitle })}
         onPress={open}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
         <View style={[styles.mark, { backgroundColor: look.surface }]}>
@@ -71,7 +73,7 @@ function ActiveOrderBarBase({ bottom }: { bottom: number }) {
         {summary.dismissible ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Dismiss"
+            accessibilityLabel={IN_PROGRESS.actions.dismiss}
             hitSlop={12}
             onPress={dismissAll}
             style={styles.close}>

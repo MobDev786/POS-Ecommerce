@@ -9,6 +9,7 @@ import { selectBasketSummary } from '../basketSlice';
 import { useBasketPromotions } from '../../promotions/useBasketPromotions';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 import { ordersSummary } from '../../ordersInProgress/orderRules';
+import { t } from '../../../i18n/setup';
 
 export type BasketBarProps = {
   onPress: () => void;
@@ -69,7 +70,7 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
       {pill}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`View basket, ${itemCount} items, ${formatPrice(total)}`}
+        accessibilityLabel={t('app.checkout.viewBasketLabel', { count: itemCount, total: formatPrice(total) })}
         onPress={onPress}
         style={({ pressed }) => [styles.bar, pressed && styles.pressed]}>
         <View style={styles.count}>
@@ -79,7 +80,7 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
         </View>
 
         <AppText variant="button" color="textInverse" style={styles.label}>
-          View basket
+          {t('app.checkout.viewBasket')}
         </AppText>
 
         <AppText variant="price" color="textInverse">
