@@ -1,26 +1,35 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
+import { AppState } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { ordersFeed } from '../../services/ordersFeed';
 import { useAppDispatch } from '../../store/hooks';
 import { ordersApi } from './api/ordersApi';
+import { createCatchUp } from './ordersCatchUp';
 import { applyTrackingUpdate, changesWholeOrder } from './trackingUpdates';
 
 /**
  * Keeps My orders live while a screen that shows them is focused (the list
  * or one order): a new order reloads the list; a tracking update patches the
  * order or item it names, and an update to a whole order also reloads it so
- * its status id catches up with the name.
+ * its status id catches up with the name. Coming back to the screen, or the
+ * app to the foreground, reloads it too, for orders placed on the web meanwhile.
  */
 export function useOrdersFeed(enabled: boolean, refetch: () => unknown) {
   const dispatch = useAppDispatch();
+  // One catch-up for the screen's life, so a new refetch does not forget the first visit.
+  const latestRefetch = useRef(refetch);
+  latestRefetch.current = refetch;
+  const catchUp = useRef(createCatchUp(() => latestRefetch.current())).current;
 
   useFocusEffect(
     useCallback(() => {
       if (!enabled) {
         return undefined;
       }
-      return ordersFeed.start({
+      catchUp.focused();
+      const appState = AppState.addEventListener('change', catchUp.appState);
+      const stopFeed = ordersFeed.start({
         onPlaced: () => {
           refetch();
         },
@@ -35,6 +44,10 @@ export function useOrdersFeed(enabled: boolean, refetch: () => unknown) {
           }
         },
       });
-    }, [enabled, refetch, dispatch]),
+      return () => {
+        appState.remove();
+        stopFeed();
+      };
+    }, [enabled, refetch, dispatch, catchUp]),
   );
 }
