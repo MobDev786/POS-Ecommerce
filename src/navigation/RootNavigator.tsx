@@ -25,6 +25,7 @@ import { MerchantListScreen } from '../features/merchants/screens/MerchantListSc
 import { ProductScreen } from '../features/merchants/screens/ProductScreen';
 import { SearchScreen } from '../features/search/screens/SearchScreen';
 import { AddressesScreen } from '../features/account/screens/AddressesScreen';
+import { LanguageScreen } from '../features/account/screens/LanguageScreen';
 import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
 import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
@@ -163,6 +164,11 @@ function AppStack() {
       <Stack.Screen
         name="Addresses"
         component={AddressesScreen}
+        options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+      />
+      <Stack.Screen
+        name="Language"
+        component={LanguageScreen}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
       <Stack.Screen

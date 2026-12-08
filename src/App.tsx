@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
-import './i18n';
+import { restoreLanguage } from './i18n';
 import { SplashScreen } from './features/splash/SplashScreen';
 import { useTableLinks } from './features/dineIn/useTableLinks';
 import { RootNavigator } from './navigation/RootNavigator';
@@ -33,7 +33,7 @@ export default function App() {
           {/* Outside the gate, so a link that launches the app is caught while
               the splash is still up rather than after rehydration. */}
           <TableLinkListener />
-          <PersistGate loading={<SplashScreen />} persistor={persistor}>
+          <PersistGate loading={<SplashScreen />} persistor={persistor} onBeforeLift={restoreLanguage}>
             <RootNavigator />
           </PersistGate>
         </Provider>

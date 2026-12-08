@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 
 import { Screen } from '../../../components/layout';
 import { AppText, Button, Icon } from '../../../components/ui';
@@ -13,6 +14,7 @@ import { useGetCustomerOrdersQuery } from '../../orders/api/ordersApi';
 import { waitingCount } from '../../orders/orderProgress';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SettingsRow } from '../components/SettingsRow';
+import { languageInfo } from '../../../i18n/languages';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -44,6 +46,8 @@ export function AccountScreen() {
     [navigation],
   );
   const goToAddresses = useCallback(() => navigation.navigate('Addresses'), [navigation]);
+  const goToLanguage = useCallback(() => navigation.navigate('Language'), [navigation]);
+  const { t, i18n } = useTranslation();
   const notYet = useCallback(() => {}, []);
 
   const initials = user ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase() : 'G';
@@ -103,7 +107,13 @@ export function AccountScreen() {
         <Group title="Preferences">
           <SettingsRow icon="bell" label="Notifications" value="On" onPress={notYet} />
           <SettingsRow icon="heart" label="Favourites" onPress={notYet} />
-          <SettingsRow icon="pin" label="Country & language" value="Malta · EN" last onPress={notYet} />
+          <SettingsRow
+            icon="pin"
+            label={t('nav.language')}
+            value={languageInfo(i18n.language)?.native ?? i18n.language}
+            last
+            onPress={goToLanguage}
+          />
         </Group>
 
         <Group title="Support">
