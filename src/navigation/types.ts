@@ -1,5 +1,6 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { TableArrival } from '../features/dineIn/dineInSlice';
+import type { OrdersFilter } from '../features/orders/orderProgress';
 import type {
   CategoryId,
   ChainId,
@@ -23,7 +24,8 @@ export type AuthStackParamList = Pick<
 export type MainTabParamList = {
   HomeTab: undefined;
   MarketsTab: undefined;
-  OrdersTab: undefined;
+  /** `filter` selects a filter on arrival; without it the list keeps its own. */
+  OrdersTab: { filter?: OrdersFilter } | undefined;
   AccountTab: undefined;
 };
 

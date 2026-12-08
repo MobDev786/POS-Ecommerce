@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
@@ -8,7 +8,7 @@ import { AppText, Badge, Button, Icon, SegmentedControl, Skeleton, type BadgeTon
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice, pluralise } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
-import type { RootStackParamList } from '../../../navigation/types';
+import type { MainTabParamList, RootStackParamList } from '../../../navigation/types';
 import type { OrderId } from '../../../types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
@@ -45,7 +45,14 @@ export function OrderHistoryScreen() {
   const navigation = useNavigation<Navigation>();
   const { clearance } = useTabBarMetrics();
   const session = useAppSelector(selectSession);
-  const [filter, setFilter] = useState<OrdersFilter>('All');
+  const asked = useRoute<RouteProp<MainTabParamList, 'OrdersTab'>>().params?.filter;
+  const [filter, setFilter] = useState<OrdersFilter>(asked ?? 'All');
+  // A filter asked for on arrival wins over the one left from an earlier visit.
+  useEffect(() => {
+    if (asked) {
+      setFilter(asked);
+    }
+  }, [asked]);
 
   const query = useGetCustomerOrdersQuery(undefined, { skip: !session });
   const { refetch } = query;

@@ -1,6 +1,14 @@
 import type { MerchantId } from '../../types';
 import type { TableSession } from './dineInSlice';
 
+/** Done after a table order: My orders on All, with nothing to go back to. */
+export function tableOrderDoneState() {
+  return {
+    index: 0,
+    routes: [{ name: 'Main' as const, params: { screen: 'OrdersTab' as const, params: { filter: 'All' as const } } }],
+  };
+}
+
 /**
  * The basket is a table order when every line is the table restaurant's, as
  * on the web: a basket with another store's items is a delivery order.

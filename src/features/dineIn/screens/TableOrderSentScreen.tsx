@@ -8,6 +8,7 @@ import { AppText, Button } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SuccessMark } from '../../orders/components/SuccessMark';
+import { tableOrderDoneState } from '../tableCheckout';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -17,7 +18,7 @@ export function TableOrderSentScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'TableOrderSent'>>();
 
   const done = useCallback(
-    () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] }),
+    () => navigation.reset(tableOrderDoneState()),
     [navigation],
   );
 

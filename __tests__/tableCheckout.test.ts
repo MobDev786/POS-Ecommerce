@@ -3,6 +3,7 @@ import {
   isTableMenu,
   basketSwitchPrompt,
   placeOrderStep,
+  tableOrderDoneState,
 } from '../src/features/dineIn/tableCheckout';
 import type { TableSession } from '../src/features/dineIn/dineInSlice';
 import type { MerchantId } from '../src/types';
@@ -81,5 +82,14 @@ describe('isTableMenu', () => {
   it("is a normal menu for another restaurant or with no table", () => {
     expect(isTableMenu(table, elsewhere, false)).toBe(false);
     expect(isTableMenu(null, here, false)).toBe(false);
+  });
+});
+
+describe('tableOrderDoneState', () => {
+  it('opens My orders on the All filter, with nothing to go back to', () => {
+    expect(tableOrderDoneState()).toEqual({
+      index: 0,
+      routes: [{ name: 'Main', params: { screen: 'OrdersTab', params: { filter: 'All' } } }],
+    });
   });
 });
