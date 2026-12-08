@@ -1,4 +1,4 @@
-import { orderDiscount } from '../src/features/orders/customerOrder';
+import { orderDiscount, sameOrderKey } from '../src/features/orders/customerOrder';
 import { mapSalesLogs, ordersFromEnvelope } from '../src/services/remote/mappers/salesLogs';
 import { ORDER_232, ORDER_268, ORDER_279, track } from '../src/services/mock/salesLogsSample';
 
@@ -85,5 +85,17 @@ describe('orderDiscount', () => {
   it('is 0 when no item is discounted', () => {
     const order = mapSalesLogs({ tracks: [ORDER_279] })[0];
     expect(orderDiscount({ ...order, items: order.items.map(item => ({ ...item, discount: 0 })) })).toBe(0);
+  });
+});
+
+describe('sameOrderKey', () => {
+  it('matches the same order however the store hash spells its plus signs', () => {
+    expect(sameOrderKey('ya4q+KIO#255', 'ya4q KIO#255')).toBe(true);
+    expect(sameOrderKey('ya4q+KIO#255', 'ya4q+KIO#255')).toBe(true);
+  });
+
+  it('tells different orders apart', () => {
+    expect(sameOrderKey('ya4q+KIO#255', 'ya4q+KIO#256')).toBe(false);
+    expect(sameOrderKey('ya4q+KIO#255', 'other#255')).toBe(false);
   });
 });

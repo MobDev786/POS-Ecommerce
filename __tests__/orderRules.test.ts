@@ -5,7 +5,9 @@ import {
   missedRejections,
   nextAction,
   orderKey,
+  ordersCard,
   ordersSummary,
+  orderDetailKey,
   pruneOrders,
   restoreLines,
   scenarioOf,
@@ -232,5 +234,38 @@ describe('ordersSummary', () => {
 
   it('is nothing without orders', () => {
     expect(ordersSummary([])).toBeNull();
+  });
+});
+
+describe('ordersCard', () => {
+  it('shows nothing without orders in progress', () => {
+    expect(ordersCard([])).toBeNull();
+  });
+
+  it('keeps the one-order card for a single order', () => {
+    const order = makeOrder({ status: 'confirmed' });
+    expect(ordersCard([order])).toEqual({ kind: 'single', summary: ordersSummary([order]) });
+  });
+
+  it('counts two or more orders, whatever their state', () => {
+    expect(ordersCard([makeOrder(), makeOrder({ key: 'b', status: 'confirmed' })])).toEqual({
+      kind: 'multiple',
+      count: 2,
+      title: 'Orders in progress',
+      alert: false,
+    });
+  });
+
+  it('flags the count card when one of the orders needs the customer', () => {
+    expect(ordersCard([makeOrder(), makeOrder({ key: 'b', status: 'rejected' })])).toMatchObject({
+      kind: 'multiple',
+      alert: true,
+    });
+  });
+});
+
+describe('orderDetailKey', () => {
+  it('names the order as My orders does: store then order id', () => {
+    expect(orderDetailKey(makeOrder({ siteHash: 'hash+A', orderId: 57 }))).toBe('hash+A#57');
   });
 });

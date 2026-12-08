@@ -100,3 +100,15 @@ export function stageForStatusId(statusId: number): ProgressStage {
       return 'placed';
   }
 }
+
+/**
+ * What one order's screen shows: the order once the list has it; a wait while
+ * the list is still loading (it can be opened from Home before My orders has
+ * loaded); gone only when the loaded list lacks it.
+ */
+export function orderDetailView({ found, loaded }: { found: boolean; loaded: boolean }): 'order' | 'loading' | 'missing' {
+  if (found) {
+    return 'order';
+  }
+  return loaded ? 'missing' : 'loading';
+}

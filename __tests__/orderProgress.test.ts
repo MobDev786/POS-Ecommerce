@@ -1,6 +1,7 @@
 import type { CustomerOrder } from '../src/features/orders/customerOrder';
 import {
   matchesFilter,
+  orderDetailView,
   orderSteps,
   placedOnLabel,
   stageForStatusId,
@@ -84,5 +85,20 @@ describe('placedOnLabel', () => {
   it('returns the text unchanged when it is not a date', () => {
     expect(placedOnLabel('')).toBe('');
     expect(placedOnLabel('soon')).toBe('soon');
+  });
+});
+
+describe('orderDetailView', () => {
+  it('shows the order once it is in the list', () => {
+    expect(orderDetailView({ found: true, loaded: true })).toBe('order');
+    expect(orderDetailView({ found: true, loaded: false })).toBe('order');
+  });
+
+  it('waits for the list instead of calling the order gone', () => {
+    expect(orderDetailView({ found: false, loaded: false })).toBe('loading');
+  });
+
+  it('calls the order gone only when the loaded list lacks it', () => {
+    expect(orderDetailView({ found: false, loaded: true })).toBe('missing');
   });
 });

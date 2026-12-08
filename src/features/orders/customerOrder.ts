@@ -44,3 +44,9 @@ export type CustomerOrder = {
 /** What the order's promotions took off: the sum of its items' discounts. */
 export const orderDiscount = (order: CustomerOrder): Money =>
   order.items.reduce((sum, item) => sum + item.discount, 0);
+
+/**
+ * Whether two order keys name the same order. A store hash can arrive with
+ * spaces where it had plus signs (decoded from a URL), so those are equal.
+ */
+export const sameOrderKey = (a: string, b: string) => a.replace(/ /g, '+') === b.replace(/ /g, '+');

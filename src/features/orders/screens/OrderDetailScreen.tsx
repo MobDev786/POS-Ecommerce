@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { Screen, ScreenHeader } from '../../../components/layout';
@@ -10,10 +10,10 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
 import { useGetCustomerOrdersQuery } from '../api/ordersApi';
-import { orderDiscount } from '../customerOrder';
+import { orderDiscount, sameOrderKey } from '../customerOrder';
 import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
-import { orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
+import { orderDetailView, orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { statusTone } from './OrderHistoryScreen';
 
@@ -24,12 +24,27 @@ import { statusTone } from './OrderHistoryScreen';
 export function OrderDetailScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'OrderDetail'>>();
   const session = useAppSelector(selectSession);
-  const { order, refetch } = useGetCustomerOrdersQuery(undefined, {
+  const { order, loaded, refetch } = useGetCustomerOrdersQuery(undefined, {
     skip: !session,
-    selectFromResult: ({ data }) => ({ order: data?.find(candidate => candidate.key === params.orderKey) }),
+    selectFromResult: ({ data, isSuccess, isError }) => ({
+      order: data?.find(candidate => sameOrderKey(candidate.key, params.orderKey)),
+      // Without a session there is no list to wait for.
+      loaded: isSuccess || isError || !session,
+    }),
   });
   useOrdersFeed(Boolean(session), refetch);
 
+  const view = orderDetailView({ found: Boolean(order), loaded });
+  if (view === 'loading') {
+    return (
+      <Screen edges={['top']}>
+        <ScreenHeader title="Order" bordered />
+        <View style={styles.content}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      </Screen>
+    );
+  }
   if (!order) {
     return (
       <Screen edges={['top']}>

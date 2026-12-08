@@ -227,3 +227,31 @@ export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary
   }
   return { title: IN_PROGRESS.stage.confirmed, subtitle, alert: false, dismissible, look: 'accepted' };
 }
+
+export type OrdersCard =
+  | { kind: 'single'; summary: OrdersSummary }
+  | { kind: 'multiple'; count: number; title: string; alert: boolean };
+
+/**
+ * The Home card: one order keeps its own line (ordersSummary); two or more
+ * become a count that opens the list of them, flagged when one needs the
+ * customer.
+ */
+export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | null {
+  if (orders.length === 0) {
+    return null;
+  }
+  if (orders.length === 1) {
+    return { kind: 'single', summary: ordersSummary(orders)! };
+  }
+  return {
+    kind: 'multiple',
+    count: orders.length,
+    title: IN_PROGRESS.title,
+    alert: orders.some(order => order.status === 'rejected' || order.status === 'attention'),
+  };
+}
+
+/** The order's key in My orders, to open its progress there. */
+export const orderDetailKey = (order: Pick<OrderInProgress, 'siteHash' | 'orderId'>) =>
+  `${order.siteHash}#${order.orderId}`;
