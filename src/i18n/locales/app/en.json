@@ -276,5 +276,21 @@
     "passwordHint": "At least 8 characters",
     "createFailed": "Could not create your account.",
     "strength": "Password strength"
+  },
+  "reservations": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "copyNumber": "Copy reservation number",
+    "guestCount_one": "{{count}} guest",
+    "guestCount_other": "{{count}} guests",
+    "seatingFor": "Choose your preferred seating for {{count}}",
+    "holdExpired": "This table is no longer on hold. Pick another time.",
+    "requestPlaceholder": "Window seat if possible, celebrating our anniversary…",
+    "subscribeRestaurant": "Send me offers and news from this restaurant.",
+    "subscribePlatform": "Sign me up to receive dining offers and news by email.",
+    "smsUpdates": "Yes, I want to get text updates and reminders about my reservations.",
+    "failed": "Could not complete your reservation.",
+    "chooseAnother": "Choose another time",
+    "optional": "(optional)"
   }
 }

@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, IconButton } from '../../../components/ui';
 import { colors, radii, spacing, surfaces } from '../../../theme';
+import i18n, { t } from '../../../i18n/setup';
 
 export type MonthCalendarProps = {
   /** ISO "YYYY-MM-DD". */
@@ -18,6 +19,19 @@ const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ] as const;
+
+/** Names in the current language through Intl; English where it can't say. */
+function calendarName(date: Date, options: Intl.DateTimeFormatOptions, fallback: string): string {
+  try {
+    return new Intl.DateTimeFormat(i18n.language, options).format(date);
+  } catch {
+    return fallback;
+  }
+}
+const monthName = (index: number) => calendarName(new Date(2000, index, 1), { month: 'long' }, MONTHS[index]);
+// 2 Jan 2000 was a Sunday, the first column.
+const weekdayName = (index: number) =>
+  calendarName(new Date(2000, 0, 2 + index), { weekday: 'narrow' }, WEEKDAYS[index]);
 
 const toIso = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
@@ -56,18 +70,18 @@ function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: M
       <View style={styles.header}>
         <IconButton
           name="chevronRight"
-          accessibilityLabel="Previous month"
+          accessibilityLabel={t('app.reservations.previousMonth')}
           variant="outline"
           size={36}
           style={styles.flip}
           onPress={() => onChangeMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
         />
         <AppText variant="h3">
-          {MONTHS[month.getMonth()]} {month.getFullYear()}
+          {monthName(month.getMonth())} {month.getFullYear()}
         </AppText>
         <IconButton
           name="chevronRight"
-          accessibilityLabel="Next month"
+          accessibilityLabel={t('app.reservations.nextMonth')}
           variant="outline"
           size={36}
           onPress={() => onChangeMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
@@ -75,9 +89,9 @@ function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: M
       </View>
 
       <View style={styles.weekdays}>
-        {WEEKDAYS.map((day, index) => (
+        {WEEKDAYS.map((_, index) => (
           <AppText key={index} variant="label" color="textSubtle" align="center" style={styles.cell}>
-            {day}
+            {weekdayName(index)}
           </AppText>
         ))}
       </View>

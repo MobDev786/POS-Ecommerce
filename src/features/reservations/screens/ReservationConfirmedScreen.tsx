@@ -12,6 +12,7 @@ import { AppImage, AppText, Button, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatReservationDate, formatTime } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -43,13 +44,13 @@ export function ReservationConfirmedScreen() {
             <Icon name="check" size={34} color={colors.primary} />
           </View>
           <AppText variant="eyebrow" color="accentBright">
-            Reservation confirmed
+            {t('reservationPage.confirmation.confirmed')}
           </AppText>
           <AppText variant="display" color="textInverse" align="center">
-            You're on the list.
+            {t('headings.reservation.onList')}
           </AppText>
           <AppText variant="body" color="textInverse" align="center" style={styles.dim}>
-            Your table at {params.merchantName ?? "Burger O'Clock Valletta"}
+            {t('reservationPage.confirmation.tableReady', { name: params.merchantName ?? "Burger O'Clock Valletta" })}
           </AppText>
         </View>
       </View>
@@ -59,35 +60,35 @@ export function ReservationConfirmedScreen() {
           <View style={styles.referenceRow}>
             <View style={styles.referenceCopy}>
               <AppText variant="caption" color="textMuted">
-                Reservation number
+                {t('reservationPage.confirmation.reservationNumber')}
               </AppText>
               <AppText variant="priceLarge">{params.reservationNumber}</AppText>
             </View>
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Copy reservation number"
+              accessibilityLabel={t('app.reservations.copyNumber')}
               onPress={copyReference}
               style={styles.copy}>
               <Icon name={copied ? 'check' : 'card'} size={15} color={colors.text} />
-              <AppText variant="captionStrong">{copied ? 'Copied' : 'Copy'}</AppText>
+              <AppText variant="captionStrong">{copied ? t('reservationPage.confirmation.copied') : t('reservationPage.confirmation.copy')}</AppText>
             </Pressable>
           </View>
 
           <View style={styles.divider} />
 
           <View style={styles.facts}>
-            <Fact icon="calendar" label="Date" value={formatReservationDate(params.date)} />
-            <Fact icon="clock" label="Time" value={formatTime(params.time)} />
-            <Fact icon="user" label="Guests" value={`${params.guests} guests`} />
-            <Fact icon="store" label="Seating" value={params.seatingName} />
+            <Fact icon="calendar" label={t('reservationPage.dateLabel')} value={formatReservationDate(params.date)} />
+            <Fact icon="clock" label={t('reservationPage.timeLabel')} value={formatTime(params.time)} />
+            <Fact icon="user" label={t('reservationPage.partyLabel')} value={t('app.reservations.guestCount', { count: params.guests })} />
+            <Fact icon="store" label={t('reservationPage.seatingLabel')} value={params.seatingName} />
           </View>
         </View>
 
         <View style={[styles.actions, { paddingBottom: footerInset }]}>
-          <Button label="Add to calendar" iconLeft="calendar" onPress={() => {}} />
+          <Button label={t('reservationPage.confirmation.addCalendar')} iconLeft="calendar" onPress={() => {}} />
           <Button
-            label="Back to restaurant"
+            label={t('reservationPage.confirmation.backToRestaurant')}
             variant="outline"
             onPress={() => navigation.popTo('Merchant', { merchantId: params.merchantId })}
           />

@@ -13,6 +13,7 @@ import type { SeatingKind, SeatingOption } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetAvailabilityQuery } from '../api/reservationsApi';
 import { MonthCalendar, toIso } from '../components/MonthCalendar';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -55,16 +56,16 @@ export function ReservationDateTimeScreen() {
       <QueryBoundary {...query} skeleton={<AvailabilitySkeleton />}>
         {availability => (
           <>
-            <ScreenHeader title="Reservation" subtitle={availability.merchantName} bordered />
+            <ScreenHeader title={t('headings.reservation.eyebrow')} subtitle={availability.merchantName} bordered />
 
             <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
               <View style={styles.intro}>
                 <AppText variant="eyebrow" color="textAccent">
-                  Step 1 of 2
+                  {t('signupFlow.stepOf', { step: 1, total: 2 })}
                 </AppText>
-                <AppText variant="display">Date &amp; time</AppText>
+                <AppText variant="display">{t('reservationPage.dateTime')}</AppText>
                 <AppText variant="body" color="textMuted">
-                  Choose when you'd like to visit
+                  {t('reservationPage.chooseVisitTime')}
                 </AppText>
               </View>
 
@@ -78,7 +79,7 @@ export function ReservationDateTimeScreen() {
 
               <View style={styles.block}>
                 <View style={styles.blockHeader}>
-                  <AppText variant="h2">Time</AppText>
+                  <AppText variant="h2">{t('reservationPage.timeLabel')}</AppText>
                   <AppText variant="caption" color="textMuted">
                     {formatReservationDate(date)}
                   </AppText>
@@ -117,10 +118,10 @@ export function ReservationDateTimeScreen() {
                 </View>
                 <View style={styles.guestsCopy}>
                   <AppText variant="caption" color="textMuted">
-                    Guests
+                    {t('reservationPage.partySize')}
                   </AppText>
                   <AppText variant="bodyStrong">
-                    {guests} {guests === 1 ? 'guest' : 'guests'}
+                    {t('app.reservations.guestCount', { count: guests })}
                   </AppText>
                 </View>
                 <QuantityStepper
@@ -133,9 +134,9 @@ export function ReservationDateTimeScreen() {
               </View>
 
               <View style={styles.block}>
-                <AppText variant="h2">Seating</AppText>
+                <AppText variant="h2">{t('reservationPage.seatingLabel')}</AppText>
                 <AppText variant="body" color="textMuted">
-                  Choose your preferred seating for {guests}
+                  {t('app.reservations.seatingFor', { count: guests })}
                 </AppText>
 
                 <View style={styles.seatingGrid}>
@@ -155,14 +156,14 @@ export function ReservationDateTimeScreen() {
               <View style={styles.summaryRow}>
                 <AppText variant="caption" color="textMuted">
                   {formatReservationDate(date)}
-                  {time ? ` · ${formatTime(time)}` : ''} · {guests} guests
+                  {time ? ` · ${formatTime(time)}` : ''} · {t('app.reservations.guestCount', { count: guests })}
                 </AppText>
                 <AppText variant="captionStrong">
                   {availability.seating.find(s => s.kind === seating)?.name}
                 </AppText>
               </View>
               <Button
-                label="Continue"
+                label={t('signupFlow.continue')}
                 iconRight="arrowRight"
                 disabled={!time}
                 onPress={proceed}

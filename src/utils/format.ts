@@ -1,4 +1,4 @@
-import { t } from '../i18n/setup';
+import i18n, { t } from '../i18n/setup';
 
 /** Minor units (cents) keep money in integers — no floating point drift. */
 export type Money = number;
@@ -46,9 +46,18 @@ const RESERVATION_DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
 });
 
-/** "2026-09-15" -> "Tue, 15 Sep" */
-export const formatReservationDate = (iso: string): string =>
-  RESERVATION_DATE_FORMAT.format(new Date(`${iso}T00:00:00`)).replace(/,?\s+/, ', ');
+/** "2026-09-15" -> "Tue, 15 Sep"; in another language, its own short form. */
+export const formatReservationDate = (iso: string): string => {
+  const date = new Date(`${iso}T00:00:00`);
+  if (!i18n.language.startsWith('en')) {
+    try {
+      return new Intl.DateTimeFormat(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
+    } catch {
+      // Falls through to English.
+    }
+  }
+  return RESERVATION_DATE_FORMAT.format(date).replace(/,?\s+/, ', ');
+};
 
 /** Seconds remaining -> "04:52", for the hold countdown. */
 export const formatCountdown = (totalSeconds: number): string => {

@@ -23,16 +23,18 @@ import { selectUser } from '../../auth/authSlice';
 import type { SeatingKind } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useCreateReservationMutation } from '../api/reservationsApi';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
 const OCCASIONS = ['Birthday', 'Anniversary', 'Date night', 'Business meal', 'Celebration', 'Other'];
 
-const SEATING_NAME: Record<SeatingKind, string> = {
-  standard: 'Standard',
-  outdoor: 'Outdoor',
-  high_top: 'High Top',
-  counter: 'Counter',
+/** The web's seating keys; names are read in the current language. */
+const SEATING_KEY: Record<SeatingKind, string> = {
+  standard: 'reservationPage.seating.indoor.label',
+  outdoor: 'reservationPage.seating.outdoor.label',
+  high_top: 'reservationPage.seating.booth.label',
+  counter: 'reservationPage.seating.window.label',
 };
 
 /** How long the restaurant holds the table while the form is filled in. */
@@ -91,7 +93,7 @@ export function ReservationDetailsScreen() {
         date: reservation.date,
         time: reservation.time,
         guests: reservation.guests,
-        seatingName: SEATING_NAME[reservation.seating],
+        seatingName: t(SEATING_KEY[reservation.seating]),
       });
     },
     [
@@ -117,7 +119,7 @@ export function ReservationDetailsScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title="Reservation details" subtitle="Burger O'Clock Valletta" bordered />
+      <ScreenHeader title={t('reservationPage.details.reservationDetails')} subtitle="Burger O'Clock Valletta" bordered />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -134,8 +136,8 @@ export function ReservationDetailsScreen() {
             />
             <AppText variant="captionStrong" style={styles.holdCopy}>
               {hasExpired
-                ? 'This table is no longer on hold. Pick another time.'
-                : "You're almost done! We're holding this table for"}
+                ? t('app.reservations.holdExpired')
+                : `${t('reservationPage.details.almostDone')} ${t('reservationPage.details.holdFor')}`}
             </AppText>
             {!hasExpired ? (
               <AppText variant="price">{formatCountdown(secondsLeft)}</AppText>
@@ -145,18 +147,18 @@ export function ReservationDetailsScreen() {
           <View style={styles.summary}>
             <SummaryItem icon="calendar" label={formatReservationDate(params.date)} />
             <SummaryItem icon="clock" label={formatTime(params.time)} />
-            <SummaryItem icon="user" label={`${params.guests} · Standard`} />
+            <SummaryItem icon="user" label={`${params.guests} · ${t('reservationPage.seating.indoor.label')}`} />
           </View>
 
           <View style={styles.intro}>
             <AppText variant="eyebrow" color="textAccent">
-              Step 2 of 2
+              {t('signupFlow.stepOf', { step: 2, total: 2 })}
             </AppText>
-            <AppText variant="display">Booking as</AppText>
+            <AppText variant="display">{t('reservationPage.details.bookingAs')}</AppText>
           </View>
 
           <TextField
-            label="Full name"
+            label={t('checkout.fullName')}
             icon="user"
             placeholder="Sara Borg"
             autoComplete="name"
@@ -164,7 +166,7 @@ export function ReservationDetailsScreen() {
           />
 
           <TextField
-            label="Phone"
+            label={t('reservationPage.details.mobileNumber')}
             icon="phone"
             placeholder="+356 9931 8386"
             keyboardType="phone-pad"
@@ -174,13 +176,14 @@ export function ReservationDetailsScreen() {
 
           <View style={styles.block}>
             <AppText variant="captionStrong" color="primaryMuted">
-              Occasion <AppText variant="caption" color="textMuted">(optional)</AppText>
+              {t('reservationPage.details.occasion')}{' '}
+              <AppText variant="caption" color="textMuted">{t('app.reservations.optional')}</AppText>
             </AppText>
             <View style={styles.occasions}>
               {OCCASIONS.map(option => (
                 <Chip
                   key={option}
-                  label={option}
+                  label={t(`reservationPage.occasions.${OCCASIONS.indexOf(option)}`)}
                   selected={occasion === option}
                   onPress={() => setOccasion(current => (current === option ? undefined : option))}
                 />
@@ -190,18 +193,18 @@ export function ReservationDetailsScreen() {
 
           <View style={styles.block}>
             <AppText variant="captionStrong" color="primaryMuted">
-              Special request
+              {t('reservationPage.details.specialRequest')}
             </AppText>
             <TextInput
               style={styles.textArea}
-              placeholder="Window seat if possible, celebrating our anniversary…"
+              placeholder={t('app.reservations.requestPlaceholder')}
               placeholderTextColor={colors.textSubtle}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
               value={specialRequest}
               onChangeText={setSpecialRequest}
-              accessibilityLabel="Special request"
+              accessibilityLabel={t('reservationPage.details.specialRequest')}
             />
           </View>
 
@@ -209,39 +212,39 @@ export function ReservationDetailsScreen() {
             <Checkbox
               checked={wantsRestaurantNews}
               onChange={setWantsRestaurantNews}
-              accessibilityLabel="Send me offers and news from this restaurant">
+              accessibilityLabel={t('app.reservations.subscribeRestaurant')}>
               <AppText variant="body" color="textMuted">
-                Send me offers and news from this restaurant.
+                {t('app.reservations.subscribeRestaurant')}
               </AppText>
             </Checkbox>
             <Checkbox
               checked={wantsDiningNews}
               onChange={setWantsDiningNews}
-              accessibilityLabel="Sign me up to receive dining offers and news by email">
+              accessibilityLabel={t('app.reservations.subscribePlatform')}>
               <AppText variant="body" color="textMuted">
-                Sign me up to receive dining offers and news by email.
+                {t('app.reservations.subscribePlatform')}
               </AppText>
             </Checkbox>
             <Checkbox
               checked={wantsTextUpdates}
               onChange={setWantsTextUpdates}
-              accessibilityLabel="Get text updates and reminders about my reservations">
+              accessibilityLabel={t('app.reservations.smsUpdates')}>
               <AppText variant="body" color="textMuted">
-                Yes, I want to get text updates and reminders about my reservations.
+                {t('app.reservations.smsUpdates')}
               </AppText>
             </Checkbox>
           </View>
 
           {error ? (
             <AppText variant="caption" color="danger">
-              {'message' in error ? String(error.message) : 'Could not complete your reservation.'}
+              {'message' in error ? String(error.message) : t('app.reservations.failed')}
             </AppText>
           ) : null}
         </ScrollView>
 
         <View style={[styles.footer, { paddingBottom: footerInset }]}>
           <Button
-            label={hasExpired ? 'Choose another time' : 'Complete reservation'}
+            label={hasExpired ? t('app.reservations.chooseAnother') : t('reservationPage.details.complete')}
             loading={isLoading}
             onPress={hasExpired ? navigation.goBack : form.handleSubmit}
           />
