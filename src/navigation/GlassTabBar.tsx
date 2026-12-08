@@ -254,12 +254,12 @@ function TabButton({
 
         <View style={styles.labelBox}>
           <Animated.View style={restingStyle}>
-            <AppText variant="label" color="textInverse" style={styles.resting} numberOfLines={1}>
+            <AppText variant="label" color="textInverse" style={styles.resting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {label}
             </AppText>
           </Animated.View>
           <Animated.View style={[styles.activeLabel, activeStyle]}>
-            <AppText variant="label" color="primary" numberOfLines={1}>
+            <AppText variant="label" color="primary" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {label}
             </AppText>
           </Animated.View>
@@ -302,17 +302,18 @@ const styles = StyleSheet.create({
   },
 
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tabContent: { alignItems: 'center', gap: 3 },
+  tabContent: { alignSelf: 'stretch', alignItems: 'center', gap: 3 },
   glyph: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  labelBox: { alignItems: 'center', justifyContent: 'center' },
-  // Given a few pixels of slack on each side: sized to exactly the resting
-  // label's width, the active copy rounds down and ellipsises its last letter.
+  // As wide as the tab, not the word: a long translation ("Bestellungen")
+  // shrinks to fit instead of spilling out of the pill, and both copies get
+  // the same box, so they shrink alike and the crossfade stays aligned.
+  labelBox: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   activeLabel: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: -spacing.sm,
-    right: -spacing.sm,
+    left: 6,
+    right: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },

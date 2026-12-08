@@ -467,7 +467,7 @@
     },
     "rejectedByStore": "Vom Shop abgelehnt",
     "reason": "Grund: {{reason}}",
-    "orderNo": "Bestellnummer{{code}}",
+    "orderNo": "Bestellnummer {{code}}",
     "card": {
       "onTheWay": "Ihre Bestellung ist unterwegs",
       "ready": "Ihre Bestellung ist fertig",
@@ -770,7 +770,7 @@
     "hours": "Supportzeiten",
     "noChannels": "Unsere Support-Kontaktdaten finden Sie in Kürze hier.",
     "formTitle": "Senden Sie uns eine Anfrage",
-    "aboutOrder": "Bestellnummer{{order}}",
+    "aboutOrder": "Bestellnummer {{order}}",
     "formUnavailable": "Nachrichten sind noch nicht verfügbar. Bitte nutzen Sie eine der Kontaktmöglichkeiten.",
     "mailSubject": "Buzztill-Unterstützung",
     "form": {

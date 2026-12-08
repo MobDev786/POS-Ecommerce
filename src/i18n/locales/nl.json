@@ -467,7 +467,7 @@
     },
     "rejectedByStore": "Afgewezen door de winkel",
     "reason": "Reden: {{reason}}",
-    "orderNo": "Bestelnummer{{code}}",
+    "orderNo": "Bestelnummer {{code}}",
     "card": {
       "onTheWay": "Je bestelling is onderweg",
       "ready": "Je bestelling is klaar",
@@ -770,7 +770,7 @@
     "hours": "Ondersteuningsuren",
     "noChannels": "Onze contactgegevens voor ondersteuning zijn binnenkort hier beschikbaar.",
     "formTitle": "Stuur ons een verzoek",
-    "aboutOrder": "Bestelnummer{{order}}",
+    "aboutOrder": "Bestelnummer {{order}}",
     "formUnavailable": "Berichten zijn nog niet beschikbaar. Maak dan gebruik van één van de contactmogelijkheden.",
     "mailSubject": "Buzztill-ondersteuning",
     "form": {

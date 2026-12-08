@@ -467,7 +467,7 @@
     },
     "rejectedByStore": "Refuzuar nga dyqani",
     "reason": "Arsyeja: {{reason}}",
-    "orderNo": "Porosia nr.{{code}}",
+    "orderNo": "Porosia nr. {{code}}",
     "card": {
       "onTheWay": "Porosia juaj është në rrugë e sipër",
       "ready": "Porosia juaj është gati",
@@ -770,7 +770,7 @@
     "hours": "Orari i mbështetjes",
     "noChannels": "Detajet tona të kontaktit të mbështetjes do të jenë të disponueshme këtu së shpejti.",
     "formTitle": "Na dërgoni një kërkesë",
-    "aboutOrder": "Porosia nr.{{order}}",
+    "aboutOrder": "Porosia nr. {{order}}",
     "formUnavailable": "Mesazhimi nuk ofrohet ende. Ju lutemi përdorni një nga opsionet e kontaktit.",
     "mailSubject": "Mbështetje Buzztill",
     "form": {

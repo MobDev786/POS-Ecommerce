@@ -463,7 +463,7 @@
     },
     "rejectedByStore": "Bị cửa hàng từ chối",
     "reason": "Lý do: {{reason}}",
-    "orderNo": "Đơn hàng số{{code}}",
+    "orderNo": "Đơn hàng số {{code}}",
     "card": {
       "onTheWay": "Đơn hàng của bạn đang được chuyển đi",
       "ready": "Đơn hàng của bạn đã sẵn sàng",
@@ -762,7 +762,7 @@
     "hours": "Giờ hỗ trợ",
     "noChannels": "Chi tiết liên hệ hỗ trợ của chúng tôi sẽ sớm có ở đây.",
     "formTitle": "Gửi cho chúng tôi một yêu cầu",
-    "aboutOrder": "Đơn hàng số{{order}}",
+    "aboutOrder": "Đơn hàng số {{order}}",
     "formUnavailable": "Tính năng nhắn tin hiện chưa khả dụng. Vui lòng sử dụng một trong các tùy chọn liên hệ.",
     "mailSubject": "Hỗ trợ Buzztill",
     "form": {
@@ -906,9 +906,9 @@
       "support": "Liên hệ hỗ trợ"
     },
     "toast": {
-      "confirmedTitle": "Đơn hàng số{{no}} đã được xác nhận",
+      "confirmedTitle": "Đơn hàng số {{no}} đã được xác nhận",
       "confirmedMessage": "{{store}} đã chấp nhận đơn đặt hàng của bạn và đang chuẩn bị đơn hàng đó.",
-      "rejectedTitle": "Đơn hàng số{{no}} không được chấp nhận",
+      "rejectedTitle": "Đơn hàng số {{no}} không được chấp nhận",
       "rejectedMessage": "{{store}} không thể chấp nhận được. Không có gì bị tính phí và giỏ hàng của bạn không thay đổi.",
       "attentionTitle": "Đơn hàng #{{no}} cần được chú ý",
       "attentionMessage": "Chúng tôi không thể hoàn thành nó. Mở giỏ của bạn để thử lại.",

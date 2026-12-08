@@ -471,7 +471,7 @@
     },
     "rejectedByStore": "Rejeitado pela loja",
     "reason": "Motivo: {{reason}}",
-    "orderNo": "Pedido nº{{code}}",
+    "orderNo": "Pedido nº {{code}}",
     "card": {
       "onTheWay": "Seu pedido está a caminho",
       "ready": "Seu pedido está pronto",
@@ -778,7 +778,7 @@
     "hours": "Horário de suporte",
     "noChannels": "Nossos detalhes de contato de suporte estarão disponíveis aqui em breve.",
     "formTitle": "Envie-nos um pedido",
-    "aboutOrder": "Pedido nº{{order}}",
+    "aboutOrder": "Pedido nº {{order}}",
     "formUnavailable": "As mensagens ainda não estão disponíveis. Utilize uma das opções de contato.",
     "mailSubject": "Suporte Buzztill",
     "form": {
@@ -932,9 +932,9 @@
       "support": "Contate o suporte"
     },
     "toast": {
-      "confirmedTitle": "Pedido nº{{no}} confirmado",
+      "confirmedTitle": "Pedido nº {{no}} confirmado",
       "confirmedMessage": "{{store}} aceitou seu pedido e está preparando-o.",
-      "rejectedTitle": "Pedido nº{{no}} não aceito",
+      "rejectedTitle": "Pedido nº {{no}} não aceito",
       "rejectedMessage": "{{store}} não pôde aceitar. Nada foi cobrado e sua cesta permanece inalterada.",
       "attentionTitle": "O pedido nº{{no}} precisa de atenção",
       "attentionMessage": "Não conseguimos terminar. Abra sua cesta para tentar novamente.",

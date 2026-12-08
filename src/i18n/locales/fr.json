@@ -471,7 +471,7 @@
     },
     "rejectedByStore": "Rejeté par le magasin",
     "reason": "Raison : {{reason}}",
-    "orderNo": "N° de commande{{code}}",
+    "orderNo": "N° de commande {{code}}",
     "card": {
       "onTheWay": "Votre commande est en route",
       "ready": "Votre commande est prête",
@@ -778,7 +778,7 @@
     "hours": "Heures d'assistance",
     "noChannels": "Nos coordonnées d’assistance seront bientôt disponibles ici.",
     "formTitle": "Envoyez-nous une demande",
-    "aboutOrder": "N° de commande{{order}}",
+    "aboutOrder": "N° de commande {{order}}",
     "formUnavailable": "La messagerie n'est pas encore disponible. Veuillez utiliser l'une des options de contact.",
     "mailSubject": "Prise en charge du buzztill",
     "form": {

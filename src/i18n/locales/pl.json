@@ -475,7 +475,7 @@
     },
     "rejectedByStore": "Odrzucony przez sklep",
     "reason": "Powód: {{reason}}",
-    "orderNo": "Zamówienie nr{{code}}",
+    "orderNo": "Zamówienie nr {{code}}",
     "card": {
       "onTheWay": "Twoje zamówienie jest w drodze",
       "ready": "Twoje zamówienie jest gotowe",
@@ -786,7 +786,7 @@
     "hours": "Godziny wsparcia",
     "noChannels": "Dane kontaktowe naszego wsparcia będą wkrótce dostępne tutaj.",
     "formTitle": "Wyślij nam zapytanie",
-    "aboutOrder": "Zamówienie nr{{order}}",
+    "aboutOrder": "Zamówienie nr {{order}}",
     "formUnavailable": "Wiadomości nie są jeszcze dostępne. Skorzystaj z jednej z możliwości kontaktu.",
     "mailSubject": "Wsparcie Buzztilla",
     "form": {
@@ -945,7 +945,7 @@
       "support": "Skontaktuj się z pomocą techniczną"
     },
     "toast": {
-      "confirmedTitle": "Zamówienie nr{{no}} potwierdzone",
+      "confirmedTitle": "Zamówienie nr {{no}} potwierdzone",
       "confirmedMessage": "{{store}} przyjął Twoje zamówienie i przygotowuje je.",
       "rejectedTitle": "Zamówienie nr {{no}} nie zostało przyjęte",
       "rejectedMessage": "{{store}} nie mógł tego zaakceptować. Nic nie zostało naładowane, a Twój koszyk pozostaje niezmieniony.",
