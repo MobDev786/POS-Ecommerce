@@ -29,14 +29,15 @@ import { OptionGroupBlock } from '../components/OptionGroupBlock';
 import { RecipeIngredients } from '../components/RecipeIngredients';
 import { useProductSelection } from '../hooks/useProductSelection';
 import { useRecipeSelection } from '../hooks/useRecipeSelection';
+import { t } from '../../../i18n/setup';
 
 /** The web's wording: recipe extras are always optional. */
 const extrasSubtitle = (group: RecipeExtraGroup) =>
   group.max === 1
-    ? 'Choose 1 (optional)'
+    ? t('item.chooseOneOptional')
     : Number.isFinite(group.max)
-      ? `Choose up to ${group.max}`
-      : 'Choose any';
+      ? t('item.chooseUpTo', { count: group.max })
+      : t('app.stores.chooseAny');
 
 /**
  * Product sheet, presented as a modal.
@@ -134,7 +135,7 @@ export function ProductScreen() {
 
   return (
     <Screen edges={[]} background="surface">
-      <QueryBoundary {...query} skeleton={<ProductSkeleton />} errorTitle="We couldn't load this item">
+      <QueryBoundary {...query} skeleton={<ProductSkeleton />} errorTitle={t('app.stores.itemFailed')}>
         {({ product, optionGroups }) => {
           const hasOptions = optionGroups.length > 0;
           const isDiscounted = product.originalPrice !== undefined;
@@ -149,14 +150,14 @@ export function ProductScreen() {
                   <View style={[styles.closeBar, { paddingTop: insets.top + spacing.sm }]}>
                     <IconButton
                       name="close"
-                      accessibilityLabel="Close"
+                      accessibilityLabel={t('checkout.close')}
                       onPress={navigation.goBack}
                     />
                   </View>
                 </View>
 
                 <View style={styles.body}>
-                  {product.isPopular ? <Badge label="Popular" tone="accent" /> : null}
+                  {product.isPopular ? <Badge label={t('app.stores.popular')} tone="accent" /> : null}
 
                   <AppText variant="display">{product.name}</AppText>
 
@@ -168,7 +169,7 @@ export function ProductScreen() {
                           {formatPrice(product.originalPrice!)}
                         </AppText>
                         <Badge
-                          label={`Save ${formatPrice(product.originalPrice! - product.price)}`}
+                          label={t('app.stores.saveAmount', { amount: formatPrice(product.originalPrice! - product.price) })}
                           tone="success"
                         />
                       </>
@@ -189,15 +190,15 @@ export function ProductScreen() {
                 ) : recipeQuery.isError ? (
                   <View style={[styles.groups, styles.recipeError]}>
                     <AppText variant="body" color="textMuted">
-                      We couldn't load the choices for this item.
+                      {t('app.stores.choicesFailed')}
                     </AppText>
-                    <Button label="Retry" fullWidth={false} onPress={recipeQuery.refetch} />
+                    <Button label={t('checkout.retry')} fullWidth={false} onPress={recipeQuery.refetch} />
                   </View>
                 ) : recipe ? (
                   <View style={styles.groups}>
                     {recipe.isUnavailable ? (
                       <AppText variant="bodyStrong" color="danger">
-                        This item isn't available right now.
+                        {t('item.unavailable')}
                       </AppText>
                     ) : null}
                     {recipe.ingredients.length > 0 ? (
@@ -232,13 +233,13 @@ export function ProductScreen() {
                   <View style={styles.facts}>
                     {product.unitPrice !== undefined && product.unitLabel ? (
                       <Fact
-                        label="Unit price"
+                        label={t('item.unitPrice')}
                         value={formatUnitPrice(product.unitPrice, product.unitLabel)}
                       />
                     ) : null}
-                    <Fact label="Size" value={product.name.split(', ').pop() ?? '—'} />
+                    <Fact label={t('item.size')} value={product.name.split(', ').pop() ?? '—'} />
                     {merchantDetail ? (
-                      <Fact label="Sold by" value={merchantDetail.merchant.name} last />
+                      <Fact label={t('app.stores.soldBy')} value={merchantDetail.merchant.name} last />
                     ) : null}
                   </View>
                 )}
@@ -252,7 +253,7 @@ export function ProductScreen() {
                   onDecrement={selection.decrement}
                 />
                 <Button
-                  label="Add to basket"
+                  label={t('app.stores.addToBasket')}
                   trailingLabel={formatPrice(unitPrice * selection.quantity)}
                   disabled={!canAdd}
                   style={styles.addButton}

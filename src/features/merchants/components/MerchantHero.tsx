@@ -7,6 +7,7 @@ import { AppImage, AppText, Dot, IconButton, Rating } from '../../../components/
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { MerchantDetail } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export type MerchantHeroProps = {
   detail: MerchantDetail;
@@ -56,18 +57,18 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
         <View style={styles.heroBar}>
           <IconButton
             name="arrowLeft"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('reservationPage.goBack')}
             onPress={navigation.goBack}
           />
           <View style={styles.heroActions}>
             {onSearch ? (
               <IconButton
                 name="search"
-                accessibilityLabel={`Search in ${merchant.name}`}
+                accessibilityLabel={t('app.stores.searchIn', { name: merchant.name })}
                 onPress={onSearch}
               />
             ) : null}
-            <IconButton name="heart" accessibilityLabel="Add to favourites" onPress={() => {}} />
+            <IconButton name="heart" accessibilityLabel={t('market.saveFavourite')} onPress={() => {}} />
           </View>
         </View>
 
@@ -92,7 +93,7 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
           <View style={styles.fact}>
             <Dot color={merchant.isOpen ? colors.success : colors.danger} />
             <AppText variant="captionStrong" color={merchant.isOpen ? 'success' : 'danger'}>
-              {merchant.isOpen ? `Open until ${merchant.closesAt}` : 'Closed'}
+              {merchant.isOpen ? t('market.openUntil', { time: merchant.closesAt }) : t('restaurantPage.closed')}
             </AppText>
           </View>
           <AppText variant="caption" color="textSubtle">

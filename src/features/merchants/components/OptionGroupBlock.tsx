@@ -4,6 +4,7 @@ import { AppText, Badge, Icon } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { OptionId, ProductOption, ProductOptionGroup } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export type OptionGroupBlockProps = {
   group: ProductOptionGroup;
@@ -33,7 +34,7 @@ function OptionGroupBlockBase({
     (isSingle
       ? 'Choose 1'
       : `Choose up to ${group.maxSelections}${
-          selectedIds.length > 0 ? ` · ${selectedIds.length} selected` : ''
+          selectedIds.length > 0 ? ` · ${t('item.selected', { count: selectedIds.length })}` : ''
         }`);
 
   const handlePress = useCallback(
@@ -51,7 +52,7 @@ function OptionGroupBlockBase({
           </AppText>
         </View>
         <Badge
-          label={isRequired ? 'Required' : 'Optional'}
+          label={isRequired ? t('item.required') : t('item.optional')}
           tone={isRequired ? 'solid' : 'neutral'}
           style={isRequired ? styles.requiredBadge : undefined}
         />
@@ -96,7 +97,7 @@ function OptionGroupBlockBase({
 
               {!option.isAvailable ? (
                 <AppText variant="caption" color="textMuted">
-                  Out of stock
+                  {t('item.outOfStock')}
                 </AppText>
               ) : option.priceDelta > 0 ? (
                 <AppText variant="priceSmall" color={isSelected ? 'text' : 'textSubtle'}>

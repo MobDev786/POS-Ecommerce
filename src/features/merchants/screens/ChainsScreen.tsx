@@ -6,10 +6,10 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { QueryBoundary, Screen, ScreenHeader } from '../../../components/layout';
 import { AppImage, AppText, Icon, Skeleton } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
-import { pluralise } from '../../../utils';
 import type { Chain } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetChainsQuery } from '../api/merchantsApi';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -36,7 +36,7 @@ export function ChainsScreen() {
             {item.name}
           </AppText>
           <AppText variant="caption" color="textMuted">
-            {pluralise(item.locationCount, 'location')} nearby
+            {t('app.stores.locationsNearby', { count: item.locationCount })}
           </AppText>
         </View>
         <Icon name="chevronRight" size={16} color={colors.textMuted} />
@@ -47,7 +47,7 @@ export function ChainsScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title="Brands you love" />
+      <ScreenHeader title={t('home.headings.brandsYouLove')} />
       <QueryBoundary {...query} skeleton={<ChainsSkeleton />}>
         {chains => (
           <FlatList
@@ -59,7 +59,7 @@ export function ChainsScreen() {
             showsVerticalScrollIndicator={false}
             ListHeaderComponent={
               <AppText variant="body" color="textMuted" style={styles.intro}>
-                Pick a brand to compare its locations and delivery times.
+                {t('app.stores.pickBrand')}
               </AppText>
             }
           />

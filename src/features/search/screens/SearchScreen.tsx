@@ -20,6 +20,7 @@ import { formatDeliveryFee, formatDeliveryWindow, formatPrice } from '../../../u
 import type { Merchant, Product } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useSearchQuery } from '../../merchants/api/merchantsApi';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -57,13 +58,13 @@ export function SearchScreen() {
       <View style={styles.header}>
         <IconButton
           name="arrowLeft"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('reservationPage.goBack')}
           variant="outline"
           size={40}
           onPress={navigation.goBack}
         />
         <SearchBar
-          placeholder="Search restaurants, dishes, shops..."
+          placeholder={t('nav.searchPlaceholder')}
           value={term}
           onChangeText={setTerm}
           autoFocus
@@ -78,7 +79,7 @@ export function SearchScreen() {
         {trimmed.length === 0 ? (
           <View style={styles.block}>
             <AppText variant="eyebrow" color="textMuted">
-              Try searching for
+              {t('app.search.tryFor')}
             </AppText>
             <View style={styles.suggestions}>
               {SUGGESTIONS.map(suggestion => (
@@ -95,10 +96,10 @@ export function SearchScreen() {
         ) : !hasResults ? (
           <View style={styles.empty}>
             <AppText variant="h2" align="center">
-              No results for "{trimmed}"
+              {t('app.search.noResults', { term: trimmed })}
             </AppText>
             <AppText variant="body" color="textMuted" align="center">
-              Try a different word, or browse the categories on the home screen.
+              {t('app.search.tryDifferent')}
             </AppText>
           </View>
         ) : (
@@ -106,7 +107,7 @@ export function SearchScreen() {
             {data!.merchants.length > 0 ? (
               <View style={styles.block}>
                 <AppText variant="eyebrow" color="textMuted">
-                  Stores
+                  {t('app.search.stores')}
                 </AppText>
                 {data!.merchants.map(merchant => (
                   <Pressable
@@ -143,7 +144,7 @@ export function SearchScreen() {
             {data!.products.length > 0 ? (
               <View style={styles.block}>
                 <AppText variant="eyebrow" color="textMuted">
-                  Items
+                  {t('app.search.items')}
                 </AppText>
                 {data!.products.map(product => (
                   <Pressable

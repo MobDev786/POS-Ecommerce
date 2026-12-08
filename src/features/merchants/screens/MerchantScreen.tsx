@@ -48,6 +48,7 @@ import { OfferCard, OFFER_CARD_WIDTH } from '../components/OfferCard';
 import { PopularCard, POPULAR_CARD_WIDTH } from '../components/PopularCard';
 import { buildMenuRows, sectionAtOffset, type MenuRow } from '../menuRows';
 import { quickAddAction } from '../quickAdd';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -208,7 +209,7 @@ export function MerchantScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<MerchantSkeleton />} errorTitle="We couldn't load this store">
+      <QueryBoundary {...query} skeleton={<MerchantSkeleton />} errorTitle={t('app.stores.storeFailed')}>
         {detail => {
           const isMarket = detail.merchant.kind === 'market';
           // Ordering at a table: no delivery, pickup, scheduling or booking.
@@ -256,18 +257,18 @@ export function MerchantScreen() {
                           <>
                             <View style={styles.statStrip}>
                               <Stat
-                                label="Delivery"
+                                label={t('restaurantPage.delivery')}
                                 value={formatDeliveryWindow(
                                   detail.merchant.deliveryMinMinutes,
                                   detail.merchant.deliveryMaxMinutes,
                                 )}
                               />
-                              <Stat label="Min. order" value={formatPrice(detail.merchant.minOrder)} />
-                              <Stat label="Rating" value={`★ ${detail.merchant.rating.toFixed(1)}`} />
+                              <Stat label={t('restaurantPage.minOrder')} value={formatPrice(detail.merchant.minOrder)} />
+                              <Stat label={t('app.stores.rating')} value={`★ ${detail.merchant.rating.toFixed(1)}`} />
                             </View>
 
                             <SearchBar
-                              placeholder={`Search in ${detail.merchant.name}`}
+                              placeholder={t('restaurantPage.searchRestaurant', { name: detail.merchant.name })}
                               onPress={() => navigation.navigate('Search')}
                             />
                           </>
@@ -282,8 +283,8 @@ export function MerchantScreen() {
                             <View style={styles.whenRow}>
                               <Pill
                                 icon="clock"
-                                label="When?"
-                                value={scheduledFor?.label ?? 'Standard'}
+                                label={t('headings.schedule.when')}
+                                value={scheduledFor?.label ?? t('app.checkout.standard')}
                                 trailing="chevronDown"
                                 onPress={() => setWhenOpen(true)}
                               />
@@ -291,7 +292,7 @@ export function MerchantScreen() {
                                 <Pill
                                   icon="calendar"
                                   label=""
-                                  value="Book table"
+                                  value={t('restaurantPage.bookTable')}
                                   trailing="chevronRight"
                                   onPress={() =>
                                     navigation.navigate('ReservationDateTime', {
@@ -323,8 +324,8 @@ export function MerchantScreen() {
                     {detail.popular.length > 0 ? (
                       <View style={styles.popular}>
                         <SectionHeader
-                          title="Most ordered"
-                          actionLabel="See all"
+                          title={t('app.stores.mostOrdered')}
+                          actionLabel={t('market.seeAll')}
                           onActionPress={openPopular}
                         />
                         <HorizontalList
@@ -362,7 +363,7 @@ export function MerchantScreen() {
                       getLabel={(id: string) =>
                         sections.find(section => section.id === id)?.name ?? id
                       }
-                      accessibilityLabel="Menu sections"
+                      accessibilityLabel={t('app.stores.menuSections')}
                     />
                   </View>
                 );
@@ -456,7 +457,7 @@ function FulfilmentToggle({
       <ToggleOption
         selected={value === 'delivery'}
         icon="bike"
-        title="Delivery"
+        title={t('restaurantPage.delivery')}
         subtitle={`${formatDeliveryWindow(
           detail.merchant.deliveryMinMinutes,
           detail.merchant.deliveryMaxMinutes,
@@ -467,7 +468,7 @@ function FulfilmentToggle({
         <ToggleOption
           selected={value === 'pickup'}
           icon="pin"
-          title="Pickup"
+          title={t('restaurantPage.pickup')}
           subtitle={formatDeliveryWindow(detail.pickupMinMinutes, detail.pickupMaxMinutes)}
           onPress={() => onChange('pickup')}
         />

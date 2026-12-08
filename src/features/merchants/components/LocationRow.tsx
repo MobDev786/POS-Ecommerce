@@ -4,6 +4,7 @@ import { AppImage, AppText, Badge, Icon, Rating } from '../../../components/ui';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import { formatDeliveryWindow } from '../../../utils';
 import type { ChainLocation } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export type LocationRowProps = {
   location: ChainLocation;
@@ -28,7 +29,7 @@ function LocationRowBase({ location, onPress }: LocationRowProps) {
         {!merchant.isOpen ? (
           <View style={styles.closedOverlay}>
             <AppText variant="label" color="textInverse">
-              Closed
+              {t('restaurantPage.closed')}
             </AppText>
           </View>
         ) : null}

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import type { BasketPromotions } from '../useBasketPromotions';
+import { t } from '../../../i18n/setup';
 
 /**
  * Above Place order while the basket's promotions aren't in: loading, or
@@ -13,7 +14,7 @@ export function PromotionsNotice({ promotions }: { promotions: BasketPromotions 
   if (promotions.status === 'loading') {
     return (
       <AppText variant="caption" color="textMuted" align="center">
-        Loading promotions…
+        {t('checkout.loadingPromos')}
       </AppText>
     );
   }
@@ -21,11 +22,11 @@ export function PromotionsNotice({ promotions }: { promotions: BasketPromotions 
     return (
       <View style={styles.row}>
         <AppText variant="caption" color="danger">
-          Couldn't load promotions.
+          {t('app.stores.promotionsFailed')}
         </AppText>
         <Pressable accessibilityRole="button" hitSlop={8} onPress={promotions.retry}>
           <AppText variant="captionStrong" color="textAccent">
-            Retry
+            {t('checkout.retry')}
           </AppText>
         </Pressable>
       </View>

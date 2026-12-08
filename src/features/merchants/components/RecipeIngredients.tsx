@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Chip } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import type { RecipeIngredient } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export type RecipeIngredientsProps = {
   ingredients: readonly RecipeIngredient[];
@@ -20,10 +21,10 @@ function RecipeIngredientsBase({ ingredients, removedIds, onToggle }: RecipeIngr
   return (
     <View style={styles.block}>
       <View style={styles.header}>
-        <AppText variant="h3">Ingredients</AppText>
+        <AppText variant="h3">{t('item.ingredients')}</AppText>
         {canRemoveAny ? (
           <AppText variant="caption" color="textMuted">
-            Tap an ingredient to leave it out
+            {t('app.stores.tapIngredient')}
           </AppText>
         ) : null}
       </View>
@@ -34,7 +35,7 @@ function RecipeIngredientsBase({ ingredients, removedIds, onToggle }: RecipeIngr
           return (
             <Chip
               key={ingredient.id}
-              label={isRemoved ? `No ${ingredient.name.toLowerCase()}` : ingredient.name}
+              label={isRemoved ? t('app.stores.without', { ingredient: ingredient.name.toLowerCase() }) : ingredient.name}
               selected={isRemoved}
               onPress={ingredient.isRequired ? undefined : () => onToggle(ingredient)}
             />
