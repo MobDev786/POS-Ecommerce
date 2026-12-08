@@ -52,7 +52,7 @@ function keysUsedIn(dir: string): string[] {
 }
 
 describe('translation keys', () => {
-  it.each(['dineIn', 'checkout', 'basket', 'ordersInProgress', 'orders', 'home', 'merchants', 'search', 'promotions'])(
+  it.each(['dineIn', 'checkout', 'basket', 'ordersInProgress', 'orders', 'home', 'merchants', 'search', 'promotions', 'account', 'addresses', 'auth'])(
     'has an English string for every key %s asks for',
     feature => {
       const used = keysUsedIn(path.join(__dirname, '../src/features', feature));

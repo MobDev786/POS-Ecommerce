@@ -1,17 +1,18 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import { mapNominatim, type AddressFields } from './reverseGeocode';
+import { t } from '../../i18n/setup';
 
 export type LocatedAddress = { latitude: number; longitude: number; fields: AddressFields | null };
 
 export type LocateFailure = 'denied' | 'unavailable';
 
-const RATIONALE = {
-  title: 'Use your location',
-  message: 'We use your location only to fill in your delivery address.',
-  buttonPositive: 'Allow',
-  buttonNegative: 'Not now',
-};
+const rationale = () => ({
+  title: t('app.addresses.locateTitle'),
+  message: t('app.addresses.locateMessage'),
+  buttonPositive: t('app.addresses.allow'),
+  buttonNegative: t('app.addresses.notNow'),
+});
 
 /**
  * "Use my location": the GPS position, then one reverse lookup. The lookup is
@@ -22,7 +23,7 @@ export async function locateAddress(): Promise<LocatedAddress | LocateFailure> {
   if (Platform.OS === 'android') {
     const result = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      RATIONALE,
+      rationale(),
     );
     if (result !== PermissionsAndroid.RESULTS.GRANTED) {
       return 'denied';

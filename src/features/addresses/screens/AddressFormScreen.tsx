@@ -16,6 +16,7 @@ import {
   type DeliveryAddress,
 } from '../addressRules';
 import { locateAddress } from '../locateAddress';
+import { t } from '../../../i18n/setup';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'latitude' | 'longitude' | 'isDefault'>;
 
@@ -35,7 +36,7 @@ export function AddressFormScreen() {
     () =>
       existing ?? {
         id: `a_${Date.now()}`,
-        label: addresses.length === 0 ? 'Home' : '',
+        label: addresses.length === 0 ? t('checkout.labelHome') : '',
         recipientName: user ? `${user.firstName} ${user.lastName}`.trim() : '',
         recipientPhone: user?.phone ?? '',
         addressLine1: '',
@@ -58,11 +59,11 @@ export function AddressFormScreen() {
     const result = await locateAddress();
     setLocating(false);
     if (result === 'denied') {
-      Alert.alert('Location is off', 'Allow location access to fill in your address, or type it in.');
+      Alert.alert(t('app.addresses.locationOff'), t('app.addresses.locationOffMessage'));
       return;
     }
     if (result === 'unavailable') {
-      Alert.alert("Couldn't find you", 'Type your address in instead.');
+      Alert.alert(t('app.addresses.notFound'), t('app.addresses.notFoundMessage'));
       return;
     }
     setDraft(current => ({
@@ -74,7 +75,7 @@ export function AddressFormScreen() {
         : {}),
     }));
     if (!result.fields) {
-      Alert.alert('Location saved', "We couldn't look up the street. Please type it in.");
+      Alert.alert(t('app.addresses.locationSaved'), t('app.addresses.noStreet'));
     }
   }, []);
 
@@ -98,65 +99,65 @@ export function AddressFormScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title={existing ? 'Edit address' : 'New address'} />
+      <ScreenHeader title={existing ? t('app.addresses.editTitle') : t('app.addresses.newTitle')} />
 
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <Button
-          label={locating ? 'Finding you…' : 'Use my location'}
+          label={locating ? t('app.addresses.finding') : t('app.addresses.useLocation')}
           variant="secondary"
           disabled={locating}
           onPress={useMyLocation}
         />
 
-        <TextField label="Label" placeholder="Home, Work…" value={draft.label} onChangeText={set('label')} />
+        <TextField label={t('app.addresses.label')} placeholder={t('app.addresses.labelPlaceholder')} value={draft.label} onChangeText={set('label')} />
         <TextField
-          label="Street and house number"
+          label={t('app.addresses.street')}
           value={draft.addressLine1}
           onChangeText={set('addressLine1')}
           error={fieldError(['address-missing'])}
         />
-        <TextField label="Area (optional)" value={draft.addressLine2} onChangeText={set('addressLine2')} />
+        <TextField label={t('app.addresses.area')} value={draft.addressLine2} onChangeText={set('addressLine2')} />
         <View style={styles.row}>
-          <TextField label="City" value={draft.city} onChangeText={set('city')} containerStyle={styles.half} />
+          <TextField label={t('checkout.city')} value={draft.city} onChangeText={set('city')} containerStyle={styles.half} />
           <TextField
-            label="Postcode"
+            label={t('app.addresses.postcode')}
             value={draft.postalCode}
             onChangeText={set('postalCode')}
             containerStyle={styles.half}
           />
         </View>
-        <TextField label="Name" value={draft.recipientName} onChangeText={set('recipientName')} />
+        <TextField label={t('app.addresses.name')} value={draft.recipientName} onChangeText={set('recipientName')} />
         <TextField
-          label="Phone"
+          label={t('checkout.phone')}
           placeholder="+356 7912 3456"
           keyboardType="phone-pad"
           value={draft.recipientPhone}
           onChangeText={set('recipientPhone')}
           error={fieldError(['phone-missing', 'phone-invalid'])}
-          hint="The rider calls this number."
+          hint={t('app.addresses.phoneHint')}
         />
         <TextField
-          label="Notes for the rider (optional)"
-          placeholder="Ring twice"
+          label={t('app.addresses.notes')}
+          placeholder={t('app.addresses.notesPlaceholder')}
           value={draft.notes}
           onChangeText={set('notes')}
         />
 
         {existing ? (
-          <Button label="Delete address" variant="ghost" onPress={onDelete} />
+          <Button label={t('app.addresses.delete')} variant="ghost" onPress={onDelete} />
         ) : null}
         {draft.latitude !== null ? (
           <AppText variant="caption" color="textMuted">
-            Location saved with this address.
+            {t('app.addresses.savedWithLocation')}
           </AppText>
         ) : null}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
-        <Button label="Save address" onPress={onSave} />
+        <Button label={t('app.addresses.save')} onPress={onSave} />
       </View>
     </Screen>
   );

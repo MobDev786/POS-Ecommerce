@@ -1,3 +1,5 @@
+import { t } from '../../i18n/setup';
+
 /**
  * A delivery address, in the web app's shape plus a local id and a default
  * flag. Kept on the phone; the backend only sees it per order (SaveDelivery).
@@ -66,8 +68,19 @@ export function trimAddress(address: DeliveryAddress): DeliveryAddress {
 export const addressSummary = (address: Pick<DeliveryAddress, 'addressLine1' | 'addressLine2' | 'city'>) =>
   [address.addressLine1, address.addressLine2, address.city].filter(part => part.trim()).join(', ');
 
-export const ADDRESS_ERROR_TEXT: Record<AddressError, string> = {
-  'address-missing': 'Add the street and house number.',
-  'phone-missing': 'Add a phone number the rider can call.',
-  'phone-invalid': 'Enter a valid phone number (7 to 15 digits).',
+/** Read when shown, so the message follows the language. */
+export const ADDRESS_ERROR_TEXT: Readonly<Record<AddressError, string>> = {
+  get 'address-missing'() {
+    return t('app.addresses.addressMissing');
+  },
+  get 'phone-missing'() {
+    return t('app.addresses.phoneMissing');
+  },
+  get 'phone-invalid'() {
+    return t('app.addresses.phoneInvalid');
+  },
 };
+
+/** The first address is labelled Home, in whichever language it was saved. */
+export const isHomeLabel = (label: string): boolean =>
+  ['home', t('checkout.labelHome').toLowerCase()].includes(label.trim().toLowerCase());

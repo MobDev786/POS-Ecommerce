@@ -9,7 +9,8 @@ import { AppText, Button, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAddressBook } from '../../addresses/addressBook';
-import { addressSummary } from '../../addresses/addressRules';
+import { addressSummary, isHomeLabel } from '../../addresses/addressRules';
+import { t } from '../../../i18n/setup';
 
 /**
  * The signed-in customer's delivery addresses, kept on the phone. Choosing
@@ -35,12 +36,12 @@ export function AddressesScreen() {
   if (!isSignedIn) {
     return (
       <Screen edges={['top']}>
-        <ScreenHeader title="Delivery address" />
+        <ScreenHeader title={t('checkout.deliveryAddress')} />
         <View style={styles.content}>
           <AppText variant="body" color="textMuted">
-            Sign in to save the addresses you order to.
+            {t('app.addresses.signInToSave')}
           </AppText>
-          <Button label="Sign in" onPress={() => navigation.navigate('SignIn')} />
+          <Button label={t('headings.login.signIn')} onPress={() => navigation.navigate('SignIn')} />
         </View>
       </Screen>
     );
@@ -48,13 +49,13 @@ export function AddressesScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title="Delivery address" />
+      <ScreenHeader title={t('checkout.deliveryAddress')} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <AppText variant="body" color="textMuted">
           {addresses.length > 0
-            ? 'Choose where this order should go.'
-            : 'Add the address your order should go to.'}
+            ? t('app.addresses.choose')
+            : t('app.addresses.addFirst')}
         </AppText>
 
         <View style={styles.list}>
@@ -66,19 +67,19 @@ export function AddressesScreen() {
                 key={address.id}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`${address.label || 'Address'}, ${line}`}
+                accessibilityLabel={t('app.addresses.rowLabel', { label: address.label || t('app.addresses.address'), line })}
                 onPress={() => setSelectedId(address.id)}
                 style={[styles.row, isSelected && styles.rowSelected]}>
                 <View style={[styles.icon, isSelected && styles.iconSelected]}>
                   <Icon
-                    name={address.label.toLowerCase() === 'home' ? 'home' : 'pin'}
+                    name={isHomeLabel(address.label) ? 'home' : 'pin'}
                     size={18}
                     color={isSelected ? colors.accentPressed : colors.textMuted}
                   />
                 </View>
 
                 <View style={styles.copy}>
-                  <AppText variant="bodyStrong">{address.label || 'Address'}</AppText>
+                  <AppText variant="bodyStrong">{address.label || t('app.addresses.address')}</AppText>
                   <AppText variant="caption" color="textMuted">
                     {line}
                   </AppText>
@@ -86,11 +87,11 @@ export function AddressesScreen() {
 
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Edit ${address.label || 'address'}`}
+                  accessibilityLabel={t('app.addresses.editLabel', { label: address.label || t('app.addresses.address') })}
                   hitSlop={8}
                   onPress={() => navigation.navigate('AddressForm', { id: address.id })}>
                   <AppText variant="captionStrong" color="textAccent">
-                    Edit
+                    {t('app.addresses.edit')}
                   </AppText>
                 </Pressable>
 
@@ -108,14 +109,14 @@ export function AddressesScreen() {
           onPress={() => navigation.navigate('AddressForm', {})}>
           <Icon name="plus" size={16} color={colors.accentPressed} />
           <AppText variant="captionStrong" color="textAccent">
-            Add a new address
+            {t('app.addresses.addNew')}
           </AppText>
         </Pressable>
       </ScrollView>
 
       {addresses.length > 0 ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-          <Button label="Deliver here" onPress={confirm} />
+          <Button label={t('app.addresses.deliverHere')} onPress={confirm} />
         </View>
       ) : null}
     </Screen>

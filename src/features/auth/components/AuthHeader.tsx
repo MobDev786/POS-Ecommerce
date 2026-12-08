@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppText, IconButton, Logo } from '../../../components/ui';
 import { spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 
 export type AuthHeaderProps = {
   title: string;
@@ -22,7 +23,7 @@ function AuthHeaderBase({ title, subtitle, eyebrow, showLogo = false, onBack }: 
       {onBack || navigation.canGoBack() ? (
         <IconButton
           name="arrowLeft"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('reservationPage.goBack')}
           variant="outline"
           onPress={onBack ?? navigation.goBack}
         />

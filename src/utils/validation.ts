@@ -1,49 +1,52 @@
 /**
  * Reusable field rules. Kept as plain functions so they compose into any
  * form's schema and can be unit tested without rendering anything.
+ *
+ * Each rule takes the key of its whole message, not a field name to glue into
+ * an English sentence, and reads it when it runs, so a schema built once
+ * still answers in whichever language is chosen.
  */
+import { t } from '../i18n/setup';
 
 // Deliberately permissive: the server is the real authority on deliverability,
 // and over-strict client regexes reject valid addresses.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const required =
-  (label: string) =>
+  (messageKey: string) =>
   (value: unknown): string | undefined =>
-    String(value ?? '').trim().length === 0 ? `${label} is required` : undefined;
+    String(value ?? '').trim().length === 0 ? t(messageKey) : undefined;
 
 export const email = (value: unknown): string | undefined => {
   const text = String(value ?? '').trim();
   if (text.length === 0) {
-    return 'Email address is required';
+    return t('login.enterEmail');
   }
-  return EMAIL_PATTERN.test(text) ? undefined : 'Enter a valid email address';
+  return EMAIL_PATTERN.test(text) ? undefined : t('signupFlow.emailInvalid');
 };
 
 export const minLength =
-  (length: number, label: string) =>
+  (length: number, messageKey: string) =>
   (value: unknown): string | undefined =>
-    String(value ?? '').length < length
-      ? `${label} must be at least ${length} characters`
-      : undefined;
+    String(value ?? '').length < length ? t(messageKey, { count: length }) : undefined;
 
 export const phoneNumber = (value: unknown): string | undefined => {
   const digits = String(value ?? '').replace(/\D/g, '');
   if (digits.length === 0) {
-    return 'Phone number is required';
+    return t('app.form.phoneRequired');
   }
-  return digits.length >= 8 ? undefined : 'Enter a valid phone number';
+  return digits.length >= 8 ? undefined : t('app.form.phoneInvalid');
 };
 
 /** For a confirm field: fails unless it equals the value it confirms. */
 export const matches =
-  <TValues extends Record<string, unknown>>(field: keyof TValues, label: string, message: string) =>
+  <TValues extends Record<string, unknown>>(field: keyof TValues, requiredKey: string, mismatchKey: string) =>
   (value: unknown, values: TValues): string | undefined => {
     const text = String(value ?? '');
     if (text.length === 0) {
-      return `${label} is required`;
+      return t(requiredKey);
     }
-    return text === String(values[field] ?? '') ? undefined : message;
+    return text === String(values[field] ?? '') ? undefined : t(mismatchKey);
   };
 
 /** Runs rules in order and returns the first failure. */
@@ -77,10 +80,13 @@ export const scorePassword = (password: string): PasswordStrength => {
   return Math.min(score, 4) as PasswordStrength;
 };
 
-export const PASSWORD_STRENGTH_LABELS: Record<PasswordStrength, string> = {
-  0: '',
-  1: 'Weak password',
-  2: 'Fair password',
-  3: 'Good password',
-  4: 'Strong password',
+const STRENGTH_LEVEL: Record<Exclude<PasswordStrength, 0>, string> = {
+  1: 'signupFlow.strength.weak',
+  2: 'signupFlow.strength.fair',
+  3: 'signupFlow.strength.good',
+  4: 'signupFlow.strength.strong',
 };
+
+/** "Strength: Good", as the web says it; nothing before anything is typed. */
+export const passwordStrengthLabel = (score: PasswordStrength): string =>
+  score === 0 ? '' : t('signupFlow.strength.label', { level: t(STRENGTH_LEVEL[score]) });

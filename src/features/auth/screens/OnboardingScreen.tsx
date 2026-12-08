@@ -9,6 +9,7 @@ import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { guestSessionStarted } from '../authSlice';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -20,7 +21,8 @@ const COLLAGE = [
   'https://images.unsplash.com/photo-1487070183336-b863922373d4?auto=format&fit=crop&w=500&q=70',
 ] as const;
 
-const CATEGORIES = ['Restaurants', 'Groceries', 'Shops'] as const;
+/** Keys, read when shown. */
+const CATEGORIES = ['app.auth.restaurants', 'app.auth.groceries', 'app.auth.shops'] as const;
 
 export function OnboardingScreen() {
   const navigation = useNavigation<Navigation>();
@@ -42,7 +44,7 @@ export function OnboardingScreen() {
         <View style={styles.brand} pointerEvents="none">
           <Logo size={92} elevated />
           <AppText variant="eyebrow" color="textInverse">
-            Delivered fresh, every time
+            {t('app.auth.tagline')}
           </AppText>
         </View>
       </View>
@@ -50,28 +52,27 @@ export function OnboardingScreen() {
       <View style={styles.content}>
         <View style={styles.chips}>
           {CATEGORIES.map(label => (
-            <Chip key={label} label={label} tone="dark" />
+            <Chip key={label} label={t(label)} tone="dark" />
           ))}
         </View>
 
         <View style={styles.copy}>
           <AppText variant="display" color="textInverse">
-            Your favourites,{'\n'}delivered fresh.
+            {t('headings.login.favouritesDelivered')}
           </AppText>
           <AppText variant="body" color="textInverse" style={styles.subtitle}>
-            Order from local restaurants, shop fresh groceries and get it all to your door in
-            under 30 minutes.
+            {t('login.tagline')}
           </AppText>
         </View>
 
         <View style={styles.actions}>
           <Button
-            label="Create account"
+            label={t('headings.signup.createAccount')}
             iconRight="arrowRight"
             onPress={() => navigation.navigate('SignUp')}
           />
           <Button
-            label="Sign in"
+            label={t('headings.login.signIn')}
             variant="outline"
             tone="dark"
             onPress={() => navigation.navigate('SignIn')}
@@ -82,7 +83,7 @@ export function OnboardingScreen() {
             onPress={browseAsGuest}
             style={({ pressed }) => [styles.guest, pressed && styles.pressed]}>
             <AppText variant="bodyStrong" color="textInverse">
-              Browse as guest
+              {t('app.auth.guest')}
             </AppText>
             <Icon name="chevronRight" size={14} color={colors.textInverse} />
           </Pressable>

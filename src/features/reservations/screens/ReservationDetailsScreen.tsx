@@ -44,7 +44,7 @@ type DetailsValues = {
 };
 
 const schema = {
-  fullName: required('Full name'),
+  fullName: required('app.form.fullNameRequired'),
   phone: phoneNumber,
 };
 

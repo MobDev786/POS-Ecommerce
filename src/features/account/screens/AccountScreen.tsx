@@ -58,10 +58,10 @@ export function AccountScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.xxl }]}
         showsVerticalScrollIndicator={false}>
         <AppText variant="eyebrow" color="textAccent">
-          Your account
+          {t('orders.hero.eyebrow')}
         </AppText>
         <AppText variant="h1" style={styles.title}>
-          {user ? user.firstName : 'Guest'}
+          {user ? user.firstName : t('app.account.guest')}
         </AppText>
 
         <View style={styles.profile}>
@@ -72,10 +72,10 @@ export function AccountScreen() {
           </View>
           <View style={styles.identity}>
             <AppText variant="bodyStrong" numberOfLines={1}>
-              {user ? `${user.firstName} ${user.lastName}` : 'Browsing as a guest'}
+              {user ? `${user.firstName} ${user.lastName}` : t('app.account.browsingAsGuest')}
             </AppText>
             <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              {user?.email ?? 'Your basket is saved on this device only'}
+              {user?.email ?? t('app.account.basketOnDevice')}
             </AppText>
           </View>
         </View>
@@ -85,28 +85,28 @@ export function AccountScreen() {
             <View style={styles.promptCopy}>
               <Icon name="bolt" size={16} color={colors.accentPressed} />
               <AppText variant="captionStrong" color="text" style={styles.promptText}>
-                Sign in to keep your orders, addresses and cards on every device.
+                {t('app.account.signInPrompt')}
               </AppText>
             </View>
-            <Button label="Sign in" size="md" onPress={goToSignIn} />
+            <Button label={t('headings.login.signIn')} size="md" onPress={goToSignIn} />
           </View>
         )}
 
-        <Group title="Orders & delivery">
+        <Group title={t('app.account.ordersDelivery')}>
           <SettingsRow
             icon="bag"
-            label="Your orders"
+            label={t('orders.signedOut.label')}
             badgeCount={liveOrderCount}
             onPress={goToOrders}
           />
-          <SettingsRow icon="pin" label="Delivery addresses" onPress={goToAddresses} />
-          <SettingsRow icon="card" label="Payment methods" value="Visa ···· 4421" onPress={notYet} />
-          <SettingsRow icon="gift" label="Promo codes" last onPress={notYet} />
+          <SettingsRow icon="pin" label={t('app.account.addresses')} onPress={goToAddresses} />
+          <SettingsRow icon="card" label={t('app.account.payment')} value="Visa ···· 4421" onPress={notYet} />
+          <SettingsRow icon="gift" label={t('app.account.promoCodes')} last onPress={notYet} />
         </Group>
 
-        <Group title="Preferences">
-          <SettingsRow icon="bell" label="Notifications" value="On" onPress={notYet} />
-          <SettingsRow icon="heart" label="Favourites" onPress={notYet} />
+        <Group title={t('app.account.preferences')}>
+          <SettingsRow icon="bell" label={t('app.account.notifications')} value={t('app.account.on')} onPress={notYet} />
+          <SettingsRow icon="heart" label={t('app.account.favourites')} onPress={notYet} />
           <SettingsRow
             icon="pin"
             label={t('nav.language')}
@@ -116,15 +116,15 @@ export function AccountScreen() {
           />
         </Group>
 
-        <Group title="Support">
-          <SettingsRow icon="shield" label="Help centre" onPress={notYet} />
-          <SettingsRow icon="mail" label="Contact us" onPress={notYet} />
-          <SettingsRow icon="lock" label="Privacy & terms" last onPress={notYet} />
+        <Group title={t('app.account.support')}>
+          <SettingsRow icon="shield" label={t('app.account.help')} onPress={notYet} />
+          <SettingsRow icon="mail" label={t('app.account.contact')} onPress={notYet} />
+          <SettingsRow icon="lock" label={t('app.account.privacy')} last onPress={notYet} />
         </Group>
 
         {user ? (
           <Button
-            label="Log out"
+            label={t('app.account.logOut')}
             variant="outline"
             style={styles.signOut}
             onPress={handleSignOut}

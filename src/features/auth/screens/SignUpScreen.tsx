@@ -22,6 +22,7 @@ import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { useSignUpMutation } from '../api/authApi';
 import { sessionStarted } from '../authSlice';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -42,11 +43,11 @@ const DIALLING_CODE = '+356';
 const emailSchema: ValidationSchema<EmailValues> = { email: validateEmail };
 
 const detailsSchema: ValidationSchema<DetailsValues> = {
-  firstName: required('First name'),
-  lastName: required('Last name'),
+  firstName: required('app.form.firstNameRequired'),
+  lastName: required('app.form.lastNameRequired'),
   phone: phoneNumber,
-  password: compose(required('Password'), minLength(8, 'Password')),
-  confirmPassword: matches<DetailsValues>('password', 'Confirm password', 'Passwords do not match'),
+  password: compose(required('login.enterPassword'), minLength(8, 'app.form.passwordLength')),
+  confirmPassword: matches<DetailsValues>('password', 'app.form.confirmRequired', 'signupFlow.mismatch'),
 };
 
 /**
@@ -95,7 +96,7 @@ export function SignUpScreen() {
         // Created, but the automatic sign-in did not go through.
         navigation.replace('SignIn', {
           email,
-          notice: 'Your account has been created. Please sign in.',
+          notice: t('app.auth.createdSignIn'),
         });
       } catch {
         // Shown under the form from the mutation's own `error`.
@@ -154,7 +155,7 @@ export function SignUpScreen() {
       onPress={() => navigation.replace('SignIn')}
       style={styles.switchLink}>
       <AppText variant="body" color="textMuted">
-        Already have an account? <AppText variant="bodyStrong">Sign in</AppText>
+        {t('signupFlow.haveAccount')} <AppText variant="bodyStrong">{t('signupFlow.signIn')}</AppText>
       </AppText>
     </Pressable>
   );
@@ -164,20 +165,20 @@ export function SignUpScreen() {
       <AuthFormScreen
         footer={
           <>
-            <Button label="Continue" onPress={emailForm.handleSubmit} />
+            <Button label={t('signupFlow.continue')} onPress={emailForm.handleSubmit} />
             {signInLink}
           </>
         }>
         <Animated.View key="email" entering={entering}>
           <AuthHeader
-            eyebrow="Step 1 of 2"
-            title="Create your account"
-            subtitle="Start with your email address."
+            eyebrow={t('signupFlow.stepOf', { step: 1, total: 2 })}
+            title={t('app.auth.createTitle')}
+            subtitle={t('app.auth.emailIntro')}
           />
 
           <View style={styles.fields}>
             <TextField
-              label="Email"
+              label={t('app.auth.email')}
               icon="mail"
               placeholder="you@example.com"
               keyboardType="email-address"
@@ -201,14 +202,14 @@ export function SignUpScreen() {
           <Checkbox
             checked={acceptedTerms}
             onChange={setAcceptedTerms}
-            accessibilityLabel="I have read the Terms and Privacy agreement">
+            accessibilityLabel={t('signupFlow.agreement')}>
             <AppText variant="body" color="textMuted">
-              I have read the <AppText variant="bodyStrong">Terms &amp; Privacy</AppText> agreement
+              {t('signupFlow.agreement')}
             </AppText>
           </Checkbox>
 
           <Button
-            label="Create account"
+            label={t('headings.signup.createAccount')}
             loading={isLoading}
             // Terms are a legal gate, so they block submission outright rather
             // than surfacing as a field error after the fact.
@@ -220,16 +221,16 @@ export function SignUpScreen() {
       }>
       <Animated.View key="details" entering={entering}>
         <AuthHeader
-          eyebrow="Step 2 of 2"
-          title="Your details"
-          subtitle={`Signing up as ${emailForm.values.email.trim()}`}
+          eyebrow={t('signupFlow.stepOf', { step: 2, total: 2 })}
+          title={t('app.auth.details')}
+          subtitle={t('app.auth.signingUpAs', { email: emailForm.values.email.trim() })}
           onBack={goBackToEmail}
         />
 
         <View style={styles.fields}>
           <View style={styles.row}>
             <TextField
-              label="First name"
+              label={t('signupFlow.firstName')}
               placeholder="Sara"
               autoComplete="given-name"
               textContentType="givenName"
@@ -237,7 +238,7 @@ export function SignUpScreen() {
               {...detailsField('firstName')}
             />
             <TextField
-              label="Last name"
+              label={t('signupFlow.lastName')}
               placeholder="Borg"
               autoComplete="family-name"
               textContentType="familyName"
@@ -247,7 +248,7 @@ export function SignUpScreen() {
           </View>
 
           <TextField
-            label="Phone number"
+            label={t('signupFlow.phone')}
             prefix={DIALLING_CODE}
             placeholder="9931 8386"
             keyboardType="phone-pad"
@@ -258,9 +259,9 @@ export function SignUpScreen() {
 
           <View style={styles.passwordBlock}>
             <TextField
-              label="Password"
+              label={t('signupFlow.password')}
               icon="lock"
-              placeholder="At least 8 characters"
+              placeholder={t('app.auth.passwordHint')}
               secure
               autoComplete="new-password"
               textContentType="newPassword"
@@ -270,9 +271,9 @@ export function SignUpScreen() {
           </View>
 
           <TextField
-            label="Confirm password"
+            label={t('signupFlow.confirmPassword')}
             icon="lock"
-            placeholder="Re-enter your password"
+            placeholder={t('signupFlow.confirmPlaceholder')}
             secure
             autoComplete="new-password"
             textContentType="newPassword"
@@ -283,7 +284,7 @@ export function SignUpScreen() {
 
           {error ? (
             <AppText variant="caption" color="danger">
-              {'message' in error ? String(error.message) : 'Could not create your account.'}
+              {'message' in error ? String(error.message) : t('app.auth.createFailed')}
             </AppText>
           ) : null}
         </View>
