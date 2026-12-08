@@ -6,7 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { QueryBoundary, Screen } from '../../../components/layout';
 import { AppText, Badge, Button, Icon, SegmentedControl, Skeleton, type BadgeTone, type IconName } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
-import { formatPrice, pluralise } from '../../../utils';
+import { formatPrice } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import type { MainTabParamList, RootStackParamList } from '../../../navigation/types';
 import type { OrderId } from '../../../types';
@@ -19,12 +19,14 @@ import {
   matchesFilter,
   ORDER_TRACKING_ENABLED,
   ORDERS_FILTERS,
+  filterLabel,
   placedOnLabel,
   STATUS_WAITING,
   statusLabel,
   type OrdersFilter,
 } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -76,13 +78,13 @@ export function OrderHistoryScreen() {
   const header = (
     <View style={styles.header}>
       <AppText variant="eyebrow" color="textAccent">
-        Your account
+        {t('orders.hero.eyebrow')}
       </AppText>
       <AppText variant="h1" style={styles.title}>
-        My orders
+        {t('app.orders.myOrders')}
       </AppText>
       <AppText variant="body" color="textMuted">
-        Everything you've ordered, newest first.
+        {t('app.orders.subtitle')}
       </AppText>
     </View>
   );
@@ -95,9 +97,9 @@ export function OrderHistoryScreen() {
           <View style={[styles.signedOutBody, { paddingBottom: clearance }]}>
             <OrdersMessage
               icon="user"
-              title="Sign in to see your orders"
-              body="Your orders and their progress show up here once you're signed in."
-              actionLabel="Sign in"
+              title={t('orders.signedOut.title')}
+              body={t('orders.signedOut.message')}
+              actionLabel={t('orders.signedOut.action')}
               onAction={() => navigation.navigate('SignIn')}
             />
           </View>
@@ -108,7 +110,7 @@ export function OrderHistoryScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<HistorySkeleton header={header} />} errorTitle="We couldn't load your orders">
+      <QueryBoundary {...query} skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {orders => (
           <FlatList
             data={orders.filter(order => matchesFilter(order, filter))}
@@ -131,8 +133,9 @@ export function OrderHistoryScreen() {
                     <SegmentedControl
                       options={ORDERS_FILTERS}
                       value={filter}
+                      getLabel={filterLabel}
                       onChange={setFilter}
-                      accessibilityLabel="Filter orders by status"
+                      accessibilityLabel={t('app.orders.filterLabel')}
                     />
                   </View>
                 ) : null}
@@ -143,15 +146,15 @@ export function OrderHistoryScreen() {
                 <View style={styles.noOrders}>
                   <OrdersMessage
                     icon="bag"
-                    title="No orders yet"
-                    body="When you order from a restaurant, it will show up here so you can follow it."
-                    actionLabel="Start an order"
+                    title={t('orders.empty.label')}
+                    body={t('orders.empty.message')}
+                    actionLabel={t('orders.empty.action')}
                     onAction={() => navigation.navigate('Main', { screen: 'HomeTab' })}
                   />
                 </View>
               ) : (
                 <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
-                  No orders match that filter.
+                  {t('app.orders.noMatch')}
                 </AppText>
               )
             }
@@ -210,12 +213,12 @@ function OrderCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Order ${order.receiptCode}, ${label}`}
+      accessibilityLabel={t('app.orders.cardLabel', { code: order.receiptCode, status: label })}
       onPress={() => onPress(order)}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.cardTop}>
         <View style={styles.cardCopy}>
-          <AppText variant="h3">Order #{order.receiptCode}</AppText>
+          <AppText variant="h3">{t('orders.orderNo', { code: order.receiptCode })}</AppText>
           <AppText variant="caption" color="textSubtle">
             {placedOnLabel(order.placedAt)}
           </AppText>
@@ -225,7 +228,7 @@ function OrderCard({
             </AppText>
           ) : null}
           <AppText variant="caption" color="textMuted" numberOfLines={1}>
-            {pluralise(itemCount, 'item')} · {order.items.map(item => item.name).join(', ')}
+            {t('orders.items', { count: itemCount })} · {order.items.map(item => item.name).join(', ')}
           </AppText>
         </View>
         <AppText variant="price">{formatPrice(order.total)}</AppText>
@@ -235,7 +238,7 @@ function OrderCard({
         <Badge label={label} tone={statusTone(order.statusId)} />
         {ORDER_TRACKING_ENABLED ? (
           <Pressable accessibilityRole="button" onPress={() => onTrack(order)} style={styles.secondaryAction}>
-            <AppText variant="captionStrong">Track</AppText>
+            <AppText variant="captionStrong">{t('orders.track')}</AppText>
           </Pressable>
         ) : null}
       </View>

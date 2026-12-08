@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Icon, type IconName } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
 import type { ProgressStep, StepState } from '../orderProgress';
+import { t } from '../../../i18n/setup';
 
 /**
  * An order's progress as the web shows it while the restaurant decides:
@@ -56,7 +57,7 @@ function OrderTimelineBase({ steps }: { steps: readonly ProgressStep[] }) {
             key={step.key}
             style={styles.row}
             accessible
-            accessibilityLabel={`${step.label}, ${ACCESSIBLE_STATE[step.state]}`}>
+            accessibilityLabel={t('app.orders.stepLabel', { step: step.label, state: t(ACCESSIBLE_STATE[step.state]) })}>
             <View style={styles.rail}>
               <View style={[styles.mark, markStyle(step.state)]}>
                 <Icon name={icon.name} size={16} color={icon.color} filled={step.state === 'current'} />
@@ -84,11 +85,12 @@ function OrderTimelineBase({ steps }: { steps: readonly ProgressStep[] }) {
   );
 }
 
+/** Keys, read when spoken so they follow the language. */
 const ACCESSIBLE_STATE: Record<StepState, string> = {
-  done: 'done',
-  current: 'in progress',
-  rejected: 'rejected',
-  todo: 'not yet',
+  done: 'app.orders.stepDone',
+  current: 'app.orders.stepCurrent',
+  rejected: 'app.orders.stepRejected',
+  todo: 'app.orders.stepTodo',
 };
 
 export const OrderTimeline = memo(OrderTimelineBase);

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Icon } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 
 /** "ORDER NUMBER  #237": the receipt code the restaurant knows the order by. */
 function OrderNumberCardBase({ receiptCode }: { receiptCode?: string }) {
@@ -10,11 +11,11 @@ function OrderNumberCardBase({ receiptCode }: { receiptCode?: string }) {
     return null;
   }
   return (
-    <View style={styles.card} accessible accessibilityLabel={`Order number ${receiptCode}`}>
+    <View style={styles.card} accessible accessibilityLabel={t('app.orders.numberLabel', { code: receiptCode })}>
       <View style={styles.label}>
         <Icon name="card" size={16} color={colors.textMuted} />
         <AppText variant="label" color="textMuted">
-          ORDER NUMBER
+          {t('checkout.orderNumber').toUpperCase()}
         </AppText>
       </View>
       <AppText variant="h2">#{receiptCode}</AppText>

@@ -65,5 +65,22 @@
     "checkFailed": "We couldn't check your basket. Please try again.",
     "promotionsFailed": "Promotion validation failed. Please review your basket.",
     "deliveryNotSaved": "Delivery details could not be saved."
+  },
+  "orders": {
+    "rejected": "Rejected",
+    "waiting": "Waiting",
+    "myOrders": "My orders",
+    "subtitle": "Everything you've ordered, newest first.",
+    "filterLabel": "Filter orders by status",
+    "noMatch": "No orders match that filter.",
+    "cardLabel": "Order {{code}}, {{status}}",
+    "unavailable": "This order is no longer available.",
+    "items": "Items",
+    "numberLabel": "Order number {{code}}",
+    "stepLabel": "{{step}}, {{state}}",
+    "stepDone": "done",
+    "stepCurrent": "in progress",
+    "stepRejected": "rejected",
+    "stepTodo": "not yet"
   }
 }

@@ -15,6 +15,7 @@ import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
 import { orderDetailView, orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
+import { t } from '../../../i18n/setup';
 import { statusTone } from './OrderHistoryScreen';
 
 /**
@@ -38,7 +39,7 @@ export function OrderDetailScreen() {
   if (view === 'loading') {
     return (
       <Screen edges={['top']}>
-        <ScreenHeader title="Order" bordered />
+        <ScreenHeader title={t('tracking.order')} bordered />
         <View style={styles.content}>
           <ActivityIndicator color={colors.primary} />
         </View>
@@ -48,10 +49,10 @@ export function OrderDetailScreen() {
   if (!order) {
     return (
       <Screen edges={['top']}>
-        <ScreenHeader title="Order" bordered />
+        <ScreenHeader title={t('tracking.order')} bordered />
         <View style={styles.content}>
           <AppText variant="body" color="textMuted">
-            This order is no longer available.
+            {t('app.orders.unavailable')}
           </AppText>
         </View>
       </Screen>
@@ -64,12 +65,12 @@ export function OrderDetailScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title={`Order #${order.receiptCode}`} subtitle={placedOnLabel(order.placedAt)} bordered />
+      <ScreenHeader title={t('orders.orderNo', { code: order.receiptCode })} subtitle={placedOnLabel(order.placedAt)} bordered />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.card, styles.progress]}>
           <View style={styles.statusRow}>
-            <AppText variant="h3">Order status</AppText>
+            <AppText variant="h3">{t('orders.currentStatus')}</AppText>
             <Badge label={label} tone={statusTone(order.statusId)} />
           </View>
           <OrderNumberCard receiptCode={order.receiptCode} />
@@ -78,7 +79,7 @@ export function OrderDetailScreen() {
 
         <View style={styles.card}>
           <AppText variant="h3" style={styles.blockTitle}>
-            Items
+            {t('app.orders.items')}
           </AppText>
           {order.items.map(item => (
             <View key={item.id} style={styles.item}>
@@ -99,7 +100,7 @@ export function OrderDetailScreen() {
               {item.discount > 0 ? (
                 <View style={[styles.itemRow, styles.itemExtra]}>
                   <AppText variant="caption" color="success" style={styles.itemName}>
-                    {item.promotionName ?? 'Discount'}
+                    {item.promotionName ?? t('orders.discount')}
                   </AppText>
                   <AppText variant="caption" color="success">
                     −{formatPrice(item.discount)}
@@ -115,9 +116,9 @@ export function OrderDetailScreen() {
           ))}
 
           <View style={styles.divider} />
-          {discount > 0 ? <TotalRow label="Discount" value={`−${formatPrice(discount)}`} saving /> : null}
-          <TotalRow label="Delivery" value={formatPrice(order.deliveryFee)} />
-          <TotalRow label="Total" value={formatPrice(order.total)} emphasis />
+          {discount > 0 ? <TotalRow label={t('orders.discount')} value={`−${formatPrice(discount)}`} saving /> : null}
+          <TotalRow label={t('checkout.delivery')} value={formatPrice(order.deliveryFee)} />
+          <TotalRow label={t('checkout.total')} value={formatPrice(order.total)} emphasis />
         </View>
 
         {where ? (

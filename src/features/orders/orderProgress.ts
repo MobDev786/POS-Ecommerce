@@ -1,5 +1,7 @@
 import { STATUS_ACCEPTED, STATUS_REJECTED } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
+import i18n, { t } from '../../i18n/setup';
+import { CHECKOUT } from '../ordersInProgress/copy';
 
 /**
  * Where an order stands, in the web's terms: placed, waiting for the
@@ -19,13 +21,13 @@ export function statusLabel(statusId: number, statusName?: string): string {
   }
   switch (statusId) {
     case STATUS_WAITING:
-      return 'Waiting for the restaurant';
+      return t('inProgress.stage.pending');
     case STATUS_ACCEPTED:
-      return 'Accepted';
+      return t('checkout.scenario.completing.badge');
     case STATUS_REJECTED:
-      return 'Rejected';
+      return t('app.orders.rejected');
     default:
-      return 'Order placed';
+      return t('checkout.toast.placedTitle');
   }
 }
 
@@ -39,10 +41,35 @@ const FILTER_STATUS: Record<Exclude<OrdersFilter, 'All'>, number> = {
   Rejected: STATUS_REJECTED,
 };
 
+/** A filter's name in the current language; the ids stay English. */
+export function filterLabel(filter: OrdersFilter): string {
+  switch (filter) {
+    case 'All':
+      return t('orders.status.all');
+    case 'Waiting':
+      return t('app.orders.waiting');
+    case 'Accepted':
+      return t('checkout.scenario.completing.badge');
+    case 'Rejected':
+      return t('app.orders.rejected');
+  }
+}
+
 export const matchesFilter = (order: CustomerOrder, filter: OrdersFilter): boolean =>
   filter === 'All' || order.statusId === FILTER_STATUS[filter];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** A month's short name in the current language; English where Intl can't say. */
+function monthName(index: number): string {
+  try {
+    return new Intl.DateTimeFormat(i18n.language, { month: 'short', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(2000, index, 1)),
+    );
+  } catch {
+    return MONTHS[index];
+  }
+}
 
 /**
  * "2026-12-03T15:47:02" -> "3 Dec 2026, 15:47". The backend's time carries no
@@ -54,7 +81,7 @@ export function placedOnLabel(placedAt: string): string {
     return placedAt;
   }
   const [, year, month, day, hours, minutes] = match;
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}, ${hours}:${minutes}`;
+  return `${Number(day)} ${monthName(Number(month) - 1)} ${year}, ${hours}:${minutes}`;
 }
 
 /** How many orders are still waiting for the restaurant. */
@@ -81,10 +108,10 @@ const STEP_STATES: Record<ProgressStage, [StepState, StepState, StepState, StepS
 export function orderSteps(stage: ProgressStage): ProgressStep[] {
   const [sent, accept, payment, prepare] = STEP_STATES[stage];
   return [
-    { key: 'sent', label: 'Order sent', state: sent },
-    { key: 'accept', label: accept === 'rejected' ? 'Rejected' : 'Restaurant accepts', state: accept },
-    { key: 'payment', label: 'Payment confirmed', state: payment },
-    { key: 'prepare', label: 'Being prepared', state: prepare },
+    { key: 'sent', label: CHECKOUT.flow.sent, state: sent },
+    { key: 'accept', label: accept === 'rejected' ? t('app.orders.rejected') : CHECKOUT.flow.accepted, state: accept },
+    { key: 'payment', label: CHECKOUT.flow.paid, state: payment },
+    { key: 'prepare', label: CHECKOUT.flow.preparing, state: prepare },
   ];
 }
 

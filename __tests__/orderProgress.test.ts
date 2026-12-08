@@ -1,5 +1,7 @@
 import type { CustomerOrder } from '../src/features/orders/customerOrder';
+import i18n from '../src/i18n/setup';
 import {
+  filterLabel,
   matchesFilter,
   orderDetailView,
   orderSteps,
@@ -100,5 +102,24 @@ describe('orderDetailView', () => {
 
   it('calls the order gone only when the loaded list lacks it', () => {
     expect(orderDetailView({ found: false, loaded: true })).toBe('missing');
+  });
+});
+
+describe('in another language', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it('names the filters in English by default', () => {
+    expect(filterLabel('All')).toBe('All');
+    expect(filterLabel('Accepted')).toBe('Accepted');
+  });
+
+  it('follows the chosen language for labels and months', async () => {
+    await i18n.changeLanguage('de');
+    expect(filterLabel('All')).toBe('Alle');
+    expect(statusLabel(12)).toBe('Warten auf das Restaurant');
+    expect(placedOnLabel('2026-12-03T15:47:02')).toMatch(/^3 Dez.? 2026, 15:47$/);
+    expect(orderSteps('waiting')[0].label).toBe('Bestellung gesendet');
   });
 });
