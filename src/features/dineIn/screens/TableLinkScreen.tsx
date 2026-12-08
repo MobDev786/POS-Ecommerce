@@ -112,7 +112,7 @@ export function TableLinkScreen() {
       <View style={styles.centered}>
         <ActivityIndicator color={colors.accent} />
         <AppText variant="bodyStrong" align="center">
-          Finding the restaurant…
+          {t('errors.findingRestaurant')}
         </AppText>
       </View>
     </Screen>

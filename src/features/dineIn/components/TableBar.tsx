@@ -55,7 +55,7 @@ function TableBarBase({
         onPress={onLeave}
         style={({ pressed }) => [styles.chip, pressed && styles.dim]}>
         <AppText variant="captionStrong" color="textMuted">
-          Leave
+          {t('app.dineIn.leave')}
         </AppText>
       </Pressable>
     </View>
