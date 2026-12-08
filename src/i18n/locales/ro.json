@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Tratament de prima comandă",
+      "eyebrow": "Cadou la prima comandă",
       "title": "Se încălzește.\nIa-l acum.",
       "body": "Fiecare bucătărie, pivniță și magazin de colț de pe strada dvs. - împachetat și pe drum în mai puțin de 30 de minute.",
       "cta": "Începeți o comandă"
@@ -143,7 +143,7 @@
     "until": "Până",
     "minutesShort": "min",
     "openUntil": "Deschis până la",
-    "minOrder": "Min. comanda",
+    "minOrder": "Comandă min.",
     "favourite": "Favorit",
     "details": "Detalii",
     "bookTable": "Masa de carte",
@@ -502,7 +502,7 @@
     "deliveryTo": "Livrare la",
     "checkingPrices": "Se verifică prețurile…",
     "reorder": "Reordonați",
-    "print": "Comanda de imprimare",
+    "print": "Tipărește comanda",
     "loadFailed": "Nu s-au încărcat comenzile",
     "hero": {
       "eyebrow": "Contul dvs",
@@ -518,7 +518,7 @@
     "count_few": "{{count}} comenzi",
     "count_other": "{{count}} comenzi",
     "signedOut": {
-      "label": "Ordinele tale",
+      "label": "Comenzile tale",
       "title": "Conectați-vă pentru a vedea comenzile dvs",
       "message": "Istoricul comenzilor, urmărirea în timp real și chitanțele sunt salvate în contul dvs.",
       "action": "Log in"
@@ -591,10 +591,10 @@
     "placeOrder": "Plasați comanda",
     "addressHint": "Adaugă adresa/numărul casei pentru a plasa comanda.",
     "confirmingPayment": "Se confirmă plata...",
-    "completeOrder": "Comanda completa",
+    "completeOrder": "Finalizează comanda",
     "confirmToFinish": "Confirmați comanda pentru a finaliza plata.",
     "genericError": "Ceva a mers prost. Vă rugăm să încercați din nou.",
-    "orderNumber": "Număr de ordine",
+    "orderNumber": "Număr comandă",
     "declined": "A refuzat",
     "promoLoadError": "Nu se pot încărca promoțiile. Vă rugăm să încercați din nou.",
     "addAddressFirst": "Adăugați adresa de livrare înainte de a plasa comanda.",
@@ -786,7 +786,7 @@
       "email": "E-mail",
       "phone": "Telefon",
       "phoneOptional": "Telefon (optional)",
-      "order": "Comanda",
+      "order": "Comandă",
       "orderOptional": "Numărul comenzii (opțional)",
       "store": "Magazin",
       "topic": "Subiect",
@@ -827,7 +827,7 @@
       "yourNumber": "Numărul biletului dvs",
       "copy": "Copie",
       "copied": "Copiat",
-      "toOrders": "Du-te la comenzile mele"
+      "toOrders": "Mergi la comenzile mele"
     },
     "login": {
       "title": "Conectați-vă pentru a contacta asistența",
@@ -855,7 +855,7 @@
       "other": "Descrieți de ce aveți nevoie și vă vom îndruma în direcția corectă."
     },
     "orderHint": "Găsiți-l pe chitanța dvs. sau în",
-    "openOrders": "Ordinele mele",
+    "openOrders": "Comenzile mele",
     "messageHint": "Cel puțin 10 caractere. Detaliile ne ajută să o rezolvăm mai repede.",
     "contact": {
       "edit": "Edita"
@@ -912,7 +912,7 @@
     "hoursAgo_other": "trimis acum {{count}} ore",
     "keepShopping": "Nu trebuie să așteptați aici. Continuați cumpărăturile, vă vom anunța când va răspunde restaurantul.",
     "continueShopping": "Continuați cumpărăturile",
-    "myOrders": "Du-te la comenzile mele",
+    "myOrders": "Mergi la comenzile mele",
     "slowNote": "Acest lucru durează mai mult decât de obicei. Puteți continua cumpărăturile sau ne puteți contacta dacă aveți nevoie de ajutor.",
     "rejectedNote": "Nu a fost taxat nimic. Puteți pune articolele înapoi în coș și puteți încerca din nou.",
     "attentionNote": "Nu am putut finaliza această comandă. Atinge Reîncercați sau contactați-ne.",
@@ -969,7 +969,7 @@
       "delivered": "Sper să vă bucurați de fiecare mușcătură!"
     },
     "orderingFrom": "Comanda de la",
-    "order": "Comanda",
+    "order": "Comandă",
     "kitchenWorking": "Bucătăria funcționează",
     "packedReady": "Ambalat și gata",
     "badge": {
@@ -1040,7 +1040,7 @@
     "yourChoices": "Alegerile tale",
     "decrease": "Scade cantitatea",
     "increase": "Măriți cantitatea",
-    "update": "Actualizați comanda",
+    "update": "Actualizează comanda",
     "add": "Adăugați la comandă",
     "secureMarket": "Comanda sigură · Calitatea verificată",
     "secureFood": "Comanda sigură · Proaspăt preparat",
@@ -1092,7 +1092,7 @@
     "deliveryEta": "Livrare {{eta}}",
     "deliveryAvailable": "Livrare disponibilă",
     "pickup": "Ridicare {{eta}}",
-    "minOrder": "Min. comanda {{amount}}",
+    "minOrder": "Comandă min. {{amount}}",
     "deliveryFee": "livrare {{fee}}",
     "venueDetails": "Detalii despre locație",
     "removeFavourite": "Eliminați din favorite",

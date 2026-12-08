@@ -23,7 +23,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Priboljšek prvega reda",
+      "eyebrow": "Darilo ob prvem naročilu",
       "title": "Daj ga na toplo.\nDobite ga zdaj.",
       "body": "Vsaka kuhinja, klet in vogalna trgovina na vaši ulici — zapakirana in na poti v manj kot 30 minutah.",
       "cta": "Začnite z naročilom"
@@ -508,7 +508,7 @@
     "deliveryTo": "Dostava do",
     "checkingPrices": "Preverjanje cen …",
     "reorder": "Preuredite",
-    "print": "Naročilo za tiskanje",
+    "print": "Natisni naročilo",
     "loadFailed": "Naročil ni bilo mogoče naložiti",
     "hero": {
       "eyebrow": "Vaš račun",
@@ -599,7 +599,7 @@
     "placeOrder": "Oddaj naročilo",
     "addressHint": "Če želite oddati naročilo, dodajte svoj naslov/hišno številko.",
     "confirmingPayment": "Potrjujem plačilo ...",
-    "completeOrder": "Popolni naročilo",
+    "completeOrder": "Dokončaj naročilo",
     "confirmToFinish": "Potrdite naročilo, da zaključite blagajno.",
     "genericError": "Nekaj ​​je šlo narobe. prosim poskusite ponovno",
     "orderNumber": "Številka naročila",
@@ -794,7 +794,7 @@
       "email": "E-pošta",
       "phone": "Telefon",
       "phoneOptional": "Telefon (neobvezno)",
-      "order": "naročilo",
+      "order": "Naročilo",
       "orderOptional": "Številka naročila (neobvezno)",
       "store": "Trgovina",
       "topic": "Tema",
@@ -835,7 +835,7 @@
       "yourNumber": "Vaša številka vozovnice",
       "copy": "Kopiraj",
       "copied": "Kopirano",
-      "toOrders": "Pojdi k mojim ukazom"
+      "toOrders": "Pojdi na moja naročila"
     },
     "login": {
       "title": "Prijavite se za stik s podporo",
@@ -925,7 +925,7 @@
     "hoursAgo_other": "poslano pred {{count}} urami",
     "keepShopping": "Tukaj ni treba čakati. Nakupujte naprej, obvestili vas bomo, ko vam restavracija odgovori.",
     "continueShopping": "Nadaljujte z nakupovanjem",
-    "myOrders": "Pojdi k mojim ukazom",
+    "myOrders": "Pojdi na moja naročila",
     "slowNote": "To traja dlje kot običajno. Lahko nadaljujete z nakupovanjem ali pa nas kontaktirate, če potrebujete pomoč.",
     "rejectedNote": "Nič ni bilo zaračunano. Predmete lahko vrnete v košarico in poskusite znova.",
     "attentionNote": "Tega naročila nismo mogli dokončati. Tapnite Poskusi znova ali nas kontaktirajte.",
@@ -982,7 +982,7 @@
       "delivered": "Upam, da boste uživali v vsakem grižljaju!"
     },
     "orderingFrom": "Naročanje pri",
-    "order": "naročilo",
+    "order": "Naročilo",
     "kitchenWorking": "Kuhinja deluje",
     "packedReady": "Zapakirano in pripravljeno",
     "badge": {

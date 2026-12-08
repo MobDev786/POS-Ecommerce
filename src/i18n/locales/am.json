@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "የመጀመሪያ ደረጃ ሕክምና",
+      "eyebrow": "የመጀመሪያ ትዕዛዝ ስጦታ",
       "title": "ሞቅ ያድርጉት።\nአሁን ያግኙት።",
       "body": "በመንገድዎ ላይ ያለው እያንዳንዱ ኩሽና፣ ሴላር እና የማዕዘን ሱቅ - ከ30 ደቂቃ ባነሰ ጊዜ ውስጥ ተጭኖ በመንገድ ላይ።",
       "cta": "ትእዛዝ ጀምር"
@@ -142,7 +142,7 @@
     "until": "ድረስ",
     "minutesShort": "ደቂቃ",
     "openUntil": "እስኪከፈት ድረስ",
-    "minOrder": "ደቂቃ ማዘዝ",
+    "minOrder": "ዝቅተኛ ትዕዛዝ",
     "favourite": "ተወዳጅ",
     "details": "ዝርዝሮች",
     "bookTable": "የመጽሐፍ ጠረጴዛ",
@@ -496,7 +496,7 @@
     "deliveryTo": "ማድረስ ወደ",
     "checkingPrices": "ዋጋዎችን በመፈተሽ ላይ…",
     "reorder": "እንደገና ይዘዙ",
-    "print": "የህትመት ትዕዛዝ",
+    "print": "ትዕዛዙን አትም",
     "loadFailed": "ትዕዛዞችን መጫን አልተሳካም።",
     "hero": {
       "eyebrow": "መለያህ",
@@ -583,7 +583,7 @@
     "placeOrder": "ማዘዙ",
     "addressHint": "ትዕዛዙን ለማዘዝ የመንገድ አድራሻዎን / የቤት ቁጥርዎን ያክሉ።",
     "confirmingPayment": "ክፍያ በማረጋገጥ ላይ...",
-    "completeOrder": "ሙሉ ትዕዛዝ",
+    "completeOrder": "ትዕዛዙን አጠናቅቅ",
     "confirmToFinish": "ፍተሻውን ለማጠናቀቅ ትዕዛዙን ያረጋግጡ።",
     "genericError": "የሆነ ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
     "orderNumber": "የትዕዛዝ ቁጥር",
@@ -778,7 +778,7 @@
       "email": "ኢሜይል",
       "phone": "ስልክ",
       "phoneOptional": "ስልክ (አማራጭ)",
-      "order": "እዘዝ",
+      "order": "ትዕዛዝ",
       "orderOptional": "የትዕዛዝ ቁጥር (አማራጭ)",
       "store": "ማከማቻ",
       "topic": "ርዕስ",
@@ -819,7 +819,7 @@
       "yourNumber": "የቲኬት ቁጥርዎ",
       "copy": "ቅዳ",
       "copied": "ተገልብጧል",
-      "toOrders": "ወደ ትእዛዞቼ ሂድ"
+      "toOrders": "ወደ ትዕዛዞቼ ሂድ"
     },
     "login": {
       "title": "ድጋፍን ለማግኘት ይግቡ",
@@ -899,7 +899,7 @@
     "hoursAgo_other": "ከ{{count}} ሰዓታት በፊት ተልኳል።",
     "keepShopping": "እዚህ መጠበቅ አያስፈልግም. መግዛቱን ይቀጥሉ፣ ምግብ ቤቱ ሲመልስ እናሳውቅዎታለን።",
     "continueShopping": "መግዛቱን ይቀጥሉ",
-    "myOrders": "ወደ ትእዛዞቼ ሂድ",
+    "myOrders": "ወደ ትዕዛዞቼ ሂድ",
     "slowNote": "ይህ ከወትሮው የበለጠ ጊዜ እየወሰደ ነው። መግዛትን መቀጠል ወይም እርዳታ ከፈለጉ እኛን ማግኘት ይችላሉ።",
     "rejectedNote": "ምንም አልተከሰሰም። እቃዎቹን ወደ ቅርጫትዎ መልሰው እንደገና መሞከር ይችላሉ።",
     "attentionNote": "ይህን ትዕዛዝ መጨረስ አልቻልንም። እንደገና ይሞክሩ ወይም እኛን ያነጋግሩን የሚለውን ይንኩ።",
@@ -956,7 +956,7 @@
       "delivered": "በእያንዳንዱ ንክሻ እንደተደሰቱ ተስፋ ያድርጉ!"
     },
     "orderingFrom": "በማዘዝ ላይ ከ",
-    "order": "እዘዝ",
+    "order": "ትዕዛዝ",
     "kitchenWorking": "ወጥ ቤት እየሰራ ነው።",
     "packedReady": "የታሸገ እና ዝግጁ",
     "badge": {
@@ -1023,7 +1023,7 @@
     "yourChoices": "የእርስዎ ምርጫዎች",
     "decrease": "መጠን ቀንስ",
     "increase": "መጠን ጨምር",
-    "update": "ትዕዛዝ አዘምን",
+    "update": "ትዕዛዙን አዘምን",
     "add": "ለማዘዝ ያክሉ",
     "secureMarket": "ደህንነቱ የተጠበቀ ትዕዛዝ · ጥራት ተረጋግጧል",
     "secureFood": "ደህንነቱ የተጠበቀ ትዕዛዝ · አዲስ የተዘጋጀ",
@@ -1074,7 +1074,7 @@
     "deliveryEta": "ማድረሻ {{eta}}",
     "deliveryAvailable": "ማቅረቢያ ይገኛል።",
     "pickup": "ማንሳት {{eta}}",
-    "minOrder": "ደቂቃ ማዘዝ {{amount}}",
+    "minOrder": "ዝቅተኛ ትዕዛዝ {{amount}}",
     "deliveryFee": "{{fee}} ማድረስ",
     "venueDetails": "የቦታ ዝርዝሮች",
     "removeFavourite": "ከተወዳጅ አስወግድ",

@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Delícia de primeira ordem",
+      "eyebrow": "Mimo no primeiro pedido",
       "title": "Aqueça.\nObtenha agora.",
       "body": "Todas as cozinhas, adegas e lojas de esquina da sua rua — embaladas e prontas para entrega em menos de 30 minutos.",
       "cta": "Iniciar um pedido"
@@ -143,7 +143,7 @@
     "until": "Até",
     "minutesShort": "min",
     "openUntil": "Aberto até",
-    "minOrder": "Min. ordem",
+    "minOrder": "Pedido mín.",
     "favourite": "Favorito",
     "details": "Detalhes",
     "bookTable": "Mesa de livro",
@@ -502,7 +502,7 @@
     "deliveryTo": "Entrega para",
     "checkingPrices": "Verificando preços…",
     "reorder": "Reordenar",
-    "print": "Ordem de impressão",
+    "print": "Imprimir pedido",
     "loadFailed": "Falha ao carregar pedidos",
     "hero": {
       "eyebrow": "Sua conta",
@@ -786,7 +786,7 @@
       "email": "E-mail",
       "phone": "Telefone",
       "phoneOptional": "Telefone (opcional)",
-      "order": "Ordem",
+      "order": "Pedido",
       "orderOptional": "Número do pedido (opcional)",
       "store": "Loja",
       "topic": "Tópico",
@@ -969,7 +969,7 @@
       "delivered": "Espero que você aproveite cada mordida!"
     },
     "orderingFrom": "Encomendar de",
-    "order": "Ordem",
+    "order": "Pedido",
     "kitchenWorking": "A cozinha está funcionando",
     "packedReady": "Embalado e pronto",
     "badge": {
@@ -1092,7 +1092,7 @@
     "deliveryEta": "Entrega {{eta}}",
     "deliveryAvailable": "Entrega disponível",
     "pickup": "Retirada {{eta}}",
-    "minOrder": "Min. pedido {{amount}}",
+    "minOrder": "Pedido mín. {{amount}}",
     "deliveryFee": "{{fee}} entrega",
     "venueDetails": "Detalhes do local",
     "removeFavourite": "Remover dos favoritos",

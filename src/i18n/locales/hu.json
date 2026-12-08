@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Elsőrendű csemege",
+      "eyebrow": "Első rendelés ajándéka",
       "title": "Hozd melegen.\nSzerezd meg most.",
       "body": "Utcájának minden konyhája, pincéje és sarki boltja – összecsomagolva, kevesebb mint 30 perc alatt útnak indul.",
       "cta": "Indítson el egy rendelést"
@@ -496,7 +496,7 @@
     "deliveryTo": "Szállítás ide",
     "checkingPrices": "Árak ellenőrzése…",
     "reorder": "Újrarendelés",
-    "print": "Nyomtatási rendelés",
+    "print": "Rendelés nyomtatása",
     "loadFailed": "Nem sikerült betölteni a rendeléseket",
     "hero": {
       "eyebrow": "Az Ön fiókja",
@@ -583,7 +583,7 @@
     "placeOrder": "Rendelés leadása",
     "addressHint": "A rendelés leadásához adja meg az utcát/házszámot.",
     "confirmingPayment": "Fizetés megerősítése...",
-    "completeOrder": "Teljes rendelés",
+    "completeOrder": "Rendelés befejezése",
     "confirmToFinish": "A fizetés befejezéséhez erősítse meg a megrendelést.",
     "genericError": "Valami elromlott. Kérjük, próbálja újra.",
     "orderNumber": "Rendelési szám",
@@ -819,7 +819,7 @@
       "yourNumber": "A jegyed száma",
       "copy": "Másolat",
       "copied": "Másolva",
-      "toOrders": "Menj a rendeléseimhez"
+      "toOrders": "Ugrás a rendeléseimhez"
     },
     "login": {
       "title": "Jelentkezzen be, hogy kapcsolatba lépjen az ügyfélszolgálattal",
@@ -847,7 +847,7 @@
       "other": "Írja le, mire van szüksége, és mi a megfelelő irányba mutatjuk."
     },
     "orderHint": "Keresse meg a nyugtán vagy a levélben",
-    "openOrders": "Az én parancsaim",
+    "openOrders": "Rendeléseim",
     "messageHint": "Legalább 10 karakter. A részletek segítenek gyorsabban megoldani.",
     "contact": {
       "edit": "Szerkesztés"
@@ -899,7 +899,7 @@
     "hoursAgo_other": "elküldve {{count}} órája",
     "keepShopping": "Nem kell itt várni. Vásároljon tovább, értesítjük, ha az étterem válaszol.",
     "continueShopping": "Folytassa a vásárlást",
-    "myOrders": "Menj a rendeléseimhez",
+    "myOrders": "Ugrás a rendeléseimhez",
     "slowNote": "Ez tovább tart a szokásosnál. Folytathatja a vásárlást, vagy forduljon hozzánk, ha segítségre van szüksége.",
     "rejectedNote": "Semmit sem fizettek. Visszateheti a termékeket a kosárba, és újra próbálkozhat.",
     "attentionNote": "Nem tudtuk befejezni ezt a megrendelést. Koppintson az Újra lehetőségre, vagy lépjen kapcsolatba velünk.",
@@ -1023,7 +1023,7 @@
     "yourChoices": "A te választásaid",
     "decrease": "Csökkentse a mennyiséget",
     "increase": "Növelje a mennyiséget",
-    "update": "Frissítse a rendelést",
+    "update": "Rendelés frissítése",
     "add": "Hozzáadás a rendeléshez",
     "secureMarket": "Biztonságos rendelés · Minőség ellenőrzött",
     "secureFood": "Biztonságos rendelés · Frissen elkészítve",

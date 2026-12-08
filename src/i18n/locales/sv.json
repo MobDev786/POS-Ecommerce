@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Första beställning",
+      "eyebrow": "Godbit för första beställningen",
       "title": "Få det varmt.\nSkaffa den nu.",
       "body": "Varje kök, källare och hörnbutik på din gata — packad och på väg på under 30 minuter.",
       "cta": "Starta en beställning"
@@ -142,7 +142,7 @@
     "until": "Tills",
     "minutesShort": "min",
     "openUntil": "Öppet till kl",
-    "minOrder": "Min. beställa",
+    "minOrder": "Min. beställning",
     "favourite": "Favorit",
     "details": "Detaljer",
     "bookTable": "Boka bord",
@@ -496,7 +496,7 @@
     "deliveryTo": "Leverans till",
     "checkingPrices": "Kontrollerar priser...",
     "reorder": "Ordna om",
-    "print": "Utskriftsbeställning",
+    "print": "Skriv ut beställning",
     "loadFailed": "Det gick inte att ladda beställningar",
     "hero": {
       "eyebrow": "Ditt konto",
@@ -583,7 +583,7 @@
     "placeOrder": "Lägg beställning",
     "addressHint": "Lägg till din gatuadress/husnummer för att göra beställningen.",
     "confirmingPayment": "Bekräftar betalning...",
-    "completeOrder": "Komplett beställning",
+    "completeOrder": "Slutför beställning",
     "confirmToFinish": "Bekräfta beställningen för att avsluta kassan.",
     "genericError": "Något gick fel. Försök igen.",
     "orderNumber": "Ordernummer",
@@ -778,7 +778,7 @@
       "email": "E-post",
       "phone": "Telefon",
       "phoneOptional": "Telefon (valfritt)",
-      "order": "Beställa",
+      "order": "Beställning",
       "orderOptional": "Beställningsnummer (valfritt)",
       "store": "Lagra",
       "topic": "Ämne",
@@ -956,7 +956,7 @@
       "delivered": "Hoppas du njuter av varje tugga!"
     },
     "orderingFrom": "Beställer från",
-    "order": "Beställa",
+    "order": "Beställning",
     "kitchenWorking": "Köket fungerar",
     "packedReady": "Packad & klar",
     "badge": {
@@ -1023,7 +1023,7 @@
     "yourChoices": "Dina val",
     "decrease": "Minska mängden",
     "increase": "Öka kvantiteten",
-    "update": "Uppdatera ordning",
+    "update": "Uppdatera beställning",
     "add": "Lägg till i beställning",
     "secureMarket": "Säker ordning · Kvalitetskontrollerad",
     "secureFood": "Säker ordning · Nylagad",
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Leverans {{eta}}",
     "deliveryAvailable": "Leverans tillgänglig",
     "pickup": "Upphämtning {{eta}}",
-    "minOrder": "Min. beställ {{amount}}",
+    "minOrder": "Min. beställning {{amount}}",
     "deliveryFee": "{{fee}} leverans",
     "venueDetails": "Lokal information",
     "removeFavourite": "Ta bort från favoriter",

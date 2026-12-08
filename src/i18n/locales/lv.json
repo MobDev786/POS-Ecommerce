@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Pirmās kārtas gardums",
+      "eyebrow": "Dāvana par pirmo pasūtījumu",
       "title": "Padariet to siltu.\nIegūstiet to tūlīt.",
       "body": "Katra virtuve, pagrabs un stūra veikals jūsu ielā — sapakotas un ceļā mazāk nekā 30 minūšu laikā.",
       "cta": "Sāciet pasūtījumu"
@@ -502,7 +502,7 @@
     "deliveryTo": "Piegāde uz",
     "checkingPrices": "Notiek cenu pārbaude…",
     "reorder": "Pārkārtot",
-    "print": "Drukas pasūtījums",
+    "print": "Drukāt pasūtījumu",
     "loadFailed": "Neizdevās ielādēt pasūtījumus",
     "hero": {
       "eyebrow": "Jūsu konts",
@@ -591,7 +591,7 @@
     "placeOrder": "Veiciet pasūtījumu",
     "addressHint": "Lai veiktu pasūtījumu, pievienojiet savu ielas adresi/mājas numuru.",
     "confirmingPayment": "Notiek maksājuma apstiprināšana...",
-    "completeOrder": "Pilnīgs pasūtījums",
+    "completeOrder": "Pabeigt pasūtījumu",
     "confirmToFinish": "Apstipriniet pasūtījumu, lai pabeigtu norēķināšanos.",
     "genericError": "Kaut kas nogāja greizi. Lūdzu, mēģiniet vēlreiz.",
     "orderNumber": "Pasūtījuma numurs",
@@ -786,7 +786,7 @@
       "email": "E-pasts",
       "phone": "Tālrunis",
       "phoneOptional": "Tālrunis (pēc izvēles)",
-      "order": "Pasūtiet",
+      "order": "Pasūtījums",
       "orderOptional": "Pasūtījuma numurs (pēc izvēles)",
       "store": "Veikals",
       "topic": "Tēma",
@@ -827,7 +827,7 @@
       "yourNumber": "Jūsu biļetes numurs",
       "copy": "Kopēt",
       "copied": "Kopēts",
-      "toOrders": "Dodieties uz maniem pasūtījumiem"
+      "toOrders": "Uz maniem pasūtījumiem"
     },
     "login": {
       "title": "Piesakieties, lai sazinātos ar atbalsta dienestu",
@@ -912,7 +912,7 @@
     "hoursAgo_other": "nosūtīts pirms {{count}} stundām",
     "keepShopping": "Šeit nav jāgaida. Turpiniet iepirkties, mēs jums paziņosim, kad restorāns atbildēs.",
     "continueShopping": "Turpiniet iepirkties",
-    "myOrders": "Dodieties uz maniem pasūtījumiem",
+    "myOrders": "Uz maniem pasūtījumiem",
     "slowNote": "Tas aizņem ilgāku laiku nekā parasti. Varat turpināt iepirkties vai sazināties ar mums, ja nepieciešama palīdzība.",
     "rejectedNote": "Nekas netika iekasēts. Varat ievietot preces atpakaļ grozā un mēģināt vēlreiz.",
     "attentionNote": "Mēs nevarējām pabeigt šo pasūtījumu. Pieskarieties vienumam Mēģināt vēlreiz vai sazinieties ar mums.",
@@ -969,7 +969,7 @@
       "delivered": "Ceru, ka jums patiks katrs kumoss!"
     },
     "orderingFrom": "Pasūtot no",
-    "order": "Pasūtiet",
+    "order": "Pasūtījums",
     "kitchenWorking": "Virtuve strādā",
     "packedReady": "Iepakots un gatavs",
     "badge": {
@@ -1092,7 +1092,7 @@
     "deliveryEta": "Piegāde: {{eta}}",
     "deliveryAvailable": "Iespējama piegāde",
     "pickup": "Saņemšana {{eta}}",
-    "minOrder": "Min. pasūtīt {{amount}}",
+    "minOrder": "Min. pasūtījums {{amount}}",
     "deliveryFee": "{{fee}} piegāde",
     "venueDetails": "Sīkāka informācija par norises vietu",
     "removeFavourite": "Noņemt no izlases",

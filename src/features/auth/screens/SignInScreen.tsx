@@ -89,6 +89,7 @@ export function SignInScreen() {
       }>
       <AuthHeader
         showLogo
+        showLanguage
         title={t('headings.login.signIn')}
         subtitle={t('app.auth.welcomeBack')}
       />

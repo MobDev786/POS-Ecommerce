@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Trato de primer orden",
+      "eyebrow": "Regalo del primer pedido",
       "title": "Ponlo caliente.\nConsíguelo ahora.",
       "body": "Todas las cocinas, bodegas y tiendas de tu calle, empacadas y en camino en menos de 30 minutos.",
       "cta": "Iniciar un pedido"
@@ -74,7 +74,7 @@
     "marketCarousel": "Llena tu cesta",
     "membership": "Mejor en Buzztill+",
     "tracking": {
-      "liveOrder": "orden en vivo",
+      "liveOrder": "Pedido en vivo",
       "delivered": "¡Entregado!",
       "cooking": "Tu pedido se está cocinando",
       "packed": "¡Tu pedido está empacado!",
@@ -143,7 +143,7 @@
     "until": "Hasta",
     "minutesShort": "mín.",
     "openUntil": "Abierto hasta",
-    "minOrder": "Mín. orden",
+    "minOrder": "Pedido mín.",
     "favourite": "Favorito",
     "details": "Detalles",
     "bookTable": "mesa de libros",
@@ -464,14 +464,14 @@
       "onTheWay": "Tu pedido ha salido del restaurante.",
       "deliveredTitle": "Pedido entregado",
       "delivered": "¡Disfrute de su comida!",
-      "cancelledTitle": "Orden cancelada",
+      "cancelledTitle": "Pedido cancelado",
       "cancelled": "El restaurante canceló este pedido.",
-      "updatedTitle": "Orden actualizada",
+      "updatedTitle": "Pedido actualizado",
       "updated": "El estado de su pedido cambió."
     },
     "rejectedByStore": "Rechazado por la tienda",
     "reason": "Razón: {{reason}}",
-    "orderNo": "Orden #{{code}}",
+    "orderNo": "Pedido #{{code}}",
     "card": {
       "onTheWay": "Tu pedido está en camino",
       "ready": "Tu pedido está listo",
@@ -502,7 +502,7 @@
     "deliveryTo": "Entrega a",
     "checkingPrices": "Comprobando precios…",
     "reorder": "Reordenar",
-    "print": "Orden de impresión",
+    "print": "Imprimir pedido",
     "loadFailed": "No se pudieron cargar los pedidos",
     "hero": {
       "eyebrow": "tu cuenta",
@@ -591,10 +591,10 @@
     "placeOrder": "Realizar pedido",
     "addressHint": "Agregue su dirección postal / número de casa para realizar el pedido.",
     "confirmingPayment": "Confirmando pago...",
-    "completeOrder": "Orden completa",
+    "completeOrder": "Completar pedido",
     "confirmToFinish": "Confirme el pedido para finalizar el pago.",
     "genericError": "Algo salió mal. Por favor inténtalo de nuevo.",
-    "orderNumber": "Número de orden",
+    "orderNumber": "Número de pedido",
     "declined": "Rechazado",
     "promoLoadError": "No se pueden cargar promociones. Por favor inténtalo de nuevo.",
     "addAddressFirst": "Añade tu dirección de entrega antes de realizar el pedido.",
@@ -652,7 +652,7 @@
       },
       "cancelled": {
         "badge": "No aceptado",
-        "title": "Orden cancelada",
+        "title": "Pedido cancelado",
         "text": "El restaurante no pudo aceptar su pedido. No se cobró nada."
       }
     },
@@ -778,7 +778,7 @@
     "hours": "Horas de soporte",
     "noChannels": "Nuestros datos de contacto de soporte estarán disponibles aquí pronto.",
     "formTitle": "Envíanos una solicitud",
-    "aboutOrder": "Orden #{{order}}",
+    "aboutOrder": "Pedido #{{order}}",
     "formUnavailable": "La mensajería aún no está disponible. Utilice una de las opciones de contacto.",
     "mailSubject": "Soporte de Buzztill",
     "form": {
@@ -786,7 +786,7 @@
       "email": "Correo electrónico",
       "phone": "Teléfono",
       "phoneOptional": "Teléfono (opcional)",
-      "order": "Orden",
+      "order": "Pedido",
       "orderOptional": "Número de pedido (opcional)",
       "store": "Almacenar",
       "topic": "Tema",
@@ -827,7 +827,7 @@
       "yourNumber": "Tu número de billete",
       "copy": "Copiar",
       "copied": "copiado",
-      "toOrders": "ir a mis pedidos"
+      "toOrders": "Ir a mis pedidos"
     },
     "login": {
       "title": "Inicia sesión para contactar con el soporte",
@@ -855,7 +855,7 @@
       "other": "Describe lo que necesitas y te indicaremos la dirección correcta."
     },
     "orderHint": "Encuéntrelo en su recibo o en",
-    "openOrders": "mis pedidos",
+    "openOrders": "Mis pedidos",
     "messageHint": "Al menos 10 caracteres. Los detalles nos ayudan a resolverlo más rápido.",
     "contact": {
       "edit": "Editar"
@@ -912,7 +912,7 @@
     "hoursAgo_other": "enviado hace {{count}} horas",
     "keepShopping": "No hay necesidad de esperar aquí. Sigue comprando, te avisaremos cuando conteste el restaurante.",
     "continueShopping": "Continuar comprando",
-    "myOrders": "ir a mis pedidos",
+    "myOrders": "Ir a mis pedidos",
     "slowNote": "Esto está tardando más de lo habitual. Puedes seguir comprando o contactarnos si necesitas ayuda.",
     "rejectedNote": "No se cobró nada. Puedes volver a poner los artículos en tu cesta e intentarlo de nuevo.",
     "attentionNote": "No pudimos terminar este pedido. Toca Reintentar o contáctanos.",
@@ -932,9 +932,9 @@
       "support": "Contactar con soporte"
     },
     "toast": {
-      "confirmedTitle": "Orden #{{no}} confirmada",
+      "confirmedTitle": "Pedido #{{no}} confirmado",
       "confirmedMessage": "{{store}} aceptó tu pedido y lo está preparando.",
-      "rejectedTitle": "Orden #{{no}} no aceptada",
+      "rejectedTitle": "Pedido #{{no}} no aceptado",
       "rejectedMessage": "{{store}} no pudo aceptarlo. No se ha cargado nada y su cesta no ha cambiado.",
       "attentionTitle": "El pedido n.º {{no}} necesita atención",
       "attentionMessage": "No pudimos terminarlo. Abre tu cesta para volver a intentarlo.",
@@ -969,7 +969,7 @@
       "delivered": "¡Espero que disfrutes cada bocado!"
     },
     "orderingFrom": "Realizar pedidos desde",
-    "order": "Orden",
+    "order": "Pedido",
     "kitchenWorking": "La cocina esta funcionando",
     "packedReady": "Empacado y listo",
     "badge": {
@@ -1040,7 +1040,7 @@
     "yourChoices": "Tus elecciones",
     "decrease": "Disminuir cantidad",
     "increase": "aumentar cantidad",
-    "update": "Orden de actualización",
+    "update": "Actualizar pedido",
     "add": "Añadir al pedido",
     "secureMarket": "Pedido seguro · Calidad comprobada",
     "secureFood": "Pedido seguro · Recién preparado",
@@ -1092,7 +1092,7 @@
     "deliveryEta": "Entrega {{eta}}",
     "deliveryAvailable": "Entrega disponible",
     "pickup": "Recoger {{eta}}",
-    "minOrder": "Mín. orden {{amount}}",
+    "minOrder": "Pedido mín. {{amount}}",
     "deliveryFee": "{{fee}} entrega",
     "venueDetails": "Detalles del lugar",
     "removeFavourite": "Quitar de favoritos",

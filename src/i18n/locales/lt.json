@@ -23,7 +23,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Pirmos eilės skanėstas",
+      "eyebrow": "Dovana už pirmą užsakymą",
       "title": "Sušildyk.\nGaukite tai dabar.",
       "body": "Kiekviena virtuvė, rūsys ir kampinė parduotuvė jūsų gatvėje – supakuota ir pakeliui greičiau nei per 30 minučių.",
       "cta": "Pradėkite užsakymą"
@@ -144,7 +144,7 @@
     "until": "Iki",
     "minutesShort": "min",
     "openUntil": "Atidaryta iki",
-    "minOrder": "Min. tvarka",
+    "minOrder": "Min. užsakymas",
     "favourite": "Mėgstamiausias",
     "details": "Detalės",
     "bookTable": "Knygų stalas",
@@ -508,7 +508,7 @@
     "deliveryTo": "Pristatymas į",
     "checkingPrices": "Tikrinamos kainos…",
     "reorder": "Pertvarkyti",
-    "print": "Spausdinimo užsakymas",
+    "print": "Spausdinti užsakymą",
     "loadFailed": "Nepavyko įkelti užsakymų",
     "hero": {
       "eyebrow": "Jūsų paskyra",
@@ -599,7 +599,7 @@
     "placeOrder": "Pateikite užsakymą",
     "addressHint": "Norėdami pateikti užsakymą, pridėkite savo gatvės adresą / namo numerį.",
     "confirmingPayment": "Patvirtinamas mokėjimas...",
-    "completeOrder": "Pilnas užsakymas",
+    "completeOrder": "Užbaigti užsakymą",
     "confirmToFinish": "Patvirtinkite užsakymą, kad užbaigtumėte apmokėjimą.",
     "genericError": "Kažkas nutiko. Bandykite dar kartą.",
     "orderNumber": "Užsakymo numeris",
@@ -794,7 +794,7 @@
       "email": "El. paštas",
       "phone": "Telefonas",
       "phoneOptional": "Telefonas (neprivaloma)",
-      "order": "Užsakyti",
+      "order": "Užsakymas",
       "orderOptional": "Užsakymo numeris (neprivaloma)",
       "store": "Parduotuvė",
       "topic": "Tema",
@@ -835,7 +835,7 @@
       "yourNumber": "Jūsų bilieto numeris",
       "copy": "Kopijuoti",
       "copied": "Nukopijuota",
-      "toOrders": "Eikite į mano užsakymus"
+      "toOrders": "Eiti į mano užsakymus"
     },
     "login": {
       "title": "Prisijunkite, kad susisiektumėte su palaikymo komanda",
@@ -925,7 +925,7 @@
     "hoursAgo_other": "išsiųsta prieš {{count}} valandas",
     "keepShopping": "Nereikia čia laukti. Apsipirkite toliau, mes jums pranešime, kai restoranas atsakys.",
     "continueShopping": "Tęskite apsipirkimą",
-    "myOrders": "Eikite į mano užsakymus",
+    "myOrders": "Eiti į mano užsakymus",
     "slowNote": "Tai užtrunka ilgiau nei įprastai. Galite tęsti apsipirkimą arba susisiekti su mumis, jei jums reikia pagalbos.",
     "rejectedNote": "Niekas nebuvo apmokestintas. Galite įdėti prekes atgal į krepšelį ir bandyti dar kartą.",
     "attentionNote": "Nepavyko užbaigti šio užsakymo. Bakstelėkite Bandyti iš naujo arba susisiekite su mumis.",
@@ -982,7 +982,7 @@
       "delivered": "Tikimės, kad jums patiks kiekvienas kąsnelis!"
     },
     "orderingFrom": "Užsakymas iš",
-    "order": "Užsakyti",
+    "order": "Užsakymas",
     "kitchenWorking": "Virtuvė veikia",
     "packedReady": "Supakuota ir paruošta",
     "badge": {
@@ -1110,7 +1110,7 @@
     "deliveryEta": "Pristatymas {{eta}}",
     "deliveryAvailable": "Galimas pristatymas",
     "pickup": "Paėmimas {{eta}}",
-    "minOrder": "Min. užsakyti {{amount}}",
+    "minOrder": "Min. užsakymas {{amount}}",
     "deliveryFee": "{{fee}} pristatymas",
     "venueDetails": "Vietos detalės",
     "removeFavourite": "Pašalinti iš mėgstamiausių",

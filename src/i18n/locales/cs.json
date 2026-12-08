@@ -23,7 +23,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Pochoutka prvního řádu",
+      "eyebrow": "Dárek k první objednávce",
       "title": "Zahřejte to.\nZískejte to hned.",
       "body": "Každá kuchyně, sklep a prodejna na rohu ve vaší ulici – zabalená a na cestě za méně než 30 minut.",
       "cta": "Spusťte objednávku"
@@ -508,7 +508,7 @@
     "deliveryTo": "Doručení do",
     "checkingPrices": "Kontrola cen…",
     "reorder": "Změnit pořadí",
-    "print": "Tisková objednávka",
+    "print": "Vytisknout objednávku",
     "loadFailed": "Objednávky se nepodařilo načíst",
     "hero": {
       "eyebrow": "Váš účet",
@@ -599,7 +599,7 @@
     "placeOrder": "Zadat objednávku",
     "addressHint": "Pro zadání objednávky přidejte svou adresu / číslo domu.",
     "confirmingPayment": "Potvrzení platby...",
-    "completeOrder": "Dokončete objednávku",
+    "completeOrder": "Dokončit objednávku",
     "confirmToFinish": "Pokladnu dokončíte potvrzením objednávky.",
     "genericError": "Něco se pokazilo. Zkuste to prosím znovu.",
     "orderNumber": "Číslo objednávky",
@@ -835,7 +835,7 @@
       "yourNumber": "Číslo vašeho lístku",
       "copy": "Kopie",
       "copied": "Zkopírováno",
-      "toOrders": "Přejděte k mým objednávkám"
+      "toOrders": "Přejít na moje objednávky"
     },
     "login": {
       "title": "Přihlaste se a kontaktujte podporu",
@@ -863,7 +863,7 @@
       "other": "Popište, co potřebujete, a my vás nasměrujeme správným směrem."
     },
     "orderHint": "Najděte to na účtence nebo v",
-    "openOrders": "Moje rozkazy",
+    "openOrders": "Moje objednávky",
     "messageHint": "Minimálně 10 znaků. Podrobnosti nám pomáhají vyřešit to rychleji.",
     "contact": {
       "edit": "Upravit"
@@ -925,7 +925,7 @@
     "hoursAgo_other": "odesláno před {{count}} hodinami",
     "keepShopping": "Není třeba zde čekat. Pokračujte v nákupu, dáme vám vědět, až restaurace odpoví.",
     "continueShopping": "Pokračujte v nákupu",
-    "myOrders": "Přejděte k mým objednávkám",
+    "myOrders": "Přejít na moje objednávky",
     "slowNote": "Trvá to déle než obvykle. Můžete pokračovat v nakupování, nebo nás kontaktujte, pokud potřebujete pomoc.",
     "rejectedNote": "Nic nebylo účtováno. Položky můžete vložit zpět do košíku a zkusit to znovu.",
     "attentionNote": "Tuto objednávku jsme nemohli dokončit. Klepněte na Opakovat nebo nás kontaktujte.",

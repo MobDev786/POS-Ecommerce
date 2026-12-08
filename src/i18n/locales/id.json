@@ -20,7 +20,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Camilan pesanan pertama",
+      "eyebrow": "Hadiah pesanan pertama",
       "title": "Hangatkan.\nDapatkan sekarang.",
       "body": "Setiap dapur, ruang bawah tanah, dan toko di sudut jalan Anda — penuh dan siap berangkat dalam waktu kurang dari 30 menit.",
       "cta": "Mulai pesanan"
@@ -141,7 +141,7 @@
     "until": "Sampai",
     "minutesShort": "menit",
     "openUntil": "Buka sampai",
-    "minOrder": "Minimal. memesan",
+    "minOrder": "Min. pesanan",
     "favourite": "Favorit",
     "details": "Detail",
     "bookTable": "Meja buku",
@@ -490,7 +490,7 @@
     "deliveryTo": "Pengiriman ke",
     "checkingPrices": "Memeriksa harga…",
     "reorder": "Susun ulang",
-    "print": "Pesanan cetak",
+    "print": "Cetak pesanan",
     "loadFailed": "Gagal memuat pesanan",
     "hero": {
       "eyebrow": "Akun Anda",
@@ -575,7 +575,7 @@
     "placeOrder": "Tempatkan pesanan",
     "addressHint": "Tambahkan alamat jalan/nomor rumah Anda untuk melakukan pemesanan.",
     "confirmingPayment": "Mengonfirmasi pembayaran...",
-    "completeOrder": "Pesanan lengkap",
+    "completeOrder": "Selesaikan pesanan",
     "confirmToFinish": "Konfirmasikan pesanan untuk menyelesaikan pembayaran.",
     "genericError": "Ada yang tidak beres. Silakan coba lagi.",
     "orderNumber": "Nomor pesanan",
@@ -770,7 +770,7 @@
       "email": "E-mail",
       "phone": "Telepon",
       "phoneOptional": "Telepon (opsional)",
-      "order": "Memesan",
+      "order": "Pesanan",
       "orderOptional": "Nomor pesanan (opsional)",
       "store": "Toko",
       "topic": "Topik",
@@ -811,7 +811,7 @@
       "yourNumber": "Nomor tiket Anda",
       "copy": "Menyalin",
       "copied": "Disalin",
-      "toOrders": "Pergi ke pesanan saya"
+      "toOrders": "Buka pesanan saya"
     },
     "login": {
       "title": "Masuk untuk menghubungi dukungan",
@@ -886,7 +886,7 @@
     "hoursAgo_other": "dikirim {{count}} jam yang lalu",
     "keepShopping": "Tidak perlu menunggu di sini. Teruslah berbelanja, kami akan memberi tahu Anda saat restoran menjawab.",
     "continueShopping": "Lanjutkan berbelanja",
-    "myOrders": "Pergi ke pesanan saya",
+    "myOrders": "Buka pesanan saya",
     "slowNote": "Ini memakan waktu lebih lama dari biasanya. Anda dapat terus berbelanja, atau menghubungi kami jika Anda memerlukan bantuan.",
     "rejectedNote": "Tidak ada yang dikenakan biaya. Anda dapat mengembalikan barang tersebut ke keranjang dan mencoba lagi.",
     "attentionNote": "Kami tidak dapat menyelesaikan pesanan ini. Ketuk Coba Lagi, atau hubungi kami.",
@@ -943,7 +943,7 @@
       "delivered": "Semoga Anda menikmati setiap gigitan!"
     },
     "orderingFrom": "Memesan dari",
-    "order": "Memesan",
+    "order": "Pesanan",
     "kitchenWorking": "Dapur berfungsi",
     "packedReady": "Dikemas & siap",
     "badge": {
@@ -1056,7 +1056,7 @@
     "deliveryEta": "Pengiriman {{eta}}",
     "deliveryAvailable": "Pengiriman tersedia",
     "pickup": "Penjemputan {{eta}}",
-    "minOrder": "Minimal. pesan {{amount}}",
+    "minOrder": "Min. pesanan {{amount}}",
     "deliveryFee": "{{fee}} pengiriman",
     "venueDetails": "Detail tempat",
     "removeFavourite": "Hapus dari favorit",

@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Esimese järjekorra maiuspala",
+      "eyebrow": "Esimese tellimuse boonus",
       "title": "Tee see soojaks.\nHankige see kohe.",
       "body": "Iga köök, kelder ja nurgapood teie tänaval – pakitud ja teele alla 30 minutiga.",
       "cta": "Alustage tellimust"
@@ -142,7 +142,7 @@
     "until": "Kuni",
     "minutesShort": "min",
     "openUntil": "Avatud kuni",
-    "minOrder": "Min. tellida",
+    "minOrder": "Min. tellimus",
     "favourite": "Lemmik",
     "details": "Üksikasjad",
     "bookTable": "Raamatulaud",
@@ -583,7 +583,7 @@
     "placeOrder": "Esitage tellimus",
     "addressHint": "Tellimuse esitamiseks lisage oma tänava aadress/majanumber.",
     "confirmingPayment": "Makse kinnitamine...",
-    "completeOrder": "Täielik tellimus",
+    "completeOrder": "Lõpeta tellimus",
     "confirmToFinish": "Kassa lõpetamiseks kinnitage tellimus.",
     "genericError": "Midagi läks valesti. Palun proovi uuesti.",
     "orderNumber": "Tellimuse number",
@@ -778,7 +778,7 @@
       "email": "Meil",
       "phone": "Telefon",
       "phoneOptional": "Telefon (valikuline)",
-      "order": "Telli",
+      "order": "Tellimus",
       "orderOptional": "Tellimuse number (valikuline)",
       "store": "Kauplus",
       "topic": "Teema",
@@ -956,7 +956,7 @@
       "delivered": "Loodetavasti naudite iga suutäit!"
     },
     "orderingFrom": "Tellimine alates",
-    "order": "Telli",
+    "order": "Tellimus",
     "kitchenWorking": "Köök töötab",
     "packedReady": "Pakitud ja valmis",
     "badge": {
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Kohaletoimetamine {{eta}}",
     "deliveryAvailable": "Kohaletoimetamine saadaval",
     "pickup": "Vastuvõtt {{eta}}",
-    "minOrder": "Min. telli {{amount}}",
+    "minOrder": "Min. tellimus {{amount}}",
     "deliveryFee": "{{fee}} kohaletoimetamine",
     "venueDetails": "Toimumiskoha üksikasjad",
     "removeFavourite": "Eemalda lemmikutest",

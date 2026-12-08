@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Fyrsta pöntun meðlæti",
+      "eyebrow": "Glaðningur fyrir fyrstu pöntun",
       "title": "Fáðu það heitt.\nFáðu það núna.",
       "body": "Sérhver eldhús, kjallari og hornverslun á götunni þinni - pakkað saman og á leiðinni á innan við 30 mínútum.",
       "cta": "Byrjaðu pöntun"
@@ -142,7 +142,7 @@
     "until": "Þangað til",
     "minutesShort": "mín",
     "openUntil": "Opið til kl",
-    "minOrder": "Min. pöntun",
+    "minOrder": "Lágm. pöntun",
     "favourite": "Uppáhalds",
     "details": "Upplýsingar",
     "bookTable": "Bókaborð",
@@ -496,7 +496,7 @@
     "deliveryTo": "Afhending til",
     "checkingPrices": "Athugar verð…",
     "reorder": "Endurraða",
-    "print": "Prentpöntun",
+    "print": "Prenta pöntun",
     "loadFailed": "Mistókst að hlaða pöntunum",
     "hero": {
       "eyebrow": "Reikningurinn þinn",
@@ -778,7 +778,7 @@
       "email": "Tölvupóstur",
       "phone": "Sími",
       "phoneOptional": "Sími (valfrjálst)",
-      "order": "Panta",
+      "order": "Pöntun",
       "orderOptional": "Pöntunarnúmer (valfrjálst)",
       "store": "Verslun",
       "topic": "Umræðuefni",
@@ -819,7 +819,7 @@
       "yourNumber": "Miðanúmerið þitt",
       "copy": "Afrita",
       "copied": "Afritað",
-      "toOrders": "Farðu í pantanir mínar"
+      "toOrders": "Fara í mínar pantanir"
     },
     "login": {
       "title": "Skráðu þig inn til að hafa samband við þjónustudeild",
@@ -899,7 +899,7 @@
     "hoursAgo_other": "sent fyrir {{count}} klukkustundum",
     "keepShopping": "Engin þörf á að bíða hér. Haltu áfram að versla, við látum þig vita þegar veitingastaðurinn svarar.",
     "continueShopping": "Halda áfram að versla",
-    "myOrders": "Farðu í pantanir mínar",
+    "myOrders": "Fara í mínar pantanir",
     "slowNote": "Þetta tekur lengri tíma en venjulega. Þú getur haldið áfram að versla eða haft samband við okkur ef þig vantar aðstoð.",
     "rejectedNote": "Ekkert var ákært. Þú getur sett hlutina aftur í körfuna þína og reynt aftur.",
     "attentionNote": "Við gátum ekki klárað þessa pöntun. Bankaðu á Reyna aftur eða hafðu samband við okkur.",
@@ -956,7 +956,7 @@
       "delivered": "Vona að þú njótir hvers bita!"
     },
     "orderingFrom": "Pantanir frá",
-    "order": "Panta",
+    "order": "Pöntun",
     "kitchenWorking": "Eldhús er að virka",
     "packedReady": "Pakkað & tilbúið",
     "badge": {
@@ -1023,7 +1023,7 @@
     "yourChoices": "Val þitt",
     "decrease": "Minnka magn",
     "increase": "Auka magn",
-    "update": "Uppfærðu röð",
+    "update": "Uppfæra pöntun",
     "add": "Bæta við pöntun",
     "secureMarket": "Örugg pöntun · Gæði athugað",
     "secureFood": "Örugg pöntun · Nýlagaður",
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Afhending {{eta}}",
     "deliveryAvailable": "Afhending í boði",
     "pickup": "Afhending {{eta}}",
-    "minOrder": "Min. panta {{amount}}",
+    "minOrder": "Lágm. pöntun {{amount}}",
     "deliveryFee": "{{fee}} afhendingu",
     "venueDetails": "Upplýsingar um stað",
     "removeFavourite": "Fjarlægja úr eftirlæti",

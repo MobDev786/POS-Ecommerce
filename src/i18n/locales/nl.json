@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Eerste bestelling traktatie",
+      "eyebrow": "Cadeau bij eerste bestelling",
       "title": "Maak het warm.\nKrijg het nu.",
       "body": "Elke keuken, kelder en buurtwinkel in uw straat – ingepakt en onderweg in minder dan 30 minuten.",
       "cta": "Een bestelling starten"
@@ -142,7 +142,7 @@
     "until": "Tot",
     "minutesShort": "min",
     "openUntil": "Geopend tot",
-    "minOrder": "Min. volgorde",
+    "minOrder": "Min. bestelling",
     "favourite": "Favoriet",
     "details": "Details",
     "bookTable": "Boek tafel",
@@ -496,7 +496,7 @@
     "deliveryTo": "Levering aan",
     "checkingPrices": "Prijzen controleren…",
     "reorder": "Opnieuw ordenen",
-    "print": "Afdrukopdracht",
+    "print": "Bestelling afdrukken",
     "loadFailed": "Kan bestellingen niet laden",
     "hero": {
       "eyebrow": "Uw rekening",
@@ -583,7 +583,7 @@
     "placeOrder": "Bestelling plaatsen",
     "addressHint": "Voeg uw adres/huisnummer toe om de bestelling te plaatsen.",
     "confirmingPayment": "Betaling bevestigen...",
-    "completeOrder": "Volledige bestelling",
+    "completeOrder": "Bestelling afronden",
     "confirmToFinish": "Bevestig de bestelling om het afrekenen af ​​te ronden.",
     "genericError": "Er is iets misgegaan. Probeer het opnieuw.",
     "orderNumber": "Bestelnummer",
@@ -778,7 +778,7 @@
       "email": "E-mail",
       "phone": "Telefoon",
       "phoneOptional": "Telefoon (optioneel)",
-      "order": "Volgorde",
+      "order": "Bestelling",
       "orderOptional": "Bestelnummer (optioneel)",
       "store": "Winkel",
       "topic": "Onderwerp",
@@ -819,7 +819,7 @@
       "yourNumber": "Uw ticketnummer",
       "copy": "Kopiëren",
       "copied": "Gekopieerd",
-      "toOrders": "Ga naar mijn bestellingen"
+      "toOrders": "Naar mijn bestellingen"
     },
     "login": {
       "title": "Log in om contact op te nemen met ondersteuning",
@@ -899,7 +899,7 @@
     "hoursAgo_other": "{{count}} uur geleden verzonden",
     "keepShopping": "U hoeft hier niet te wachten. Blijf winkelen, we laten het je weten als het restaurant antwoordt.",
     "continueShopping": "Ga door met winkelen",
-    "myOrders": "Ga naar mijn bestellingen",
+    "myOrders": "Naar mijn bestellingen",
     "slowNote": "Dit duurt langer dan normaal. U kunt blijven winkelen of contact met ons opnemen als u hulp nodig heeft.",
     "rejectedNote": "Er werd niets in rekening gebracht. U kunt de artikelen terug in uw winkelmandje plaatsen en het opnieuw proberen.",
     "attentionNote": "We konden deze bestelling niet voltooien. Tik op Opnieuw proberen of neem contact met ons op.",
@@ -956,7 +956,7 @@
       "delivered": "Ik hoop dat je geniet van elke hap!"
     },
     "orderingFrom": "Bestellen vanaf",
-    "order": "Volgorde",
+    "order": "Bestelling",
     "kitchenWorking": "Keuken werkt",
     "packedReady": "Ingepakt en klaar",
     "badge": {
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Levering {{eta}}",
     "deliveryAvailable": "Bezorging mogelijk",
     "pickup": "Ophalen {{eta}}",
-    "minOrder": "Min. bestel {{amount}}",
+    "minOrder": "Min. bestelling {{amount}}",
     "deliveryFee": "{{fee}} bezorging",
     "venueDetails": "Locatiegegevens",
     "removeFavourite": "Verwijderen uit favorieten",

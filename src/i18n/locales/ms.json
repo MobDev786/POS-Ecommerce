@@ -20,7 +20,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Rawatan pesanan pertama",
+      "eyebrow": "Hadiah pesanan pertama",
       "title": "Panaskan.\nDapatkan sekarang.",
       "body": "Setiap dapur, bilik bawah tanah dan kedai sudut di jalan anda — berkemas dan dalam perjalanan kurang dari 30 minit.",
       "cta": "Mulakan pesanan"
@@ -141,7 +141,7 @@
     "until": "Sehinggalah",
     "minutesShort": "min",
     "openUntil": "Buka sehingga",
-    "minOrder": "Min. pesanan",
+    "minOrder": "Pesanan min.",
     "favourite": "Kegemaran",
     "details": "Butiran",
     "bookTable": "Meja buku",
@@ -490,7 +490,7 @@
     "deliveryTo": "Penghantaran ke",
     "checkingPrices": "Menyemak harga…",
     "reorder": "Susun semula",
-    "print": "Pesanan cetakan",
+    "print": "Cetak pesanan",
     "loadFailed": "Gagal memuatkan pesanan",
     "hero": {
       "eyebrow": "Akaun anda",
@@ -575,7 +575,7 @@
     "placeOrder": "Buat pesanan",
     "addressHint": "Tambah alamat jalan / nombor rumah anda untuk membuat pesanan.",
     "confirmingPayment": "Mengesahkan pembayaran...",
-    "completeOrder": "Pesanan lengkap",
+    "completeOrder": "Lengkapkan pesanan",
     "confirmToFinish": "Sahkan pesanan untuk menyelesaikan pembayaran.",
     "genericError": "Sesuatu telah berlaku. Sila cuba lagi.",
     "orderNumber": "Nombor pesanan",
@@ -733,7 +733,7 @@
     "emailTakenOther": "Gunakan e-mel lain"
   },
   "voiceOrder": {
-    "button": "Perintah melalui suara",
+    "button": "Pesan melalui suara",
     "stop": "Berhenti mendengar",
     "listening": "Mendengar… sebut hidangan, mis. “dua burger ayam”",
     "opening": "Membuka {{name}}",
@@ -839,7 +839,7 @@
       "other": "Terangkan perkara yang anda perlukan dan kami akan menunjukkan anda ke arah yang betul."
     },
     "orderHint": "Cari pada resit anda atau dalam",
-    "openOrders": "pesanan saya",
+    "openOrders": "Pesanan saya",
     "messageHint": "Sekurang-kurangnya 10 aksara. Butiran membantu kami menyelesaikannya dengan lebih cepat.",
     "contact": {
       "edit": "Sunting"
@@ -1056,7 +1056,7 @@
     "deliveryEta": "Penghantaran {{eta}}",
     "deliveryAvailable": "Penghantaran disediakan",
     "pickup": "Ambil {{eta}}",
-    "minOrder": "Min. pesanan {{amount}}",
+    "minOrder": "Pesanan min. {{amount}}",
     "deliveryFee": "{{fee}} penghantaran",
     "venueDetails": "Butiran tempat",
     "removeFavourite": "Alih keluar daripada kegemaran",

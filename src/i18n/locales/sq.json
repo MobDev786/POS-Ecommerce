@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Trajtim i rendit të parë",
+      "eyebrow": "Dhuratë për porosinë e parë",
       "title": "Bëjeni të ngrohtë.\nMerre tani.",
       "body": "Çdo kuzhinë, bodrum dhe dyqan qoshe në rrugën tuaj — i mbushur dhe në rrugën e tij në më pak se 30 minuta.",
       "cta": "Filloni një porosi"
@@ -142,7 +142,7 @@
     "until": "Derisa",
     "minutesShort": "min",
     "openUntil": "Hapur deri në",
-    "minOrder": "Min. urdhëroj",
+    "minOrder": "Porosi min.",
     "favourite": "E preferuara",
     "details": "Detajet",
     "bookTable": "Tabela e librit",
@@ -496,7 +496,7 @@
     "deliveryTo": "Dorëzimi në",
     "checkingPrices": "Po kontrollon çmimet…",
     "reorder": "Porosit përsëri",
-    "print": "Urdhri i printimit",
+    "print": "Printo porosinë",
     "loadFailed": "Ngarkimi i porosive dështoi",
     "hero": {
       "eyebrow": "Llogaria juaj",
@@ -583,7 +583,7 @@
     "placeOrder": "Vendos porosinë",
     "addressHint": "Shtoni adresën tuaj të rrugës / numrin e shtëpisë për të bërë porosinë.",
     "confirmingPayment": "Po konfirmon pagesën...",
-    "completeOrder": "Renditja e plotë",
+    "completeOrder": "Përfundo porosinë",
     "confirmToFinish": "Konfirmo porosinë për të përfunduar blerjen.",
     "genericError": "Diçka shkoi keq. Ju lutemi provoni përsëri.",
     "orderNumber": "Numri i porosisë",
@@ -778,7 +778,7 @@
       "email": "Email",
       "phone": "Telefoni",
       "phoneOptional": "Telefoni (opsionale)",
-      "order": "Rendit",
+      "order": "Porosia",
       "orderOptional": "Numri i porosisë (opsionale)",
       "store": "Dyqani",
       "topic": "Tema",
@@ -819,7 +819,7 @@
       "yourNumber": "Numri juaj i biletës",
       "copy": "Kopjo",
       "copied": "E kopjuar",
-      "toOrders": "Shkoni te porositë e mia"
+      "toOrders": "Shko te porositë e mia"
     },
     "login": {
       "title": "Identifikohu për të kontaktuar mbështetjen",
@@ -847,7 +847,7 @@
       "other": "Përshkruani atë që ju nevojitet dhe ne do t'ju tregojmë në drejtimin e duhur."
     },
     "orderHint": "Gjeni atë në faturën tuaj ose në",
-    "openOrders": "Urdhërat e mia",
+    "openOrders": "Porositë e mia",
     "messageHint": "Të paktën 10 karaktere. Detajet na ndihmojnë ta zgjidhim më shpejt.",
     "contact": {
       "edit": "Redakto"
@@ -899,10 +899,10 @@
     "hoursAgo_other": "dërguar {{count}} orë më parë",
     "keepShopping": "Nuk ka nevojë të presësh këtu. Vazhdoni të bëni blerje, ne do t'ju njoftojmë kur restoranti të përgjigjet.",
     "continueShopping": "Vazhdoni blerjet",
-    "myOrders": "Shkoni te porositë e mia",
+    "myOrders": "Shko te porositë e mia",
     "slowNote": "Kjo po merr më shumë se zakonisht. Mund të vazhdoni të bëni blerje ose të na kontaktoni nëse keni nevojë për ndihmë.",
     "rejectedNote": "Asgjë nuk u akuzua. Mund t'i vendosni artikujt përsëri në shportën tuaj dhe të provoni përsëri.",
-    "attentionNote": "Nuk mund ta përfundonim këtë urdhër. Prekni Provo ose na kontaktoni.",
+    "attentionNote": "Nuk mundëm ta përfundonim këtë porosi. Prekni Provo ose na kontaktoni.",
     "stage": {
       "pending": "Në pritje të restorantit",
       "slow": "Ende në pritje të restorantit",
@@ -956,7 +956,7 @@
       "delivered": "Shpresoj që të shijoni çdo kafshatë!"
     },
     "orderingFrom": "Duke porositur nga",
-    "order": "Rendit",
+    "order": "Porosia",
     "kitchenWorking": "Kuzhina po punon",
     "packedReady": "E paketuar dhe gati",
     "badge": {
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Dorëzimi {{eta}}",
     "deliveryAvailable": "Ofrohet dorëzimi",
     "pickup": "Marrja {{eta}}",
-    "minOrder": "Min. porosit {{amount}}",
+    "minOrder": "Porosi min. {{amount}}",
     "deliveryFee": "{{fee}} dorëzim",
     "venueDetails": "Detajet e vendit të ngjarjes",
     "removeFavourite": "Hiq nga të preferuarat",

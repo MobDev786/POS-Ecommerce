@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Første ordens godbid",
+      "eyebrow": "Godbid til første ordre",
       "title": "Få det varmt.\nFå det nu.",
       "body": "Hvert køkken, kælder og hjørnebutik på din gade - pakket sammen og på vej på under 30 minutter.",
       "cta": "Start en ordre"
@@ -142,7 +142,7 @@
     "until": "Indtil",
     "minutesShort": "min",
     "openUntil": "Åbent til kl",
-    "minOrder": "Min. bestille",
+    "minOrder": "Min. ordre",
     "favourite": "Favorit",
     "details": "Detaljer",
     "bookTable": "Bogbord",
@@ -583,7 +583,7 @@
     "placeOrder": "Afgiv ordre",
     "addressHint": "Tilføj din adresse/husnummer for at afgive ordren.",
     "confirmingPayment": "Bekræfter betaling...",
-    "completeOrder": "Fuldfør ordre",
+    "completeOrder": "Gennemfør ordre",
     "confirmToFinish": "Bekræft ordren for at afslutte kassen.",
     "genericError": "Noget gik galt. Prøv venligst igen.",
     "orderNumber": "Ordrenummer",
@@ -778,7 +778,7 @@
       "email": "E-mail",
       "phone": "Telefon",
       "phoneOptional": "Telefon (valgfrit)",
-      "order": "Bestille",
+      "order": "Ordre",
       "orderOptional": "Ordrenummer (valgfrit)",
       "store": "Butik",
       "topic": "Emne",
@@ -956,7 +956,7 @@
       "delivered": "Håber du nyder hver bid!"
     },
     "orderingFrom": "Bestilling fra",
-    "order": "Bestille",
+    "order": "Ordre",
     "kitchenWorking": "Køkkenet fungerer",
     "packedReady": "Pakket & klar",
     "badge": {
@@ -1023,7 +1023,7 @@
     "yourChoices": "Dine valg",
     "decrease": "Reducer mængden",
     "increase": "Forøg mængden",
-    "update": "Opdater rækkefølge",
+    "update": "Opdater ordre",
     "add": "Tilføj til ordre",
     "secureMarket": "Sikker ordre · Kvalitet kontrolleret",
     "secureFood": "Sikker bestilling · Frisklavet",
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Levering {{eta}}",
     "deliveryAvailable": "Levering tilgængelig",
     "pickup": "Afhentning {{eta}}",
-    "minOrder": "Min. bestil {{amount}}",
+    "minOrder": "Min. ordre {{amount}}",
     "deliveryFee": "{{fee}} levering",
     "venueDetails": "Sted detaljer",
     "removeFavourite": "Fjern fra favoritter",

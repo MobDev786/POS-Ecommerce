@@ -23,7 +23,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Pochúťka prvého poriadku",
+      "eyebrow": "Darček k prvej objednávke",
       "title": "Zohrejte to.\nZískajte to teraz.",
       "body": "Každá kuchyňa, pivnica a obchod na rohu na vašej ulici – zbalená a na ceste za menej ako 30 minút.",
       "cta": "Začnite objednávku"
@@ -144,7 +144,7 @@
     "until": "Až kým",
     "minutesShort": "min",
     "openUntil": "Otvorené do",
-    "minOrder": "Min. poriadku",
+    "minOrder": "Min. objednávka",
     "favourite": "Obľúbené",
     "details": "Podrobnosti",
     "bookTable": "Stolík na knihy",
@@ -508,7 +508,7 @@
     "deliveryTo": "Doručenie do",
     "checkingPrices": "Kontrolujú sa ceny…",
     "reorder": "Zmeniť poradie",
-    "print": "Tlačová objednávka",
+    "print": "Vytlačiť objednávku",
     "loadFailed": "Nepodarilo sa načítať objednávky",
     "hero": {
       "eyebrow": "Váš účet",
@@ -599,7 +599,7 @@
     "placeOrder": "Zadať objednávku",
     "addressHint": "Ak chcete zadať objednávku, pridajte svoju ulicu / číslo domu.",
     "confirmingPayment": "Potvrdzuje sa platba...",
-    "completeOrder": "Dokončite objednávku",
+    "completeOrder": "Dokončiť objednávku",
     "confirmToFinish": "Potvrďte objednávku na dokončenie platby.",
     "genericError": "Niečo sa pokazilo. Skúste to znova.",
     "orderNumber": "Číslo objednávky",
@@ -794,7 +794,7 @@
       "email": "Email",
       "phone": "Telefón",
       "phoneOptional": "Telefón (voliteľné)",
-      "order": "Objednať",
+      "order": "Objednávka",
       "orderOptional": "Číslo objednávky (voliteľné)",
       "store": "Obchod",
       "topic": "Téma",
@@ -835,7 +835,7 @@
       "yourNumber": "Číslo vášho lístka",
       "copy": "Kopírovať",
       "copied": "Skopírované",
-      "toOrders": "Prejdite na moje objednávky"
+      "toOrders": "Prejsť na moje objednávky"
     },
     "login": {
       "title": "Ak chcete kontaktovať podporu, prihláste sa",
@@ -863,7 +863,7 @@
       "other": "Popíšte, čo potrebujete, a my vás nasmerujeme správnym smerom."
     },
     "orderHint": "Nájdite ho na účtenke alebo v",
-    "openOrders": "Moje rozkazy",
+    "openOrders": "Moje objednávky",
     "messageHint": "Minimálne 10 znakov. Podrobnosti nám pomáhajú vyriešiť to rýchlejšie.",
     "contact": {
       "edit": "Upraviť"
@@ -925,7 +925,7 @@
     "hoursAgo_other": "odoslané pred {{count}} hodinami",
     "keepShopping": "Netreba tu čakať. Pokračujte v nakupovaní, dáme vám vedieť, keď vám reštaurácia odpovie.",
     "continueShopping": "Pokračujte v nákupe",
-    "myOrders": "Prejdite na moje objednávky",
+    "myOrders": "Prejsť na moje objednávky",
     "slowNote": "Trvá to dlhšie ako zvyčajne. Môžete pokračovať v nakupovaní alebo nás kontaktujte, ak potrebujete pomoc.",
     "rejectedNote": "Nič nebolo účtované. Položky môžete vložiť späť do košíka a skúsiť to znova.",
     "attentionNote": "Túto objednávku sme nemohli dokončiť. Klepnite na Skúsiť znova alebo nás kontaktujte.",
@@ -982,7 +982,7 @@
       "delivered": "Dúfam, že si vychutnáte každé sústo!"
     },
     "orderingFrom": "Objednávanie od",
-    "order": "Objednať",
+    "order": "Objednávka",
     "kitchenWorking": "Kuchyňa funguje",
     "packedReady": "Zabalené a pripravené",
     "badge": {

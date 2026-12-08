@@ -106,7 +106,7 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
                 ·
               </AppText>
               <AppText variant="caption" color="textMuted">
-                Min. {formatPrice(merchant.minOrder)}
+                {t('market.minOrder', { amount: formatPrice(merchant.minOrder) })}
               </AppText>
             </>
           )}

@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Delizia di primo ordine",
+      "eyebrow": "Regalo sul primo ordine",
       "title": "Mettilo al caldo.\nOttienilo adesso.",
       "body": "Ogni cucina, cantina e negozio all'angolo della tua strada: pronto e pronto in meno di 30 minuti.",
       "cta": "Avvia un ordine"
@@ -143,7 +143,7 @@
     "until": "Fino a",
     "minutesShort": "min",
     "openUntil": "Aperto fino al",
-    "minOrder": "minimo ordine",
+    "minOrder": "Ordine min.",
     "favourite": "Preferito",
     "details": "Dettagli",
     "bookTable": "Tavolo da libro",
@@ -502,7 +502,7 @@
     "deliveryTo": "Consegna a",
     "checkingPrices": "Controllo dei prezzi…",
     "reorder": "Riordina",
-    "print": "Ordine di stampa",
+    "print": "Stampa ordine",
     "loadFailed": "Impossibile caricare gli ordini",
     "hero": {
       "eyebrow": "Il tuo conto",
@@ -1092,7 +1092,7 @@
     "deliveryEta": "Consegna {{eta}}",
     "deliveryAvailable": "Consegna disponibile",
     "pickup": "Ritiro {{eta}}",
-    "minOrder": "minimo ordina {{amount}}",
+    "minOrder": "Ordine min. {{amount}}",
     "deliveryFee": "{{fee}} consegna",
     "venueDetails": "Dettagli della sede",
     "removeFavourite": "Rimuovi dai preferiti",

@@ -20,7 +20,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "一阶款待",
+      "eyebrow": "首单礼遇",
       "title": "让它温暖起来。\n立即获取。",
       "body": "您所在街道上的每个厨房、地窖和街角商店都已打包并在 30 分钟内送达。",
       "cta": "开始订购"
@@ -141,7 +141,7 @@
     "until": "直到",
     "minutesShort": "分钟",
     "openUntil": "开放至",
-    "minOrder": "分钟。命令",
+    "minOrder": "起送价",
     "favourite": "最喜欢的",
     "details": "细节",
     "bookTable": "书桌",
@@ -770,7 +770,7 @@
       "email": "电子邮件",
       "phone": "电话",
       "phoneOptional": "电话（可选）",
-      "order": "命令",
+      "order": "订单",
       "orderOptional": "订单号（可选）",
       "store": "店铺",
       "topic": "话题",
@@ -943,7 +943,7 @@
       "delivered": "希望您享受每一口！"
     },
     "orderingFrom": "订购自",
-    "order": "命令",
+    "order": "订单",
     "kitchenWorking": "厨房正在工作",
     "packedReady": "包装并准备就绪",
     "badge": {
@@ -1056,7 +1056,7 @@
     "deliveryEta": "交货{{eta}}",
     "deliveryAvailable": "可送货",
     "pickup": "接载{{eta}}",
-    "minOrder": "分钟。订单{{amount}}",
+    "minOrder": "起送价 {{amount}}",
     "deliveryFee": "{{fee}}交付",
     "venueDetails": "场地详情",
     "removeFavourite": "从收藏夹中删除",

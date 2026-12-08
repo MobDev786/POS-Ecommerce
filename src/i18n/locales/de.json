@@ -5,7 +5,7 @@
     "cart": "Warenkorb",
     "language": "Sprache",
     "chooseLanguage": "Sprache wählen",
-    "searchLanguage": "Suchsprache",
+    "searchLanguage": "Sprache suchen",
     "noLanguage": "Keine Sprache gefunden",
     "languageCount_one": "{{count}} Sprache",
     "languageCount_other": "{{count}} Sprachen",
@@ -21,15 +21,15 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Leckerbissen erster Ordnung",
-      "title": "Mach es warm.\nHolen Sie es sich jetzt.",
+      "eyebrow": "Bonus für Ihre erste Bestellung",
+      "title": "Schön warm.\nJetzt bestellen.",
       "body": "Jede Küche, jeder Keller und jeder Tante-Emma-Laden in Ihrer Straße – eingepackt und in weniger als 30 Minuten auf dem Weg.",
       "cta": "Starten Sie eine Bestellung"
     },
     "headings": {
       "brandsYouLove": "Marken, die Sie lieben",
       "closerThanThink": "Was auch immer Sie sich wünschen, es liegt näher als Sie denken.",
-      "groceriesAtDoor": "Lebensmittel\nan deiner Tür",
+      "groceriesAtDoor": "Lebensmittel\nan Ihrer Tür",
       "goodFoodClose": "Gutes Essen,\nin der Nähe",
       "somethingDessert": "Etwas\nzum Nachtisch",
       "dinnerSorted": "Abendessen\nsortiert",
@@ -62,7 +62,7 @@
       "findClosest": "Finden Sie Ihren nächstgelegenen",
       "nextOrderCloser": "Ihre nächste Bestellung ist näher als Sie denken."
     },
-    "categoryRail": "Wonach suchst du?",
+    "categoryRail": "Wonach suchen Sie?",
     "checkout": {
       "basket": "Ihr Warenkorb",
       "allSet": "Sie sind bereit!",
@@ -83,7 +83,7 @@
     "reservation": {
       "notFound": "Restaurant nicht gefunden",
       "eyebrow": "Reservierung",
-      "onList": "Du bist auf der Liste."
+      "onList": "Sie stehen auf der Liste."
     },
     "schedule": {
       "when": "Wann?",
@@ -134,7 +134,7 @@
     "unableMenu": "Menü kann nicht geladen werden.",
     "notAvailable": "Das von Ihnen gesuchte Restaurant ist möglicherweise umgezogen oder nicht verfügbar.",
     "backHome": "Zurück zu Hause",
-    "home": "Heim",
+    "home": "Start",
     "openDelivery": "Zur Lieferung geöffnet",
     "delivery": "Lieferung",
     "deliveryAvailable": "Lieferung möglich",
@@ -142,7 +142,7 @@
     "until": "Bis",
     "minutesShort": "min",
     "openUntil": "Geöffnet bis",
-    "minOrder": "Min. Befehl",
+    "minOrder": "Mindestbestellwert",
     "favourite": "Favorit",
     "details": "Details",
     "bookTable": "Büchertisch",
@@ -265,7 +265,7 @@
       }
     },
     "details": {
-      "almostDone": "Du bist fast fertig!",
+      "almostDone": "Sie sind fast fertig!",
       "reservationDetails": "Reservierungsdetails",
       "bookingAs": "Buchung als",
       "yourAccount": "Ihr Konto",
@@ -355,7 +355,7 @@
     "viewMenu": "Menü anzeigen",
     "title": "Restaurants",
     "categoryNotFound": "Diese Kategorie existiert nicht oder ist nicht mehr verfügbar.",
-    "home": "Heim",
+    "home": "Start",
     "categories": "Kategorien",
     "live": "Live",
     "place": "Ort",
@@ -496,7 +496,7 @@
     "deliveryTo": "Lieferung an",
     "checkingPrices": "Preise prüfen…",
     "reorder": "Neu anordnen",
-    "print": "Druckauftrag",
+    "print": "Bestellung drucken",
     "loadFailed": "Die Bestellungen konnten nicht geladen werden",
     "hero": {
       "eyebrow": "Ihr Konto",
@@ -557,7 +557,7 @@
     "useLocation": "Verwenden Sie meinen aktuellen Standort",
     "orManual": "Oder geben Sie Ihre Lieferadresse unten manuell ein. Ihr Browser fragt möglicherweise nach einer Standorterlaubnis.",
     "addressLabel": "Adressetikett",
-    "labelHome": "Heim",
+    "labelHome": "Zuhause",
     "labelWork": "Arbeiten",
     "labelOther": "Andere",
     "recipientName": "Empfängername",
@@ -573,7 +573,7 @@
     "instructionsPlaceholder": "Gate-Code, Orientierungspunkt oder Anweisungen (optional)",
     "saveAddress": "Lieferadresse speichern",
     "subtotal": "Zwischensumme",
-    "youSaved": "Du hast gespart",
+    "youSaved": "Sie haben gespart",
     "delivery": "Lieferung",
     "total": "Gesamt",
     "secure": "Sicherer Checkout",
@@ -746,7 +746,7 @@
     "listening": "Zuhören… ein Gericht sagen, z.B. „zwei Hähnchenburger“",
     "opening": "Eröffnung {{name}}",
     "soldOut": "{{name}} ist derzeit ausverkauft",
-    "whichOne": "Welches meintest du?",
+    "whichOne": "Welches meinten Sie?",
     "notFound": "„{{heard}}“ konnte in diesem Menü nicht gefunden werden. Probieren Sie den Namen des Gerichts aus.",
     "loadingMore": "„{{heard}}“ ist noch nicht in den geladenen Gerichten enthalten. Wenn Sie mehr Menüs laden möchten, versuchen Sie es gleich noch einmal.",
     "dismiss": "Zurückweisen",
@@ -778,7 +778,7 @@
       "email": "E-Mail",
       "phone": "Telefon",
       "phoneOptional": "Telefon (optional)",
-      "order": "Befehl",
+      "order": "Bestellung",
       "orderOptional": "Bestellnummer (optional)",
       "store": "Speichern",
       "topic": "Thema",
@@ -819,7 +819,7 @@
       "yourNumber": "Ihre Ticketnummer",
       "copy": "Kopie",
       "copied": "Kopiert",
-      "toOrders": "Gehen Sie zu meinen Bestellungen"
+      "toOrders": "Zu meinen Bestellungen"
     },
     "login": {
       "title": "Melden Sie sich an, um den Support zu kontaktieren",
@@ -899,7 +899,7 @@
     "hoursAgo_other": "vor {{count}} Stunden gesendet",
     "keepShopping": "Hier müssen Sie nicht warten. Kaufen Sie weiter ein, wir informieren Sie, wenn das Restaurant antwortet.",
     "continueShopping": "Weiter einkaufen",
-    "myOrders": "Gehen Sie zu meinen Bestellungen",
+    "myOrders": "Zu meinen Bestellungen",
     "slowNote": "Das dauert länger als gewöhnlich. Sie können weiter einkaufen oder uns kontaktieren, wenn Sie Hilfe benötigen.",
     "rejectedNote": "Es wurde nichts berechnet. Sie können die Artikel wieder in Ihren Warenkorb legen und es erneut versuchen.",
     "attentionNote": "Wir konnten diese Bestellung nicht abschließen. Tippen Sie auf „Wiederholen“ oder kontaktieren Sie uns.",
@@ -956,7 +956,7 @@
       "delivered": "Ich hoffe, Sie genießen jeden Bissen!"
     },
     "orderingFrom": "Bestellen bei",
-    "order": "Befehl",
+    "order": "Bestellung",
     "kitchenWorking": "Die Küche funktioniert",
     "packedReady": "Verpackt & fertig",
     "badge": {
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Lieferung {{eta}}",
     "deliveryAvailable": "Lieferung möglich",
     "pickup": "Abholung {{eta}}",
-    "minOrder": "Min. Bestellung {{amount}}",
+    "minOrder": "Mindestbestellwert {{amount}}",
     "deliveryFee": "{{fee}} Lieferung",
     "venueDetails": "Details zum Veranstaltungsort",
     "removeFavourite": "Aus Favoriten entfernen",
@@ -1100,8 +1100,8 @@
   },
   "venueCheck": {
     "checking": "Ich überprüfe, ob Sie im Restaurant sind …",
-    "farTitle": "Sieht aus, als wärst du nicht im Restaurant",
-    "farMessage": "Du scheinst etwa {{distance}} entfernt zu sein. Sobald Sie an Ihrem Tisch sitzen, können Sie einen Kellner anrufen und von hier aus bestellen.",
+    "farTitle": "Sie scheinen nicht im Restaurant zu sein",
+    "farMessage": "Sie scheinen etwa {{distance}} entfernt zu sein. Sobald Sie an Ihrem Tisch sitzen, können Sie einen Kellner rufen und von hier aus bestellen.",
     "farHint": "Verfügbar, sobald Sie im Restaurant sind",
     "deniedTitle": "Der Standortzugriff ist deaktiviert",
     "deniedMessage": "Erlauben Sie den Standort für diese Website in Ihren Browsereinstellungen und tippen Sie dann auf „Erneut versuchen“. Wir verwenden sie nur, um zu überprüfen, ob Sie im Restaurant sind.",

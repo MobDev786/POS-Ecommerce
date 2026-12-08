@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Gâterie de première commande",
+      "eyebrow": "Cadeau de première commande",
       "title": "Réchauffez-le.\nObtenez-le maintenant.",
       "body": "Toutes les cuisines, caves et dépanneurs de votre rue — emballés et expédiés en moins de 30 minutes.",
       "cta": "Démarrer une commande"
@@ -143,7 +143,7 @@
     "until": "Jusqu'à",
     "minutesShort": "min",
     "openUntil": "Ouvert jusqu'à",
-    "minOrder": "Min. commande",
+    "minOrder": "Commande min.",
     "favourite": "Préféré",
     "details": "Détails",
     "bookTable": "Table de livre",
@@ -502,7 +502,7 @@
     "deliveryTo": "Livraison à",
     "checkingPrices": "Vérification des prix…",
     "reorder": "Réorganiser",
-    "print": "Commande d'impression",
+    "print": "Imprimer la commande",
     "loadFailed": "Échec du chargement des commandes",
     "hero": {
       "eyebrow": "Votre compte",
@@ -591,7 +591,7 @@
     "placeOrder": "Passer la commande",
     "addressHint": "Ajoutez votre adresse postale / numéro de maison pour passer la commande.",
     "confirmingPayment": "Confirmation du paiement...",
-    "completeOrder": "Commande complète",
+    "completeOrder": "Finaliser la commande",
     "confirmToFinish": "Confirmez la commande pour finaliser le paiement.",
     "genericError": "Quelque chose s'est mal passé. Veuillez réessayer.",
     "orderNumber": "Numéro de commande",
@@ -827,7 +827,7 @@
       "yourNumber": "Votre numéro de billet",
       "copy": "Copie",
       "copied": "Copié",
-      "toOrders": "Accédez à mes commandes"
+      "toOrders": "Voir mes commandes"
     },
     "login": {
       "title": "Connectez-vous pour contacter l'assistance",
@@ -912,7 +912,7 @@
     "hoursAgo_other": "envoyé il y a {{count}} heures",
     "keepShopping": "Pas besoin d'attendre ici. Continuez vos achats, nous vous préviendrons lorsque le restaurant répondra.",
     "continueShopping": "Continuer mes achats",
-    "myOrders": "Accédez à mes commandes",
+    "myOrders": "Voir mes commandes",
     "slowNote": "Cela prend plus de temps que d'habitude. Vous pouvez continuer vos achats ou nous contacter si vous avez besoin d'aide.",
     "rejectedNote": "Rien n'a été facturé. Vous pouvez remettre les articles dans votre panier et réessayer.",
     "attentionNote": "Nous n'avons pas pu terminer cette commande. Appuyez sur Réessayer ou contactez-nous.",
@@ -1092,7 +1092,7 @@
     "deliveryEta": "Livraison {{eta}}",
     "deliveryAvailable": "Livraison disponible",
     "pickup": "Ramassage {{eta}}",
-    "minOrder": "Min. commande {{amount}}",
+    "minOrder": "Commande min. {{amount}}",
     "deliveryFee": "{{fee}} livraison",
     "venueDetails": "Détails du lieu",
     "removeFavourite": "Supprimer des favoris",

@@ -20,7 +20,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "첫 번째 주문 치료",
+      "eyebrow": "첫 주문 혜택",
       "title": "따뜻하게 지내세요.\n지금 구입하세요.",
       "body": "거리에 있는 모든 주방, 지하실, 모퉁이 상점을 30분 이내에 포장하여 배송해 드립니다.",
       "cta": "주문 시작"
@@ -141,7 +141,7 @@
     "until": "까지",
     "minutesShort": "분",
     "openUntil": "다음까지 영업",
-    "minOrder": "최소 주문하다",
+    "minOrder": "최소 주문",
     "favourite": "가장 좋아하는",
     "details": "세부",
     "bookTable": "도서 테이블",
@@ -490,7 +490,7 @@
     "deliveryTo": "배달 대상",
     "checkingPrices": "가격 확인 중…",
     "reorder": "재정렬",
-    "print": "인쇄 주문",
+    "print": "주문 인쇄",
     "loadFailed": "주문을 로드하지 못했습니다.",
     "hero": {
       "eyebrow": "귀하의 계정",
@@ -770,7 +770,7 @@
       "email": "이메일",
       "phone": "핸드폰",
       "phoneOptional": "전화(선택사항)",
-      "order": "주문하다",
+      "order": "주문",
       "orderOptional": "주문 번호(선택사항)",
       "store": "가게",
       "topic": "주제",
@@ -943,7 +943,7 @@
       "delivered": "매 끼니를 즐기시기 바랍니다!"
     },
     "orderingFrom": "주문처",
-    "order": "주문하다",
+    "order": "주문",
     "kitchenWorking": "주방이 작동 중입니다.",
     "packedReady": "포장 및 준비",
     "badge": {
@@ -1006,7 +1006,7 @@
     "yourChoices": "당신의 선택",
     "decrease": "수량 감소",
     "increase": "수량 늘리기",
-    "update": "업데이트 순서",
+    "update": "주문 업데이트",
     "add": "주문에 추가",
     "secureMarket": "안전한 주문 · 품질 확인",
     "secureFood": "안전한 주문 · 갓 준비한",
@@ -1056,7 +1056,7 @@
     "deliveryEta": "배달 {{eta}}",
     "deliveryAvailable": "배달 가능",
     "pickup": "픽업 {{eta}}",
-    "minOrder": "최소 {{amount}} 주문",
+    "minOrder": "최소 주문 {{amount}}",
     "deliveryFee": "{{fee}} 배달",
     "venueDetails": "장소 세부정보",
     "removeFavourite": "즐겨찾기에서 제거",

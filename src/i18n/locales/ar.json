@@ -25,7 +25,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "علاج الطلب الأول",
+      "eyebrow": "مكافأة الطلب الأول",
       "title": "احصل عليه دافئا.\nاحصل عليه الآن.",
       "body": "يتم تجهيز كل مطبخ وقبو ومتجر زاوية في شارعك - وهو في طريقه في أقل من 30 دقيقة.",
       "cta": "ابدأ الطلب"
@@ -108,7 +108,7 @@
       "selectOrder": "حدد الطلب",
       "quickActions": "إجراءات سريعة",
       "history": "تاريخ الطلب",
-      "noneFound": "لم يتم العثور على أي أوامر",
+      "noneFound": "لم يتم العثور على أي طلبات",
       "nextOrderDiscount": "احصل على خصم 10% على طلبك التالي",
       "recent": "الطلبات الأخيرة"
     },
@@ -146,7 +146,7 @@
     "until": "حتى",
     "minutesShort": "دقيقة",
     "openUntil": "مفتوح حتى",
-    "minOrder": "دقيقة. طلب",
+    "minOrder": "الحد الأدنى للطلب",
     "favourite": "مفضل",
     "details": "تفاصيل",
     "bookTable": "طاولة الكتاب",
@@ -520,7 +520,7 @@
     "deliveryTo": "التسليم إلى",
     "checkingPrices": "التحقق من الأسعار…",
     "reorder": "إعادة الترتيب",
-    "print": "ترتيب الطباعة",
+    "print": "طباعة الطلب",
     "loadFailed": "فشل في تحميل الطلبات",
     "hero": {
       "eyebrow": "حسابك",
@@ -533,11 +533,11 @@
     "historyEyebrow": "تاريخ الطلب",
     "loading": "تحميل…",
     "count_one": "{{count}} طلب",
-    "count_zero": "{{count}} أوامر",
-    "count_two": "{{count}} أوامر",
-    "count_few": "{{count}} أوامر",
-    "count_many": "{{count}} أوامر",
-    "count_other": "{{count}} أوامر",
+    "count_zero": "{{count}} طلب",
+    "count_two": "{{count}} طلب",
+    "count_few": "{{count}} طلبات",
+    "count_many": "{{count}} طلبًا",
+    "count_other": "{{count}} طلب",
     "signedOut": {
       "label": "طلباتك",
       "title": "قم بتسجيل الدخول لرؤية طلباتك",
@@ -547,7 +547,7 @@
     "loadErrorTitle": "تعذر تحميل طلباتك",
     "retry": "أعد المحاولة",
     "empty": {
-      "label": "لا توجد أوامر حتى الآن",
+      "label": "لا توجد طلبات حتى الآن",
       "title": "سجل طلبك فارغ",
       "message": "عند تقديم طلب، سيظهر هنا، جاهزًا للتتبع أو إعادة الطلب.",
       "action": "ابدأ الطلب"
@@ -615,7 +615,7 @@
     "placeOrder": "وضع النظام",
     "addressHint": "أضف عنوان الشارع / رقم المنزل لتقديم الطلب.",
     "confirmingPayment": "تأكيد الدفع...",
-    "completeOrder": "النظام الكامل",
+    "completeOrder": "إتمام الطلب",
     "confirmToFinish": "قم بتأكيد الطلب لإنهاء عملية الدفع.",
     "genericError": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
     "orderNumber": "رقم الطلب",
@@ -810,7 +810,7 @@
       "email": "بريد إلكتروني",
       "phone": "هاتف",
       "phoneOptional": "الهاتف (اختياري)",
-      "order": "طلب",
+      "order": "الطلب",
       "orderOptional": "رقم الطلب (اختياري)",
       "store": "محل",
       "topic": "عنوان",
@@ -851,7 +851,7 @@
       "yourNumber": "رقم التذكرة الخاصة بك",
       "copy": "ينسخ",
       "copied": "منقول",
-      "toOrders": "اذهب إلى أوامري"
+      "toOrders": "الانتقال إلى طلباتي"
     },
     "login": {
       "title": "قم بتسجيل الدخول للاتصال بالدعم",
@@ -879,7 +879,7 @@
       "other": "قم بوصف ما تحتاجه وسنوجهك في الاتجاه الصحيح."
     },
     "orderHint": "ابحث عنه في إيصالك أو في",
-    "openOrders": "أوامري",
+    "openOrders": "طلباتي",
     "messageHint": "ما لا يقل عن 10 أحرف. التفاصيل تساعدنا على حلها بشكل أسرع.",
     "contact": {
       "edit": "يحرر"
@@ -916,17 +916,17 @@
   "inProgress": {
     "title": "الطلبات قيد التنفيذ",
     "count_one": "{{count}} طلب",
-    "count_zero": "{{count}} أوامر",
-    "count_two": "{{count}} أوامر",
-    "count_few": "{{count}} أوامر",
-    "count_many": "{{count}} أوامر",
-    "count_other": "{{count}} أوامر",
+    "count_zero": "{{count}} طلب",
+    "count_two": "{{count}} طلب",
+    "count_few": "{{count}} طلبات",
+    "count_many": "{{count}} طلبًا",
+    "count_other": "{{count}} طلب",
     "pill_one": "{{count}} الطلب قيد التقدم",
-    "pill_zero": "{{count}} أمر قيد التقدم",
-    "pill_two": "{{count}} أمر قيد التقدم",
-    "pill_few": "{{count}} أمر قيد التقدم",
-    "pill_many": "{{count}} أمر قيد التقدم",
-    "pill_other": "{{count}} أمر قيد التقدم",
+    "pill_zero": "{{count}} طلب قيد التنفيذ",
+    "pill_two": "{{count}} طلب قيد التنفيذ",
+    "pill_few": "{{count}} طلبات قيد التنفيذ",
+    "pill_many": "{{count}} طلبًا قيد التنفيذ",
+    "pill_other": "{{count}} طلب قيد التنفيذ",
     "pillAlert": "طلب التحديث · انقر لرؤية",
     "basketHeading": "سلتك · لم يتم طلبها بعد",
     "theRestaurant": "المطعم",
@@ -951,7 +951,7 @@
     "hoursAgo_other": "تم الإرسال منذ {{count}} ساعة",
     "keepShopping": "لا حاجة للانتظار هنا. استمر في التسوق، وسنخبرك عندما يرد المطعم.",
     "continueShopping": "مواصلة التسوق",
-    "myOrders": "اذهب إلى أوامري",
+    "myOrders": "الانتقال إلى طلباتي",
     "slowNote": "وهذا يستغرق وقتا أطول من المعتاد. يمكنك الاستمرار في التسوق، أو الاتصال بنا إذا كنت بحاجة إلى مساعدة.",
     "rejectedNote": "لم يتم تحصيل أي رسوم. يمكنك إعادة العناصر إلى سلتك والمحاولة مرة أخرى.",
     "attentionNote": "لم نتمكن من إنهاء هذا الطلب. اضغط على \"إعادة المحاولة\"، أو اتصل بنا.",
@@ -975,7 +975,7 @@
       "confirmedMessage": "وافق {{store}} على طلبك ويقوم بإعداده.",
       "rejectedTitle": "لم يتم قبول الطلب رقم {{no}}.",
       "rejectedMessage": "تعذر على {{store}} قبوله. لم يتم شحن أي شيء وسلتك لم تتغير.",
-      "attentionTitle": "الأمر رقم {{no}} يحتاج إلى الاهتمام",
+      "attentionTitle": "الطلب رقم {{no}} يحتاج إلى انتباه",
       "attentionMessage": "لم نتمكن من الانتهاء منه. افتح سلتك لإعادة المحاولة.",
       "reorderedTitle": "تمت إضافتها إلى سلتك",
       "reorderedMessage": "التحقق من العناصر وتقديم الطلب مرة أخرى."
@@ -1008,7 +1008,7 @@
       "delivered": "آمل أن تستمتع بكل قضمة!"
     },
     "orderingFrom": "الطلب من",
-    "order": "طلب",
+    "order": "الطلب",
     "kitchenWorking": "المطبخ يعمل",
     "packedReady": "معبأة وجاهزة",
     "badge": {
@@ -1093,7 +1093,7 @@
     "increase": "زيادة الكمية",
     "update": "تحديث الطلب",
     "add": "أضف للطلب",
-    "secureMarket": "أمر آمن · فحص الجودة",
+    "secureMarket": "طلب آمن · جودة مفحوصة",
     "secureFood": "طلب آمن · مُعد حديثًا",
     "loadingIngredients": "جارٍ تحميل المكونات"
   },
@@ -1146,7 +1146,7 @@
     "deliveryEta": "التسليم {{eta}}",
     "deliveryAvailable": "التسليم متاح",
     "pickup": "الاستلام {{eta}}",
-    "minOrder": "دقيقة. طلب {{amount}}",
+    "minOrder": "الحد الأدنى للطلب {{amount}}",
     "deliveryFee": "{{fee}} التسليم",
     "venueDetails": "تفاصيل المكان",
     "removeFavourite": "إزالة من المفضلة",

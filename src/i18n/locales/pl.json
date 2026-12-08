@@ -23,7 +23,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Poczęstunek pierwszego rzędu",
+      "eyebrow": "Prezent za pierwsze zamówienie",
       "title": "Ogrzej się.\nZdobądź to teraz.",
       "body": "Każda kuchnia, piwnica i sklep narożny na Twojej ulicy — spakowane i gotowe w niecałe 30 minut.",
       "cta": "Rozpocznij zamówienie"
@@ -508,7 +508,7 @@
     "deliveryTo": "Dostawa do",
     "checkingPrices": "Sprawdzam ceny…",
     "reorder": "Zmień kolejność",
-    "print": "Zamówienie wydruku",
+    "print": "Drukuj zamówienie",
     "loadFailed": "Nie udało się załadować zamówień",
     "hero": {
       "eyebrow": "Twoje konto",
@@ -599,7 +599,7 @@
     "placeOrder": "Złóż zamówienie",
     "addressHint": "Aby złożyć zamówienie, dodaj swój adres/numer domu.",
     "confirmingPayment": "Potwierdzam płatność...",
-    "completeOrder": "Kompletne zamówienie",
+    "completeOrder": "Dokończ zamówienie",
     "confirmToFinish": "Potwierdź zamówienie, aby zakończyć realizację transakcji.",
     "genericError": "Coś poszło nie tak. Spróbuj ponownie.",
     "orderNumber": "Numer zamówienia",
@@ -863,7 +863,7 @@
       "other": "Opisz, czego potrzebujesz, a my wskażemy Ci właściwy kierunek."
     },
     "orderHint": "Znajdź go na paragonie lub w",
-    "openOrders": "Moje rozkazy",
+    "openOrders": "Moje zamówienia",
     "messageHint": "Co najmniej 10 znaków. Szczegóły pomagają nam szybciej rozwiązać problem.",
     "contact": {
       "edit": "Redagować"
@@ -1110,7 +1110,7 @@
     "deliveryEta": "Dostawa {{eta}}",
     "deliveryAvailable": "Możliwość dostawy",
     "pickup": "Odbiór {{eta}}",
-    "minOrder": "Min. zamów {{amount}}",
+    "minOrder": "Min. zamówienie {{amount}}",
     "deliveryFee": "Dostawa {{fee}}",
     "venueDetails": "Szczegóły miejsca",
     "removeFavourite": "Usuń z ulubionych",

@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Ensimmäisen tilauksen herkku",
+      "eyebrow": "Ensimmäisen tilauksen etu",
       "title": "Ota se lämpimäksi.\nHanki se nyt.",
       "body": "Jokainen keittiö, kellari ja nurkkakauppa kadullasi – pakattuna ja matkalla alle 30 minuutissa.",
       "cta": "Aloita tilaus"
@@ -142,7 +142,7 @@
     "until": "Kunnes",
     "minutesShort": "min",
     "openUntil": "Avoinna asti",
-    "minOrder": "Min. tilata",
+    "minOrder": "Min. tilaus",
     "favourite": "Suosikki",
     "details": "Yksityiskohdat",
     "bookTable": "Varaa pöytä",
@@ -583,7 +583,7 @@
     "placeOrder": "Tee tilaus",
     "addressHint": "Lisää katuosoitteesi/talonumerosi tilausta varten.",
     "confirmingPayment": "Vahvistetaan maksua...",
-    "completeOrder": "Täydellinen tilaus",
+    "completeOrder": "Viimeistele tilaus",
     "confirmToFinish": "Vahvista tilaus suorittaaksesi kassan loppuun.",
     "genericError": "Jotain meni pieleen. Yritä uudelleen.",
     "orderNumber": "Tilausnumero",
@@ -778,7 +778,7 @@
       "email": "Sähköposti",
       "phone": "Puhelin",
       "phoneOptional": "Puhelin (valinnainen)",
-      "order": "Tilata",
+      "order": "Tilaus",
       "orderOptional": "Tilausnumero (valinnainen)",
       "store": "Store",
       "topic": "Aihe",
@@ -819,7 +819,7 @@
       "yourNumber": "Lippusi numero",
       "copy": "Kopioida",
       "copied": "Kopioitu",
-      "toOrders": "Siirry tilauksiini"
+      "toOrders": "Siirry omiin tilauksiin"
     },
     "login": {
       "title": "Kirjaudu sisään ottaaksesi yhteyttä tukeen",
@@ -847,7 +847,7 @@
       "other": "Kuvaile mitä tarvitset, niin ohjaamme sinut oikeaan suuntaan."
     },
     "orderHint": "Löydät sen kuitista tai sähköpostista",
-    "openOrders": "Minun tilaukseni",
+    "openOrders": "Omat tilaukset",
     "messageHint": "Vähintään 10 merkkiä. Yksityiskohdat auttavat meitä ratkaisemaan sen nopeammin.",
     "contact": {
       "edit": "Muokata"
@@ -899,7 +899,7 @@
     "hoursAgo_other": "lähetetty {{count}} tuntia sitten",
     "keepShopping": "Täällä ei tarvitse odottaa. Jatka ostosten tekemistä, ilmoitamme sinulle, kun ravintola vastaa.",
     "continueShopping": "Jatka ostoksia",
-    "myOrders": "Siirry tilauksiini",
+    "myOrders": "Siirry omiin tilauksiin",
     "slowNote": "Tämä kestää tavallista kauemmin. Voit jatkaa ostosten tekemistä tai ottaa meihin yhteyttä, jos tarvitset apua.",
     "rejectedNote": "Mitään ei laskutettu. Voit laittaa tuotteet takaisin ostoskoriin ja yrittää uudelleen.",
     "attentionNote": "Emme voineet viimeistellä tätä tilausta. Napauta Yritä uudelleen tai ota meihin yhteyttä.",
@@ -956,7 +956,7 @@
       "delivered": "Toivottavasti nautit jokaisesta puremasta!"
     },
     "orderingFrom": "Tilaus osoitteesta",
-    "order": "Tilata",
+    "order": "Tilaus",
     "kitchenWorking": "Keittiö toimii",
     "packedReady": "Pakattu & valmis",
     "badge": {
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Toimitus {{eta}}",
     "deliveryAvailable": "Toimitus saatavilla",
     "pickup": "Pickup {{eta}}",
-    "minOrder": "Min. order {{amount}}",
+    "minOrder": "Min. tilaus {{amount}}",
     "deliveryFee": "{{fee}} delivery",
     "venueDetails": "Tapahtumapaikan tiedot",
     "removeFavourite": "Poista suosikeista",

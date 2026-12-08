@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, SectionList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, I18nManager, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +8,7 @@ import { AppText, Icon, SearchBar } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { chooseLanguage } from '../../../i18n';
 import { deviceLanguageTags } from '../../../i18n/deviceLanguage';
+import { directionChange } from '../../../i18n/direction';
 import { languageInfo } from '../../../i18n/languages';
 import { languageSections, type PickerLanguage } from '../../../i18n/languagePicker';
 
@@ -54,6 +55,14 @@ export function LanguageScreen() {
       }
       if (code === current) {
         navigation.goBack();
+        return;
+      }
+      // A new language remounts every screen with the navigation state as it
+      // was, so close the picker first or it comes back open. A language that
+      // flips the layout restarts the app instead: show it while that happens.
+      if (!directionChange(code, I18nManager.isRTL)) {
+        navigation.goBack();
+        chooseLanguage(code).catch(() => {});
         return;
       }
       setSwitching(code);

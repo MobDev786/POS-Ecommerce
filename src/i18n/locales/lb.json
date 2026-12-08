@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Éischt Bestellung behandelen",
+      "eyebrow": "Cadeau fir déi éischt Bestellung",
       "title": "Kréien et waarm.\nKritt et elo.",
       "body": "All Kichen, Keller an Eckgeschäft op Ärer Strooss - gepackt an ënner 30 Minutten ënnerwee.",
       "cta": "Start eng Bestellung"
@@ -142,7 +142,7 @@
     "until": "Bis",
     "minutesShort": "min",
     "openUntil": "Oppen bis",
-    "minOrder": "Min. bestellen",
+    "minOrder": "Min. Bestellung",
     "favourite": "Favourite",
     "details": "Detailer",
     "bookTable": "Buch Dësch",
@@ -496,7 +496,7 @@
     "deliveryTo": "Liwwerung zu",
     "checkingPrices": "Iwwerpréift Präisser…",
     "reorder": "Neibestellung",
-    "print": "Drécken Uerdnung",
+    "print": "Bestellung drécken",
     "loadFailed": "Ausgefall Bestellungen ze lueden",
     "hero": {
       "eyebrow": "Äre Kont",
@@ -583,7 +583,7 @@
     "placeOrder": "Place Bestellung",
     "addressHint": "Füügt Är Strooss Adress / Hausnummer fir d'Bestellung ze maachen.",
     "confirmingPayment": "Bestätegt d'Bezuelung ...",
-    "completeOrder": "Komplett Bestellung",
+    "completeOrder": "Bestellung ofschléissen",
     "confirmToFinish": "Bestätegt d'Bestellung fir d'Kasse fäerdeg ze maachen.",
     "genericError": "Eppes ass falsch gaangen. Probéiert w.e.g. nach eng Kéier.",
     "orderNumber": "Bestellnummer",
@@ -778,7 +778,7 @@
       "email": "E-Mail",
       "phone": "Telefon",
       "phoneOptional": "Telefon (optional)",
-      "order": "Uerdnung",
+      "order": "Bestellung",
       "orderOptional": "Bestellnummer (optional)",
       "store": "Store",
       "topic": "Thema",
@@ -819,7 +819,7 @@
       "yourNumber": "Är Ticket Zuel",
       "copy": "Kopie",
       "copied": "Kopéiert",
-      "toOrders": "Gitt op meng Bestellungen"
+      "toOrders": "Op meng Bestellungen"
     },
     "login": {
       "title": "Log an Ënnerstëtzung ze kontaktéieren",
@@ -847,7 +847,7 @@
       "other": "Beschreift wat Dir braucht a mir weisen Iech an déi richteg Richtung."
     },
     "orderHint": "Fannt et op Ärem Empfang oder an",
-    "openOrders": "Meng Commanden",
+    "openOrders": "Meng Bestellungen",
     "messageHint": "Op d'mannst 10 Zeechen. Detailer hëllefen eis et méi séier ze léisen.",
     "contact": {
       "edit": "Edit"
@@ -899,7 +899,7 @@
     "hoursAgo_other": "virun {{count}} Stonnen geschéckt",
     "keepShopping": "Net néideg hei ze waarden. Fuert weider akafe, mir soen Iech wann de Restaurant äntwert.",
     "continueShopping": "Weider Shopping",
-    "myOrders": "Gitt op meng Bestellungen",
+    "myOrders": "Op meng Bestellungen",
     "slowNote": "Dëst dauert méi laang wéi soss. Dir kënnt akafen halen, oder kontaktéiert eis wann Dir Hëllef braucht.",
     "rejectedNote": "Näischt gouf reprochéiert. Dir kënnt d'Elementer zréck an Äre Kuerf setzen an nach eng Kéier probéieren.",
     "attentionNote": "Mir konnten dës Bestellung net fäerdeg maachen. Tippen op Probéieren, oder kontaktéiert eis.",
@@ -956,7 +956,7 @@
       "delivered": "Hoffen Dir genéisst all Biss!"
     },
     "orderingFrom": "Bestellung vun",
-    "order": "Uerdnung",
+    "order": "Bestellung",
     "kitchenWorking": "Kichen funktionnéiert",
     "packedReady": "Gepackt & prett",
     "badge": {
@@ -1023,7 +1023,7 @@
     "yourChoices": "Är Choixen",
     "decrease": "Quantitéit reduzéieren",
     "increase": "Erhéijung Quantitéit",
-    "update": "Update Uerdnung",
+    "update": "Bestellung aktualiséieren",
     "add": "Op Bestellung addéieren",
     "secureMarket": "Sécher Uerdnung · Qualitéit iwwerpréift",
     "secureFood": "Sécher Bestellung · Frësch virbereet",
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Liwwerung {{eta}}",
     "deliveryAvailable": "Liwwerung verfügbar",
     "pickup": "Pickup {{eta}}",
-    "minOrder": "Min. bestellen {{amount}}",
+    "minOrder": "Min. Bestellung {{amount}}",
     "deliveryFee": "{{fee}} Liwwerung",
     "venueDetails": "Plaz Detailer",
     "removeFavourite": "Ewechzehuelen aus Favoritten",

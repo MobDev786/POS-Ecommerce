@@ -20,7 +20,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "最初のご褒美",
+      "eyebrow": "初回注文特典",
       "title": "暖かくしてください。\n今すぐ入手してください。",
       "body": "あなたの街にあるすべてのキッチン、セラー、街角の店舗が荷物を積み込み、30 分以内に配達されます。",
       "cta": "注文を開始する"
@@ -141,7 +141,7 @@
     "until": "それまで",
     "minutesShort": "分",
     "openUntil": "まで営業",
-    "minOrder": "分。注文",
+    "minOrder": "最低注文金額",
     "favourite": "お気に入り",
     "details": "詳細",
     "bookTable": "ブックテーブル",
@@ -490,7 +490,7 @@
     "deliveryTo": "配送先",
     "checkingPrices": "価格を確認中…",
     "reorder": "再注文",
-    "print": "プリント注文",
+    "print": "注文を印刷",
     "loadFailed": "注文の読み込みに失敗しました",
     "hero": {
       "eyebrow": "あなたのアカウント",
@@ -575,7 +575,7 @@
     "placeOrder": "注文する",
     "addressHint": "ご注文の際は、住所/番地を追加してください。",
     "confirmingPayment": "支払いを確認しています...",
-    "completeOrder": "注文を完了する",
+    "completeOrder": "注文を完了",
     "confirmToFinish": "注文を確認してチェックアウトを完了します。",
     "genericError": "何か問題が発生しました。もう一度試してください。",
     "orderNumber": "注文番号",
@@ -811,7 +811,7 @@
       "yourNumber": "あなたのチケット番号",
       "copy": "コピー",
       "copied": "コピーされました",
-      "toOrders": "私の注文に行きます"
+      "toOrders": "注文履歴へ"
     },
     "login": {
       "title": "ログインしてサポートに問い合わせる",
@@ -839,7 +839,7 @@
       "other": "何が必要かを説明してください。正しい方向をご案内します。"
     },
     "orderHint": "領収書または領収書で見つけてください",
-    "openOrders": "私の注文",
+    "openOrders": "注文履歴",
     "messageHint": "少なくとも 10 文字。詳細を確認すると、より迅速に問題を解決できます。",
     "contact": {
       "edit": "編集"
@@ -886,7 +886,7 @@
     "hoursAgo_other": "{{count}}時間前に送信",
     "keepShopping": "ここで待つ必要はありません。ショッピングを続けてください。レストランからの返答があり次第お知らせします。",
     "continueShopping": "買い物を続ける",
-    "myOrders": "私の注文に行きます",
+    "myOrders": "注文履歴へ",
     "slowNote": "通常より時間がかかっております。ショッピングを続けることもできますが、サポートが必要な場合はご連絡ください。",
     "rejectedNote": "何も請求されませんでした。商品をバスケットに戻して、もう一度お試しください。",
     "attentionNote": "この注文を完了できませんでした。 「再試行」をタップするか、お問い合わせください。",
@@ -1006,7 +1006,7 @@
     "yourChoices": "あなたの選択",
     "decrease": "数量を減らす",
     "increase": "数量を増やす",
-    "update": "更新順序",
+    "update": "注文を更新",
     "add": "注文に追加",
     "secureMarket": "安全な注文 · 品質チェック済み",
     "secureFood": "安全な注文・作りたて",
@@ -1056,7 +1056,7 @@
     "deliveryEta": "配達{{eta}}",
     "deliveryAvailable": "配達可能",
     "pickup": "ピックアップ {{eta}}",
-    "minOrder": "分。オーダー{{amount}}",
+    "minOrder": "最低注文金額 {{amount}}",
     "deliveryFee": "{{fee}}の配達",
     "venueDetails": "会場詳細",
     "removeFavourite": "お気に入りから削除",

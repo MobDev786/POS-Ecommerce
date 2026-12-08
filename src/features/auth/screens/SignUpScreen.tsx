@@ -171,6 +171,7 @@ export function SignUpScreen() {
         }>
         <Animated.View key="email" entering={entering}>
           <AuthHeader
+            showLanguage
             eyebrow={t('signupFlow.stepOf', { step: 1, total: 2 })}
             title={t('app.auth.createTitle')}
             subtitle={t('app.auth.emailIntro')}

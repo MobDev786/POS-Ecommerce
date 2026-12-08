@@ -20,7 +20,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Điều trị đơn hàng đầu tiên",
+      "eyebrow": "Quà cho đơn hàng đầu tiên",
       "title": "Làm cho nó ấm lên.\nNhận nó ngay bây giờ.",
       "body": "Mọi nhà bếp, hầm rượu và cửa hàng ở góc đường trên con phố của bạn — đều được đóng gói và vận chuyển trong vòng chưa đầy 30 phút.",
       "cta": "Bắt đầu một đơn đặt hàng"
@@ -141,7 +141,7 @@
     "until": "Cho đến khi",
     "minutesShort": "phút",
     "openUntil": "Mở cho đến khi",
-    "minOrder": "Tối thiểu. đặt hàng",
+    "minOrder": "Đơn tối thiểu",
     "favourite": "Yêu thích",
     "details": "Chi tiết",
     "bookTable": "Bàn sách",
@@ -276,7 +276,7 @@
       "selectOccasion": "Chọn một dịp",
       "specialRequest": "Yêu cầu đặc biệt",
       "requestPlaceholder": "Sinh nhật, ngồi ghế cao, dị ứng...",
-      "holdExpired": "Lệnh giữ của bạn đã hết hạn. Vui lòng chọn lại chỗ ngồi.",
+      "holdExpired": "Thời gian giữ chỗ của bạn đã hết. Vui lòng chọn lại chỗ ngồi.",
       "holdFor": "Chúng tôi đang giữ cái bàn này cho",
       "minutes": "phút",
       "subscribeRestaurant": "Gửi email cho tôi các ưu đãi ăn uống và tin tức từ {{name}}.",
@@ -490,7 +490,7 @@
     "deliveryTo": "Giao hàng đến",
     "checkingPrices": "Đang kiểm tra giá…",
     "reorder": "Sắp xếp lại",
-    "print": "Lệnh in",
+    "print": "In đơn hàng",
     "loadFailed": "Không thể tải đơn hàng",
     "hero": {
       "eyebrow": "Tài khoản của bạn",
@@ -652,7 +652,7 @@
     "storeClosed": "{{store}} hiện đã đóng cửa.",
     "opensAtToday": "Nó mở vào lúc {{time}}.",
     "opensAtLater": "Nó sẽ mở vào lúc {{time}} vào ngày khai trương tiếp theo.",
-    "orderWhenOpen": "Bạn có thể đặt lệnh này khi nó mở.",
+    "orderWhenOpen": "Bạn có thể đặt đơn hàng này khi cửa hàng mở cửa.",
     "storeClosedShort": "Một cửa hàng trong giỏ hàng của bạn hiện đã đóng cửa.",
     "recheckTitle": "Vui lòng kiểm tra giỏ hàng của bạn",
     "pricesChangedReview": "Một số giá đã thay đổi. Vui lòng xem lại giỏ hàng của bạn rồi đặt hàng.",
@@ -770,7 +770,7 @@
       "email": "E-mail",
       "phone": "Điện thoại",
       "phoneOptional": "Điện thoại (tùy chọn)",
-      "order": "Đặt hàng",
+      "order": "Đơn hàng",
       "orderOptional": "Mã đơn hàng (tùy chọn)",
       "store": "Cửa hàng",
       "topic": "Đề tài",
@@ -811,7 +811,7 @@
       "yourNumber": "Số vé của bạn",
       "copy": "Sao chép",
       "copied": "Đã sao chép",
-      "toOrders": "Đi đến đơn đặt hàng của tôi"
+      "toOrders": "Đi đến đơn hàng của tôi"
     },
     "login": {
       "title": "Đăng nhập để liên hệ hỗ trợ",
@@ -839,7 +839,7 @@
       "other": "Hãy mô tả những gì bạn cần và chúng tôi sẽ chỉ cho bạn hướng đi đúng đắn."
     },
     "orderHint": "Tìm nó trên biên nhận của bạn hoặc trong",
-    "openOrders": "Đơn đặt hàng của tôi",
+    "openOrders": "Đơn hàng của tôi",
     "messageHint": "Ít nhất 10 ký tự. Chi tiết giúp chúng tôi giải quyết nó nhanh hơn.",
     "contact": {
       "edit": "Biên tập"
@@ -886,7 +886,7 @@
     "hoursAgo_other": "đã gửi {{count}} giờ trước",
     "keepShopping": "Không cần phải đợi ở đây. Hãy tiếp tục mua sắm, chúng tôi sẽ cho bạn biết khi nhà hàng trả lời.",
     "continueShopping": "Tiếp tục mua sắm",
-    "myOrders": "Đi đến đơn đặt hàng của tôi",
+    "myOrders": "Đi đến đơn hàng của tôi",
     "slowNote": "Quá trình này mất nhiều thời gian hơn bình thường. Bạn có thể tiếp tục mua sắm hoặc liên hệ với chúng tôi nếu bạn cần trợ giúp.",
     "rejectedNote": "Không có gì bị tính phí. Bạn có thể đặt các mặt hàng trở lại giỏ hàng của mình và thử lại.",
     "attentionNote": "Chúng tôi không thể hoàn thành đơn hàng này. Nhấn vào Thử lại hoặc liên hệ với chúng tôi.",
@@ -943,7 +943,7 @@
       "delivered": "Hy vọng bạn thích mỗi miếng cắn!"
     },
     "orderingFrom": "Đặt hàng từ",
-    "order": "Đặt hàng",
+    "order": "Đơn hàng",
     "kitchenWorking": "Bếp đang hoạt động",
     "packedReady": "Đóng gói & sẵn sàng",
     "badge": {
@@ -1056,7 +1056,7 @@
     "deliveryEta": "Giao hàng {{eta}}",
     "deliveryAvailable": "Có giao hàng tận nơi",
     "pickup": "Nhận hàng {{eta}}",
-    "minOrder": "Tối thiểu. đặt hàng {{amount}}",
+    "minOrder": "Đơn tối thiểu {{amount}}",
     "deliveryFee": "{{fee}} giao hàng",
     "venueDetails": "Chi tiết địa điểm",
     "removeFavourite": "Xóa khỏi mục yêu thích",

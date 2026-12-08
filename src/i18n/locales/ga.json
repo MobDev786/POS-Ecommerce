@@ -24,7 +24,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Cóireáil den chéad ordú",
+      "eyebrow": "Bronntanas don chéad ordú",
       "title": "Faigh te.\nFaigh anois é.",
       "body": "Gach cistin, cellar agus siopa cúinne ar do shráid - pacáilte suas agus ar a bhealach i níos lú ná 30 nóiméad.",
       "cta": "Tosaigh ordú"
@@ -145,7 +145,7 @@
     "until": "Go dtí",
     "minutesShort": "nóim",
     "openUntil": "Oscail go dtí",
-    "minOrder": "Min. ordú",
+    "minOrder": "Ordú íosta",
     "favourite": "is fearr leat",
     "details": "Sonraí",
     "bookTable": "Tábla leabhar",
@@ -514,7 +514,7 @@
     "deliveryTo": "Seachadadh chuig",
     "checkingPrices": "Praghsanna á seiceáil…",
     "reorder": "Athordú",
-    "print": "Ordú priontála",
+    "print": "Priontáil an t-ordú",
     "loadFailed": "Theip ar orduithe a lódáil",
     "hero": {
       "eyebrow": "Do chuntas",
@@ -607,7 +607,7 @@
     "placeOrder": "Ordú áit",
     "addressHint": "Cuir do sheoladh sráide / uimhir tí leis chun an t-ordú a dhéanamh.",
     "confirmingPayment": "Íocaíocht á deimhniú...",
-    "completeOrder": "Ordú iomlán",
+    "completeOrder": "Críochnaigh an t-ordú",
     "confirmToFinish": "Deimhnigh an t-ordú chun an tseiceáil amach a chríochnú.",
     "genericError": "Chuaigh rud éigin mícheart. Bain triail eile as.",
     "orderNumber": "Uimhir ordaithe",
@@ -843,7 +843,7 @@
       "yourNumber": "Uimhir do thicéad",
       "copy": "Cóip",
       "copied": "Cóipeáladh",
-      "toOrders": "Téigh go dtí mo orduithe"
+      "toOrders": "Téigh chuig mo chuid orduithe"
     },
     "login": {
       "title": "Logáil isteach chun an tacaíocht teagmhála",
@@ -871,7 +871,7 @@
       "other": "Déan cur síos ar a bhfuil uait agus cuirfimid sa treo ceart thú."
     },
     "orderHint": "Faigh é ar d'admháil nó isteach",
-    "openOrders": "Mo orduithe",
+    "openOrders": "Mo chuid orduithe",
     "messageHint": "10 gcarachtar ar a laghad. Cuidíonn sonraí linn é a réiteach níos tapúla.",
     "contact": {
       "edit": "Cuir in eagar"
@@ -938,7 +938,7 @@
     "hoursAgo_other": "seolta {{count}} uair ó shin",
     "keepShopping": "Ní gá fanacht anseo. Coinnigh ag siopadóireacht, cuirfimid in iúl duit nuair a fhreagraíonn an bhialann.",
     "continueShopping": "Lean ort ag siopadóireacht",
-    "myOrders": "Téigh go dtí mo orduithe",
+    "myOrders": "Téigh chuig mo chuid orduithe",
     "slowNote": "Tá sé seo ag glacadh níos faide ná mar is gnách. Is féidir leat a choinneáil ag siopadóireacht, nó déan teagmháil linn má tá cabhair uait.",
     "rejectedNote": "Níor cúisíodh aon rud. Is féidir leat na míreanna a chur ar ais i do chiseán agus triail eile a bhaint as.",
     "attentionNote": "Níorbh fhéidir linn an t-ordú seo a chríochnú. Tapáil Atriail, nó déan teagmháil linn.",
@@ -1074,7 +1074,7 @@
     "yourChoices": "Do roghanna",
     "decrease": "Cainníocht a laghdú",
     "increase": "Cainníocht a mhéadú",
-    "update": "Ordú a nuashonrú",
+    "update": "Nuashonraigh an t-ordú",
     "add": "Cuir le hordú",
     "secureMarket": "Ordú slán · Caighdeán seiceáilte",
     "secureFood": "Ordú daingean · Ullmhaithe úr",
@@ -1128,7 +1128,7 @@
     "deliveryEta": "Seachadadh {{eta}}",
     "deliveryAvailable": "Seachadadh ar fáil",
     "pickup": "Bailiú {{eta}}",
-    "minOrder": "Min. ordú {{amount}}",
+    "minOrder": "Ordú íosta {{amount}}",
     "deliveryFee": "{{fee}} seachadadh",
     "venueDetails": "Sonraí ionaid",
     "removeFavourite": "Bain ó cheanáin",

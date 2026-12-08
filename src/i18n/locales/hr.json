@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Poslastica prvog reda",
+      "eyebrow": "Poklon za prvu narudžbu",
       "title": "Zagrijte ga.\nNabavite ga sada.",
       "body": "Svaka kuhinja, podrum i trgovina na uglu u vašoj ulici — spakirana i na putu za manje od 30 minuta.",
       "cta": "Započni narudžbu"
@@ -143,7 +143,7 @@
     "until": "Do",
     "minutesShort": "min",
     "openUntil": "Otvoreno do",
-    "minOrder": "Min. redoslijed",
+    "minOrder": "Min. narudžba",
     "favourite": "omiljena",
     "details": "pojedinosti",
     "bookTable": "Stol za knjige",
@@ -502,7 +502,7 @@
     "deliveryTo": "Dostava do",
     "checkingPrices": "Provjera cijena…",
     "reorder": "Ponovno naručivanje",
-    "print": "Redoslijed ispisa",
+    "print": "Ispiši narudžbu",
     "loadFailed": "Učitavanje narudžbi nije uspjelo",
     "hero": {
       "eyebrow": "Vaš račun",
@@ -518,7 +518,7 @@
     "count_few": "{{count}} narudžbi",
     "count_other": "{{count}} narudžbi",
     "signedOut": {
-      "label": "Vaše naredbe",
+      "label": "Vaše narudžbe",
       "title": "Prijavite se kako biste vidjeli svoje narudžbe",
       "message": "Vaša povijest narudžbi, praćenje uživo i računi spremaju se na vaš račun.",
       "action": "Prijavite se"
@@ -591,7 +591,7 @@
     "placeOrder": "Pošaljite narudžbu",
     "addressHint": "Dodajte svoju adresu/kućni broj kako biste naručili.",
     "confirmingPayment": "Potvrđivanje plaćanja...",
-    "completeOrder": "Kompletna narudžba",
+    "completeOrder": "Dovrši narudžbu",
     "confirmToFinish": "Potvrdite narudžbu da biste završili naplatu.",
     "genericError": "Nešto nije u redu. Molimo pokušajte ponovo.",
     "orderNumber": "Broj narudžbe",
@@ -786,7 +786,7 @@
       "email": "E-mail",
       "phone": "Telefon",
       "phoneOptional": "Telefon (nije obavezno)",
-      "order": "Redoslijed",
+      "order": "Narudžba",
       "orderOptional": "Broj narudžbe (nije obavezno)",
       "store": "Store",
       "topic": "Tema",
@@ -827,7 +827,7 @@
       "yourNumber": "Vaš broj karte",
       "copy": "Kopirati",
       "copied": "Kopirano",
-      "toOrders": "Idi na moje naredbe"
+      "toOrders": "Idi na moje narudžbe"
     },
     "login": {
       "title": "Prijavite se za kontakt s podrškom",
@@ -855,7 +855,7 @@
       "other": "Opišite što trebate i mi ćemo vas uputiti u pravom smjeru."
     },
     "orderHint": "Pronađite ga na svom računu ili u",
-    "openOrders": "Moje naredbe",
+    "openOrders": "Moje narudžbe",
     "messageHint": "Najmanje 10 znakova. Detalji nam pomažu da to brže riješimo.",
     "contact": {
       "edit": "Uredi"
@@ -912,7 +912,7 @@
     "hoursAgo_other": "poslano prije {{count}} sati",
     "keepShopping": "Nema potrebe čekati ovdje. Nastavite kupovati, javit ćemo vam kada restoran odgovori.",
     "continueShopping": "Nastavite kupovati",
-    "myOrders": "Idi na moje naredbe",
+    "myOrders": "Idi na moje narudžbe",
     "slowNote": "Ovo traje dulje nego inače. Možete nastaviti kupovati ili nas kontaktirati ako trebate pomoć.",
     "rejectedNote": "Ništa nije naplaćeno. Možete vratiti artikle u svoju košaricu i pokušati ponovo.",
     "attentionNote": "Nismo mogli dovršiti ovu narudžbu. Dodirnite Pokušaj ponovno ili nas kontaktirajte.",
@@ -969,7 +969,7 @@
       "delivered": "Nadamo se da ćete uživati ​​u svakom zalogaju!"
     },
     "orderingFrom": "Naručivanje od",
-    "order": "Redoslijed",
+    "order": "Narudžba",
     "kitchenWorking": "Kuhinja radi",
     "packedReady": "Zapakirano i spremno",
     "badge": {
@@ -1040,7 +1040,7 @@
     "yourChoices": "Vaš izbor",
     "decrease": "Smanjite količinu",
     "increase": "Povećajte količinu",
-    "update": "Redoslijed ažuriranja",
+    "update": "Ažuriraj narudžbu",
     "add": "Dodaj u narudžbu",
     "secureMarket": "Sigurna narudžba · Kvaliteta provjerena",
     "secureFood": "Sigurna narudžba · Svježe pripremljeno",

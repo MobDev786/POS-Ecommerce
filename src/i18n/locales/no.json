@@ -21,7 +21,7 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Første bestilling godbit",
+      "eyebrow": "Godbit for første bestilling",
       "title": "Få det varmt.\nFå den nå.",
       "body": "Hvert kjøkken, kjeller og hjørnebutikk på gaten din - pakket sammen og på vei på under 30 minutter.",
       "cta": "Start en bestilling"
@@ -142,7 +142,7 @@
     "until": "Til",
     "minutesShort": "min",
     "openUntil": "Åpent til kl",
-    "minOrder": "Min. bestille",
+    "minOrder": "Min. bestilling",
     "favourite": "Favoritt",
     "details": "Detaljer",
     "bookTable": "Bokbord",
@@ -496,7 +496,7 @@
     "deliveryTo": "Levering til",
     "checkingPrices": "Sjekker priser …",
     "reorder": "Bestill på nytt",
-    "print": "Utskriftsbestilling",
+    "print": "Skriv ut bestilling",
     "loadFailed": "Kunne ikke laste bestillinger",
     "hero": {
       "eyebrow": "Din konto",
@@ -778,7 +778,7 @@
       "email": "E-post",
       "phone": "Telefon",
       "phoneOptional": "Telefon (valgfritt)",
-      "order": "Bestille",
+      "order": "Bestilling",
       "orderOptional": "Bestillingsnummer (valgfritt)",
       "store": "Lager",
       "topic": "Emne",
@@ -819,7 +819,7 @@
       "yourNumber": "Ditt billettnummer",
       "copy": "Kopiere",
       "copied": "Kopiert",
-      "toOrders": "Gå til bestillingene mine"
+      "toOrders": "Gå til mine bestillinger"
     },
     "login": {
       "title": "Logg inn for å kontakte support",
@@ -899,7 +899,7 @@
     "hoursAgo_other": "sendt for {{count}} timer siden",
     "keepShopping": "Ingen grunn til å vente her. Fortsett å handle, vi gir deg beskjed når restauranten svarer.",
     "continueShopping": "Fortsett å handle",
-    "myOrders": "Gå til bestillingene mine",
+    "myOrders": "Gå til mine bestillinger",
     "slowNote": "Dette tar lengre tid enn vanlig. Du kan fortsette å handle, eller kontakte oss hvis du trenger hjelp.",
     "rejectedNote": "Ingenting ble belastet. Du kan legge varene tilbake i handlekurven og prøve på nytt.",
     "attentionNote": "Vi kunne ikke fullføre denne bestillingen. Trykk på Prøv på nytt, eller kontakt oss.",
@@ -956,7 +956,7 @@
       "delivered": "Håper du nyter hver bit!"
     },
     "orderingFrom": "Bestiller fra",
-    "order": "Bestille",
+    "order": "Bestilling",
     "kitchenWorking": "Kjøkkenet fungerer",
     "packedReady": "Pakket og klar",
     "badge": {
@@ -1023,7 +1023,7 @@
     "yourChoices": "Dine valg",
     "decrease": "Reduser mengde",
     "increase": "Øk mengde",
-    "update": "Oppdater rekkefølgen",
+    "update": "Oppdater bestilling",
     "add": "Legg til bestilling",
     "secureMarket": "Sikker bestilling · Kvalitetssjekket",
     "secureFood": "Sikker bestilling · Nylaget",
@@ -1074,7 +1074,7 @@
     "deliveryEta": "Levering {{eta}}",
     "deliveryAvailable": "Levering tilgjengelig",
     "pickup": "Henting {{eta}}",
-    "minOrder": "Min. bestill {{amount}}",
+    "minOrder": "Min. bestilling {{amount}}",
     "deliveryFee": "{{fee}} levering",
     "venueDetails": "Stedsdetaljer",
     "removeFavourite": "Fjern fra favoritter",

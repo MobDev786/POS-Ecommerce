@@ -108,7 +108,7 @@ export function AccountScreen() {
           <SettingsRow icon="bell" label={t('app.account.notifications')} value={t('app.account.on')} onPress={notYet} />
           <SettingsRow icon="heart" label={t('app.account.favourites')} onPress={notYet} />
           <SettingsRow
-            icon="pin"
+            icon="globe"
             label={t('nav.language')}
             value={languageInfo(i18n.language)?.native ?? i18n.language}
             last
