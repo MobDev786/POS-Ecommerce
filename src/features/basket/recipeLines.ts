@@ -66,7 +66,7 @@ export function recipeSummary(
 ): string {
   return [
     ...extras.map(extra => `+ ${extra.name}`),
-    ...removed.map(ingredient => t('app.fallback.withoutIngredient', { ingredient: ingredient.name.toLowerCase() })),
+    ...removed.map(ingredient => t('app.stores.without', { ingredient: ingredient.name.toLowerCase() })),
   ].join(', ');
 }
 

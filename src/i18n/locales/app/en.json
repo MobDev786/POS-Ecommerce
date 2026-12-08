@@ -321,7 +321,6 @@
     "byBrand": "By {{brand}}",
     "restaurant": "Restaurant",
     "deliveringNear": "Delivering near you",
-    "greatFood": "Great food, made for your day.",
-    "withoutIngredient": "No {{ingredient}}"
+    "greatFood": "Great food, made for your day."
   }
 }
