@@ -255,3 +255,30 @@ export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | nul
 /** The order's key in My orders, to open its progress there. */
 export const orderDetailKey = (order: Pick<OrderInProgress, 'siteHash' | 'orderId'>) =>
   `${order.siteHash}#${order.orderId}`;
+
+export type RowAction = 'retry' | 'reorder' | 'track' | 'support' | 'dismiss';
+
+/** An order row's buttons, as on the web, in the order they are shown. */
+export function rowActions(id: StageId, { hasItems, canContact }: { hasItems: boolean; canContact: boolean }): RowAction[] {
+  const actions: RowAction[] = [];
+  if (id === 'attention') {
+    actions.push('retry');
+  }
+  if (id === 'rejected' && hasItems) {
+    actions.push('reorder');
+  }
+  if (id === 'confirmed') {
+    actions.push('track');
+  }
+  if ((id === 'slow' || id === 'attention') && canContact) {
+    actions.push('support');
+  }
+  if (id === 'rejected' || id === 'confirmed') {
+    actions.push('dismiss');
+  }
+  return actions;
+}
+
+/** Orders still with the restaurant or being confirmed: the pill's dot pulses for them. */
+export const waitingInPanel = (orders: readonly Pick<OrderInProgress, 'status'>[]) =>
+  orders.filter(order => order.status === 'pending' || order.status === 'finalizing').length;

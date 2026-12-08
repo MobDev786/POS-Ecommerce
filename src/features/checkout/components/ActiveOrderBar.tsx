@@ -1,5 +1,5 @@
-import React, { memo, useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { memo, useCallback } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -7,13 +7,8 @@ import { AppText, Icon, type IconName } from '../../../components/ui';
 import { colors, radii, shadows, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
-import { OrdersInProgressSheet } from '../../ordersInProgress/components/OrdersInProgressSheet';
-import {
-  orderDetailKey,
-  ordersCard,
-  type OrderInProgress,
-  type OrdersSummary,
-} from '../../ordersInProgress/orderRules';
+import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
+import { ordersCard, type OrdersSummary } from '../../ordersInProgress/orderRules';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -29,50 +24,26 @@ const LOOK: Record<OrdersSummary['look'], { icon: IconName; color: string; surfa
 /**
  * The orders in progress, pinned above the tab bar on Home. One order is one
  * line (where it stands; tapping opens the basket, where it has its row). Two
- * or more are a small card with their count, which opens the list of them;
- * choosing one there opens its progress.
+ * or more are the web's pill, "Orders in progress (n)", which opens the list
+ * of them above it; choosing an order there opens its progress.
  */
 function ActiveOrderBarBase({ bottom }: { bottom: number }) {
   const navigation = useNavigation<Navigation>();
   const { orders, dismiss } = useOrdersInProgress();
   const card = ordersCard(orders);
-  const [listOpen, setListOpen] = useState(false);
+  const { height } = useWindowDimensions();
 
   const open = useCallback(() => navigation.navigate('Basket'), [navigation]);
   const dismissAll = useCallback(() => orders.forEach(order => dismiss(order.key)), [orders, dismiss]);
-  const openList = useCallback(() => setListOpen(true), []);
-  const closeList = useCallback(() => setListOpen(false), []);
-  const openOrder = useCallback(
-    (order: OrderInProgress) => {
-      setListOpen(false);
-      navigation.navigate('OrderDetail', { orderKey: orderDetailKey(order) });
-    },
-    [navigation],
-  );
 
   if (!card) {
     return null;
   }
   if (card.kind === 'multiple') {
+    // As on the web: the pill, with the list opening above it.
     return (
       <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${card.title}: ${card.count}. Open`}
-          onPress={openList}
-          style={({ pressed }) => [styles.compact, pressed && styles.pressed]}>
-          <View style={[styles.count, card.alert && styles.countAlert]}>
-            <AppText variant="captionStrong" color="textInverse">
-              {card.count}
-            </AppText>
-          </View>
-          <AppText variant="bodyStrong" numberOfLines={1}>
-            {card.title}
-          </AppText>
-          {card.alert ? <Icon name="bell" size={16} color={colors.danger} /> : null}
-          <Icon name="chevronRight" size={16} color={colors.textMuted} />
-        </Pressable>
-        <OrdersInProgressSheet visible={listOpen} orders={orders} onClose={closeList} onOpen={openOrder} />
+        <OrdersInProgressList opensUpward initiallyOpen={false} maxListHeight={height * 0.55} />
       </View>
     );
   }
@@ -128,28 +99,6 @@ const styles = StyleSheet.create({
     ...shadows.floating,
   },
   pressed: { opacity: 0.94 },
-  compact: {
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingLeft: spacing.sm,
-    paddingRight: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    ...shadows.floating,
-  },
-  count: {
-    minWidth: 28,
-    height: 28,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accent,
-  },
-  countAlert: { backgroundColor: colors.danger },
   mark: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: spacing.xxs },
   close: {

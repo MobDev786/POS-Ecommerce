@@ -1,19 +1,31 @@
-import React, { memo } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import React, { memo, useEffect } from 'react';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { AppText, Badge, type BadgeTone } from '../../../components/ui';
+import { AppText, Icon, type IconName } from '../../../components/ui';
 import { env } from '../../../config/env';
 import { colors, radii, spacing } from '../../../theme';
 import { IN_PROGRESS } from '../copy';
-import { sentAgo, stage, type OrderInProgress, type StageId } from '../orderRules';
+import { rowActions, sentAgo, stage, type OrderInProgress, type RowAction, type StageId } from '../orderRules';
 
-const TONE: Record<StageId, BadgeTone> = {
-  pending: 'accent',
-  slow: 'accent',
-  finalizing: 'success',
-  confirmed: 'success',
-  rejected: 'danger',
-  attention: 'danger',
+/** Each stage's look, as on the web: icon, chip colours, and whether it is still moving. */
+const LOOK: Record<
+  StageId,
+  { icon: IconName | 'spinner'; chip: string; chipText: string; dot: string; busy?: boolean }
+> = {
+  pending: { icon: 'store', chip: colors.accentSoft, chipText: colors.text, dot: colors.danger, busy: true },
+  slow: { icon: 'clock', chip: colors.accentSoft, chipText: colors.text, dot: colors.danger, busy: true },
+  finalizing: { icon: 'spinner', chip: colors.successSurface, chipText: colors.success, dot: colors.success, busy: true },
+  confirmed: { icon: 'check', chip: colors.successSurface, chipText: colors.success, dot: colors.success },
+  rejected: { icon: 'close', chip: colors.dangerSurface, chipText: colors.danger, dot: colors.danger },
+  attention: { icon: 'bell', chip: colors.dangerSurface, chipText: colors.danger, dot: colors.danger },
 };
 
 const euros = (amount: number) => `€${Number(amount || 0).toFixed(2)}`;
@@ -23,11 +35,35 @@ export type OrderRowActions = {
   onReorder(key: string): void;
   onDismiss(key: string): void;
   onTrack(): void;
+  /** Opens the order's progress; without it the row is not a button. */
+  onOpen?(order: OrderInProgress): void;
 };
 
-/** One order in progress: its store, total, number, how long ago, and its stage. */
+/** The chip's dot, pulsing while the order is still moving. */
+function Dot({ color, busy }: { color: string; busy: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const opacity = useSharedValue(1);
+  useEffect(() => {
+    if (busy && !reduceMotion) {
+      opacity.value = withRepeat(withTiming(0.35, { duration: 900 }), -1, true);
+    } else {
+      cancelAnimation(opacity);
+      opacity.value = 1;
+    }
+    return () => cancelAnimation(opacity);
+  }, [busy, reduceMotion, opacity]);
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return <Animated.View style={[styles.dot, { backgroundColor: color }, style]} />;
+}
+
+/**
+ * One order in progress, as the web shows it: the stage's icon; store and
+ * total; number, items and how long ago; the stage chip; a note when slow or
+ * failed; and what can be done about it.
+ */
 function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgress; now: number; actions: OrderRowActions }) {
   const current = stage(order, now);
+  const look = LOOK[current.id];
   const ago = sentAgo(order.createdAt, now);
   const agoText =
     ago.key === 'justNow'
@@ -35,8 +71,10 @@ function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgres
       : ago.key === 'minutesAgo'
         ? IN_PROGRESS.minutesAgo(ago.count)
         : IN_PROGRESS.hoursAgo(ago.count);
-  const itemCount = order.items.reduce((sum, item) => sum + item.qty, 0);
+  const itemCount = order.items.reduce((sum, item) => sum + Number(item.qty || 0), 0);
   const number = order.receiptCode || String(order.orderId);
+  const store = order.storeName || IN_PROGRESS.theRestaurant;
+  const meta = [`#${number}`, itemCount > 0 ? IN_PROGRESS.items(itemCount) : null, agoText].filter(Boolean).join(' · ');
   const note =
     current.id === 'slow'
       ? IN_PROGRESS.slowNote
@@ -45,75 +83,94 @@ function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgres
         : current.id === 'attention'
           ? IN_PROGRESS.attentionNote
           : null;
-  const canContact = Boolean(env.supportEmail) && (current.id === 'slow' || current.id === 'attention');
+  const buttons = rowActions(current.id, {
+    hasItems: order.items.length > 0,
+    canContact: Boolean(env.supportEmail),
+  });
 
   const contact = () =>
-    Linking.openURL(
-      `mailto:${env.supportEmail}?subject=${encodeURIComponent(`Order #${number}`)}`,
-    ).catch(() => undefined);
+    Linking.openURL(`mailto:${env.supportEmail}?subject=${encodeURIComponent(`Order #${number}`)}`).catch(
+      () => undefined,
+    );
+  const run: Record<RowAction, () => void> = {
+    retry: () => actions.onRetry(order.key),
+    reorder: () => actions.onReorder(order.key),
+    track: actions.onTrack,
+    support: contact,
+    dismiss: () => actions.onDismiss(order.key),
+  };
+  const open = actions.onOpen ? () => actions.onOpen?.(order) : undefined;
 
   return (
-    <View style={styles.row}>
-      <View style={styles.top}>
-        <AppText variant="bodyStrong" numberOfLines={1} style={styles.store}>
-          {order.storeName || IN_PROGRESS.theRestaurant}
+    <Pressable
+      disabled={!open}
+      onPress={open}
+      accessibilityRole={open ? 'button' : undefined}
+      accessibilityLabel={`${store}, ${euros(order.total)}, ${meta}, ${IN_PROGRESS.stage[current.id]}`}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      <View style={[styles.mark, { backgroundColor: look.chip }]}>
+        {look.icon === 'spinner' ? (
+          <ActivityIndicator size="small" color={look.chipText} />
+        ) : (
+          <Icon name={look.icon} size={16} color={look.chipText} />
+        )}
+      </View>
+      <View style={styles.body}>
+        <View style={styles.top}>
+          <AppText variant="captionStrong" numberOfLines={1} style={styles.store}>
+            {store}
+          </AppText>
+          <AppText variant="captionStrong" style={styles.total}>
+            {euros(order.total)}
+          </AppText>
+        </View>
+        <AppText variant="caption" color="textMuted" numberOfLines={1} style={styles.meta}>
+          {meta}
         </AppText>
-        <AppText variant="price">{euros(order.total)}</AppText>
-      </View>
-      <AppText variant="caption" color="textMuted" numberOfLines={1}>
-        {`#${number} · ${IN_PROGRESS.items(itemCount)} · ${agoText}`}
-      </AppText>
-      <View style={styles.progress}>
-        {[1, 2, 3, 4].map(step => (
-          <View
-            key={step}
-            style={[
-              styles.segment,
-              step < current.step || (step === current.step && current.id === 'confirmed')
-                ? styles.done
-                : step === current.step
-                  ? current.failed || current.id === 'attention'
-                    ? styles.failed
-                    : styles.current
-                  : null,
-            ]}
-          />
-        ))}
-      </View>
-      <Badge label={IN_PROGRESS.stage[current.id]} tone={TONE[current.id]} style={styles.badge} />
-      {note ? (
-        <AppText variant="caption" color={current.id === 'slow' ? 'textMuted' : 'danger'}>
-          {note}
-        </AppText>
-      ) : null}
-
-      <View style={styles.actions}>
-        {current.id === 'attention' ? (
-          <Action label={IN_PROGRESS.actions.retry} primary onPress={() => actions.onRetry(order.key)} />
+        <View style={[styles.chip, { backgroundColor: look.chip }]}>
+          <Dot color={look.dot} busy={Boolean(look.busy)} />
+          <AppText variant="captionStrong" style={[styles.chipText, { color: look.chipText }]}>
+            {IN_PROGRESS.stage[current.id]}
+          </AppText>
+        </View>
+        {note ? (
+          <AppText variant="caption" color={current.id === 'attention' ? 'danger' : 'textMuted'} style={styles.note}>
+            {note}
+          </AppText>
         ) : null}
-        {current.id === 'rejected' ? (
-          <Action label={IN_PROGRESS.actions.reorder} primary onPress={() => actions.onReorder(order.key)} />
-        ) : null}
-        {current.id === 'confirmed' ? (
-          <Action label={IN_PROGRESS.actions.track} primary onPress={actions.onTrack} />
-        ) : null}
-        {canContact ? <Action label={IN_PROGRESS.actions.support} onPress={contact} /> : null}
-        {current.id === 'rejected' || current.id === 'confirmed' ? (
-          <Action label={IN_PROGRESS.actions.dismiss} onPress={() => actions.onDismiss(order.key)} />
+        {buttons.length > 0 ? (
+          <View style={styles.actions}>
+            {buttons.map(button => (
+              <Action
+                key={button}
+                label={IN_PROGRESS.actions[button]}
+                kind={button === 'support' ? 'plain' : button === 'dismiss' ? 'quiet' : 'primary'}
+                onPress={run[button]}
+              />
+            ))}
+          </View>
         ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
-function Action({ label, onPress, primary = false }: { label: string; onPress: () => void; primary?: boolean }) {
+function Action({ label, onPress, kind }: { label: string; onPress: () => void; kind: 'primary' | 'plain' | 'quiet' }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       hitSlop={6}
-      style={({ pressed }) => [styles.action, primary && styles.actionPrimary, pressed && styles.pressed]}>
-      <AppText variant="captionStrong" color={primary ? 'textInverse' : 'text'}>
+      style={({ pressed }) => [
+        styles.action,
+        kind === 'primary' && styles.actionPrimary,
+        kind === 'quiet' && styles.actionQuiet,
+        pressed && styles.actionPressed,
+      ]}>
+      <AppText
+        variant="captionStrong"
+        numberOfLines={1}
+        style={[styles.actionText, { color: kind === 'primary' ? colors.accentSurface : kind === 'quiet' ? colors.textSubtle : colors.textMuted }]}>
         {label}
       </AppText>
     </Pressable>
@@ -121,24 +178,47 @@ function Action({ label, onPress, primary = false }: { label: string; onPress: (
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.xs, paddingVertical: spacing.md },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  store: { flex: 1 },
-  progress: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs },
-  segment: { flex: 1, height: 4, borderRadius: radii.pill, backgroundColor: colors.surfaceMuted },
-  done: { backgroundColor: colors.success },
-  current: { backgroundColor: colors.accent },
-  failed: { backgroundColor: colors.danger },
-  badge: { alignSelf: 'flex-start', marginTop: spacing.xs },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
-  action: {
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceMuted,
+    paddingVertical: spacing.md,
+    borderRadius: radii.lg,
   },
+  rowPressed: { backgroundColor: colors.accentSurface },
+  mark: {
+    width: 32,
+    height: 32,
+    marginTop: 2,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: { flex: 1, minWidth: 0 },
+  top: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  store: { flex: 1 },
+  total: { fontVariant: ['tabular-nums'] },
+  meta: { marginTop: 2 },
+  chip: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+  },
+  dot: { width: 6, height: 6, borderRadius: radii.pill },
+  chipText: { fontSize: 10.5, lineHeight: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
+  note: { marginTop: spacing.sm, lineHeight: 19 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: spacing.sm },
+  action: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radii.pill },
   actionPrimary: { backgroundColor: colors.primary },
-  pressed: { opacity: 0.85 },
+  actionQuiet: { marginLeft: 'auto' },
+  actionPressed: { opacity: 0.75 },
+  actionText: {},
 });
 
 export const OrderInProgressRow = memo(OrderInProgressRowBase);

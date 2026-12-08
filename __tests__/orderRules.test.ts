@@ -6,6 +6,8 @@ import {
   nextAction,
   orderKey,
   ordersCard,
+  rowActions,
+  waitingInPanel,
   ordersSummary,
   orderDetailKey,
   pruneOrders,
@@ -267,5 +269,34 @@ describe('ordersCard', () => {
 describe('orderDetailKey', () => {
   it('names the order as My orders does: store then order id', () => {
     expect(orderDetailKey(makeOrder({ siteHash: 'hash+A', orderId: 57 }))).toBe('hash+A#57');
+  });
+});
+
+describe('rowActions', () => {
+  it('offers what the web offers at each stage', () => {
+    expect(rowActions('pending', { hasItems: true, canContact: true })).toEqual([]);
+    expect(rowActions('finalizing', { hasItems: true, canContact: true })).toEqual([]);
+    expect(rowActions('slow', { hasItems: true, canContact: true })).toEqual(['support']);
+    expect(rowActions('attention', { hasItems: true, canContact: true })).toEqual(['retry', 'support']);
+    expect(rowActions('rejected', { hasItems: true, canContact: true })).toEqual(['reorder', 'dismiss']);
+    expect(rowActions('confirmed', { hasItems: true, canContact: true })).toEqual(['track', 'dismiss']);
+  });
+
+  it('leaves out putting items back when there are none, and support without a contact', () => {
+    expect(rowActions('rejected', { hasItems: false, canContact: true })).toEqual(['dismiss']);
+    expect(rowActions('attention', { hasItems: true, canContact: false })).toEqual(['retry']);
+  });
+});
+
+describe('waitingInPanel', () => {
+  it('counts the orders still being decided or confirmed', () => {
+    expect(
+      waitingInPanel([
+        makeOrder(),
+        makeOrder({ key: 'b', status: 'finalizing' }),
+        makeOrder({ key: 'c', status: 'confirmed' }),
+        makeOrder({ key: 'd', status: 'attention' }),
+      ]),
+    ).toBe(2);
   });
 });
