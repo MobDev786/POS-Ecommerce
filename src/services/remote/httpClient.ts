@@ -1,6 +1,7 @@
 import { env } from '../../config/env';
 import type { ApiError } from '../api/baseQuery';
 import type { RemoteEndpoint } from './endpoints';
+import { t } from '../../i18n/setup';
 
 /**
  * The one place an HTTP request is made.
@@ -28,7 +29,7 @@ export const toApiError = (error: unknown): ApiError =>
         message:
           error instanceof Error && error.message
             ? error.message
-            : 'Network unavailable. Check your connection and try again.',
+            : t('app.errors.offline'),
       };
 
 /** The backend answers 200 with a code; only this one means success. */
@@ -95,7 +96,7 @@ export async function remoteRequest<T>({
   } catch (error) {
     clearTimeout(timeout);
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new RemoteError(408, 'The request took too long. Please try again.');
+      throw new RemoteError(408, t('app.errors.timeout'));
     }
     throw error;
   }

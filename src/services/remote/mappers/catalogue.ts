@@ -12,6 +12,7 @@ import { PRODUCT_PLACEHOLDER_IMAGE } from '../staticContent';
 import { encodeProductId, text, toMoney, stripIdSuffix } from './common';
 import { outletCoordinates } from './dineIn';
 import { kindForBusinessType, mapOutletToMerchant } from './stores';
+import { t } from '../../../i18n/setup';
 
 /**
  * Maps a store's catalogue into the menu the merchant screen renders.
@@ -35,8 +36,8 @@ export function mapProduct(
     // Bare id: the backend's suffix changes per fetch, the product does not.
     id: encodeProductId(merchantId, stripIdSuffix(product.productID ?? '')) as ProductId,
     merchantId,
-    name: text(product.productName, 'Item'),
-    description: product.brandName ? `By ${text(product.brandName)}` : '',
+    name: text(product.productName, t('app.fallback.item')),
+    description: product.brandName ? t('app.fallback.byBrand', { brand: text(product.brandName) }) : '',
     imageUrl: text(product.thumbnailURL, text(product.imageURL, PRODUCT_PLACEHOLDER_IMAGE)),
     price: toMoney(product.retailPrice),
     isPopular,

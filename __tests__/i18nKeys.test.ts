@@ -61,6 +61,14 @@ describe('translation keys', () => {
     },
   );
 
+  it.each(['services', 'components', 'navigation', 'utils'])(
+    'has an English string for every key src/%s asks for',
+    dir => {
+      const used = keysUsedIn(path.join(__dirname, '../src', dir));
+      expect(used.filter(key => !hasString(key))).toEqual([]);
+    },
+  );
+
   it('keeps app-only strings under app, never clashing with the web files', () => {
     expect((en as Record<string, unknown>).app).toBeUndefined();
   });

@@ -293,5 +293,35 @@
     "failed": "Could not complete your reservation.",
     "chooseAnother": "Choose another time",
     "optional": "(optional)"
+  },
+  "errors": {
+    "storesFailed": "Unable to load stores right now.",
+    "categoriesFailed": "Unable to load categories right now.",
+    "menuFailed": "Unable to load this menu.",
+    "bookingsClosed": "This restaurant is not accepting bookings right now.",
+    "brandNotFound": "Brand not found.",
+    "placeGone": "This place is no longer available.",
+    "itemGone": "This item is no longer on the menu.",
+    "itemFailed": "This item could not be loaded right now.",
+    "signInForOrders": "Sign in to see your orders.",
+    "orderFailed": "Your order could not be placed.",
+    "paymentFailed": "The payment could not be recorded.",
+    "statusFailed": "The order status could not be updated.",
+    "noSession": "Signed in, but no session was returned. Please try again.",
+    "accountDetails": "Could not create your account. Please check your details.",
+    "availabilityFailed": "Could not check availability. Please try again.",
+    "tableTaken": "That table was just taken. Try another time.",
+    "bookingFailed": "Could not confirm your booking. Please try again.",
+    "offline": "Network unavailable. Check your connection and try again.",
+    "timeout": "The request took too long. Please try again.",
+    "ordersFailed": "Unable to load your orders."
+  },
+  "fallback": {
+    "item": "Item",
+    "byBrand": "By {{brand}}",
+    "restaurant": "Restaurant",
+    "deliveringNear": "Delivering near you",
+    "greatFood": "Great food, made for your day.",
+    "withoutIngredient": "No {{ingredient}}"
   }
 }

@@ -77,6 +77,7 @@ import {
   mapStoresToMerchants,
   kindForBusinessType,
 } from './mappers/stores';
+import { t } from '../../i18n/setup';
 
 /**
  * The anti-corruption layer between the app and the POS backend.
@@ -126,7 +127,7 @@ async function fetchStores(
     token: context.token,
   });
 
-  const stores = unwrap(envelope, 'Unable to load stores right now.');
+  const stores = unwrap(envelope, t('app.errors.storesFailed'));
   return Array.isArray(stores) ? stores : [];
 }
 
@@ -136,7 +137,7 @@ async function fetchBusinessTypes(context: GatewayContext): Promise<readonly Bus
     token: context.token,
   });
 
-  const types = unwrap(envelope, 'Unable to load categories right now.');
+  const types = unwrap(envelope, t('app.errors.categoriesFailed'));
   return Array.isArray(types) ? types : [];
 }
 
@@ -161,7 +162,7 @@ async function fetchStoreCatalogue(
     token: context.token,
   });
 
-  return unwrap(envelope, 'Unable to load this menu.').stores ?? [];
+  return unwrap(envelope, t('app.errors.menuFailed')).stores ?? [];
 }
 
 /** Every page of one outlet's catalogue, merged into one store record. */
@@ -193,7 +194,7 @@ async function fetchSiteHash(
   const store = stores?.[0];
 
   if (!store?.siteHash) {
-    throw new RemoteError(502, 'This restaurant is not accepting bookings right now.');
+    throw new RemoteError(502, t('app.errors.bookingsClosed'));
   }
 
   return {
@@ -256,7 +257,7 @@ const handlers: Record<string, Handler> = {
     const store = stores.find(candidate => chainIdFor(candidate) === id);
 
     if (!store) {
-      throw new RemoteError(404, 'Brand not found.');
+      throw new RemoteError(404, t('app.errors.brandNotFound'));
     }
 
     const { mapStoreToChainDetail } = await import('./mappers/stores');
@@ -270,7 +271,7 @@ const handlers: Record<string, Handler> = {
     const store = stores?.[0];
 
     if (!store) {
-      throw new RemoteError(404, 'This place is no longer available.');
+      throw new RemoteError(404, t('app.errors.placeGone'));
     }
 
     return mapStoreToMerchantDetail(store, merchantId, outletID) satisfies MerchantDetail;
@@ -287,7 +288,7 @@ const handlers: Record<string, Handler> = {
       .find(candidate => stripIdSuffix(candidate.productID ?? '') === stripIdSuffix(productID));
 
     if (!product) {
-      throw new RemoteError(404, 'This item is no longer on the menu.');
+      throw new RemoteError(404, t('app.errors.itemGone'));
     }
 
     // The catalogue endpoint carries no option groups, so the product sheet
@@ -306,7 +307,7 @@ const handlers: Record<string, Handler> = {
     const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
     const store = stores?.[0];
     if (!store?.siteHash) {
-      throw new RemoteError(502, 'This item could not be loaded right now.');
+      throw new RemoteError(502, t('app.errors.itemFailed'));
     }
 
     const menuPrices = new Map(
@@ -355,7 +356,7 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
     return resolveRestaurant(
-      unwrap(envelope, "We couldn't find the restaurant for this link. It may be old or mistyped."),
+      unwrap(envelope, t('app.dineIn.linkNotFound')),
       link,
     ) satisfies ResolvedRestaurant;
   },
@@ -368,7 +369,7 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
     if (envelope.msgCode && envelope.msgCode !== 'GENERAL_SUCCESS') {
-      throw new RemoteError(400, envelope.msgDescription?.trim() || 'Could not reach the restaurant.');
+      throw new RemoteError(400, envelope.msgDescription?.trim() || t('app.callWaiter.failed'));
     }
     return { sent: true };
   },
@@ -385,7 +386,7 @@ const handlers: Record<string, Handler> = {
     const store = (await fetchFullCatalogue(merchantId, context))?.[0];
 
     if (!store) {
-      throw new RemoteError(404, 'This place is no longer available.');
+      throw new RemoteError(404, t('app.errors.placeGone'));
     }
 
     const products = (store.productsByCategory ?? [])
@@ -435,7 +436,7 @@ const handlers: Record<string, Handler> = {
    */
   'orders/history': async (_request, context) => {
     if (!context.token) {
-      throw new RemoteError(401, 'Sign in to see your orders.');
+      throw new RemoteError(401, t('app.errors.signInForOrders'));
     }
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.sales.logs,
@@ -474,7 +475,7 @@ const handlers: Record<string, Handler> = {
     const placed = parseSellBody(
       await remoteRequest<unknown>({ endpoint: REMOTE.sales.create, suffix: query, body: sale, token: context.token }),
     ) as { data?: Record<string, unknown> } | null;
-    assertSellOk(placed, 'Your order could not be placed.');
+    assertSellOk(placed, t('app.errors.orderFailed'));
     const saleData = (placed?.data ?? placed ?? {}) as Record<string, unknown>;
 
     const confirmed = parseSellBody(
@@ -485,7 +486,7 @@ const handlers: Record<string, Handler> = {
         token: context.token,
       }),
     );
-    assertSellOk(confirmed, 'Your order could not be placed.');
+    assertSellOk(confirmed, t('app.errors.orderFailed'));
     const salesOrderID = helperSalesOrderId(confirmed);
 
     return {
@@ -507,11 +508,11 @@ const handlers: Record<string, Handler> = {
     try {
       const envelope = await remoteRequest<unknown>({ endpoint: REMOTE.delivery.save, body, token: context.token });
       if (envelope.msgCode !== 'GENERAL_SUCCESS') {
-        throw new RemoteError(400, envelope.msgDescription || 'Delivery details could not be saved.');
+        throw new RemoteError(400, envelope.msgDescription || t('app.checkout.deliveryNotSaved'));
       }
       return { saved: true };
     } catch (error) {
-      return { saved: false, message: (error as Error)?.message || 'Delivery details could not be saved.' };
+      return { saved: false, message: (error as Error)?.message || t('app.checkout.deliveryNotSaved') };
     }
   },
 
@@ -525,7 +526,7 @@ const handlers: Record<string, Handler> = {
         body,
         token: context.token,
       });
-      assertSellOk(parseSellBody(answer), 'The payment could not be recorded.');
+      assertSellOk(parseSellBody(answer), t('app.errors.paymentFailed'));
     }
     return { ok: true };
   },
@@ -540,7 +541,7 @@ const handlers: Record<string, Handler> = {
         body,
         token: context.token,
       });
-      assertSellOk(parseSellBody(answer), 'The order status could not be updated.');
+      assertSellOk(parseSellBody(answer), t('app.errors.statusFailed'));
     }
     return { ok: true };
   },
@@ -575,7 +576,7 @@ const handlers: Record<string, Handler> = {
     const login = unwrap(envelope, 'Invalid email or password. Please try again.');
 
     if (!login.token) {
-      throw new RemoteError(401, 'Signed in, but no session was returned. Please try again.');
+      throw new RemoteError(401, t('app.errors.noSession'));
     }
 
     return mapLoginToSession(login, email) satisfies Session;
@@ -602,7 +603,7 @@ const handlers: Record<string, Handler> = {
     // so the code must be checked here — otherwise the refusal surfaces later
     // as a confusing "invalid email or password" from the sign-in below.
     // On success `data` is the new customer's id, e.g. "32".
-    const customerId = unwrap(envelope, 'Could not create your account. Please try again.');
+    const customerId = unwrap(envelope, t('signupFlow.genericError'));
 
     // A validation refusal ALSO arrives as GENERAL_SUCCESS: `data` is then a
     // list of field errors and `msgDescription` holds the readable reason,
@@ -611,7 +612,7 @@ const handlers: Record<string, Handler> = {
     if (Array.isArray(customerId) || !/^\d+$/.test(String(customerId).trim())) {
       throw new RemoteError(
         400,
-        envelope.msgDescription?.trim() || 'Could not create your account. Please check your details.',
+        envelope.msgDescription?.trim() || t('app.errors.accountDetails'),
       );
     }
 
@@ -642,7 +643,7 @@ const handlers: Record<string, Handler> = {
     });
 
     return mapAvailability(
-      unwrap(envelope, 'Could not check availability. Please try again.'),
+      unwrap(envelope, t('app.errors.availabilityFailed')),
       merchantId,
       merchantName,
     ) satisfies ReservationAvailability;
@@ -668,11 +669,11 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
 
-    const reservationCode = unwrap(held, 'That table was just taken. Try another time.')
+    const reservationCode = unwrap(held, t('app.errors.tableTaken'))
       .reservationCode;
 
     if (!reservationCode) {
-      throw new RemoteError(409, 'That table was just taken. Try another time.');
+      throw new RemoteError(409, t('app.errors.tableTaken'));
     }
 
     const confirmed = await remoteRequest<ConfirmReservationDto>({
@@ -691,7 +692,7 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
 
-    const result = unwrap(confirmed, 'Could not confirm your booking. Please try again.');
+    const result = unwrap(confirmed, t('app.errors.bookingFailed'));
 
     return {
       reference: result.reservationNumber ?? result.reservationCode ?? reservationCode,

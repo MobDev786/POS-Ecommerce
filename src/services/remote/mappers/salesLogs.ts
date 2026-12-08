@@ -2,6 +2,7 @@ import type { CustomerOrder, CustomerOrderItem } from '../../../features/orders/
 import { isSuccessCode, unwrap, type RemoteEnvelope } from '../httpClient';
 import { text, toMoney } from './common';
 import { idNumber } from './orderCalls';
+import { t } from '../../../i18n/setup';
 
 /** The web sends this fixed outlet; the backend finds the customer from the token. */
 export const SALES_LOGS_OUTLET = '1&&_afec-e128-492c-bb5f-3a6030dcad07';
@@ -89,5 +90,5 @@ export function ordersFromEnvelope(envelope: RemoteEnvelope<unknown>): CustomerO
   if ((envelope.data === null || envelope.data === undefined) && isSuccessCode(envelope.msgCode)) {
     return [];
   }
-  return mapSalesLogs(unwrap(envelope, 'Unable to load your orders.'));
+  return mapSalesLogs(unwrap(envelope, t('app.errors.ordersFailed')));
 }

@@ -20,6 +20,7 @@ import {
   RESTAURANT_BUSINESS_TYPES,
 } from '../staticContent';
 import { encodeMerchantId, pickStable, text, toMoney } from './common';
+import { t } from '../../../i18n/setup';
 
 /**
  * Turns the backend's store/outlet records into the storefront's merchants.
@@ -68,7 +69,7 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
     kind,
     // A single-outlet business reads better as just its name.
     name: outletName && outletName !== 'Main Outlet' ? `${storeName} ${city || outletName}`.trim() : storeName,
-    tagline: text(outlet.storeAddress, city || 'Delivering near you'),
+    tagline: text(outlet.storeAddress, city || t('app.fallback.deliveringNear')),
     imageUrl: pickStable(
       kind === 'market' ? MARKET_PLACEHOLDER_IMAGES : MERCHANT_PLACEHOLDER_IMAGES,
       id,
@@ -123,7 +124,7 @@ export function mapStoreToChainDetail(store: StoreDto): ChainDetail {
       // Most outlets carry no address yet, and a blank line under a branch
       // name reads as a loading failure — the storefront's own fallback goes
       // here instead.
-      address: text(outlet.storeAddress, text(outlet.storeCityName, 'Great food, made for your day.')),
+      address: text(outlet.storeAddress, text(outlet.storeCityName, t('app.fallback.greatFood'))),
       tag: outletName === MAIN_OUTLET ? 'Main outlet' : undefined,
     };
   });
