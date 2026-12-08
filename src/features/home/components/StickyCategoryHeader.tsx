@@ -12,6 +12,7 @@ import { HorizontalList } from '../../../components/layout';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import type { Category } from '../../../types';
 import { categoryArtFor, categoryIconFor } from '../homeContent';
+import { t } from '../../../i18n/setup';
 
 export type StickyCategoryHeaderProps = {
   scrollY: SharedValue<number>;
@@ -100,7 +101,7 @@ function StickyCategoryHeaderBase({
     <Animated.View style={[styles.bar, animatedStyle]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Delivering to ${deliverTo}. Change address`}
+        accessibilityLabel={t('app.home.deliveringTo', { place: deliverTo })}
         onPress={onChangeAddress}
         style={styles.location}>
         <AppText variant="bodyStrong">{deliverTo}</AppText>

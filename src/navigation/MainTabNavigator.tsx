@@ -13,6 +13,7 @@ import { selectBasketSummary } from '../features/basket/basketSlice';
 import { useAppSelector } from '../store/hooks';
 import { GlassTabBar, type TabItem } from './GlassTabBar';
 import type { MainTabParamList, RootStackParamList } from './types';
+import { t } from '../i18n/setup';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -22,10 +23,11 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
  * navigation.
  */
 const TAB_ITEMS: Record<keyof MainTabParamList, TabItem> = {
-  HomeTab: { label: 'Home', icon: 'home' },
-  MarketsTab: { label: 'Markets', icon: 'store' },
-  OrdersTab: { label: 'Orders', icon: 'bag' },
-  AccountTab: { label: 'Account', icon: 'user' },
+  // Labels are keys, read when the bar renders so they follow the language.
+  HomeTab: { label: 'restaurantPage.home', icon: 'home' },
+  MarketsTab: { label: 'app.nav.markets', icon: 'store' },
+  OrdersTab: { label: 'app.nav.orders', icon: 'bag' },
+  AccountTab: { label: 'app.nav.account', icon: 'user' },
 };
 
 export function MainTabNavigator() {
@@ -42,10 +44,13 @@ export function MainTabNavigator() {
   );
 
   const items = useMemo<Record<string, TabItem>>(
-    () => ({
-      ...TAB_ITEMS,
-      OrdersTab: { ...TAB_ITEMS.OrdersTab, badgeCount: liveOrderCount },
-    }),
+    () => {
+      const shown = Object.fromEntries(
+        Object.entries(TAB_ITEMS).map(([name, item]) => [name, { ...item, label: t(item.label) }]),
+      ) as Record<string, TabItem>;
+      shown.OrdersTab = { ...shown.OrdersTab, badgeCount: liveOrderCount };
+      return shown;
+    },
     [liveOrderCount],
   );
 

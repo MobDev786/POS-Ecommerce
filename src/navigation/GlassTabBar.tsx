@@ -21,6 +21,7 @@ import {
 } from '../components/ui';
 import { colors, radii, shadows, spacing } from '../theme';
 import { TAB_BAR_SIDE_INSET, useTabBarMetrics } from './tabBarMetrics';
+import { t } from '../i18n/setup';
 
 export type TabItem = {
   label: string;
@@ -233,7 +234,7 @@ function TabButton({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: isFocused }}
-      accessibilityLabel={badgeCount > 0 ? `${label}, ${badgeCount} active` : label}
+      accessibilityLabel={badgeCount > 0 ? t('app.nav.activeLabel', { label, count: badgeCount }) : label}
       onPress={handlePress}
       onLongPress={onLongPress}
       style={styles.tab}>

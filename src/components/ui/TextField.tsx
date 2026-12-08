@@ -10,6 +10,7 @@ import {
 import { colors, radii, spacing, textVariants } from '../../theme';
 import { AppText } from './Text';
 import { Icon, type IconName } from './Icon';
+import { t } from '../../i18n/setup';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label?: string;
@@ -125,7 +126,7 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
         {secure ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={isMasked ? 'Show password' : 'Hide password'}
+            accessibilityLabel={isMasked ? t('signupFlow.showPassword') : t('signupFlow.hidePassword')}
             hitSlop={10}
             onPress={toggleMask}
             style={({ pressed }) => pressed && styles.pressed}>

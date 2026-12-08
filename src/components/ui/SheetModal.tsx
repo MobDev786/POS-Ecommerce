@@ -12,6 +12,7 @@ import Animated, {
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../theme';
 import { AppText } from './Text';
 import { Icon } from './Icon';
+import { t } from '../../i18n/setup';
 
 export type SheetModalProps = {
   visible: boolean;
@@ -103,7 +104,7 @@ function SheetModalBase({ visible, title, onClose, children }: SheetModalProps) 
       onRequestClose={onClose}>
       <View style={styles.fill}>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
-          <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
+          <Pressable accessibilityLabel={t('checkout.close')} style={StyleSheet.absoluteFill} onPress={onClose} />
         </Animated.View>
 
         <Animated.View
@@ -117,7 +118,7 @@ function SheetModalBase({ visible, title, onClose, children }: SheetModalProps) 
             </AppText>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('checkout.close')}
               hitSlop={10}
               onPress={onClose}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}>

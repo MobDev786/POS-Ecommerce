@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Icon, Logo, SearchBar } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 
 export type HomeHeaderProps = {
   deliverTo: string;
@@ -15,7 +16,7 @@ function HomeHeaderBase({ deliverTo, onChangeAddress, onSearchPress }: HomeHeade
       <View style={styles.topRow}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Delivering to ${deliverTo}. Change address`}
+          accessibilityLabel={t('app.home.deliveringTo', { place: deliverTo })}
           onPress={onChangeAddress}
           style={styles.address}>
           <View style={styles.pin}>
@@ -23,7 +24,7 @@ function HomeHeaderBase({ deliverTo, onChangeAddress, onSearchPress }: HomeHeade
           </View>
           <View>
             <AppText variant="label" color="textMuted">
-              Deliver to
+              {t('checkout.deliverTo')}
             </AppText>
             <View style={styles.addressRow}>
               <AppText variant="bodyStrong">{deliverTo}</AppText>
@@ -36,7 +37,7 @@ function HomeHeaderBase({ deliverTo, onChangeAddress, onSearchPress }: HomeHeade
       </View>
 
       <SearchBar
-        placeholder="Search restaurants, dishes, shops..."
+        placeholder={t('nav.searchPlaceholder')}
         onPress={onSearchPress}
         style={styles.search}
       />

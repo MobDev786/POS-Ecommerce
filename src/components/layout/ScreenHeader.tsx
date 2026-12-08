@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { AppText, IconButton } from '../ui';
 import { colors, SCREEN_GUTTER, spacing } from '../../theme';
+import { t } from '../../i18n/setup';
 
 export type ScreenHeaderProps = {
   title?: string;
@@ -22,7 +23,7 @@ function ScreenHeaderBase({ title, subtitle, action, bordered = false }: ScreenH
       {navigation.canGoBack() ? (
         <IconButton
           name="arrowLeft"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('reservationPage.goBack')}
           variant="outline"
           size={40}
           onPress={navigation.goBack}

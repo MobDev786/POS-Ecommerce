@@ -2,6 +2,7 @@ import React, { type ReactElement, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button } from '../ui';
 import { spacing } from '../../theme';
+import { t } from '../../i18n/setup';
 
 export type QueryBoundaryProps<TData> = {
   /**
@@ -33,7 +34,7 @@ export function QueryBoundary<TData>({
   isError,
   refetch,
   skeleton,
-  errorTitle = "We couldn't load this",
+  errorTitle,
   children,
 }: QueryBoundaryProps<TData>) {
   if (isLoading) {
@@ -44,12 +45,12 @@ export function QueryBoundary<TData>({
     return (
       <View style={styles.centered}>
         <AppText variant="h2" align="center">
-          {errorTitle}
+          {errorTitle ?? t('app.common.couldNotLoad')}
         </AppText>
         <AppText variant="body" color="textMuted" align="center">
-          Check your connection and try again.
+          {t('app.common.checkConnection')}
         </AppText>
-        <Button label="Try again" fullWidth={false} onPress={refetch} />
+        <Button label={t('restaurantPage.tryAgain')} fullWidth={false} onPress={refetch} />
       </View>
     );
   }

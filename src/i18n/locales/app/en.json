@@ -82,5 +82,64 @@
     "stepCurrent": "in progress",
     "stepRejected": "rejected",
     "stepTodo": "not yet"
+  },
+  "home": {
+    "heroSubtitle": "Every kitchen and corner store on your street, in under 30 minutes.",
+    "freshToday": "Fresh today",
+    "shopGroceries": "Shop groceries",
+    "dinnerTime": "Dinner time",
+    "liveNearby": "Live nearby",
+    "under30": "Under 30 min",
+    "curated": "Curated for you",
+    "brandsSubtitle": "The names you already know, delivered locally.",
+    "feedFailed": "We couldn't load your feed",
+    "finalEyebrow": "Your neighbourhood, delivered",
+    "finalBody": "Browse local restaurants, grocery stores, markets and everyday essentials — all in one place.",
+    "startExploring": "Start exploring",
+    "deliveringTo": "Delivering to {{place}}. Change address",
+    "brandLabel_one": "{{name}}, {{count}} location",
+    "brandLabel_other": "{{name}}, {{count}} locations",
+    "places_one": "{{count}} place",
+    "places_other": "{{count}} places",
+    "features": {
+      "fast": "Fast delivery",
+      "fastText": "From nearby stores",
+      "quality": "Trusted quality",
+      "qualityText": "Carefully selected",
+      "fresh": "Fresh every day",
+      "freshText": "Local favourites",
+      "nearby": "Everything nearby",
+      "nearbyText": "Food, groceries & more"
+    },
+    "essential": {
+      "supermarkets": "Supermarkets",
+      "school-essentials": "School essentials",
+      "essential-offers": "Offers",
+      "essential-electronics": "Electronics",
+      "wellness": "Wellness",
+      "toys": "Toys"
+    },
+    "dish": {
+      "streetFood": "Street food",
+      "pizza": "Pizza",
+      "burgers": "Burgers",
+      "vegetarian": "Vegetarian",
+      "bakery": "Bakery",
+      "bowls": "Bowls"
+    }
+  },
+  "nav": {
+    "markets": "Markets",
+    "orders": "Orders",
+    "account": "Account",
+    "activeLabel": "{{label}}, {{count}} active"
+  },
+  "common": {
+    "couldNotLoad": "We couldn't load this",
+    "checkConnection": "Check your connection and try again.",
+    "nextUp": "This screen is next up.",
+    "openUntil": "Open until {{time}}",
+    "resetTitle": "Reset your password",
+    "resetNote": "We'll email you a link to choose a new one."
   }
 }

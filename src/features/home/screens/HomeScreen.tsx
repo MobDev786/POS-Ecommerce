@@ -36,6 +36,7 @@ import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
 import { StickyCategoryHeader } from '../components/StickyCategoryHeader';
 import type { EssentialTile } from '../homeContent';
+import { t } from '../../../i18n/setup';
 
 /**
  * Each row of the feed is one item in a single virtualized list. Building the
@@ -190,7 +191,7 @@ export function HomeScreen() {
         <SectionHeader
           eyebrow={eyebrow}
           title={title}
-          actionLabel="See all"
+          actionLabel={t('home.restaurantRows.seeAll')}
           onActionPress={onSeeAll}
         />
         <HorizontalList
@@ -214,7 +215,7 @@ export function HomeScreen() {
         case 'categories':
           return (
             <>
-              <SectionHeader title="What are you looking for?" />
+              <SectionHeader title={t('headings.categoryRail')} />
               <CategoryRail
                 categories={feed.categories}
                 selectedSlug={selectedSlug}
@@ -247,10 +248,10 @@ export function HomeScreen() {
           return (
             <>
               <SectionHeader
-                eyebrow="Curated for you"
-                title="Brands you love"
-                subtitle="The names you already know, delivered locally."
-                actionLabel="See all"
+                eyebrow={t('app.home.curated')}
+                title={t('home.headings.brandsYouLove')}
+                subtitle={t('app.home.brandsSubtitle')}
+                actionLabel={t('home.restaurantRows.seeAll')}
                 onActionPress={() => navigation.navigate('Chains')}
               />
               <HorizontalList
@@ -265,23 +266,23 @@ export function HomeScreen() {
         case 'essentials':
           return (
             <>
-              <SectionHeader title="Essentials" />
+              <SectionHeader title={t('headings.essentials')} />
               <EssentialsGrid onSelect={openEssential} />
             </>
           );
 
         case 'popular':
           return merchantRow(
-            'Table for one, two, or the whole crew',
-            'Popular near you',
+            t('home.restaurantRows.popularEyebrow'),
+            t('home.restaurantRows.popularTitle'),
             feed.popularRestaurants,
             openRestaurants,
           );
 
         case 'fastest':
           return merchantRow(
-            'On your table in no time',
-            'Fastest delivery',
+            t('home.restaurantRows.fastestEyebrow'),
+            t('home.restaurantRows.fastestTitle'),
             feed.fastestDelivery,
             openRestaurants,
           );
@@ -289,29 +290,29 @@ export function HomeScreen() {
         case 'dishes':
           return (
             <>
-              <SectionHeader title="Categories" />
+              <SectionHeader title={t('headings.dishCategories')} />
               <DishCategories onSelect={openRestaurants} />
             </>
           );
 
         case 'dinner':
           return merchantRow(
-            "Tonight's table, sorted",
-            'Dinner near you',
+            t('home.restaurantRows.dinnerEyebrow'),
+            t('home.restaurantRows.dinnerTitle'),
             feed.dinner,
             openRestaurants,
           );
 
         case 'offers':
           return merchantRow(
-            'Good food, better price',
-            'Offers near you',
+            t('home.restaurantRows.offersEyebrow'),
+            t('home.restaurantRows.offersTitle'),
             feed.offers,
             openRestaurants,
           );
 
         case 'markets':
-          return merchantRow(undefined, 'Fill your basket', feed.markets, openMarkets);
+          return merchantRow(undefined, t('headings.marketCarousel'), feed.markets, openMarkets);
 
         case 'finalCta':
           return <FinalCta onPress={openMarkets} />;
@@ -336,12 +337,12 @@ export function HomeScreen() {
       <Screen gutter>
         <View style={styles.centered}>
           <AppText variant="h2" align="center">
-            We couldn't load your feed
+            {t('app.home.feedFailed')}
           </AppText>
           <AppText variant="body" color="textMuted" align="center">
-            Check your connection and try again.
+            {t('app.common.checkConnection')}
           </AppText>
-          <Button label="Try again" fullWidth={false} onPress={handleRefresh} />
+          <Button label={t('restaurantPage.tryAgain')} fullWidth={false} onPress={handleRefresh} />
         </View>
       </Screen>
     );

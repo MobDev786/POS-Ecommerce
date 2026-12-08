@@ -38,6 +38,7 @@ import { OrderTrackingScreen } from '../features/orders/screens/OrderTrackingScr
 import { ReservationDateTimeScreen } from '../features/reservations/screens/ReservationDateTimeScreen';
 import { ReservationDetailsScreen } from '../features/reservations/screens/ReservationDetailsScreen';
 import { ReservationConfirmedScreen } from '../features/reservations/screens/ReservationConfirmedScreen';
+import { t } from '../i18n/setup';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -56,8 +57,8 @@ const navigationTheme: Theme = {
 
 const ForgotPasswordScreen = () => (
   <PlaceholderScreen
-    title="Reset your password"
-    note="We'll email you a link to choose a new one."
+    title={t('app.common.resetTitle')}
+    note={t('app.common.resetNote')}
   />
 );
 

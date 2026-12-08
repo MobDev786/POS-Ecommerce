@@ -3,14 +3,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Icon, type IconName } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 
-type Feature = { icon: IconName; title: string; text: string };
+/** Keys under app.home.features: the title, and the title plus "Text". */
+type Feature = { icon: IconName; key: string };
 
 const FEATURES: readonly Feature[] = [
-  { icon: 'bike', title: 'Fast delivery', text: 'From nearby stores' },
-  { icon: 'shield', title: 'Trusted quality', text: 'Carefully selected' },
-  { icon: 'leaf', title: 'Fresh every day', text: 'Local favourites' },
-  { icon: 'bag', title: 'Everything nearby', text: 'Food, groceries & more' },
+  { icon: 'bike', key: 'fast' },
+  { icon: 'shield', key: 'quality' },
+  { icon: 'leaf', key: 'fresh' },
+  { icon: 'bag', key: 'nearby' },
 ];
 
 /**
@@ -25,17 +27,17 @@ function FeatureStripBase() {
   return (
     <View style={styles.card}>
       {FEATURES.map(feature => (
-        <View key={feature.title} style={styles.feature}>
+        <View key={feature.key} style={styles.feature}>
           <View style={styles.iconPlate}>
             <Icon name={feature.icon} size={17} color={colors.accent} />
           </View>
 
           <View style={styles.copy}>
             <AppText variant="captionStrong" numberOfLines={1}>
-              {feature.title}
+              {t(`app.home.features.${feature.key}`)}
             </AppText>
             <AppText variant="label" color="textMuted" numberOfLines={1}>
-              {feature.text}
+              {t(`app.home.features.${feature.key}Text`)}
             </AppText>
           </View>
         </View>

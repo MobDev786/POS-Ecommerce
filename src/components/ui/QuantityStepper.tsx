@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii, spacing } from '../../theme';
 import { AppText } from './Text';
 import { Icon } from './Icon';
+import { t } from '../../i18n/setup';
 
 export type QuantityStepperProps = {
   quantity: number;
@@ -27,7 +28,7 @@ function QuantityStepperBase({
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Decrease quantity"
+        accessibilityLabel={t('item.decrease')}
         disabled={quantity <= min}
         onPress={onDecrement}
         style={({ pressed }) => [
@@ -46,7 +47,7 @@ function QuantityStepperBase({
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Increase quantity"
+        accessibilityLabel={t('item.increase')}
         disabled={quantity >= max}
         onPress={onIncrement}
         style={({ pressed }) => [

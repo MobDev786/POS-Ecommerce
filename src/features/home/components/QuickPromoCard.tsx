@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppImage, AppText, Card, Icon } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
 import type { Promotion } from '../../../types';
+import { localisePromotion } from '../promotionCopy';
 
 export type QuickPromoCardProps = {
   promotion: Promotion;
@@ -11,13 +12,14 @@ export type QuickPromoCardProps = {
 };
 
 /** The two small side-by-side cards under the hero banner. */
-function QuickPromoCardBase({ promotion, tone, onPress }: QuickPromoCardProps) {
+function QuickPromoCardBase({ promotion: loaded, tone, onPress }: QuickPromoCardProps) {
+  const promotion = localisePromotion(loaded);
   return (
     <Card
       radius="lg"
       elevation="card"
       padded={false}
-      onPress={() => onPress(promotion)}
+      onPress={() => onPress(loaded)}
       style={[
         styles.card,
         { backgroundColor: tone === 'accent' ? colors.accentSurface : colors.surface },

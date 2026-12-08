@@ -1,5 +1,6 @@
 import en from '../src/i18n/locales/en.json';
 import appEn from '../src/i18n/locales/app/en.json';
+import { DISH_CATEGORIES, ESSENTIAL_TILES } from '../src/features/home/homeContent';
 
 // Node's file functions, typed here: the project has no Node types.
 declare const __dirname: string;
@@ -51,7 +52,7 @@ function keysUsedIn(dir: string): string[] {
 }
 
 describe('translation keys', () => {
-  it.each(['dineIn', 'checkout', 'basket', 'ordersInProgress', 'orders'])(
+  it.each(['dineIn', 'checkout', 'basket', 'ordersInProgress', 'orders', 'home'])(
     'has an English string for every key %s asks for',
     feature => {
       const used = keysUsedIn(path.join(__dirname, '../src/features', feature));
@@ -62,5 +63,22 @@ describe('translation keys', () => {
 
   it('keeps app-only strings under app, never clashing with the web files', () => {
     expect((en as Record<string, unknown>).app).toBeUndefined();
+  });
+
+  it('has the keys the home screen builds from its tiles', () => {
+    const built = [
+      ...DISH_CATEGORIES.map(dish => `app.home.dish.${dish.key}`),
+      ...ESSENTIAL_TILES.map(tile => `app.home.essential.${tile.slug}`),
+      ...['fast', 'quality', 'fresh', 'nearby'].flatMap(key => [
+        `app.home.features.${key}`,
+        `app.home.features.${key}Text`,
+      ]),
+      'app.home.places',
+      'restaurantPage.home',
+      'app.nav.markets',
+      'app.nav.orders',
+      'app.nav.account',
+    ];
+    expect(built.filter(key => !hasString(key))).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '../ui';
 import { spacing } from '../../theme';
 import { Screen } from './Screen';
+import { t } from '../../i18n/setup';
 
 /**
  * Stand-in for screens that are designed but not built yet. Keeps navigation
@@ -16,7 +17,7 @@ export function PlaceholderScreen({ title, note }: { title: string; note?: strin
           {title}
         </AppText>
         <AppText variant="body" color="textMuted" align="center">
-          {note ?? 'This screen is next up.'}
+          {note ?? t('app.common.nextUp')}
         </AppText>
       </View>
     </Screen>

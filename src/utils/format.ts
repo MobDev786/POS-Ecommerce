@@ -1,3 +1,5 @@
+import { t } from '../i18n/setup';
+
 /** Minor units (cents) keep money in integers — no floating point drift. */
 export type Money = number;
 
@@ -17,14 +19,14 @@ export const formatUnitPrice = (minorUnits: Money, unit: string): string =>
 
 /** 25, 40 -> "25-40 min" */
 export const formatDeliveryWindow = (minMinutes: number, maxMinutes: number): string =>
-  minMinutes === maxMinutes ? `${minMinutes} min` : `${minMinutes}-${maxMinutes} min`;
+  `${minMinutes === maxMinutes ? minMinutes : `${minMinutes}-${maxMinutes}`} ${t('brand.min')}`;
 
 /** 0 -> "Free", 199 -> "€1.99" */
 export const formatDeliveryFee = (minorUnits: Money): string =>
-  minorUnits === 0 ? 'Free' : formatPrice(minorUnits);
+  minorUnits === 0 ? t('orders.free') : formatPrice(minorUnits);
 
 /** 1750 -> "Open until 17:30" style time from a 24h "HH:mm" string. */
-export const formatOpenUntil = (closesAt: string): string => `Open until ${closesAt}`;
+export const formatOpenUntil = (closesAt: string): string => t('app.common.openUntil', { time: closesAt });
 
 /** 1 -> "1 item", 3 -> "3 items". Plural defaults to the singular plus "s". */
 export const pluralise = (count: number, singular: string, plural = `${singular}s`): string =>
