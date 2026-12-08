@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, SheetModal } from '../../../components/ui';
 import { spacing } from '../../../theme';
-import type { Proximity } from '../proximity';
+import { t } from '../../../i18n/setup';
+import { formatDistance, type Proximity } from '../proximity';
 
 export type ProximityGateProps = {
   visible: boolean;
@@ -15,7 +16,7 @@ export type ProximityGateProps = {
   onClose: () => void;
 };
 
-/** Copy per failure; a blocked permission can only be fixed in Settings. */
+/** Copy per failure, as the web words it; a blocked permission can only be fixed in Settings. */
 function explain(result: Proximity | null, restaurantName: string) {
   if (!result || result.ok) {
     return { title: '', message: '' };
@@ -23,25 +24,19 @@ function explain(result: Proximity | null, restaurantName: string) {
   switch (result.reason) {
     case 'too-far':
       return {
-        title: 'You seem to be away from the restaurant',
-        message: `You need to be at ${restaurantName} to order to this table.`,
+        title: t('venueCheck.farTitle'),
+        message: t('venueCheck.farMessage', { distance: formatDistance(result.distanceMeters) }),
       };
     case 'no-venue-location':
       return {
-        title: 'Table ordering unavailable',
-        message: `${restaurantName} hasn't set its location yet, so orders to this table can't be confirmed. You can still browse the menu.`,
+        title: t('app.dineIn.noVenueTitle'),
+        message: t('app.dineIn.noVenueMessage', { restaurant: restaurantName }),
       };
     case 'denied':
     case 'blocked':
-      return {
-        title: 'Location needed',
-        message: "Allow location so we can confirm you're at the restaurant.",
-      };
+      return { title: t('venueCheck.deniedTitle'), message: t('app.dineIn.deniedMessage') };
     default:
-      return {
-        title: "We couldn't find your location",
-        message: 'Turn on location services and try again.',
-      };
+      return { title: t('venueCheck.unavailableTitle'), message: t('venueCheck.unavailableMessage') };
   }
 }
 
@@ -68,10 +63,10 @@ function ProximityGateBase({
         <AppText variant="body" color="textMuted">
           {message}
         </AppText>
-        {isBlocked ? <Button label="Open settings" onPress={onOpenSettings} /> : null}
+        {isBlocked ? <Button label={t('app.dineIn.openSettings')} onPress={onOpenSettings} /> : null}
         {canRetry ? (
           <Button
-            label="Try again"
+            label={t('callWaiter.retry')}
             variant={isBlocked ? 'outline' : 'primary'}
             loading={isChecking}
             onPress={onRetry}

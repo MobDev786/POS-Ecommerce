@@ -303,7 +303,7 @@ export function TableWelcomeSheet({
 
   const call = CALL_COIN[callState];
   const callTitle = t(call.title);
-  const callHint = callState === 'sending' && isLocating ? t('callWaiter.locatingHint') : t(call.hint);
+  const callHint = callState === 'sending' && isLocating ? t('venueCheck.checking') : t(call.hint);
   const callTone = COIN_TONES[call.tone];
   const tableLabel = t('callWaiter.table', { table: tableId });
   const menuTitle = t('callWaiter.menuOption');
@@ -385,7 +385,7 @@ export function TableWelcomeSheet({
                     />
                     <Text style={[styles.caption, { color: callTone.text }]}>
                       {call.caption === 'seconds'
-                        ? t('callWaiter.seconds', { seconds: secondsLeft })
+                        ? t('app.callWaiter.seconds', { seconds: secondsLeft })
                         : tableLabel}
                     </Text>
                   </WelcomeCoin>

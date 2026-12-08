@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 
 export type TableBarProps = {
   tableId: number;
@@ -30,11 +31,11 @@ function TableBarBase({
     <View style={styles.bar}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Table ${tableId}. Show ordering options`}
+        accessibilityLabel={t('app.dineIn.tableBarLabel', { table: tableId })}
         onPress={onOpenChoices}
         style={styles.table}>
         <Icon name="store" size={18} color={colors.accent} filled />
-        <AppText variant="bodyStrong">Table {tableId}</AppText>
+        <AppText variant="bodyStrong">{t('callWaiter.table', { table: tableId })}</AppText>
       </Pressable>
 
       <Pressable
@@ -49,7 +50,7 @@ function TableBarBase({
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Leave table"
+        accessibilityLabel={t('app.dineIn.leaveTable')}
         hitSlop={8}
         onPress={onLeave}
         style={({ pressed }) => [styles.chip, pressed && styles.dim]}>

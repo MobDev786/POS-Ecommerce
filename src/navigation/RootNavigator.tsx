@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { NavigationContainer, DefaultTheme, type Theme } from '@react-navigation/native';
+import React, { useRef, useState } from 'react';
+import { NavigationContainer, DefaultTheme, type NavigationState, type Theme } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { colors } from '../theme';
@@ -71,13 +72,22 @@ const ForgotPasswordScreen = () => (
  */
 export function RootNavigator() {
   const [isReady, setIsReady] = useState(false);
+  // A new language remounts the screens so every string follows it; the
+  // navigation state is handed back, so the customer stays where they were.
+  const { i18n } = useTranslation();
+  const navigationState = useRef<NavigationState | undefined>(undefined);
 
   return (
     // One listener for the whole app finishes every order in progress.
     <OrderRunnerProvider>
       <NavigationContainer
+        key={i18n.language}
         ref={navigationRef}
         theme={navigationTheme}
+        initialState={navigationState.current}
+        onStateChange={state => {
+          navigationState.current = state;
+        }}
         onReady={() => setIsReady(true)}>
         <AppStack />
         <DineInLinkRouter isNavigationReady={isReady} />

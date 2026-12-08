@@ -226,9 +226,7 @@
     "tapToCall": "Tap to call a waiter",
     "tapToMenu": "Tap to view the menu",
     "tapToRetry": "Tap to try again",
-    "menuShort": "Menu",
-    "locatingHint": "Checking you're at the restaurant…",
-    "seconds": "{{seconds}}s"
+    "menuShort": "Menu"
   },
   "reservationPage": {
     "notFoundBody": "We couldn't find this restaurant.",

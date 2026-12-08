@@ -84,3 +84,9 @@ export function tableCoordinates(
 ): LatLng | null {
   return store ?? outlet ?? null;
 }
+
+/** "80 m" or "1.2 km", for "You seem to be about … away". */
+export function formatDistance(meters: number): string {
+  const rounded = Math.max(10, Math.round(meters / 10) * 10);
+  return rounded < 1000 ? `${rounded} m` : `${(meters / 1000).toFixed(1)} km`;
+}

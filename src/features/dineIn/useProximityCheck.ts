@@ -11,15 +11,16 @@ import {
   type Proximity,
   type ProximityFailure,
 } from './proximity';
+import { t } from '../../i18n/setup';
 
 export { LOCATION_FRESH_MS };
 
-const RATIONALE = {
-  title: 'Confirm you are at the restaurant',
-  message: "We use your location only to confirm you're at the restaurant.",
-  buttonPositive: 'Allow',
-  buttonNegative: 'Not now',
-};
+const rationale = () => ({
+  title: t('app.dineIn.rationaleTitle'),
+  message: t('app.dineIn.rationaleMessage'),
+  buttonPositive: t('app.dineIn.rationaleAllow'),
+  buttonNegative: t('app.dineIn.rationaleNotNow'),
+});
 
 async function requestPermission(): Promise<ProximityFailure | null> {
   if (Platform.OS !== 'android') {
@@ -27,7 +28,7 @@ async function requestPermission(): Promise<ProximityFailure | null> {
   }
   const result = await PermissionsAndroid.request(
     PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-    RATIONALE,
+    rationale(),
   );
   if (result === PermissionsAndroid.RESULTS.GRANTED) {
     return null;

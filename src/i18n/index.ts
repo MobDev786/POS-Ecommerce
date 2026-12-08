@@ -1,56 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import i18n, { type BackendModule } from 'i18next';
-import { initReactI18next } from 'react-i18next';
 import { I18nManager, NativeModules } from 'react-native';
 
-import en from './locales/en.json';
+import i18n from './setup';
 import { deviceLanguageTags, pickStartLanguage } from './deviceLanguage';
 import { directionChange } from './direction';
-import { DEFAULT_LANG, SUPPORTED_LANGS } from './languages';
-import { LOCALE_LOADERS } from './locales';
 
-/**
- * App strings, keyed as on the web so its locale files are used as they are.
- * English ships ready; every other language is loaded the first time it is
- * picked. A key a language lacks falls back to English.
- */
-const lazyLocales: BackendModule = {
-  type: 'backend',
-  init() {},
-  read(language, _namespace, callback) {
-    const load = LOCALE_LOADERS[language];
-    if (!load) {
-      callback(null, {}); // no file: every key falls back to English
-      return;
-    }
-    try {
-      const module = load() as { default?: object };
-      callback(null, (module.default ?? module) as never);
-    } catch (error) {
-      callback(error as Error, null);
-    }
-  },
-};
+export { t } from './setup';
 
 /** Where the customer's own choice is kept; without one the phone's language is used. */
 const LANGUAGE_KEY = 'buzztill-language';
 /** The language the app last restarted for, so a restart that didn't flip the layout isn't repeated. */
 const RESTARTED_FOR_KEY = 'buzztill-language-restart';
 
-i18n
-  .use(lazyLocales)
-  .use(initReactI18next)
-  .init({
-    resources: { en: { translation: en } },
-    partialBundledLanguages: true,
-    supportedLngs: SUPPORTED_LANGS,
-    // The phone's language straight away; restoreLanguage applies a saved choice.
-    lng: pickStartLanguage(null, deviceLanguageTags()),
-    fallbackLng: DEFAULT_LANG,
-    // React already escapes what it renders.
-    interpolation: { escapeValue: false },
-    returnNull: false,
-  });
+// The phone's language straight away; restoreLanguage applies a saved choice.
+i18n.changeLanguage(pickStartLanguage(null, deviceLanguageTags()));
 
 /** Restarts the app so a new layout direction applies (Android: AppRestartModule). */
 function restartApp() {

@@ -2,6 +2,7 @@ import {
   distanceMeters,
   evaluateProximity,
   fixMaxAgeMs,
+  formatDistance,
   tableCoordinates,
 } from '../src/features/dineIn/proximity';
 
@@ -85,5 +86,18 @@ describe('fixMaxAgeMs', () => {
 
   it('makes Try again ask for a new position', () => {
     expect(fixMaxAgeMs('retry')).toBe(0);
+  });
+});
+
+describe('formatDistance', () => {
+  it('rounds metres to the nearest 10 below a kilometre', () => {
+    expect(formatDistance(84)).toBe('80 m');
+    expect(formatDistance(996)).toBe('1.0 km');
+    expect(formatDistance(3)).toBe('10 m');
+  });
+
+  it('shows kilometres with one decimal', () => {
+    expect(formatDistance(1234)).toBe('1.2 km');
+    expect(formatDistance(15800)).toBe('15.8 km');
   });
 });

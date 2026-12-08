@@ -10,6 +10,7 @@ import { useMenuCheckMutation, useValidatePromotionsMutation } from '../checkout
 import { runPreOrderChecks } from '../checkout/preOrderChecks';
 import { useSendTableOrderMutation } from './api/dineInApi';
 import { tableEnded, type TableSession } from './dineInSlice';
+import { t } from '../../i18n/setup';
 import { placeOrderStep } from './tableCheckout';
 import { useProximityCheck } from './useProximityCheck';
 import { shouldResumeAfterSignIn } from '../promotions/orderGate';
@@ -79,7 +80,7 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       });
     } catch (e) {
       setError(
-        (e as { message?: string })?.message || "We couldn't send your order. Please try again.",
+        (e as { message?: string })?.message || t('app.dineIn.sendFailed'),
       );
     }
   }, [
@@ -108,10 +109,10 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       case 'not-near':
         setError(
           near.ok || near.reason === 'too-far'
-            ? `You need to be at ${table.restaurantName} to order to this table.`
+            ? t('app.dineIn.notNear', { restaurant: table.restaurantName })
             : near.reason === 'no-venue-location'
-              ? `${table.restaurantName} hasn't set its location yet, so this table can't take orders.`
-              : "Allow location so we can confirm you're at the restaurant, then try again.",
+              ? t('app.dineIn.noVenueOrder', { restaurant: table.restaurantName })
+              : t('app.dineIn.allowLocationRetry'),
         );
         return;
       case 'sign-in':

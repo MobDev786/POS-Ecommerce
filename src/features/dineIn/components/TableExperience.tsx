@@ -12,6 +12,7 @@ import {
 import { basketCleared, basketReplaced, selectBasket } from '../../basket/basketSlice';
 import { planArrivalBasket } from '../arrivalBasket';
 import { tableCoordinates } from '../proximity';
+import { t } from '../../../i18n/setup';
 import { useProximityCheck } from '../useProximityCheck';
 import { useWaiterCall } from '../useWaiterCall';
 import { callCoinState } from '../tableWelcome';
@@ -49,7 +50,7 @@ export function TableExperience({ detail, arrival }: TableExperienceProps) {
     const plan = planArrivalBasket(basket, detail.merchant.id, menu);
     if (plan.kind === 'cleared') {
       dispatch(basketCleared());
-      setNotice(`Your basket from ${plan.from} was cleared.`);
+      setNotice(t('app.dineIn.basketCleared', { store: plan.from }));
     } else if (plan.kind === 'reconciled') {
       dispatch(
         basketReplaced({
@@ -62,7 +63,7 @@ export function TableExperience({ detail, arrival }: TableExperienceProps) {
       );
       if (plan.removed.length > 0) {
         setNotice(
-          `Removed from your basket, not available here: ${plan.removed.join(', ')}.`,
+          t('app.dineIn.removedHere', { items: plan.removed.join(', ') }),
         );
       }
     }
@@ -160,7 +161,11 @@ function ActiveTable({
     <>
       <TableBar
         tableId={table.tableId}
-        waiterLabel={waiter.isOnTheWay ? `On the way · ${waiter.secondsLeft}s` : 'Call waiter'}
+        waiterLabel={
+          waiter.isOnTheWay
+            ? t('app.callWaiter.onTheWayBar', { seconds: waiter.secondsLeft })
+            : t('callWaiter.button')
+        }
         waiterDisabled={waiter.isOnTheWay || waiter.isCalling || isLocating}
         onOpenChoices={openChoices}
         onCallWaiter={callWaiter}

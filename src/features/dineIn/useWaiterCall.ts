@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { t } from '../../i18n/setup';
 import { useCallWaiterMutation } from './api/dineInApi';
 import { selectWaiterUntil, tableKey, waiterCalled, type TableSession } from './dineInSlice';
 import { WAITER_COOLDOWN_MS, waiterSecondsLeft } from './waiterCooldown';
@@ -56,7 +57,7 @@ export function useWaiterCall(table: TableSession | null) {
   }, [table, isLoading, until, callWaiter, reset, dispatch]);
 
   const errorMessage = error
-    ? (error as { message?: string }).message || 'Could not reach the restaurant.'
+    ? (error as { message?: string }).message || t('app.callWaiter.failed')
     : null;
 
   return {

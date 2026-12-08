@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Icon } from '../../../components/ui';
 import { colors, spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 import { formatPrice } from '../../../utils';
 import type { Money } from '../../../utils/format';
 import type { TableSession } from '../dineInSlice';
@@ -41,12 +42,12 @@ export function TableOrderFooter({
         <View style={styles.note}>
           <Icon name="store" size={14} color={colors.success} />
           <AppText variant="caption" color="textMuted">
-            Sent to table {table.tableId}
+            {t('app.dineIn.sentToTable', { table: table.tableId })}
           </AppText>
         </View>
       )}
       <Button
-        label="Place order"
+        label={t('checkout.placeOrder')}
         trailingLabel={formatPrice(total)}
         iconRight="arrowRight"
         loading={isPlacing || promotions.status === 'loading'}

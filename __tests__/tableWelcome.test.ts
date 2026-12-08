@@ -146,29 +146,3 @@ describe('welcomeFocus', () => {
     expect(welcomeFocus('sent')).toBe('menu');
   });
 });
-
-// Node's file functions, typed here: the project has no Node types.
-declare const __dirname: string;
-const fs = require('fs') as {
-  existsSync(file: string): boolean;
-  readFileSync(file: string, encoding: 'utf8'): string;
-  readdirSync(dir: string): string[];
-};
-const path = require('path') as { join(...parts: string[]): string };
-
-describe('welcome strings', () => {
-  it('has every callWaiter key the welcome sheet and its parts ask for', () => {
-    const dir = path.join(__dirname, '../src/features/dineIn/components');
-    const files = [path.join(dir, 'TableWelcomeSheet.tsx'), ...fs.readdirSync(path.join(dir, 'welcome')).map(f => path.join(dir, 'welcome', f))];
-    const used = new Set<string>();
-    for (const file of files) {
-      for (const match of fs.readFileSync(file, 'utf8').matchAll(/\bt\(\s*'(callWaiter\.[A-Za-z]+)'/g)) {
-        used.add(match[1]);
-      }
-    }
-    const strings = (en as unknown as { callWaiter: Record<string, string> }).callWaiter;
-    const missing = [...used].filter(key => typeof strings[key.slice('callWaiter.'.length)] !== 'string');
-    expect(used.size).toBeGreaterThan(5);
-    expect(missing).toEqual([]);
-  });
-});

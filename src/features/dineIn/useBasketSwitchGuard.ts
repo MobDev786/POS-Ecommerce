@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { MerchantId } from '../../types';
+import { t } from '../../i18n/setup';
 import { basketCleared, selectBasket } from '../basket/basketSlice';
 import { selectActiveTable } from './dineInSlice';
 import { basketSwitchPrompt } from './tableCheckout';
@@ -26,12 +27,12 @@ export function useBasketSwitchGuard() {
       }
       const message =
         prompt === 'table-order'
-          ? `Your basket has your order for table ${table.tableId}. Adding this item will remove it.`
-          : `Your basket has items from ${basket.merchantName}. Ordering to table ${table.tableId} will remove them.`;
-      Alert.alert('Start a new basket?', message, [
-        { text: 'Keep my basket', style: 'cancel' },
+          ? t('app.dineIn.switchTableOrder', { table: table.tableId })
+          : t('app.dineIn.switchOtherStore', { store: basket.merchantName, table: table.tableId });
+      Alert.alert(t('app.dineIn.switchTitle'), message, [
+        { text: t('app.dineIn.keepBasket'), style: 'cancel' },
         {
-          text: 'Start new basket',
+          text: t('app.dineIn.startNewBasket'),
           style: 'destructive',
           // Adding no longer replaces the basket (it holds several stores), so
           // a table order and a delivery basket never mix: start over first.
