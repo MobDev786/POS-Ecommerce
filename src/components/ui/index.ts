@@ -22,3 +22,5 @@ export { GlassSurface, GLASS_NAVY, type GlassSurfaceProps } from './GlassSurface
 export { CountBadge, badgeAnchor, type CountBadgeProps } from './CountBadge';
 export { SegmentedControl, type SegmentedControlProps } from './SegmentedControl';
 export { SheetModal, type SheetModalProps } from './SheetModal';
+export { DialogHost } from './dialog/DialogHost';
+export { showDialog, type DialogButton } from './dialog/dialogStore';

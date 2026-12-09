@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
+import { DialogHost } from './components/ui';
 import { restoreLanguage } from './i18n';
 import { SplashScreen } from './features/splash/SplashScreen';
 import { useTableLinks } from './features/dineIn/useTableLinks';
@@ -35,6 +36,7 @@ export default function App() {
           <TableLinkListener />
           <PersistGate loading={<SplashScreen />} persistor={persistor} onBeforeLift={restoreLanguage}>
             <RootNavigator />
+            <DialogHost />
           </PersistGate>
         </Provider>
       </SafeAreaProvider>

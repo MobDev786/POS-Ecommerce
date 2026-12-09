@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, LocatingOverlay, TextField } from '../../../components/ui';
+import { AppText, Button, LocatingOverlay, showDialog, TextField } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
@@ -72,11 +72,11 @@ export function AddressFormScreen() {
     const result = await locateAddress();
     setLocating(false);
     if (result === 'denied') {
-      Alert.alert(t('app.addresses.locationOff'), t('app.addresses.locationOffMessage'));
+      showDialog(t('app.addresses.locationOff'), t('app.addresses.locationOffMessage'));
       return;
     }
     if (result === 'unavailable') {
-      Alert.alert(t('app.addresses.notFound'), t('app.addresses.notFoundMessage'));
+      showDialog(t('app.addresses.notFound'), t('app.addresses.notFoundMessage'));
       return;
     }
     setDraft(current => ({
@@ -88,7 +88,7 @@ export function AddressFormScreen() {
         : {}),
     }));
     if (!result.fields) {
-      Alert.alert(t('app.addresses.locationSaved'), t('app.addresses.noStreet'));
+      showDialog(t('app.addresses.locationSaved'), t('app.addresses.noStreet'));
     }
   }, []);
 

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
 
+import { showDialog } from '../../components/ui';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { MerchantId } from '../../types';
 import { t } from '../../i18n/setup';
@@ -29,7 +29,7 @@ export function useBasketSwitchGuard() {
         prompt === 'table-order'
           ? t('app.dineIn.switchTableOrder', { table: table.tableId })
           : t('app.dineIn.switchOtherStore', { store: basket.merchantName, table: table.tableId });
-      Alert.alert(t('app.dineIn.switchTitle'), message, [
+      showDialog(t('app.dineIn.switchTitle'), message, [
         { text: t('app.dineIn.keepBasket'), style: 'cancel' },
         {
           text: t('app.dineIn.startNewBasket'),
