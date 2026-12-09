@@ -34,6 +34,7 @@
     "noVenueTitle": "Porosia në tavolinë nuk ofrohet",
     "noVenueMessage": "{{restaurant}} nuk e ka caktuar ende vendndodhjen, ndaj porositë për këtë tavolinë nuk mund të konfirmohen. Menunë mund ta shfletosh gjithsesi.",
     "deniedMessage": "Lejo vendndodhjen që të konfirmojmë se je në restorant.",
+    "timeoutMessage": "Nuk arritëm të përcaktojmë vendndodhjen tuaj. Afrohuni te një dritare ose te hyrja, pastaj prekni Provo sërish.",
     "openSettings": "Hap cilësimet",
     "tableOrderFailed": "Porosia nuk u dërgua dot te tavolina.",
     "leave": "Largohu"

@@ -33,6 +33,7 @@
     "noVenueTitle": "Không thể gọi món tại bàn",
     "noVenueMessage": "{{restaurant}} chưa thiết lập vị trí, nên không thể xác nhận đơn cho bàn này. Bạn vẫn có thể xem thực đơn.",
     "deniedMessage": "Hãy cho phép vị trí để chúng tôi xác nhận bạn đang ở nhà hàng.",
+    "timeoutMessage": "Chúng tôi không xác định được vị trí của bạn. Hãy đến gần cửa sổ hoặc lối vào, rồi nhấn Thử lại.",
     "openSettings": "Mở cài đặt",
     "tableOrderFailed": "Không gửi được đơn đến bàn.",
     "leave": "Rời đi"

@@ -36,6 +36,7 @@
     "noVenueTitle": "Zamawianie do stolika niedostępne",
     "noVenueMessage": "{{restaurant}} nie ustawiła jeszcze swojej lokalizacji, więc zamówień do tego stolika nie można potwierdzić. Nadal możesz przeglądać menu.",
     "deniedMessage": "Zezwól na lokalizację, abyśmy mogli potwierdzić, że jesteś w restauracji.",
+    "timeoutMessage": "Nie udało się ustalić Twojej lokalizacji. Podejdź do okna lub wejścia i dotknij Spróbuj ponownie.",
     "openSettings": "Otwórz ustawienia",
     "tableOrderFailed": "Nie udało się wysłać zamówienia do stolika.",
     "leave": "Wyjdź"

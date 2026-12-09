@@ -34,6 +34,7 @@
     "noVenueTitle": "Asztali rendelés nem érhető el",
     "noVenueMessage": "A(z) {{restaurant}} még nem adta meg a helyét, ezért az asztali rendelések nem erősíthetők meg. Az étlapot azért böngészheted.",
     "deniedMessage": "Engedélyezd a helyadatokat, hogy megerősíthessük, hogy az étteremben vagy.",
+    "timeoutMessage": "Nem sikerült meghatározni a tartózkodási helyét. Menjen egy ablakhoz vagy a bejárathoz, majd koppintson az Újra gombra.",
     "openSettings": "Beállítások megnyitása",
     "tableOrderFailed": "Nem sikerült elküldeni a rendelést az asztalhoz.",
     "leave": "Kilépés"

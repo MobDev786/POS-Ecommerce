@@ -1,49 +1,26 @@
-import { PermissionsAndroid, Platform } from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import { getPosition, requestLocationPermission } from '../../services/location/currentPosition';
 import { mapNominatim, type AddressFields } from './reverseGeocode';
-import { t } from '../../i18n/setup';
 
 export type LocatedAddress = { latitude: number; longitude: number; fields: AddressFields | null };
 
 export type LocateFailure = 'denied' | 'unavailable';
 
-const rationale = () => ({
-  title: t('app.addresses.locateTitle'),
-  message: t('app.addresses.locateMessage'),
-  buttonPositive: t('app.addresses.allow'),
-  buttonNegative: t('app.addresses.notNow'),
-});
-
 /**
- * "Use my location": the GPS position, then one reverse lookup. The lookup is
+ * "Use my location": the phone's position (GPS, Wi-Fi or cell), then one reverse lookup. The lookup is
  * identified by the app only, never by anything about the user. A failed
  * lookup still returns the coordinates, so the rest can be typed in.
  */
 export async function locateAddress(): Promise<LocatedAddress | LocateFailure> {
-  if (Platform.OS === 'android') {
-    const result = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      rationale(),
-    );
-    if (result !== PermissionsAndroid.RESULTS.GRANTED) {
-      return 'denied';
-    }
+  if ((await requestLocationPermission()) !== 'granted') {
+    return 'denied';
   }
 
-  let coords: { latitude: number; longitude: number };
-  try {
-    coords = await new Promise((resolve, reject) =>
-      Geolocation.getCurrentPosition(
-        position => resolve(position.coords),
-        reject,
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
-      ),
-    );
-  } catch {
-    return 'unavailable';
+  const position = await getPosition(60000);
+  if (!position.ok) {
+    return position.reason === 'denied' ? 'denied' : 'unavailable';
   }
 
-  const { latitude, longitude } = coords;
+  const { latitude, longitude } = position.fix.coords;
   try {
     const response = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,

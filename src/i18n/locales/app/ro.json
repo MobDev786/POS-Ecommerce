@@ -35,6 +35,7 @@
     "noVenueTitle": "Comanda la masă nu este disponibilă",
     "noVenueMessage": "{{restaurant}} nu și-a setat încă locația, așa că comenzile la această masă nu pot fi confirmate. Poți totuși să răsfoiești meniul.",
     "deniedMessage": "Permite accesul la locație ca să confirmăm că ești în restaurant.",
+    "timeoutMessage": "Nu am putut stabili locația ta. Apropie-te de o fereastră sau de intrare, apoi atinge Încearcă din nou.",
     "openSettings": "Deschide setările",
     "tableOrderFailed": "Comanda nu a putut fi trimisă la masă.",
     "leave": "Pleacă"

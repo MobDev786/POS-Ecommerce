@@ -34,6 +34,7 @@
     "noVenueTitle": "Commande à table indisponible",
     "noVenueMessage": "{{restaurant}} n'a pas encore indiqué son emplacement, les commandes à cette table ne peuvent donc pas être confirmées. Vous pouvez tout de même consulter le menu.",
     "deniedMessage": "Autorisez la localisation pour que nous puissions confirmer que vous êtes au restaurant.",
+    "timeoutMessage": "Nous n'avons pas pu déterminer votre position. Approchez-vous d'une fenêtre ou de l'entrée, puis touchez Réessayer.",
     "openSettings": "Ouvrir les réglages",
     "tableOrderFailed": "Votre commande n'a pas pu être envoyée à la table.",
     "leave": "Quitter"

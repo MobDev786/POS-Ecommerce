@@ -36,6 +36,7 @@
     "noVenueTitle": "Užsakymas prie staliuko neprieinamas",
     "noVenueMessage": "{{restaurant}} dar nenurodė savo vietos, todėl užsakymų šiam staliukui patvirtinti negalima. Meniu vis tiek galite naršyti.",
     "deniedMessage": "Leiskite naudoti vietą, kad patvirtintume, jog esate restorane.",
+    "timeoutMessage": "Nepavyko nustatyti jūsų vietos. Prieikite prie lango ar įėjimo ir bakstelėkite Bandyti dar kartą.",
     "openSettings": "Atidaryti nustatymus",
     "tableOrderFailed": "Nepavyko išsiųsti užsakymo prie staliuko.",
     "leave": "Išeiti"

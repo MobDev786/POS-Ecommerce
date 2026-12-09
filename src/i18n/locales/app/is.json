@@ -34,6 +34,7 @@
     "noVenueTitle": "Borðpöntun ekki í boði",
     "noVenueMessage": "{{restaurant}} hefur ekki skráð staðsetningu sína enn, svo ekki er hægt að staðfesta pantanir á þetta borð. Þú getur samt skoðað matseðilinn.",
     "deniedMessage": "Leyfðu staðsetningu svo við getum staðfest að þú sért á veitingastaðnum.",
+    "timeoutMessage": "Við gátum ekki fundið staðsetninguna þína. Farðu nær glugga eða innganginum og ýttu svo á Reyna aftur.",
     "openSettings": "Opna stillingar",
     "tableOrderFailed": "Ekki tókst að senda pöntunina á borðið.",
     "leave": "Fara"

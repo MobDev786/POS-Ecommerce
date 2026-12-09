@@ -36,6 +36,7 @@
     "noVenueTitle": "Objednávka ke stolu není k dispozici",
     "noVenueMessage": "{{restaurant}} zatím nenastavila svou polohu, takže objednávky k tomuto stolu nelze potvrdit. Menu si můžete prohlédnout.",
     "deniedMessage": "Povolte polohu, abychom ověřili, že jste v restauraci.",
+    "timeoutMessage": "Nepodařilo se zjistit vaši polohu. Přejděte k oknu nebo ke vchodu a klepněte na Zkusit znovu.",
     "openSettings": "Otevřít nastavení",
     "tableOrderFailed": "Objednávku se nepodařilo odeslat ke stolu.",
     "leave": "Odejít"

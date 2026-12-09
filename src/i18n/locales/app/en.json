@@ -34,6 +34,7 @@
     "noVenueTitle": "Table ordering unavailable",
     "noVenueMessage": "{{restaurant}} hasn't set its location yet, so orders to this table can't be confirmed. You can still browse the menu.",
     "deniedMessage": "Allow location so we can confirm you're at the restaurant.",
+    "timeoutMessage": "We couldn't pin down your location. Move near a window or the entrance, then tap Try again.",
     "openSettings": "Open settings",
     "tableOrderFailed": "Your order could not be sent to the table.",
     "leave": "Leave"

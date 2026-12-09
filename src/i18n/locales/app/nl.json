@@ -34,6 +34,7 @@
     "noVenueTitle": "Bestellen aan tafel niet beschikbaar",
     "noVenueMessage": "{{restaurant}} heeft zijn locatie nog niet ingesteld, dus bestellingen aan deze tafel kunnen niet worden bevestigd. Je kunt het menu wel bekijken.",
     "deniedMessage": "Sta locatie toe zodat we kunnen bevestigen dat je in het restaurant bent.",
+    "timeoutMessage": "We konden je locatie niet bepalen. Ga bij een raam of de ingang staan en tik op Opnieuw proberen.",
     "openSettings": "Instellingen openen",
     "tableOrderFailed": "Je bestelling kon niet naar de tafel worden verstuurd.",
     "leave": "Verlaten"

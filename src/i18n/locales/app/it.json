@@ -34,6 +34,7 @@
     "noVenueTitle": "Ordine al tavolo non disponibile",
     "noVenueMessage": "{{restaurant}} non ha ancora impostato la sua posizione, quindi gli ordini a questo tavolo non possono essere confermati. Puoi comunque sfogliare il menu.",
     "deniedMessage": "Consenti la posizione per confermare che sei al ristorante.",
+    "timeoutMessage": "Non siamo riusciti a individuare la tua posizione. Avvicinati a una finestra o all’ingresso, poi tocca Riprova.",
     "openSettings": "Apri impostazioni",
     "tableOrderFailed": "Non è stato possibile inviare il tuo ordine al tavolo.",
     "leave": "Esci"

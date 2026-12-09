@@ -34,6 +34,7 @@
     "noVenueTitle": "Pöytätilaus ei ole käytettävissä",
     "noVenueMessage": "{{restaurant}} ei ole vielä asettanut sijaintiaan, joten tilauksia tähän pöytään ei voi vahvistaa. Voit silti selata ruokalistaa.",
     "deniedMessage": "Salli sijainti, jotta voimme vahvistaa, että olet ravintolassa.",
+    "timeoutMessage": "Sijaintiasi ei saatu selville. Siirry ikkunan tai sisäänkäynnin lähelle ja napauta Yritä uudelleen.",
     "openSettings": "Avaa asetukset",
     "tableOrderFailed": "Tilausta ei voitu lähettää pöytään.",
     "leave": "Poistu"

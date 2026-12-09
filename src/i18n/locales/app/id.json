@@ -33,6 +33,7 @@
     "noVenueTitle": "Pemesanan di meja tidak tersedia",
     "noVenueMessage": "{{restaurant}} belum mengatur lokasinya, jadi pesanan ke meja ini tidak bisa dikonfirmasi. Kamu tetap bisa melihat menu.",
     "deniedMessage": "Izinkan lokasi agar kami bisa memastikan kamu ada di restoran.",
+    "timeoutMessage": "Kami tidak dapat menemukan lokasi Anda. Mendekatlah ke jendela atau pintu masuk, lalu ketuk Coba lagi.",
     "openSettings": "Buka pengaturan",
     "tableOrderFailed": "Pesanan tidak dapat dikirim ke meja.",
     "leave": "Keluar"

@@ -33,6 +33,7 @@
     "noVenueTitle": "餐桌点餐不可用",
     "noVenueMessage": "{{restaurant}} 尚未设置位置，因此无法确认此餐桌的订单。你仍可浏览菜单。",
     "deniedMessage": "请允许获取位置，以便我们确认你在餐厅内。",
+    "timeoutMessage": "无法确定你的位置。请靠近窗户或入口，然后点按“重试”。",
     "openSettings": "打开设置",
     "tableOrderFailed": "订单无法发送到餐桌。",
     "leave": "离开"

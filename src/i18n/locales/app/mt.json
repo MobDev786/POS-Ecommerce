@@ -37,6 +37,7 @@
     "noVenueTitle": "L-ordnijiet fuq il-mejda mhumiex disponibbli",
     "noVenueMessage": "{{restaurant}} għadu ma daħħalx il-post tiegħu, allura l-ordnijiet lil din il-mejda ma jistgħux jiġu kkonfermati. Xorta tista' tara l-menu.",
     "deniedMessage": "Ippermetti l-post biex nikkonfermaw li qiegħed fir-ristorant.",
+    "timeoutMessage": "Ma stajniex insibu fejn int. Resaq lejn tieqa jew id-daħla, imbagħad agħfas Erġa’ pprova.",
     "openSettings": "Iftaħ is-settings",
     "tableOrderFailed": "L-ordni tiegħek ma setgħetx tintbagħat lill-mejda.",
     "leave": "Ħalli"

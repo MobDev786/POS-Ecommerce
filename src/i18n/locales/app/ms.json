@@ -33,6 +33,7 @@
     "noVenueTitle": "Pesanan di meja tidak tersedia",
     "noVenueMessage": "{{restaurant}} belum menetapkan lokasinya, jadi pesanan ke meja ini tidak dapat disahkan. Anda masih boleh melihat menu.",
     "deniedMessage": "Benarkan lokasi supaya kami dapat mengesahkan anda berada di restoran.",
+    "timeoutMessage": "Kami tidak dapat menentukan lokasi anda. Bergerak dekat tingkap atau pintu masuk, kemudian ketik Cuba lagi.",
     "openSettings": "Buka tetapan",
     "tableOrderFailed": "Pesanan tidak dapat dihantar ke meja.",
     "leave": "Keluar"

@@ -35,6 +35,7 @@
     "noVenueTitle": "Narudžba za stol nije dostupna",
     "noVenueMessage": "{{restaurant}} još nije postavio svoju lokaciju, pa se narudžbe za ovaj stol ne mogu potvrditi. Jelovnik i dalje možete pregledavati.",
     "deniedMessage": "Dopustite lokaciju kako bismo potvrdili da ste u restoranu.",
+    "timeoutMessage": "Nismo uspjeli odrediti vašu lokaciju. Priđite prozoru ili ulazu pa dodirnite Pokušaj ponovno.",
     "openSettings": "Otvori postavke",
     "tableOrderFailed": "Vaša narudžba nije mogla biti poslana na stol.",
     "leave": "Napusti"

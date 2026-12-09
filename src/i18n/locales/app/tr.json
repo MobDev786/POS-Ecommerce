@@ -34,6 +34,7 @@
     "noVenueTitle": "Masadan sipariş kullanılamıyor",
     "noVenueMessage": "{{restaurant}} henüz konumunu ayarlamadı, bu yüzden bu masanın siparişleri doğrulanamıyor. Menüye yine de göz atabilirsin.",
     "deniedMessage": "Restoranda olduğunu doğrulayabilmemiz için konuma izin ver.",
+    "timeoutMessage": "Konumunuzu belirleyemedik. Bir pencereye veya girişe yaklaşın, ardından Tekrar dene’ye dokunun.",
     "openSettings": "Ayarları aç",
     "tableOrderFailed": "Sipariş masaya gönderilemedi.",
     "leave": "Ayrıl"

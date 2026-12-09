@@ -34,6 +34,7 @@
     "noVenueTitle": "Bestellen um Dësch net verfügbar",
     "noVenueMessage": "{{restaurant}} huet seng Positioun nach net agestallt, dofir kënne Bestellunge fir dësen Dësch net bestätegt ginn. D'Menü kënnt Dir awer kucken.",
     "deniedMessage": "Erlaabt d'Positioun, fir datt mir bestätege kënnen, datt Dir am Restaurant sidd.",
+    "timeoutMessage": "Mir konnten Är Plaz net bestëmmen. Gitt bei eng Fënster oder den Entrée an tippt dann op „Nach eng Kéier probéieren“.",
     "openSettings": "Astellungen opmaachen",
     "tableOrderFailed": "D'Bestellung konnt net un den Dësch geschéckt ginn.",
     "leave": "Verloossen"

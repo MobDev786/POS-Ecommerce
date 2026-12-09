@@ -34,6 +34,7 @@
     "noVenueTitle": "Lauda tellimine pole saadaval",
     "noVenueMessage": "{{restaurant}} pole veel oma asukohta määranud, seega selle laua tellimusi ei saa kinnitada. Menüüd saad siiski vaadata.",
     "deniedMessage": "Luba asukoht, et saaksime kinnitada, et oled restoranis.",
+    "timeoutMessage": "Me ei suutnud sinu asukohta määrata. Mine akna või sissepääsu lähedale ja puuduta „Proovi uuesti“.",
     "openSettings": "Ava seaded",
     "tableOrderFailed": "Tellimust ei õnnestunud lauda saata.",
     "leave": "Lahku"

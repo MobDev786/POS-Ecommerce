@@ -37,6 +37,7 @@
     "noVenueTitle": "Níl ordú ag an mbord ar fáil",
     "noVenueMessage": "Níor shocraigh {{restaurant}} a shuíomh fós, mar sin ní féidir orduithe don bhord seo a dheimhniú. Is féidir leat an biachlár a bhrabhsáil fós.",
     "deniedMessage": "Ceadaigh do shuíomh ionas gur féidir linn a dheimhniú go bhfuil tú sa bhialann.",
+    "timeoutMessage": "Níorbh fhéidir linn do shuíomh a aimsiú. Téigh in aice le fuinneog nó leis an mbealach isteach, ansin tapáil Bain triail eile as.",
     "openSettings": "Oscail na socruithe",
     "tableOrderFailed": "Níorbh fhéidir an t-ordú a sheoladh chuig an mbord.",
     "leave": "Fág"

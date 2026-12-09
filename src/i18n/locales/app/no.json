@@ -34,6 +34,7 @@
     "noVenueTitle": "Bordbestilling er ikke tilgjengelig",
     "noVenueMessage": "{{restaurant}} har ikke angitt posisjonen sin ennå, så bestillinger til bordet kan ikke bekreftes. Du kan fortsatt se menyen.",
     "deniedMessage": "Tillat posisjon så vi kan bekrefte at du er på restauranten.",
+    "timeoutMessage": "Vi klarte ikke å finne posisjonen din. Gå nær et vindu eller inngangen, og trykk på Prøv igjen.",
     "openSettings": "Åpne innstillinger",
     "tableOrderFailed": "Bestillingen din kunne ikke sendes til bordet.",
     "leave": "Forlat"

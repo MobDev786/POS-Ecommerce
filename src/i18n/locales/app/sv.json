@@ -34,6 +34,7 @@
     "noVenueTitle": "Bordsbeställning är inte tillgänglig",
     "noVenueMessage": "{{restaurant}} har inte angett sin plats än, så beställningar till bordet kan inte bekräftas. Du kan fortfarande titta på menyn.",
     "deniedMessage": "Tillåt plats så att vi kan bekräfta att du är på restaurangen.",
+    "timeoutMessage": "Vi kunde inte fastställa din plats. Gå närmare ett fönster eller entrén och tryck på Försök igen.",
     "openSettings": "Öppna inställningar",
     "tableOrderFailed": "Din beställning kunde inte skickas till bordet.",
     "leave": "Lämna"

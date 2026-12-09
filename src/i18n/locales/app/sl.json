@@ -36,6 +36,7 @@
     "noVenueTitle": "Naročanje za mizo ni na voljo",
     "noVenueMessage": "{{restaurant}} še ni nastavil svoje lokacije, zato naročil za to mizo ni mogoče potrditi. Meni si lahko še vedno ogledate.",
     "deniedMessage": "Dovolite lokacijo, da potrdimo, da ste v restavraciji.",
+    "timeoutMessage": "Vaše lokacije nismo mogli določiti. Pojdite bližje oknu ali vhodu in tapnite Poskusi znova.",
     "openSettings": "Odpri nastavitve",
     "tableOrderFailed": "Naročila ni bilo mogoče poslati na mizo.",
     "leave": "Zapusti"

@@ -34,6 +34,7 @@
     "noVenueTitle": "Pedidos en mesa no disponibles",
     "noVenueMessage": "{{restaurant}} aún no ha indicado su ubicación, así que no se pueden confirmar pedidos a esta mesa. Puedes seguir viendo la carta.",
     "deniedMessage": "Permite la ubicación para que confirmemos que estás en el restaurante.",
+    "timeoutMessage": "No pudimos determinar tu ubicación. Acércate a una ventana o a la entrada y toca Reintentar.",
     "openSettings": "Abrir ajustes",
     "tableOrderFailed": "No se pudo enviar tu pedido a la mesa.",
     "leave": "Salir"

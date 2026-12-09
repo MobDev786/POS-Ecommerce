@@ -34,6 +34,7 @@
     "noVenueTitle": "Pedido na mesa indisponível",
     "noVenueMessage": "{{restaurant}} ainda não definiu sua localização, então os pedidos para esta mesa não podem ser confirmados. Você ainda pode ver o cardápio.",
     "deniedMessage": "Permita a localização para confirmarmos que você está no restaurante.",
+    "timeoutMessage": "Não conseguimos determinar a sua localização. Aproxime-se de uma janela ou da entrada e toque em Tentar novamente.",
     "openSettings": "Abrir configurações",
     "tableOrderFailed": "Não foi possível enviar seu pedido para a mesa.",
     "leave": "Sair"

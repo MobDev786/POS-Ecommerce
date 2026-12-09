@@ -9,7 +9,8 @@ import type { LatLng } from '../../services/remote/mappers/dineIn';
  * order to a table from someone who is not there.
  */
 
-export type ProximityFailure = 'denied' | 'blocked' | 'unavailable';
+/** 'unavailable': location is off; 'timeout': it is on but no fix came in time (indoors). */
+export type ProximityFailure = 'denied' | 'blocked' | 'unavailable' | 'timeout';
 
 export type Proximity =
   | { ok: true; skipped: boolean }

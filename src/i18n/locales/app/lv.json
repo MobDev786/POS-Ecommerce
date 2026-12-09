@@ -35,6 +35,7 @@
     "noVenueTitle": "Pasūtīšana pie galda nav pieejama",
     "noVenueMessage": "{{restaurant}} vēl nav norādījis savu atrašanās vietu, tāpēc pasūtījumus šim galdam nevar apstiprināt. Ēdienkarti tu vari apskatīt.",
     "deniedMessage": "Atļauj atrašanās vietu, lai mēs varētu apstiprināt, ka esi restorānā.",
+    "timeoutMessage": "Mēs nevarējām noteikt jūsu atrašanās vietu. Pieejiet pie loga vai ieejas un pieskarieties “Mēģināt vēlreiz”.",
     "openSettings": "Atvērt iestatījumus",
     "tableOrderFailed": "Neizdevās nosūtīt pasūtījumu uz galdu.",
     "leave": "Aiziet"

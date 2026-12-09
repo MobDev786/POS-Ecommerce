@@ -35,6 +35,8 @@ function explain(result: Proximity | null, restaurantName: string) {
     case 'denied':
     case 'blocked':
       return { title: t('venueCheck.deniedTitle'), message: t('app.dineIn.deniedMessage') };
+    case 'timeout':
+      return { title: t('venueCheck.unavailableTitle'), message: t('app.dineIn.timeoutMessage') };
     default:
       return { title: t('venueCheck.unavailableTitle'), message: t('venueCheck.unavailableMessage') };
   }

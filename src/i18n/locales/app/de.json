@@ -34,6 +34,7 @@
     "noVenueTitle": "Tischbestellung nicht verfügbar",
     "noVenueMessage": "{{restaurant}} hat seinen Standort noch nicht festgelegt, daher können Bestellungen an diesen Tisch nicht bestätigt werden. Sie können die Speisekarte trotzdem ansehen.",
     "deniedMessage": "Erlauben Sie den Standortzugriff, damit wir bestätigen können, dass Sie im Restaurant sind.",
+    "timeoutMessage": "Wir konnten deinen Standort nicht bestimmen. Geh in die Nähe eines Fensters oder des Eingangs und tippe auf „Erneut versuchen“.",
     "openSettings": "Einstellungen öffnen",
     "tableOrderFailed": "Ihre Bestellung konnte nicht an den Tisch gesendet werden.",
     "leave": "Verlassen"
