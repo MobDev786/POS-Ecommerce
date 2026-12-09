@@ -1,5 +1,6 @@
 export { AppText, type TextProps } from './Text';
 export { Button, type ButtonProps } from './Button';
+export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { Card, type CardProps } from './Card';
 export { Chip, type ChipProps, type ChipTone } from './Chip';
 export { Checkbox, type CheckboxProps } from './Checkbox';

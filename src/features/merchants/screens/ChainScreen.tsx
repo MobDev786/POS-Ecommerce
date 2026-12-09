@@ -8,6 +8,7 @@ import {
   AppImage,
   AppText,
   Dot,
+  EmptyState,
   IconButton,
   SegmentedControl,
   Skeleton,
@@ -151,9 +152,7 @@ export function ChainScreen() {
                 </View>
               }
               ListEmptyComponent={
-                <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
-                  {t('app.stores.noLocationMatch')}
-                </AppText>
+                <EmptyState icon="store" body={t('app.stores.noLocationMatch')} />
               }
             />
           );
@@ -247,7 +246,6 @@ const styles = StyleSheet.create({
 
   rowGutter: { paddingHorizontal: SCREEN_GUTTER },
   separator: { height: spacing.md },
-  empty: { paddingHorizontal: SCREEN_GUTTER, paddingTop: spacing.xl },
 
   skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },

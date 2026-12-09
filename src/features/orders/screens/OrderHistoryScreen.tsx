@@ -4,7 +4,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
-import { AppText, Badge, Button, Icon, SegmentedControl, Skeleton, type BadgeTone, type IconName } from '../../../components/ui';
+import { AppText, Badge, EmptyState, SegmentedControl, Skeleton, type BadgeTone } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
@@ -95,7 +95,7 @@ export function OrderHistoryScreen() {
         <View style={[styles.content, styles.signedOut]}>
           {header}
           <View style={[styles.signedOutBody, { paddingBottom: clearance }]}>
-            <OrdersMessage
+            <EmptyState
               icon="user"
               title={t('orders.signedOut.title')}
               body={t('orders.signedOut.message')}
@@ -144,7 +144,7 @@ export function OrderHistoryScreen() {
             ListEmptyComponent={
               orders.length === 0 ? (
                 <View style={styles.noOrders}>
-                  <OrdersMessage
+                  <EmptyState
                     icon="bag"
                     title={t('orders.empty.label')}
                     body={t('orders.empty.message')}
@@ -166,36 +166,6 @@ export function OrderHistoryScreen() {
 }
 
 const Separator = () => <View style={styles.separator} />;
-
-/** A centred note in place of the list: signed out, or nothing ordered yet. */
-function OrdersMessage({
-  icon,
-  title,
-  body,
-  actionLabel,
-  onAction,
-}: {
-  icon: IconName;
-  title: string;
-  body: string;
-  actionLabel: string;
-  onAction: () => void;
-}) {
-  return (
-    <View style={styles.message}>
-      <View style={styles.messageIcon}>
-        <Icon name={icon} size={28} color={colors.accent} />
-      </View>
-      <AppText variant="h2" align="center">
-        {title}
-      </AppText>
-      <AppText variant="body" color="textMuted" align="center">
-        {body}
-      </AppText>
-      <Button label={actionLabel} fullWidth={false} onPress={onAction} />
-    </View>
-  );
-}
 
 function OrderCard({
   order,
@@ -292,15 +262,6 @@ const styles = StyleSheet.create({
   empty: { paddingTop: spacing.xl },
   grow: { flexGrow: 1 },
   noOrders: { flex: 1, justifyContent: 'center' },
-  message: { alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg },
-  messageIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accentSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   pressed: { opacity: 0.92 },
   skeletonCards: { marginTop: spacing.lg, gap: spacing.md },
 });

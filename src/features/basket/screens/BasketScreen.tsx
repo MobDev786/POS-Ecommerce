@@ -9,7 +9,7 @@ import { Screen, ScreenHeader } from '../../../components/layout';
 import {
   AppImage,
   AppText,
-  Button,
+  EmptyState,
   Icon,
   QuantityStepper,
 } from '../../../components/ui';
@@ -88,15 +88,13 @@ export function BasketScreen() {
             <OrdersInProgressList />
           </ScrollView>
         ) : null}
-        <View style={styles.empty}>
-          <AppText variant="h2" align="center">
-            {t('headings.checkout.empty')}
-          </AppText>
-          <AppText variant="body" color="textMuted" align="center">
-            {t('checkout.basketEmptyMessage')}
-          </AppText>
-          <Button label={t('orders.empty.action')} fullWidth={false} onPress={navigation.goBack} />
-        </View>
+        <EmptyState
+          icon="bag"
+          title={t('headings.checkout.empty')}
+          body={t('checkout.basketEmptyMessage')}
+          actionLabel={t('orders.empty.action')}
+          onAction={navigation.goBack}
+        />
       </Screen>
     );
   }
@@ -366,13 +364,6 @@ function LinePrice({ amount, promotion }: { amount: Money; promotion?: LinePromo
 
 const styles = StyleSheet.create({
   content: { padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.lg },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.xl,
-  },
 
   progress: {
     flexDirection: 'row',

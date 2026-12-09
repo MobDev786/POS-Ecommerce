@@ -8,6 +8,7 @@ import {
   AppImage,
   AppText,
   Chip,
+  EmptyState,
   Icon,
   IconButton,
   MetaRow,
@@ -94,14 +95,11 @@ export function SearchScreen() {
             <Skeleton height={86} radius={14} />
           </View>
         ) : !hasResults ? (
-          <View style={styles.empty}>
-            <AppText variant="h2" align="center">
-              {t('app.search.noResults', { term: trimmed })}
-            </AppText>
-            <AppText variant="body" color="textMuted" align="center">
-              {t('app.search.tryDifferent')}
-            </AppText>
-          </View>
+          <EmptyState
+            icon="search"
+            title={t('app.search.noResults', { term: trimmed })}
+            body={t('app.search.tryDifferent')}
+          />
         ) : (
           <>
             {data!.merchants.length > 0 ? (
@@ -183,7 +181,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   field: { flex: 1 },
-  content: { padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.xl },
+  content: { flexGrow: 1, padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.xl },
   block: { gap: spacing.sm },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   row: {
@@ -195,6 +193,5 @@ const styles = StyleSheet.create({
   },
   thumb: { width: 58, height: 58, borderRadius: radii.md },
   copy: { flex: 1, gap: spacing.xxs },
-  empty: { paddingTop: spacing.huge, gap: spacing.sm },
   pressed: { opacity: 0.9 },
 });

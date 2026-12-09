@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Icon, SearchBar } from '../../../components/ui';
+import { AppText, EmptyState, Icon, SearchBar } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { chooseLanguage } from '../../../i18n';
 import { deviceLanguageTags } from '../../../i18n/deviceLanguage';
@@ -112,14 +112,7 @@ export function LanguageScreen() {
           <LanguageRow language={item} selected={item.code === current} onPress={pick} />
         )}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <AppText variant="bodyStrong" align="center">
-              {t('nav.noLanguage')}
-            </AppText>
-            <AppText variant="caption" color="textMuted" align="center">
-              {t('nav.noLanguageHint')}
-            </AppText>
-          </View>
+          <EmptyState icon="globe" title={t('nav.noLanguage')} body={t('nav.noLanguageHint')} />
         }
       />
     </Screen>
@@ -162,7 +155,7 @@ function LanguageRow({
 
 const styles = StyleSheet.create({
   search: { marginHorizontal: SCREEN_GUTTER, marginTop: spacing.sm },
-  list: { paddingHorizontal: SCREEN_GUTTER, paddingBottom: spacing.xxl },
+  list: { flexGrow: 1, paddingHorizontal: SCREEN_GUTTER, paddingBottom: spacing.xxl },
   sectionTitle: { marginTop: spacing.xl, marginBottom: spacing.sm, marginLeft: spacing.xs },
   row: {
     flexDirection: 'row',
@@ -183,6 +176,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   names: { flex: 1, gap: spacing.xxs },
-  empty: { marginTop: spacing.xxl, gap: spacing.xs },
   switching: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
 });

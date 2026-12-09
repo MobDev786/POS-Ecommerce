@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, Icon } from '../../../components/ui';
+import { AppText, Button, EmptyState, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAddressBook } from '../../addresses/addressBook';
@@ -37,12 +37,12 @@ export function AddressesScreen() {
     return (
       <Screen edges={['top']}>
         <ScreenHeader title={t('checkout.deliveryAddress')} />
-        <View style={styles.content}>
-          <AppText variant="body" color="textMuted">
-            {t('app.addresses.signInToSave')}
-          </AppText>
-          <Button label={t('headings.login.signIn')} onPress={() => navigation.navigate('SignIn')} />
-        </View>
+        <EmptyState
+          icon="pin"
+          body={t('app.addresses.signInToSave')}
+          actionLabel={t('headings.login.signIn')}
+          onAction={() => navigation.navigate('SignIn')}
+        />
       </Screen>
     );
   }
