@@ -44,7 +44,11 @@ export type Merchant = {
   deliveryMaxMinutes: number;
   minOrder: Money;
   isOpen: boolean;
+  /** Today's closing time while open, when the store gives its hours. */
   closesAt?: string;
+  /** While closed: when it next opens, and whether that is today. */
+  opensAt?: string;
+  opensToday?: boolean;
   /** e.g. "20% off", "3 for 2 · Summer" — rendered as a corner badge. */
   offerLabel?: string;
   tags: readonly string[];

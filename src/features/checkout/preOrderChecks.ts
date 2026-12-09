@@ -13,6 +13,11 @@ export const PRE_ORDER_TEXT = {
   get closed() {
     return t('checkout.storeClosedShort');
   },
+  /** "<store> is closed now. It opens at <time>." — the web's two lines. */
+  closedStore(store: string, opensAt: string, today: boolean) {
+    const when = t(today ? 'checkout.opensAtToday' : 'checkout.opensAtLater', { time: opensAt });
+    return `${t('checkout.storeClosed', { store })} ${when}`;
+  },
   get pricesChanged() {
     return t('checkout.pricesChangedReview');
   },
@@ -73,7 +78,9 @@ export async function runPreOrderChecks(
         verdict.unavailable.length > 0
           ? PRE_ORDER_TEXT.unavailable
           : verdict.closed
-            ? PRE_ORDER_TEXT.closed
+            ? verdict.opensAt
+              ? PRE_ORDER_TEXT.closedStore(store.merchantName, verdict.opensAt, verdict.opensToday ?? false)
+              : PRE_ORDER_TEXT.closed
             : PRE_ORDER_TEXT.pricesChanged;
       return { ok: false, message };
     }

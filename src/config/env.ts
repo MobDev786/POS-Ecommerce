@@ -69,6 +69,17 @@ export const env = {
    */
   supportEmail: '',
 
+  /**
+   * Which clock a store's opening hours are read on. 'store' is Malta's time
+   * wherever the phone is: what customers get. 'device' is the phone's own
+   * time, for testing from another time zone (a store open 10:00–23:55 is
+   * then open 10:00–23:55 in Pakistan). Dev builds use the phone's time;
+   * set 'store' here to test Malta's hours from a dev build.
+   */
+  openingHours: {
+    clock: (__DEV__ ? 'device' : 'store') as 'store' | 'device',
+  },
+
   /** Simulated latency in mock mode, so loading states stay honest. */
   mockLatencyMs: 450,
 } as const;

@@ -1,7 +1,7 @@
 import type { BasketLine } from '../basket/basketSlice';
 import type { ProductId } from '../../types';
 import type { Money } from '../../utils/format';
-import { isOpenNow, type OutletTiming } from './openingHours';
+import { openingStatus, type OutletTiming } from './openingHours';
 
 /**
  * The web's last look at the menu before an order: every line must still be
@@ -30,7 +30,15 @@ export type PriceChange = { productId: ProductId; name: string; from: Money; to:
 
 export type MenuVerdict =
   | { ok: true }
-  | { ok: false; unavailable: string[]; priceChanges: PriceChange[]; closed: boolean };
+  | {
+      ok: false;
+      unavailable: string[];
+      priceChanges: PriceChange[];
+      closed: boolean;
+      /** When closed: the next opening time, and whether that is today. */
+      opensAt?: string;
+      opensToday?: boolean;
+    };
 
 /**
  * A recipe extra is priced by its recipe, so only its availability is
@@ -58,8 +66,12 @@ export function menuVerdict(
     }
   }
 
-  const closed = !options.isTable && !isOpenNow(menu.timings, options.now);
-  return unavailable.length === 0 && priceChanges.length === 0 && !closed
-    ? { ok: true }
+  const status = openingStatus(menu.timings, options.now);
+  const closed = !options.isTable && !status.open;
+  if (unavailable.length === 0 && priceChanges.length === 0 && !closed) {
+    return { ok: true };
+  }
+  return closed && !status.open
+    ? { ok: false, unavailable, priceChanges, closed, opensAt: status.opensAt, opensToday: status.opensToday }
     : { ok: false, unavailable, priceChanges, closed };
 }

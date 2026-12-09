@@ -8,6 +8,7 @@ import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { MerchantDetail } from '../../../types';
 import { t } from '../../../i18n/setup';
+import { openingText } from '../openingText';
 
 export type MerchantHeroProps = {
   detail: MerchantDetail;
@@ -93,7 +94,7 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
           <View style={styles.fact}>
             <Dot color={merchant.isOpen ? colors.success : colors.danger} />
             <AppText variant="captionStrong" color={merchant.isOpen ? 'success' : 'danger'}>
-              {merchant.isOpen ? t('market.openUntil', { time: merchant.closesAt }) : t('restaurantPage.closed')}
+              {openingText(merchant)}
             </AppText>
           </View>
           <AppText variant="caption" color="textSubtle">

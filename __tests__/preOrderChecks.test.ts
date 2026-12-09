@@ -56,7 +56,16 @@ describe('runPreOrderChecks', () => {
   it('stops when the store is closed', async () => {
     const shut = [{ day: 1, intervalMinutes: 30, ranges: [{ open: '12:00', close: '14:00' }] }];
     const deps = { ...base(), menuCheck: menu({}, shut) };
-    await expect(runPreOrderChecks(deps)).resolves.toEqual({ ok: false, message: PRE_ORDER_TEXT.closed });
+    await expect(runPreOrderChecks(deps)).resolves.toEqual({
+      ok: false,
+      message: PRE_ORDER_TEXT.closedStore('m', '12:00', true),
+    });
+    expect(PRE_ORDER_TEXT.closedStore('Kebab House', '12:00', true)).toBe(
+      'Kebab House is closed now. It opens at 12:00.',
+    );
+    expect(PRE_ORDER_TEXT.closedStore('Kebab House', '12:00', false)).toBe(
+      'Kebab House is closed now. It opens at 12:00 on its next opening day.',
+    );
   });
 
   it("shows the validation's own message when it refuses", async () => {

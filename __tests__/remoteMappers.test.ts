@@ -61,6 +61,45 @@ describe('stores', () => {
     expect(merchants[2].kind).toBe('market');
   });
 
+  describe("reads each outlet's opening hours (outletTimings)", () => {
+    const hours = (open: string, close: string) => ({
+      ...STORE,
+      outletTimings: [
+        {
+          storeOutletID: 7,
+          outletName: 'Valletta',
+          timings: [1, 2, 3, 4, 5, 6, 7].map(day => ({ day, intervalMinutes: 60, ranges: [{ open, close }] })),
+        },
+        // Another outlet's entry, so Sliema (8) has none of its own.
+        { storeOutletID: 9, timings: [] },
+      ],
+    });
+    // Monday 12:00 on the phone's clock, which tests read hours on.
+    beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 11, 7, 12) }));
+    afterEach(() => jest.useRealTimers());
+
+    it('marks an outlet open, with its real closing time', () => {
+      const [valletta] = mapStoresToMerchants([hours('10:00', '23:55')]);
+      expect(valletta).toMatchObject({ isOpen: true, closesAt: '23:55' });
+    });
+
+    it('marks an outlet closed outside its hours, with when it opens', () => {
+      const [valletta] = mapStoresToMerchants([hours('17:00', '23:00')]);
+      expect(valletta).toMatchObject({ isOpen: false, opensAt: '17:00', opensToday: true });
+    });
+
+    it('leaves an outlet without hours open, with no made-up closing time', () => {
+      const [, sliema] = mapStoresToMerchants([hours('17:00', '23:00')]);
+      expect(sliema.isOpen).toBe(true);
+      expect(sliema.closesAt).toBeUndefined();
+    });
+
+    it("shows the store page's outlet with its hours", () => {
+      const detail = mapStoreToMerchantDetail(hours('17:00', '23:00'), '20.42.7' as MerchantId, 7);
+      expect(detail.merchant).toMatchObject({ isOpen: false, opensAt: '17:00' });
+    });
+  });
+
   it('drops outlets the backend marks inactive', () => {
     const closed = { ...STORE, outlets: [{ storeOutletID: 7, isActive: false }] };
     expect(mapStoresToMerchants([closed])).toHaveLength(0);

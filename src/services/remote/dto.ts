@@ -37,6 +37,8 @@ export type StoreDto = {
   businessTypeID?: number;
   totalOutlets?: number;
   outlets?: OutletDto[];
+  /** Per outlet opening hours (GetAllStoresWithProducts; read where present). */
+  outletTimings?: OutletTimingsEntry[];
 };
 
 /** One entry of Storefront/GetBusinessTypes. */
@@ -73,8 +75,6 @@ export type StoreWithProductsDto = StoreDto & {
   /** The store's own record, with its position (latitude / longitude). */
   storeInfo?: OutletDto;
   productsByCategory?: ProductCategoryDto[];
-  /** Per outlet; read by the pre-order check (features/checkout/openingHours). */
-  outletTimings?: OutletTimingsEntry[];
   hasMoreProducts?: boolean;
 };
 

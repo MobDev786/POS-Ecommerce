@@ -21,6 +21,7 @@ import {
 } from '../staticContent';
 import { encodeMerchantId, pickStable, text, toMoney } from './common';
 import { t } from '../../../i18n/setup';
+import { openingStatus, timingsForOutlet } from '../../../features/checkout/openingHours';
 
 /**
  * Turns the backend's store/outlet records into the storefront's merchants.
@@ -38,7 +39,6 @@ const DEFAULTS = {
   deliveryMaxMinutes: 30,
   deliveryFee: toMoney(0),
   minOrder: toMoney(10),
-  closesAt: '23:00',
 } as const;
 
 /**
@@ -49,6 +49,20 @@ export const kindForBusinessType = (businessTypeID: number | undefined): Merchan
   RESTAURANT_BUSINESS_TYPES.includes(Number(businessTypeID)) ? 'restaurant' : 'market';
 
 const isOpenOutlet = (outlet: OutletDto) => outlet.isActive !== false && outlet.isDelete !== true;
+
+/**
+ * Open = active on the platform and inside its opening hours right now, as of
+ * when the list was loaded; the order itself is checked again at Place order.
+ */
+function openState(store: StoreDto, outlet: OutletDto): Pick<Merchant, 'isOpen' | 'closesAt' | 'opensAt' | 'opensToday'> {
+  if (!isOpenOutlet(outlet)) {
+    return { isOpen: false };
+  }
+  const status = openingStatus(timingsForOutlet(store.outletTimings, Number(outlet.storeOutletID ?? 0)), new Date());
+  return status.open
+    ? { isOpen: true, closesAt: status.closesAt }
+    : { isOpen: false, opensAt: status.opensAt, opensToday: status.opensToday };
+}
 
 export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchant {
   const businessTypeID = Number(store.businessTypeID ?? 0);
@@ -79,8 +93,7 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
     deliveryMinMinutes: DEFAULTS.deliveryMinMinutes,
     deliveryMaxMinutes: DEFAULTS.deliveryMaxMinutes,
     minOrder: DEFAULTS.minOrder,
-    isOpen: isOpenOutlet(outlet),
-    closesAt: DEFAULTS.closesAt,
+    ...openState(store, outlet),
     tags: city ? [city] : [],
   };
 }

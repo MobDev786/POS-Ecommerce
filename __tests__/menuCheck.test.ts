@@ -127,7 +127,12 @@ describe('menuVerdict', () => {
 
   it('stops when the store is closed', () => {
     const shut = menu({ timings: [{ day: 1, intervalMinutes: 30, ranges: [{ open: '12:00', close: '14:00' }] }] });
-    expect(menuVerdict([line()], shut, open)).toMatchObject({ ok: false, closed: true });
+    expect(menuVerdict([line()], shut, open)).toMatchObject({
+      ok: false,
+      closed: true,
+      opensAt: '12:00',
+      opensToday: true,
+    });
   });
 
   it('ignores opening hours for a table order', () => {

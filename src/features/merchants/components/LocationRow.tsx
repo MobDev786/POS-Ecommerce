@@ -5,6 +5,7 @@ import { colors, radii, shadows, spacing } from '../../../theme';
 import { formatDeliveryWindow } from '../../../utils';
 import type { ChainLocation } from '../../../types';
 import { t } from '../../../i18n/setup';
+import { opensTodayText } from '../openingText';
 
 export type LocationRowProps = {
   location: ChainLocation;
@@ -50,11 +51,11 @@ function LocationRowBase({ location, onPress }: LocationRowProps) {
           <View style={styles.trailing}>
             {merchant.isOpen ? (
               <Rating value={merchant.rating} />
-            ) : (
+            ) : opensTodayText(merchant) ? (
               <AppText variant="caption" color="textSubtle">
-                Opens 9:00 AM
+                {opensTodayText(merchant)}
               </AppText>
-            )}
+            ) : null}
           </View>
         </View>
 
