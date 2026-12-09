@@ -56,3 +56,11 @@ const KIND_ICON: Record<AddressKind, IconName> = {
 };
 
 export const labelIcon = (kind: AddressKind | null): IconName => (kind ? KIND_ICON[kind] : 'pin');
+
+/** The Home header's "Deliver to": the chosen address's street, else its city, else the fallback. */
+export function deliverToText(
+  address: { addressLine1: string; city: string } | undefined,
+  fallback: string,
+): string {
+  return address?.addressLine1.trim() || address?.city.trim() || fallback;
+}

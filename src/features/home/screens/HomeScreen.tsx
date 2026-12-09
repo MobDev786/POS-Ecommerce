@@ -36,6 +36,8 @@ import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
 import { StickyCategoryHeader } from '../components/StickyCategoryHeader';
 import type { EssentialTile } from '../homeContent';
+import { useAddressBook } from '../../addresses/addressBook';
+import { deliverToText } from '../../addresses/addressLabels';
 import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 import { t } from '../../../i18n/setup';
 
@@ -153,6 +155,8 @@ export function HomeScreen() {
 
   const openSearch = useCallback(() => navigation.navigate('Search'), [navigation]);
   const [addressesOpen, setAddressesOpen] = useState(false);
+  const { defaultAddress } = useAddressBook();
+  const deliverTo = deliverToText(defaultAddress, feed?.deliverTo ?? '—');
   const openAddressPicker = useCallback(() => setAddressesOpen(true), []);
   const closeAddressPicker = useCallback(() => setAddressesOpen(false), []);
 
@@ -359,7 +363,7 @@ export function HomeScreen() {
         keyExtractor={section => section.key}
         ListHeaderComponent={
           <HomeHeader
-            deliverTo={feed?.deliverTo ?? '—'}
+            deliverTo={deliverTo}
             onChangeAddress={openAddressPicker}
             onSearchPress={openSearch}
           />
@@ -390,7 +394,7 @@ export function HomeScreen() {
         <StickyCategoryHeader
           scrollY={scrollY}
           categories={feed.categories}
-          deliverTo={feed.deliverTo}
+          deliverTo={deliverTo}
           selectedSlug={selectedSlug}
           onSelect={openCategory}
           onChangeAddress={openAddressPicker}

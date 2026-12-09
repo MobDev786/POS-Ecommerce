@@ -1,6 +1,7 @@
 import {
   ADDRESS_KINDS,
   addressLabelText,
+  deliverToText,
   labelForKind,
   labelIcon,
   labelKind,
@@ -63,5 +64,21 @@ describe('labelIcon', () => {
   it('gives each kind its own icon', () => {
     expect(ADDRESS_KINDS.map(labelIcon)).toEqual(['home', 'briefcase', 'building', 'pin']);
     expect(labelIcon(null)).toBe('pin');
+  });
+});
+
+describe('deliverToText', () => {
+  const place = { addressLine1: '5 Merchants Street', city: 'Valletta' };
+
+  it('shows the chosen address street', () => {
+    expect(deliverToText(place, 'Malta')).toBe('5 Merchants Street');
+  });
+
+  it('falls back to the city when the street is blank', () => {
+    expect(deliverToText({ addressLine1: ' ', city: 'Sliema' }, 'Malta')).toBe('Sliema');
+  });
+
+  it('uses the fallback with no address', () => {
+    expect(deliverToText(undefined, 'Malta')).toBe('Malta');
   });
 });
