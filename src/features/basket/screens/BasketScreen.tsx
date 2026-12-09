@@ -56,7 +56,7 @@ export function BasketScreen() {
   const basket = useAppSelector(selectBasket);
   const summary = useAppSelector(selectBasketSummary);
   const scheduledFor = useAppSelector(selectDeliverySlot);
-  const { isSignedIn, defaultAddress } = useAddressBook();
+  const { defaultAddress } = useAddressBook();
   const [whenOpen, setWhenOpen] = useState(false);
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
@@ -204,7 +204,7 @@ export function BasketScreen() {
                 label={t('checkout.deliveryAddress')}
                 value={defaultAddress ? addressSummary(defaultAddress) : t('app.checkout.addDeliveryAddress')}
                 onChange={() =>
-                  defaultAddress || !isSignedIn
+                  defaultAddress
                     ? navigation.navigate('Addresses')
                     : navigation.navigate('AddressForm', {})
                 }

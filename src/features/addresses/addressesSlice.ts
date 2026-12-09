@@ -1,5 +1,12 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { DeliveryAddress } from './addressRules';
+import { sessionStarted } from '../auth/authSlice';
+
+/**
+ * Where a guest's addresses live until they sign in. Signing in moves them to
+ * the account, so the address added before checkout is the one ordered to.
+ */
+export const GUEST_ADDRESS_OWNER = 'guest';
 
 /**
  * Each signed-in user's addresses, by user id, so a shared phone never shows
@@ -50,6 +57,28 @@ const addressesSlice = createSlice({
         settleDefault(list, action.payload.id);
       }
     },
+  },
+  extraReducers: builder => {
+    builder.addCase(sessionStarted, (state, action) => {
+      const guest = state.byUser[GUEST_ADDRESS_OWNER];
+      if (!guest?.length) {
+        return;
+      }
+      const userId = action.payload.user.id;
+      const list = (state.byUser[userId] ??= []);
+      const chosen = guest.find(a => a.isDefault)?.id;
+      for (const address of guest) {
+        const index = list.findIndex(a => a.id === address.id);
+        if (index >= 0) {
+          list[index] = address;
+        } else {
+          list.push(address);
+        }
+      }
+      // The address picked as a guest is the one this order goes to.
+      settleDefault(list, chosen);
+      delete state.byUser[GUEST_ADDRESS_OWNER];
+    });
   },
 });
 

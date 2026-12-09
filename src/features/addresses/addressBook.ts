@@ -5,36 +5,38 @@ import {
   addressDeleted,
   addressSaved,
   defaultAddressChosen,
+  GUEST_ADDRESS_OWNER,
   selectAddresses,
   selectDefaultAddress,
 } from './addressesSlice';
 
 /**
- * The signed-in user's addresses. Screens use only this, so the device store
- * behind it can become a backend address API without touching them.
+ * The customer's addresses: the signed-in user's, or a guest's kept on the
+ * phone until they sign in (when they move to the account). Screens use only
+ * this, so the device store behind it can become a backend address API
+ * without touching them.
  */
 export function useAddressBook() {
   const dispatch = useAppDispatch();
-  const userId = useAppSelector(state => state.auth.session?.user.id);
+  const accountId = useAppSelector(state => state.auth.session?.user.id);
+  const userId = accountId ?? GUEST_ADDRESS_OWNER;
   const addresses = useAppSelector(state => selectAddresses(state, userId));
   const defaultAddress = useAppSelector(state => selectDefaultAddress(state, userId));
 
   const save = useCallback(
     (address: DeliveryAddress) => {
-      if (userId) {
-        dispatch(addressSaved({ userId, address: trimAddress(address) }));
-      }
+      dispatch(addressSaved({ userId, address: trimAddress(address) }));
     },
     [dispatch, userId],
   );
   const remove = useCallback(
-    (id: string) => userId && dispatch(addressDeleted({ userId, id })),
+    (id: string) => dispatch(addressDeleted({ userId, id })),
     [dispatch, userId],
   );
   const choose = useCallback(
-    (id: string) => userId && dispatch(defaultAddressChosen({ userId, id })),
+    (id: string) => dispatch(defaultAddressChosen({ userId, id })),
     [dispatch, userId],
   );
 
-  return { isSignedIn: Boolean(userId), addresses, defaultAddress, save, remove, choose };
+  return { isSignedIn: Boolean(accountId), addresses, defaultAddress, save, remove, choose };
 }

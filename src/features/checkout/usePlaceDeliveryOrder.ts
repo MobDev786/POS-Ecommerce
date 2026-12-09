@@ -5,7 +5,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { toastBus } from '../../components/ui/toastBus';
 import type { RootStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { ADDRESS_ERROR_TEXT, validateAddress } from '../addresses/addressRules';
+import { ADDRESS_ERROR_TEXT } from '../addresses/addressRules';
+import { deliveryOrderStop } from './deliveryGate';
 import { useAddressBook } from '../addresses/addressBook';
 import { isSessionExpired, selectSession, signedOut } from '../auth/authSlice';
 import { linePricesUpdated, selectBasketStores, storeLinesRemoved } from '../basket/basketSlice';
@@ -57,25 +58,29 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     }
     setError(null);
 
-    // An expired token is refused by the server: sign in again first.
+    // The address first (a guest can add one), signing in last. An expired
+    // token is refused by the server, so it counts as signed out.
     const expired = isSessionExpired(session, Date.now());
-    if (expired) {
-      dispatch(signedOut());
+    const stop = deliveryOrderStop({ address: defaultAddress, signedIn: Boolean(session) && !expired });
+    if (stop?.kind === 'add-address') {
+      setError(t('checkout.addAddressFirst'));
+      navigation.navigate('AddressForm', {});
+      return;
     }
-    if (!session || expired) {
+    if (stop?.kind === 'fix-address') {
+      setError(ADDRESS_ERROR_TEXT[stop.error]);
+      navigation.navigate('AddressForm', { id: defaultAddress?.id });
+      return;
+    }
+    if (stop?.kind === 'sign-in') {
+      if (expired) {
+        dispatch(signedOut());
+      }
       awaitingSignIn.current = true;
       navigation.navigate('SignIn');
       return;
     }
     if (!defaultAddress) {
-      setError(t('checkout.addAddressFirst'));
-      navigation.navigate('AddressForm', {});
-      return;
-    }
-    const valid = validateAddress(defaultAddress);
-    if (!valid.ok) {
-      setError(ADDRESS_ERROR_TEXT[valid.error]);
-      navigation.navigate('AddressForm', { id: defaultAddress.id });
       return;
     }
 

@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, EmptyState, Icon } from '../../../components/ui';
+import { AppText, Button, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAddressBook } from '../../addresses/addressBook';
@@ -19,7 +19,7 @@ import { t } from '../../../i18n/setup';
 export function AddressesScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
-  const { isSignedIn, addresses, defaultAddress, choose } = useAddressBook();
+  const { addresses, defaultAddress, choose } = useAddressBook();
   // The default can change while this screen is open (an address added from
   // here becomes it), so follow it until the customer picks one themselves.
   const [pickedId, setSelectedId] = useState<string>();
@@ -32,20 +32,6 @@ export function AddressesScreen() {
     }
     navigation.goBack();
   }, [choose, navigation, selectedId]);
-
-  if (!isSignedIn) {
-    return (
-      <Screen edges={['top']}>
-        <ScreenHeader title={t('checkout.deliveryAddress')} />
-        <EmptyState
-          icon="pin"
-          body={t('app.addresses.signInToSave')}
-          actionLabel={t('headings.login.signIn')}
-          onAction={() => navigation.navigate('SignIn')}
-        />
-      </Screen>
-    );
-  }
 
   return (
     <Screen edges={['top']}>
