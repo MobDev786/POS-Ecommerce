@@ -1,8 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
   StyleSheet,
   TextInput,
   View,
@@ -12,7 +9,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { useFooterInset } from '../../../hooks/useFooterInset';
 
-import { Screen, ScreenHeader } from '../../../components/layout';
+import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
 import { AppText, Button, Checkbox, Chip, Icon, TextField } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, textVariants, surfaces } from '../../../theme';
 import { formatCountdown, formatReservationDate, formatTime } from '../../../utils';
@@ -121,10 +118,8 @@ export function ReservationDetailsScreen() {
     <Screen edges={['top']}>
       <ScreenHeader title={t('reservationPage.details.reservationDetails')} subtitle="Burger O'Clock Valletta" bordered />
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.select({ ios: 'padding', default: undefined })}>
-        <ScrollView
+      <KeyboardAvoider>
+        <FormScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
@@ -240,7 +235,7 @@ export function ReservationDetailsScreen() {
               {'message' in error ? String(error.message) : t('app.reservations.failed')}
             </AppText>
           ) : null}
-        </ScrollView>
+        </FormScrollView>
 
         <View style={[styles.footer, { paddingBottom: footerInset }]}>
           <Button
@@ -249,7 +244,7 @@ export function ReservationDetailsScreen() {
             onPress={hasExpired ? navigation.goBack : form.handleSubmit}
           />
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Screen>
   );
 }

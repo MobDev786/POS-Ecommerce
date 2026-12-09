@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
-import { Screen, ScreenHeader } from '../../../components/layout';
+import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
 import { AppText, Button, TextField } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
@@ -16,6 +16,7 @@ import {
   type DeliveryAddress,
 } from '../addressRules';
 import { locateAddress } from '../locateAddress';
+import { LocatingOverlay } from '../components/LocatingOverlay';
 import { t } from '../../../i18n/setup';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'latitude' | 'longitude' | 'isDefault'>;
@@ -51,6 +52,9 @@ export function AddressFormScreen() {
   );
   const [error, setError] = useState<AddressError | null>(null);
   const [locating, setLocating] = useState(false);
+
+  // Save stays off until the street and a valid phone are in, as the web's.
+  const canSave = validateAddress(draft).ok && !locating;
 
   const set = (key: TextKey) => (value: string) => setDraft(current => ({ ...current, [key]: value }));
 
@@ -101,7 +105,9 @@ export function AddressFormScreen() {
     <Screen edges={['top']}>
       <ScreenHeader title={existing ? t('app.addresses.editTitle') : t('app.addresses.newTitle')} />
 
-      <ScrollView
+      <KeyboardAvoider>
+      <View style={styles.flex}>
+      <FormScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
@@ -154,16 +160,20 @@ export function AddressFormScreen() {
             {t('app.addresses.savedWithLocation')}
           </AppText>
         ) : null}
-      </ScrollView>
+      </FormScrollView>
+      {locating ? <LocatingOverlay label={t('app.addresses.finding')} /> : null}
+      </View>
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
-        <Button label={t('app.addresses.save')} onPress={onSave} />
+        <Button label={t('app.addresses.save')} onPress={onSave} disabled={!canSave} />
       </View>
+      </KeyboardAvoider>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   content: { padding: SCREEN_GUTTER, gap: spacing.lg, paddingBottom: spacing.huge },
   row: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1 },
