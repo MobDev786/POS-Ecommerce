@@ -256,6 +256,8 @@
     "useLocation": "Folosește locația mea",
     "label": "Etichetă",
     "labelPlaceholder": "Acasă, Serviciu…",
+    "labelApartment": "Apartament",
+    "otherPlaceholder": "Denumește locul, ex. Sală de sport",
     "street": "Strada și numărul",
     "area": "Zona (opțional)",
     "postcode": "Cod poștal",

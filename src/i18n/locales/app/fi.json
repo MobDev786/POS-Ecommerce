@@ -247,6 +247,8 @@
     "useLocation": "Käytä sijaintiani",
     "label": "Nimi",
     "labelPlaceholder": "Koti, Työ…",
+    "labelApartment": "Asunto",
+    "otherPlaceholder": "Nimeä paikka, esim. Kuntosali",
     "street": "Katu ja talon numero",
     "area": "Alue (valinnainen)",
     "postcode": "Postinumero",

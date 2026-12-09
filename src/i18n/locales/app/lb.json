@@ -247,6 +247,8 @@
     "useLocation": "Meng Positioun benotzen",
     "label": "Bezeechnung",
     "labelPlaceholder": "Doheem, Aarbecht…",
+    "labelApartment": "Appartement",
+    "otherPlaceholder": "Gëff der Plaz en Numm, z. B. Fitness",
     "street": "Strooss an Hausnummer",
     "area": "Quartier (fakultativ)",
     "postcode": "Postleitzuel",

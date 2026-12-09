@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,6 +15,7 @@ import { waitingCount } from '../../orders/orderProgress';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SettingsRow } from '../components/SettingsRow';
 import { languageInfo } from '../../../i18n/languages';
+import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -45,7 +46,9 @@ export function AccountScreen() {
     () => navigation.navigate('Main', { screen: 'OrdersTab' }),
     [navigation],
   );
-  const goToAddresses = useCallback(() => navigation.navigate('Addresses'), [navigation]);
+  const [addressesOpen, setAddressesOpen] = useState(false);
+  const goToAddresses = useCallback(() => setAddressesOpen(true), []);
+  const closeAddresses = useCallback(() => setAddressesOpen(false), []);
   const goToLanguage = useCallback(() => navigation.navigate('Language'), [navigation]);
   const { t, i18n } = useTranslation();
   const notYet = useCallback(() => {}, []);
@@ -135,6 +138,8 @@ export function AccountScreen() {
           Buzztill · v1.0.0
         </AppText>
       </ScrollView>
+
+      <AddressPickerSheet visible={addressesOpen} onClose={closeAddresses} />
     </Screen>
   );
 }

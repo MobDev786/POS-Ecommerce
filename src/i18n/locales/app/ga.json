@@ -274,6 +274,8 @@
     "useLocation": "Úsáid mo shuíomh",
     "label": "Lipéad",
     "labelPlaceholder": "Baile, Obair…",
+    "labelApartment": "Árasán",
+    "otherPlaceholder": "Tabhair ainm ar an áit, m.sh. Giom",
     "street": "Sráid agus uimhir an tí",
     "area": "Ceantar (roghnach)",
     "postcode": "Éirchód",

@@ -247,6 +247,8 @@
     "useLocation": "Utiliser ma position",
     "label": "Libellé",
     "labelPlaceholder": "Maison, Travail…",
+    "labelApartment": "Appartement",
+    "otherPlaceholder": "Nommez ce lieu, ex. Salle de sport",
     "street": "Rue et numéro",
     "area": "Quartier (facultatif)",
     "postcode": "Code postal",

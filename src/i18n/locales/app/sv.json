@@ -247,6 +247,8 @@
     "useLocation": "Använd min plats",
     "label": "Etikett",
     "labelPlaceholder": "Hem, Jobb…",
+    "labelApartment": "Lägenhet",
+    "otherPlaceholder": "Namnge platsen, t.ex. Gym",
     "street": "Gata och husnummer",
     "area": "Område (valfritt)",
     "postcode": "Postnummer",

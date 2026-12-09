@@ -265,6 +265,8 @@
     "useLocation": "Uporabi mojo lokacijo",
     "label": "Oznaka",
     "labelPlaceholder": "Dom, Služba …",
+    "labelApartment": "Stanovanje",
+    "otherPlaceholder": "Poimenujte kraj, npr. Fitnes",
     "street": "Ulica in hišna številka",
     "area": "Območje (neobvezno)",
     "postcode": "Poštna številka",

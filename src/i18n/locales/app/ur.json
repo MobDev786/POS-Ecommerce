@@ -247,6 +247,8 @@
     "useLocation": "میرا مقام استعمال کریں",
     "label": "لیبل",
     "labelPlaceholder": "گھر، دفتر…",
+    "labelApartment": "اپارٹمنٹ",
+    "otherPlaceholder": "اس جگہ کا نام رکھیں، مثلاً جم",
     "street": "گلی اور مکان نمبر",
     "area": "علاقہ (اختیاری)",
     "postcode": "پوسٹ کوڈ",

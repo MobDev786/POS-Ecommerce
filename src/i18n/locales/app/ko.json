@@ -238,6 +238,8 @@
     "useLocation": "내 위치 사용",
     "label": "이름",
     "labelPlaceholder": "집, 회사…",
+    "labelApartment": "아파트",
+    "otherPlaceholder": "장소 이름 (예: 헬스장)",
     "street": "도로명 및 건물 번호",
     "area": "지역(선택)",
     "postcode": "우편번호",

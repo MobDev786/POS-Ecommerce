@@ -247,6 +247,8 @@
     "useLocation": "Konumumu kullan",
     "label": "Etiket",
     "labelPlaceholder": "Ev, İş…",
+    "labelApartment": "Apartman dairesi",
+    "otherPlaceholder": "Bu yere ad verin, ör. Spor salonu",
     "street": "Sokak ve bina numarası",
     "area": "Semt (isteğe bağlı)",
     "postcode": "Posta kodu",

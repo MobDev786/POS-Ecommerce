@@ -256,6 +256,8 @@
     "useLocation": "שימוש במיקום שלי",
     "label": "תווית",
     "labelPlaceholder": "בית, עבודה…",
+    "labelApartment": "דירה",
+    "otherPlaceholder": "תנו שם למקום, למשל חדר כושר",
     "street": "רחוב ומספר בית",
     "area": "שכונה (אופציונלי)",
     "postcode": "מיקוד",

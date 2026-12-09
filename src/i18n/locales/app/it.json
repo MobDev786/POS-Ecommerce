@@ -247,6 +247,8 @@
     "useLocation": "Usa la mia posizione",
     "label": "Etichetta",
     "labelPlaceholder": "Casa, Lavoro…",
+    "labelApartment": "Appartamento",
+    "otherPlaceholder": "Dai un nome, es. Palestra",
     "street": "Via e numero civico",
     "area": "Zona (facoltativo)",
     "postcode": "CAP",

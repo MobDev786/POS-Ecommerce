@@ -256,6 +256,8 @@
     "useLocation": "Користи моју локацију",
     "label": "Назив",
     "labelPlaceholder": "Кућа, Посао…",
+    "labelApartment": "Стан",
+    "otherPlaceholder": "Именујте место, нпр. Теретана",
     "street": "Улица и кућни број",
     "area": "Насеље (необавезно)",
     "postcode": "Поштански број",

@@ -265,6 +265,8 @@
     "useLocation": "Použiť moju polohu",
     "label": "Názov",
     "labelPlaceholder": "Domov, Práca…",
+    "labelApartment": "Byt",
+    "otherPlaceholder": "Pomenujte miesto, napr. Posilňovňa",
     "street": "Ulica a číslo domu",
     "area": "Štvrť (nepovinné)",
     "postcode": "PSČ",

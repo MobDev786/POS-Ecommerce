@@ -247,6 +247,8 @@
     "useLocation": "Mijn locatie gebruiken",
     "label": "Naam",
     "labelPlaceholder": "Thuis, Werk…",
+    "labelApartment": "Appartement",
+    "otherPlaceholder": "Geef deze plek een naam, bijv. Sportschool",
     "street": "Straat en huisnummer",
     "area": "Wijk (optioneel)",
     "postcode": "Postcode",

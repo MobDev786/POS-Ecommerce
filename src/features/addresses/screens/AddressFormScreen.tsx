@@ -15,10 +15,12 @@ import {
   type AddressError,
   type DeliveryAddress,
 } from '../addressRules';
+import { labelForKind, labelKind, type AddressKind } from '../addressLabels';
+import { AddressLabelPicker } from '../components/AddressLabelPicker';
 import { locateAddress } from '../locateAddress';
 import { t } from '../../../i18n/setup';
 
-type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'latitude' | 'longitude' | 'isDefault'>;
+type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'label' | 'latitude' | 'longitude' | 'isDefault'>;
 
 /**
  * Add or edit a delivery address. The phone is the rider's number for this
@@ -36,7 +38,7 @@ export function AddressFormScreen() {
     () =>
       existing ?? {
         id: `a_${Date.now()}`,
-        label: addresses.length === 0 ? t('checkout.labelHome') : '',
+        label: '',
         recipientName: user ? `${user.firstName} ${user.lastName}`.trim() : '',
         recipientPhone: user?.phone ?? '',
         addressLine1: '',
@@ -48,6 +50,14 @@ export function AddressFormScreen() {
         longitude: null,
         isDefault: false,
       },
+  );
+  // The label is picked (Home, Work, Apartment) or typed (Other); the first
+  // address starts as Home.
+  const [kind, setKind] = useState<AddressKind | null>(() =>
+    existing ? labelKind(existing.label) : addresses.length === 0 ? 'home' : null,
+  );
+  const [otherName, setOtherName] = useState(() =>
+    existing && labelKind(existing.label) === 'other' ? existing.label : '',
   );
   const [error, setError] = useState<AddressError | null>(null);
   const [locating, setLocating] = useState(false);
@@ -88,9 +98,9 @@ export function AddressFormScreen() {
       setError(verdict.error);
       return;
     }
-    save(draft);
+    save({ ...draft, label: labelForKind(kind, otherName) });
     navigation.goBack();
-  }, [draft, save, navigation]);
+  }, [draft, kind, otherName, save, navigation]);
 
   const onDelete = useCallback(() => {
     remove(draft.id);
@@ -117,7 +127,12 @@ export function AddressFormScreen() {
           onPress={useMyLocation}
         />
 
-        <TextField label={t('app.addresses.label')} placeholder={t('app.addresses.labelPlaceholder')} value={draft.label} onChangeText={set('label')} />
+        <AddressLabelPicker
+          kind={kind}
+          otherName={otherName}
+          onKindChange={setKind}
+          onOtherNameChange={setOtherName}
+        />
         <TextField
           label={t('app.addresses.street')}
           value={draft.addressLine1}

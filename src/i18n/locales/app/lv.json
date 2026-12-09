@@ -256,6 +256,8 @@
     "useLocation": "Izmantot manu atrašanās vietu",
     "label": "Nosaukums",
     "labelPlaceholder": "Mājas, Darbs…",
+    "labelApartment": "Dzīvoklis",
+    "otherPlaceholder": "Nosauciet vietu, piem., Sporta zāle",
     "street": "Iela un mājas numurs",
     "area": "Rajons (neobligāti)",
     "postcode": "Pasta indekss",

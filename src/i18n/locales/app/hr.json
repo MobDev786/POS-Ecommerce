@@ -256,6 +256,8 @@
     "useLocation": "Upotrijebi moju lokaciju",
     "label": "Naziv",
     "labelPlaceholder": "Dom, Posao…",
+    "labelApartment": "Stan",
+    "otherPlaceholder": "Imenujte mjesto, npr. Teretana",
     "street": "Ulica i kućni broj",
     "area": "Četvrt (neobavezno)",
     "postcode": "Poštanski broj",

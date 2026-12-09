@@ -41,6 +41,7 @@ import type { Money } from '../../../utils/format';
 import { IN_PROGRESS } from '../../ordersInProgress/copy';
 import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -58,6 +59,7 @@ export function BasketScreen() {
   const scheduledFor = useAppSelector(selectDeliverySlot);
   const { defaultAddress } = useAddressBook();
   const [whenOpen, setWhenOpen] = useState(false);
+  const [addressesOpen, setAddressesOpen] = useState(false);
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
   const stores = useAppSelector(selectBasketStores);
@@ -205,7 +207,7 @@ export function BasketScreen() {
                 value={defaultAddress ? addressSummary(defaultAddress) : t('app.checkout.addDeliveryAddress')}
                 onChange={() =>
                   defaultAddress
-                    ? navigation.navigate('Addresses')
+                    ? setAddressesOpen(true)
                     : navigation.navigate('AddressForm', {})
                 }
               />
@@ -246,6 +248,8 @@ export function BasketScreen() {
         onChange={slot => dispatch(deliverySlotChosen(slot))}
         onClose={() => setWhenOpen(false)}
       />
+
+      <AddressPickerSheet visible={addressesOpen} onClose={() => setAddressesOpen(false)} />
     </Screen>
   );
 }

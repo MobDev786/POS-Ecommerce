@@ -247,6 +247,8 @@
     "useLocation": "Bruk posisjonen min",
     "label": "Navn",
     "labelPlaceholder": "Hjem, Jobb…",
+    "labelApartment": "Leilighet",
+    "otherPlaceholder": "Gi stedet et navn, f.eks. Treningssenter",
     "street": "Gate og husnummer",
     "area": "Område (valgfritt)",
     "postcode": "Postnummer",

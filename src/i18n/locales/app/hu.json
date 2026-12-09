@@ -247,6 +247,8 @@
     "useLocation": "Saját hely használata",
     "label": "Megnevezés",
     "labelPlaceholder": "Otthon, Munkahely…",
+    "labelApartment": "Lakás",
+    "otherPlaceholder": "Nevezze el a helyet, pl. Edzőterem",
     "street": "Utca és házszám",
     "area": "Városrész (nem kötelező)",
     "postcode": "Irányítószám",

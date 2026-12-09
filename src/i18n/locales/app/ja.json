@@ -238,6 +238,8 @@
     "useLocation": "現在地を使う",
     "label": "ラベル",
     "labelPlaceholder": "自宅、職場…",
+    "labelApartment": "アパート",
+    "otherPlaceholder": "場所の名前（例：ジム）",
     "street": "番地・建物名",
     "area": "地域（任意）",
     "postcode": "郵便番号",

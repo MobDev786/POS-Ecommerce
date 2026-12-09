@@ -247,6 +247,8 @@
     "useLocation": "Kasuta minu asukohta",
     "label": "Nimetus",
     "labelPlaceholder": "Kodu, Töö…",
+    "labelApartment": "Korter",
+    "otherPlaceholder": "Pane kohale nimi, nt Jõusaal",
     "street": "Tänav ja majanumber",
     "area": "Piirkond (valikuline)",
     "postcode": "Postiindeks",

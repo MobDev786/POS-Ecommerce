@@ -25,7 +25,6 @@ import { PopularItemsScreen } from '../features/merchants/screens/PopularItemsSc
 import { MerchantListScreen } from '../features/merchants/screens/MerchantListScreen';
 import { ProductScreen } from '../features/merchants/screens/ProductScreen';
 import { SearchScreen } from '../features/search/screens/SearchScreen';
-import { AddressesScreen } from '../features/account/screens/AddressesScreen';
 import { LanguageScreen } from '../features/account/screens/LanguageScreen';
 import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
@@ -172,11 +171,6 @@ function AppStack() {
         options={{ gestureEnabled: false, animation: 'fade' }}
       />
 
-      <Stack.Screen
-        name="Addresses"
-        component={AddressesScreen}
-        options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-      />
       <Stack.Screen
         name="Language"
         component={LanguageScreen}

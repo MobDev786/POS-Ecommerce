@@ -238,6 +238,8 @@
     "useLocation": "使用我的位置",
     "label": "标签",
     "labelPlaceholder": "家、公司…",
+    "labelApartment": "公寓",
+    "otherPlaceholder": "为此地点命名，例如：健身房",
     "street": "街道和门牌号",
     "area": "区域（选填）",
     "postcode": "邮政编码",

@@ -247,6 +247,8 @@
     "useLocation": "मेरी लोकेशन इस्तेमाल करें",
     "label": "लेबल",
     "labelPlaceholder": "घर, ऑफ़िस…",
+    "labelApartment": "अपार्टमेंट",
+    "otherPlaceholder": "इस जगह का नाम दें, जैसे जिम",
     "street": "गली और मकान नंबर",
     "area": "इलाका (वैकल्पिक)",
     "postcode": "पिन कोड",

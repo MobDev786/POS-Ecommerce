@@ -247,6 +247,8 @@
     "useLocation": "استفاده از موقعیت من",
     "label": "برچسب",
     "labelPlaceholder": "خانه، محل کار…",
+    "labelApartment": "آپارتمان",
+    "otherPlaceholder": "برای این مکان نام بگذارید، مثلاً باشگاه",
     "street": "خیابان و پلاک",
     "area": "محله (اختیاری)",
     "postcode": "کد پستی",

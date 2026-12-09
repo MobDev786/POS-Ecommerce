@@ -274,6 +274,8 @@
     "useLocation": "Uża l-post tiegħi",
     "label": "Tikketta",
     "labelPlaceholder": "Dar, Xogħol…",
+    "labelApartment": "Appartament",
+    "otherPlaceholder": "Semmi dan il-post, eż. Gym",
     "street": "Triq u numru tad-dar",
     "area": "Lokalità (mhux obbligatorju)",
     "postcode": "Kodiċi postali",

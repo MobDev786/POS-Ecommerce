@@ -247,6 +247,8 @@
     "useLocation": "আমার লোকেশন ব্যবহার করুন",
     "label": "লেবেল",
     "labelPlaceholder": "বাড়ি, অফিস…",
+    "labelApartment": "অ্যাপার্টমেন্ট",
+    "otherPlaceholder": "এই জায়গার নাম দিন, যেমন জিম",
     "street": "রাস্তা ও বাড়ির নম্বর",
     "area": "এলাকা (ঐচ্ছিক)",
     "postcode": "পোস্টকোড",

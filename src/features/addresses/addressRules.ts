@@ -6,7 +6,7 @@ import { t } from '../../i18n/setup';
  */
 export type DeliveryAddress = {
   id: string;
-  /** Shown to the customer only ("Home"); never sent. */
+  /** Shown to the customer only: "home", "work", "apartment" or a typed name; never sent. */
   label: string;
   recipientName: string;
   /** The number the rider calls — it belongs to the address, not the account. */
@@ -80,7 +80,3 @@ export const ADDRESS_ERROR_TEXT: Readonly<Record<AddressError, string>> = {
     return t('app.addresses.phoneInvalid');
   },
 };
-
-/** The first address is labelled Home, in whichever language it was saved. */
-export const isHomeLabel = (label: string): boolean =>
-  ['home', t('checkout.labelHome').toLowerCase()].includes(label.trim().toLowerCase());

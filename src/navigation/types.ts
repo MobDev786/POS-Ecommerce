@@ -92,7 +92,6 @@ export type RootStackParamList = {
   };
 
   // Account
-  Addresses: undefined;
   Language: undefined;
   /** Without an id, a new address. */
   AddressForm: { id?: string };

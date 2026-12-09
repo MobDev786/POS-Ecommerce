@@ -247,6 +247,8 @@
     "useLocation": "Përdor vendndodhjen time",
     "label": "Emërtimi",
     "labelPlaceholder": "Shtëpi, Punë…",
+    "labelApartment": "Apartament",
+    "otherPlaceholder": "Emërtoni vendin, p.sh. Palestra",
     "street": "Rruga dhe numri i shtëpisë",
     "area": "Zona (opsionale)",
     "postcode": "Kodi postar",

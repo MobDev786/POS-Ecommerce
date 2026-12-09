@@ -238,6 +238,8 @@
     "useLocation": "Dùng vị trí của tôi",
     "label": "Nhãn",
     "labelPlaceholder": "Nhà, Công ty…",
+    "labelApartment": "Căn hộ",
+    "otherPlaceholder": "Đặt tên nơi này, vd: Phòng gym",
     "street": "Đường và số nhà",
     "area": "Khu vực (không bắt buộc)",
     "postcode": "Mã bưu chính",

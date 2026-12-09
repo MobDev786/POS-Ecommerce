@@ -247,6 +247,8 @@
     "useLocation": "Nota staðsetninguna mína",
     "label": "Heiti",
     "labelPlaceholder": "Heima, Vinna…",
+    "labelApartment": "Íbúð",
+    "otherPlaceholder": "Gefðu staðnum nafn, t.d. Líkamsrækt",
     "street": "Gata og húsnúmer",
     "area": "Hverfi (valfrjálst)",
     "postcode": "Póstnúmer",

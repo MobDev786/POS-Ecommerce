@@ -247,6 +247,8 @@
     "useLocation": "Usar minha localização",
     "label": "Nome",
     "labelPlaceholder": "Casa, Trabalho…",
+    "labelApartment": "Apartamento",
+    "otherPlaceholder": "Dê um nome, ex.: Ginásio",
     "street": "Rua e número",
     "area": "Bairro (opcional)",
     "postcode": "CEP",

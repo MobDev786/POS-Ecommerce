@@ -247,6 +247,8 @@
     "useLocation": "Brug min placering",
     "label": "Navn",
     "labelPlaceholder": "Hjem, Arbejde…",
+    "labelApartment": "Lejlighed",
+    "otherPlaceholder": "Giv stedet et navn, f.eks. Fitness",
     "street": "Gade og husnummer",
     "area": "Område (valgfrit)",
     "postcode": "Postnummer",

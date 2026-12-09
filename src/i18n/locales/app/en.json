@@ -247,6 +247,8 @@
     "useLocation": "Use my location",
     "label": "Label",
     "labelPlaceholder": "Home, Work…",
+    "labelApartment": "Apartment",
+    "otherPlaceholder": "Name this place, e.g. Gym",
     "street": "Street and house number",
     "area": "Area (optional)",
     "postcode": "Postcode",

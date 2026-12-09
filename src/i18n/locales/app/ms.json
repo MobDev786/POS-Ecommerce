@@ -238,6 +238,8 @@
     "useLocation": "Gunakan lokasi saya",
     "label": "Label",
     "labelPlaceholder": "Rumah, Pejabat…",
+    "labelApartment": "Pangsapuri",
+    "otherPlaceholder": "Namakan tempat ini, cth. Gim",
     "street": "Jalan dan nombor rumah",
     "area": "Kawasan (pilihan)",
     "postcode": "Poskod",

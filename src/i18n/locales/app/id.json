@@ -238,6 +238,8 @@
     "useLocation": "Gunakan lokasiku",
     "label": "Label",
     "labelPlaceholder": "Rumah, Kantor…",
+    "labelApartment": "Apartemen",
+    "otherPlaceholder": "Beri nama tempat ini, mis. Gym",
     "street": "Jalan dan nomor rumah",
     "area": "Area (opsional)",
     "postcode": "Kode pos",

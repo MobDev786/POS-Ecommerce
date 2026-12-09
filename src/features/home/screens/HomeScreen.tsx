@@ -36,6 +36,7 @@ import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
 import { StickyCategoryHeader } from '../components/StickyCategoryHeader';
 import type { EssentialTile } from '../homeContent';
+import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 import { t } from '../../../i18n/setup';
 
 /**
@@ -151,7 +152,9 @@ export function HomeScreen() {
   );
 
   const openSearch = useCallback(() => navigation.navigate('Search'), [navigation]);
-  const openAddressPicker = useCallback(() => navigation.navigate('Addresses'), [navigation]);
+  const [addressesOpen, setAddressesOpen] = useState(false);
+  const openAddressPicker = useCallback(() => setAddressesOpen(true), []);
+  const closeAddressPicker = useCallback(() => setAddressesOpen(false), []);
 
   /* ------------------------------ rendering ----------------------------- */
 
@@ -395,6 +398,8 @@ export function HomeScreen() {
       ) : null}
 
       <ActiveOrderBar bottom={clearance + spacing.md} />
+
+      <AddressPickerSheet visible={addressesOpen} onClose={closeAddressPicker} />
     </Screen>
   );
 }

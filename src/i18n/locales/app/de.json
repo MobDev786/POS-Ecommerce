@@ -247,6 +247,8 @@
     "useLocation": "Meinen Standort verwenden",
     "label": "Bezeichnung",
     "labelPlaceholder": "Zuhause, Arbeit…",
+    "labelApartment": "Wohnung",
+    "otherPlaceholder": "Ort benennen, z. B. Fitnessstudio",
     "street": "Straße und Hausnummer",
     "area": "Ortsteil (optional)",
     "postcode": "Postleitzahl",

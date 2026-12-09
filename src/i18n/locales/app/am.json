@@ -247,6 +247,8 @@
     "useLocation": "አካባቢዬን ተጠቀም",
     "label": "መለያ ስም",
     "labelPlaceholder": "ቤት፣ ሥራ…",
+    "labelApartment": "አፓርታማ",
+    "otherPlaceholder": "ለዚህ ቦታ ስም ይስጡ፣ ለምሳሌ ጂም",
     "street": "መንገድና የቤት ቁጥር",
     "area": "ሰፈር (አማራጭ)",
     "postcode": "የፖስታ ኮድ",

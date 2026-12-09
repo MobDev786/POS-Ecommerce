@@ -283,6 +283,8 @@
     "useLocation": "استخدام موقعي",
     "label": "التسمية",
     "labelPlaceholder": "المنزل، العمل…",
+    "labelApartment": "شقة",
+    "otherPlaceholder": "سمِّ هذا المكان، مثل النادي الرياضي",
     "street": "الشارع ورقم المبنى",
     "area": "المنطقة (اختياري)",
     "postcode": "الرمز البريدي",
