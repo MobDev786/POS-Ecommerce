@@ -1,6 +1,7 @@
 export { AppText, type TextProps } from './Text';
 export { Button, type ButtonProps } from './Button';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export { LocatingOverlay, type LocatingOverlayProps } from './LocatingOverlay';
 export { Card, type CardProps } from './Card';
 export { Chip, type ChipProps, type ChipTone } from './Chip';
 export { Checkbox, type CheckboxProps } from './Checkbox';

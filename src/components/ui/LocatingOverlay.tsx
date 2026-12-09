@@ -1,16 +1,16 @@
 import React, { memo, useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-import { AppText, Icon } from '../../../components/ui';
-import { colors, radii, shadows, spacing } from '../../../theme';
+import { AppText } from './Text';
+import { Icon } from './Icon';
+import { colors, radii, shadows, spacing } from '../../theme';
 
 export type LocatingOverlayProps = { label: string };
 
 /**
- * Shown over the address form while the phone finds where it is: a pin with
- * rings rippling out from it. The backdrop is light, so the form stays
- * readable underneath, and it takes the touches, so nothing is typed into a
- * field that the found address is about to fill.
+ * Shown over a screen while the phone finds where it is: a pin with rings
+ * rippling out from it. The backdrop is light, so the screen stays readable
+ * underneath, and it takes the touches until the answer is in.
  */
 function LocatingOverlayBase({ label }: LocatingOverlayProps) {
   const ripple = useRef(new Animated.Value(0)).current;

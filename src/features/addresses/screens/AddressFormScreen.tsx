@@ -3,7 +3,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, TextField } from '../../../components/ui';
+import { AppText, Button, LocatingOverlay, TextField } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
@@ -16,7 +16,6 @@ import {
   type DeliveryAddress,
 } from '../addressRules';
 import { locateAddress } from '../locateAddress';
-import { LocatingOverlay } from '../components/LocatingOverlay';
 import { t } from '../../../i18n/setup';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'latitude' | 'longitude' | 'isDefault'>;

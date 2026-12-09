@@ -8,7 +8,7 @@ import { spacing } from '../../../theme';
 import { t } from '../../../i18n/setup';
 import { basketStores, selectBasket } from '../../basket/basketSlice';
 import { deliverySwitchDestination, shouldOfferTableResume } from '../arrivalBasket';
-import { selectActiveTable, tableEnded } from '../dineInSlice';
+import { selectActiveTable, selectPendingLink, tableEnded } from '../dineInSlice';
 import { isTableBasket } from '../tableCheckout';
 
 /** Once per launch: a resumed app keeps its JS, so this stays true. */
@@ -24,6 +24,14 @@ export function TableResumePrompt({ isNavigationReady }: { isNavigationReady: bo
   const table = useAppSelector(state => selectActiveTable(state));
   const basket = useAppSelector(selectBasket);
   const [open, setOpen] = useState(false);
+  const pendingLink = useAppSelector(selectPendingLink);
+
+  // A table link scanned while this is up answers it: the link takes over.
+  useEffect(() => {
+    if (pendingLink) {
+      setOpen(false);
+    }
+  }, [pendingLink]);
 
   useEffect(() => {
     if (!isNavigationReady || askedThisLaunch) {

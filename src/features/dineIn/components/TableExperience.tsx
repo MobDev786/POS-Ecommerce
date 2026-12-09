@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Modal } from 'react-native';
+
+import { LocatingOverlay } from '../../../components/ui';
 
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import type { MerchantDetail } from '../../../types';
@@ -15,7 +18,7 @@ import { tableCoordinates } from '../proximity';
 import { t } from '../../../i18n/setup';
 import { useProximityCheck } from '../useProximityCheck';
 import { useWaiterCall } from '../useWaiterCall';
-import { callCoinState } from '../tableWelcome';
+import { arrivalSheet, callCoinState } from '../tableWelcome';
 import { seatKey, shouldShowWelcome, welcomeShown } from '../welcomeSeen';
 import { ProximityGate } from './ProximityGate';
 import { TableBar } from './TableBar';
@@ -112,7 +115,6 @@ function ActiveTable({
 
   // A failed check raises the gate (once per result), whatever opened it.
   const result = proximity.result;
-  const failed = Boolean(result && !result.ok);
   useEffect(() => {
     if (result && !result.ok) {
       setGateOpen(true);
@@ -147,13 +149,9 @@ function ActiveTable({
     error: waiter.error,
   });
 
-  // After a failed venue check the welcome cannot show; the gate says why instead.
-  const openChoices = useCallback(() => {
-    setChoiceOpen(true);
-    if (failed) {
-      setGateOpen(true);
-    }
-  }, [failed]);
+  // The options only once the customer is confirmed at the restaurant.
+  const sheet = arrivalSheet({ choiceOpen, gateOpen, result });
+  const openChoices = useCallback(() => setChoiceOpen(true), []);
   const closeChoices = useCallback(() => setChoiceOpen(false), []);
   const leave = useCallback(() => dispatch(tableEnded()), [dispatch]);
 
@@ -172,9 +170,14 @@ function ActiveTable({
         onLeave={leave}
       />
 
-      {/* Opens at once ("Getting ready…" while the venue is checked); steps aside for the gate. */}
+      {/* Until the location check is back: no options yet, just the check. */}
+      <Modal visible={sheet === 'checking'} transparent animationType="fade" statusBarTranslucent>
+        <LocatingOverlay label={t('venueCheck.checking')} />
+      </Modal>
+
+      {/* Only for a customer at the restaurant; steps aside for the gate. */}
       <TableWelcomeSheet
-        visible={choiceOpen && !failed && !gateOpen}
+        visible={sheet === 'welcome'}
         tableId={table.tableId}
         restaurantName={table.restaurantName}
         callState={callState}
@@ -191,7 +194,7 @@ function ActiveTable({
 
       {/* Waits for the welcome's exit, so the two sheets never cross. */}
       <ProximityGate
-        visible={gateOpen && failed && !welcomeUp}
+        visible={sheet === 'gate' && !welcomeUp}
         result={result}
         restaurantName={table.restaurantName}
         isChecking={proximity.status === 'checking'}

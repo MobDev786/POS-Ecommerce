@@ -1,5 +1,6 @@
 import en from '../src/i18n/locales/en.json';
 import {
+  arrivalSheet,
   CALL_COIN,
   callCoinState,
   coinLabel,
@@ -144,5 +145,36 @@ describe('welcomeFocus', () => {
     expect(welcomeFocus('idle')).toBe('call');
     expect(welcomeFocus('preparing')).toBe('call');
     expect(welcomeFocus('sent')).toBe('menu');
+  });
+});
+
+describe('arrivalSheet (location is checked before the table options)', () => {
+  const near = { ok: true as const, skipped: false };
+  const far = { ok: false as const, reason: 'too-far' as const, distanceMeters: 4000 };
+  const base = { choiceOpen: true, gateOpen: false, result: null };
+
+  it('shows the location check, not the options, until the check is back', () => {
+    expect(arrivalSheet(base)).toBe('checking');
+  });
+
+  it('shows the options once the customer is at the restaurant', () => {
+    expect(arrivalSheet({ ...base, result: near })).toBe('welcome');
+  });
+
+  it('never shows the options to a customer away from the restaurant', () => {
+    expect(arrivalSheet({ ...base, result: far })).toBe('gate');
+  });
+
+  it('shows the options after a retry finds the customer there', () => {
+    expect(arrivalSheet({ ...base, gateOpen: false, result: near })).toBe('welcome');
+  });
+
+  it('keeps the gate up for a failed check after the options are closed', () => {
+    expect(arrivalSheet({ choiceOpen: false, gateOpen: true, result: far })).toBe('gate');
+  });
+
+  it('shows nothing when nothing is asked for', () => {
+    expect(arrivalSheet({ choiceOpen: false, gateOpen: false, result: near })).toBe('none');
+    expect(arrivalSheet({ choiceOpen: false, gateOpen: false, result: null })).toBe('none');
   });
 });

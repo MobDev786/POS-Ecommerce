@@ -4,6 +4,8 @@
  * so they can be tested and kept in step with the web.
  */
 
+import type { Proximity } from './proximity';
+
 export type CallCoinState = 'preparing' | 'idle' | 'sending' | 'sent' | 'error';
 
 export type CoinTone = 'copper' | 'navy' | 'green' | 'ember';
@@ -133,3 +135,29 @@ export function ringLine(text: string): string {
 
 /** Each coin is announced as "{title}. {hint}". */
 export const coinLabel = (title: string, hint: string): string => `${title}. ${hint}`;
+
+export type ArrivalSheet = 'none' | 'checking' | 'welcome' | 'gate';
+
+/**
+ * Which sheet a table shows. The options (call a waiter, order to the table)
+ * appear only once the customer is confirmed at the restaurant: until the
+ * location check is back it says it is checking, and a failed check shows the
+ * gate in their place.
+ */
+export function arrivalSheet({
+  choiceOpen,
+  gateOpen,
+  result,
+}: {
+  choiceOpen: boolean;
+  gateOpen: boolean;
+  result: Proximity | null;
+}): ArrivalSheet {
+  if (result && !result.ok && (choiceOpen || gateOpen)) {
+    return 'gate';
+  }
+  if (!choiceOpen) {
+    return 'none';
+  }
+  return result ? 'welcome' : 'checking';
+}
