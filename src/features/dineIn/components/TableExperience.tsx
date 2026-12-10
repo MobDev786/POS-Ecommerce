@@ -171,7 +171,7 @@ function ActiveTable({
       />
 
       {/* Until the location check is back: no options yet, just the check. */}
-      <Modal visible={sheet === 'checking'} transparent animationType="fade" statusBarTranslucent>
+      <Modal visible={sheet === 'checking'} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent>
         <LocatingOverlay label={t('venueCheck.checking')} />
       </Modal>
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
@@ -270,7 +270,6 @@ export function AddressFormScreen() {
           </Pressable>
         ) : null}
       </FormScrollView>
-      {locating ? <LocatingOverlay label={t('app.addresses.finding')} /> : null}
       </View>
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
@@ -293,6 +292,11 @@ export function AddressFormScreen() {
         <Button label={t('app.addresses.save')} onPress={onSave} disabled={!canSave} />
       </View>
       </KeyboardAvoider>
+
+      {/* Over the whole screen, header and Save included, until the answer is in. */}
+      <Modal visible={locating} transparent animationType="none" statusBarTranslucent navigationBarTranslucent>
+        <LocatingOverlay label={t('app.addresses.finding')} />
+      </Modal>
     </Screen>
   );
 }
