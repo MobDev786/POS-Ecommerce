@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -11,12 +11,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { AppText, Icon } from '../../../components/ui';
+import { AppText, Button, Icon } from '../../../components/ui';
 import { t } from '../../../i18n/setup';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import type { LocateCardState } from '../locateAddress';
 
-const MAP = 84;
+const MAP = 64;
 
 export type LocateCardProps = {
   state: LocateCardState;
@@ -24,40 +24,41 @@ export type LocateCardProps = {
 };
 
 /**
- * "Use my current location" as a card with a small drawn map: the pin pulses
- * while it is ready to find you, and turns green with a tick once this address
- * holds a spot. Tapping again finds you afresh.
+ * Fills this form in from where you are, right here: a short explanation
+ * beside a small drawn map, and a button that does it. Nothing leaves the
+ * screen. Once a spot is saved the pin turns green and the button eases to a
+ * quieter "use it again".
  */
 export function LocateCard({ state, onPress }: LocateCardProps) {
   const found = state === 'found';
-  const title = state === 'locating' ? t('checkout.gettingLocation') : t('checkout.useLocation');
-  const subtitle = found ? t('app.addresses.savedWithLocation') : t('app.addresses.locateMessage');
+  const locating = state === 'locating';
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={subtitle}
-      accessibilityState={{ busy: state === 'locating', disabled: state === 'locating' }}
-      disabled={state === 'locating'}
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, found && styles.cardFound, pressed && styles.pressed]}>
-      <MapArt found={found} />
-      <View style={styles.copy}>
-        <AppText variant="h3" numberOfLines={2}>
-          {title}
-        </AppText>
-        <View style={styles.subtitleRow}>
-          {found ? <Icon name="check" size={14} color={colors.success} /> : null}
-          <AppText variant="caption" color={found ? 'success' : 'textMuted'} style={styles.flex}>
-            {subtitle}
+    <View style={[styles.card, found && styles.cardFound]}>
+      <View style={styles.top}>
+        <MapArt found={found} />
+        <View style={styles.copy}>
+          <AppText variant="h3" numberOfLines={2}>
+            {t('app.addresses.locateTitle')}
           </AppText>
+          <View style={styles.subtitleRow}>
+            {found ? <Icon name="check" size={14} color={colors.success} /> : null}
+            <AppText variant="caption" color={found ? 'success' : 'textMuted'} style={styles.flex}>
+              {found ? t('app.addresses.savedWithLocation') : t('app.addresses.locateMessage')}
+            </AppText>
+          </View>
         </View>
       </View>
-      <View style={[styles.go, found && styles.goFound]}>
-        <Icon name={found ? 'pin' : 'chevronRight'} size={18} color={found ? colors.success : colors.accentPressed} />
-      </View>
-    </Pressable>
+      <Button
+        label={locating ? t('checkout.gettingLocation') : t('checkout.useLocation')}
+        variant={found ? 'soft' : 'primary'}
+        size="md"
+        iconLeft="navigation"
+        loading={locating}
+        onPress={onPress}
+        accessibilityHint={t('app.addresses.locateMessage')}
+      />
+    </View>
   );
 }
 
@@ -77,7 +78,7 @@ function MapArt({ found }: { found: boolean }) {
       </Svg>
       <View style={styles.pinWrap} pointerEvents="none">
         {found ? null : <Pulse />}
-        <Svg width={30} height={36} viewBox="0 0 30 36">
+        <Svg width={24} height={29} viewBox="0 0 30 36">
           <Path
             d="M15 1C7.3 1 1 7.1 1 14.7 1 25 15 35 15 35s14-10 14-20.3C29 7.1 22.7 1 15 1Z"
             fill={pinColor}
@@ -114,9 +115,7 @@ function Pulse() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.xl,
     borderWidth: 1,
@@ -125,26 +124,17 @@ const styles = StyleSheet.create({
     ...shadows.subtle,
   },
   cardFound: { borderColor: colors.successSurface },
-  pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   map: { width: MAP, height: MAP, borderRadius: radii.lg, overflow: 'hidden' },
-  pinWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingBottom: 8 },
+  pinWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingBottom: 6 },
   pulse: {
     position: 'absolute',
-    top: MAP / 2 - 26,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    top: MAP / 2 - 21,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: colors.accent,
   },
   copy: { flex: 1, gap: spacing.xs },
   subtitleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  go: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accentSurface,
-  },
-  goFound: { backgroundColor: colors.successSurface },
 });
