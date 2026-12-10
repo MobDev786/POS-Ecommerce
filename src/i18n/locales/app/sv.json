@@ -236,12 +236,6 @@
     "locateMessage": "Vi använder bara din plats för att fylla i leveransadressen.",
     "allow": "Tillåt",
     "notNow": "Inte nu",
-    "locationOff": "Platstjänster är av",
-    "locationOffMessage": "Tillåt platsåtkomst för att fylla i adressen, eller skriv in den.",
-    "notFound": "Vi hittade dig inte",
-    "notFoundMessage": "Skriv in din adress i stället.",
-    "locationSaved": "Platsen sparad",
-    "noStreet": "Vi kunde inte hitta gatan. Skriv in den.",
     "editTitle": "Redigera adress",
     "newTitle": "Ny adress",
     "finding": "Letar efter dig…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Platsen sparad med adressen.",
     "save": "Spara adress",
     "guestContactNote": "När du beställer använder vi namnet och telefonnumret på ditt konto.",
-    "phoneOptionalHint": "Budet ringer det här numret. Lämna tomt för att använda numret på ditt konto."
+    "phoneOptionalHint": "Budet ringer det här numret. Lämna tomt för att använda numret på ditt konto.",
+    "gps": {
+      "denied": "Platsbehörigheten är blockerad. Tillåt platsåtkomst för den här appen i enhetens inställningar och försök igen.",
+      "addStreet": "Plats hittad. Lägg till husnummer och gata innan du sparar."
+    }
   },
   "auth": {
     "tagline": "Levererat färskt, varje gång",

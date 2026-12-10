@@ -236,12 +236,6 @@
     "locateMessage": "Solo usamos tu ubicación para rellenar tu dirección de entrega.",
     "allow": "Permitir",
     "notNow": "Ahora no",
-    "locationOff": "La ubicación está desactivada",
-    "locationOffMessage": "Permite el acceso a la ubicación para rellenar tu dirección o escríbela.",
-    "notFound": "No pudimos encontrarte",
-    "notFoundMessage": "Escribe tu dirección.",
-    "locationSaved": "Ubicación guardada",
-    "noStreet": "No pudimos encontrar la calle. Escríbela, por favor.",
     "editTitle": "Editar dirección",
     "newTitle": "Nueva dirección",
     "finding": "Buscándote…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Ubicación guardada con esta dirección.",
     "save": "Guardar dirección",
     "guestContactNote": "Al hacer el pedido, usaremos el nombre y el teléfono de tu cuenta.",
-    "phoneOptionalHint": "El repartidor llamará a este número. Déjalo vacío para usar el número de tu cuenta."
+    "phoneOptionalHint": "El repartidor llamará a este número. Déjalo vacío para usar el número de tu cuenta.",
+    "gps": {
+      "denied": "El permiso de ubicación está bloqueado. Permite el acceso a la ubicación para esta app en los ajustes del dispositivo e inténtalo de nuevo.",
+      "addStreet": "Ubicación encontrada. Añade el número y la calle antes de guardar."
+    }
   },
   "auth": {
     "tagline": "Entregado fresco, siempre",

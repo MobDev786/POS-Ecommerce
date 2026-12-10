@@ -236,12 +236,6 @@
     "locateMessage": "Við notum staðsetninguna þína aðeins til að fylla út afhendingarheimilisfangið.",
     "allow": "Leyfa",
     "notNow": "Ekki núna",
-    "locationOff": "Slökkt er á staðsetningu",
-    "locationOffMessage": "Leyfðu aðgang að staðsetningu til að fylla út heimilisfangið, eða sláðu það inn.",
-    "notFound": "Við fundum þig ekki",
-    "notFoundMessage": "Sláðu heimilisfangið inn í staðinn.",
-    "locationSaved": "Staðsetning vistuð",
-    "noStreet": "Við fundum ekki götuna. Sláðu hana inn.",
     "editTitle": "Breyta heimilisfangi",
     "newTitle": "Nýtt heimilisfang",
     "finding": "Leitum að þér…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Staðsetning vistuð með þessu heimilisfangi.",
     "save": "Vista heimilisfang",
     "guestContactNote": "Þegar þú pantar notum við nafnið og símanúmerið á aðganginum þínum.",
-    "phoneOptionalHint": "Sendillinn hringir í þetta númer. Skildu eftir autt til að nota númerið á aðganginum."
+    "phoneOptionalHint": "Sendillinn hringir í þetta númer. Skildu eftir autt til að nota númerið á aðganginum.",
+    "gps": {
+      "denied": "Staðsetningarheimild er lokuð. Leyfðu staðsetningu fyrir þetta forrit í stillingum tækisins og reyndu aftur.",
+      "addStreet": "Staðsetning fannst. Bættu við húsnúmeri og götu áður en þú vistar."
+    }
   },
   "auth": {
     "tagline": "Ferskt heim, í hvert skipti",

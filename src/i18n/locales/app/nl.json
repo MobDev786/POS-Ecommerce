@@ -236,12 +236,6 @@
     "locateMessage": "We gebruiken je locatie alleen om je bezorgadres in te vullen.",
     "allow": "Toestaan",
     "notNow": "Niet nu",
-    "locationOff": "Locatie staat uit",
-    "locationOffMessage": "Sta locatietoegang toe om je adres in te vullen, of typ het in.",
-    "notFound": "We konden je niet vinden",
-    "notFoundMessage": "Typ je adres in plaats daarvan in.",
-    "locationSaved": "Locatie opgeslagen",
-    "noStreet": "We konden de straat niet vinden. Typ hem in.",
     "editTitle": "Adres wijzigen",
     "newTitle": "Nieuw adres",
     "finding": "We zoeken je…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Locatie opgeslagen bij dit adres.",
     "save": "Adres opslaan",
     "guestContactNote": "Bij het bestellen gebruiken we de naam en het telefoonnummer van je account.",
-    "phoneOptionalHint": "De bezorger belt dit nummer. Laat leeg om het nummer van je account te gebruiken."
+    "phoneOptionalHint": "De bezorger belt dit nummer. Laat leeg om het nummer van je account te gebruiken.",
+    "gps": {
+      "denied": "Locatietoestemming is geblokkeerd. Sta locatietoegang voor deze app toe in de instellingen van je apparaat en probeer het opnieuw.",
+      "addStreet": "Locatie gevonden. Voeg huisnummer en straat toe voordat je opslaat."
+    }
   },
   "auth": {
     "tagline": "Vers bezorgd, elke keer",

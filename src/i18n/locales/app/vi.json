@@ -227,12 +227,6 @@
     "locateMessage": "Chúng tôi chỉ dùng vị trí của bạn để điền địa chỉ giao hàng.",
     "allow": "Cho phép",
     "notNow": "Để sau",
-    "locationOff": "Vị trí đang tắt",
-    "locationOffMessage": "Cho phép truy cập vị trí để điền địa chỉ, hoặc tự nhập.",
-    "notFound": "Không tìm thấy vị trí của bạn",
-    "notFoundMessage": "Hãy tự nhập địa chỉ.",
-    "locationSaved": "Đã lưu vị trí",
-    "noStreet": "Không tìm thấy tên đường. Hãy tự nhập.",
     "editTitle": "Sửa địa chỉ",
     "newTitle": "Địa chỉ mới",
     "finding": "Đang tìm vị trí của bạn…",
@@ -252,7 +246,11 @@
     "savedWithLocation": "Đã lưu vị trí cùng địa chỉ này.",
     "save": "Lưu địa chỉ",
     "guestContactNote": "Khi đặt hàng, chúng tôi sẽ dùng tên và số điện thoại trong tài khoản của bạn.",
-    "phoneOptionalHint": "Tài xế sẽ gọi số này. Để trống để dùng số trong tài khoản của bạn."
+    "phoneOptionalHint": "Tài xế sẽ gọi số này. Để trống để dùng số trong tài khoản của bạn.",
+    "gps": {
+      "denied": "Quyền vị trí đã bị chặn. Hãy cho phép ứng dụng này truy cập vị trí trong cài đặt thiết bị rồi thử lại.",
+      "addStreet": "Đã tìm thấy vị trí. Vui lòng thêm số nhà và tên đường trước khi lưu."
+    }
   },
   "auth": {
     "tagline": "Tươi ngon tận cửa, mọi lúc",

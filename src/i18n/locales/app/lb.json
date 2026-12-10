@@ -236,12 +236,6 @@
     "locateMessage": "Mir benotzen Är Positioun just, fir Är Liwweradress auszefëllen.",
     "allow": "Erlaben",
     "notNow": "Net elo",
-    "locationOff": "Positioun ass aus",
-    "locationOffMessage": "Erlaabt den Zougrëff op d'Positioun, fir d'Adress auszefëllen, oder tippt se an.",
-    "notFound": "Mir hunn Iech net fonnt",
-    "notFoundMessage": "Tippt Är Adress amplaz an.",
-    "locationSaved": "Positioun gespäichert",
-    "noStreet": "Strooss net fonnt. Tippt se an.",
     "editTitle": "Adress änneren",
     "newTitle": "Nei Adress",
     "finding": "Mir sichen Iech…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Positioun mat dëser Adress gespäichert.",
     "save": "Adress späicheren",
     "guestContactNote": "Wann Dir bestellt, benotze mir den Numm an d'Telefonsnummer vun Ärem Kont.",
-    "phoneOptionalHint": "De Liwwerant rifft dës Nummer un. Eidel loossen, fir d'Nummer vun Ärem Kont ze benotzen."
+    "phoneOptionalHint": "De Liwwerant rifft dës Nummer un. Eidel loossen, fir d'Nummer vun Ärem Kont ze benotzen.",
+    "gps": {
+      "denied": "D'Erlaabnes fir de Standuert ass blockéiert. Erlaabt dës App den Zougrëff op de Standuert an den Astellunge vum Apparat a probéiert nach eng Kéier.",
+      "addStreet": "Standuert fonnt. Füügt w.e.g. Hausnummer a Strooss derbäi, ier Dir späichert."
+    }
   },
   "auth": {
     "tagline": "Frësch geliwwert, all Kéier",

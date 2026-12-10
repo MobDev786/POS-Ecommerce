@@ -236,12 +236,6 @@
     "locateMessage": "Wir verwenden Ihren Standort nur, um Ihre Lieferadresse auszufüllen.",
     "allow": "Erlauben",
     "notNow": "Nicht jetzt",
-    "locationOff": "Standort ist aus",
-    "locationOffMessage": "Erlauben Sie den Standortzugriff, um Ihre Adresse auszufüllen, oder geben Sie sie ein.",
-    "notFound": "Wir konnten Sie nicht finden",
-    "notFoundMessage": "Geben Sie Ihre Adresse stattdessen ein.",
-    "locationSaved": "Standort gespeichert",
-    "noStreet": "Wir konnten die Straße nicht ermitteln. Bitte geben Sie sie ein.",
     "editTitle": "Adresse bearbeiten",
     "newTitle": "Neue Adresse",
     "finding": "Wir suchen Sie…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Standort mit dieser Adresse gespeichert.",
     "save": "Adresse speichern",
     "guestContactNote": "Bei der Bestellung verwenden wir den Namen und die Telefonnummer aus deinem Konto.",
-    "phoneOptionalHint": "Der Fahrer ruft diese Nummer an. Leer lassen, um die Nummer aus deinem Konto zu verwenden."
+    "phoneOptionalHint": "Der Fahrer ruft diese Nummer an. Leer lassen, um die Nummer aus deinem Konto zu verwenden.",
+    "gps": {
+      "denied": "Der Standortzugriff ist blockiert. Erlaube ihn dieser App in den Geräteeinstellungen und versuche es erneut.",
+      "addStreet": "Standort gefunden. Bitte füge vor dem Speichern Hausnummer und Straße hinzu."
+    }
   },
   "auth": {
     "tagline": "Frisch geliefert, jedes Mal",

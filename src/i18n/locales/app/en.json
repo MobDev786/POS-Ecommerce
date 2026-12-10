@@ -236,12 +236,6 @@
     "locateMessage": "We use your location only to fill in your delivery address.",
     "allow": "Allow",
     "notNow": "Not now",
-    "locationOff": "Location is off",
-    "locationOffMessage": "Allow location access to fill in your address, or type it in.",
-    "notFound": "Couldn't find you",
-    "notFoundMessage": "Type your address in instead.",
-    "locationSaved": "Location saved",
-    "noStreet": "We couldn't look up the street. Please type it in.",
     "editTitle": "Edit address",
     "newTitle": "New address",
     "finding": "Finding you…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Location saved with this address.",
     "save": "Save address",
     "guestContactNote": "When you order, we'll use the name and phone number on your account.",
-    "phoneOptionalHint": "The rider calls this number. Leave it empty to use your account's number."
+    "phoneOptionalHint": "The rider calls this number. Leave it empty to use your account's number.",
+    "gps": {
+      "denied": "Location permission was blocked. Allow location access for this app in your device settings, then try again.",
+      "addStreet": "Location found. Please add your house number and street before saving."
+    }
   },
   "auth": {
     "tagline": "Delivered fresh, every time",

@@ -227,12 +227,6 @@
     "locateMessage": "我们仅使用你的位置来填写配送地址。",
     "allow": "允许",
     "notNow": "暂不",
-    "locationOff": "定位已关闭",
-    "locationOffMessage": "允许访问位置以填写地址，或手动输入。",
-    "notFound": "无法定位到你",
-    "notFoundMessage": "请手动输入地址。",
-    "locationSaved": "位置已保存",
-    "noStreet": "找不到街道，请手动输入。",
     "editTitle": "编辑地址",
     "newTitle": "新地址",
     "finding": "正在定位…",
@@ -252,7 +246,11 @@
     "savedWithLocation": "已随此地址保存位置。",
     "save": "保存地址",
     "guestContactNote": "下单时，我们会使用您账户中的姓名和电话号码。",
-    "phoneOptionalHint": "骑手会拨打此号码。留空则使用您账户中的号码。"
+    "phoneOptionalHint": "骑手会拨打此号码。留空则使用您账户中的号码。",
+    "gps": {
+      "denied": "位置权限已被阻止。请在设备设置中允许此应用访问位置，然后重试。",
+      "addStreet": "已找到位置。保存前请填写门牌号和街道。"
+    }
   },
   "auth": {
     "tagline": "每一次，新鲜送到家",

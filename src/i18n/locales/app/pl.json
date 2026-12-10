@@ -254,12 +254,6 @@
     "locateMessage": "Używamy lokalizacji tylko do uzupełnienia adresu dostawy.",
     "allow": "Zezwól",
     "notNow": "Nie teraz",
-    "locationOff": "Lokalizacja jest wyłączona",
-    "locationOffMessage": "Zezwól na dostęp do lokalizacji, aby uzupełnić adres, albo wpisz go ręcznie.",
-    "notFound": "Nie udało się Cię zlokalizować",
-    "notFoundMessage": "Wpisz adres ręcznie.",
-    "locationSaved": "Lokalizacja zapisana",
-    "noStreet": "Nie udało się ustalić ulicy. Wpisz ją ręcznie.",
     "editTitle": "Edytuj adres",
     "newTitle": "Nowy adres",
     "finding": "Szukamy Cię…",
@@ -279,7 +273,11 @@
     "savedWithLocation": "Lokalizacja zapisana z tym adresem.",
     "save": "Zapisz adres",
     "guestContactNote": "Przy zamówieniu użyjemy imienia i numeru telefonu z Twojego konta.",
-    "phoneOptionalHint": "Kurier zadzwoni pod ten numer. Zostaw puste, aby użyć numeru z konta."
+    "phoneOptionalHint": "Kurier zadzwoni pod ten numer. Zostaw puste, aby użyć numeru z konta.",
+    "gps": {
+      "denied": "Dostęp do lokalizacji jest zablokowany. Zezwól tej aplikacji na dostęp do lokalizacji w ustawieniach urządzenia i spróbuj ponownie.",
+      "addStreet": "Znaleziono lokalizację. Przed zapisaniem dodaj numer domu i ulicę."
+    }
   },
   "auth": {
     "tagline": "Świeżo dostarczone, za każdym razem",

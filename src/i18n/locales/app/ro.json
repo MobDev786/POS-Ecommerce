@@ -245,12 +245,6 @@
     "locateMessage": "Folosim locația ta doar pentru a completa adresa de livrare.",
     "allow": "Permite",
     "notNow": "Nu acum",
-    "locationOff": "Locația este dezactivată",
-    "locationOffMessage": "Permite accesul la locație pentru a completa adresa sau introdu-o manual.",
-    "notFound": "Nu te-am putut găsi",
-    "notFoundMessage": "Introdu adresa manual.",
-    "locationSaved": "Locație salvată",
-    "noStreet": "Nu am găsit strada. Introdu-o manual.",
     "editTitle": "Editează adresa",
     "newTitle": "Adresă nouă",
     "finding": "Te căutăm…",
@@ -270,7 +264,11 @@
     "savedWithLocation": "Locația a fost salvată cu această adresă.",
     "save": "Salvează adresa",
     "guestContactNote": "La comandă vom folosi numele și numărul de telefon din contul tău.",
-    "phoneOptionalHint": "Curierul va suna la acest număr. Lasă gol pentru a folosi numărul din cont."
+    "phoneOptionalHint": "Curierul va suna la acest număr. Lasă gol pentru a folosi numărul din cont.",
+    "gps": {
+      "denied": "Permisiunea de localizare este blocată. Permite accesul la locație pentru această aplicație din setările dispozitivului, apoi încearcă din nou.",
+      "addStreet": "Locație găsită. Adaugă numărul și strada înainte de a salva."
+    }
   },
   "auth": {
     "tagline": "Proaspăt livrat, de fiecare dată",

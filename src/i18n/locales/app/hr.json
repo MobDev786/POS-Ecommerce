@@ -245,12 +245,6 @@
     "locateMessage": "Vašu lokaciju koristimo samo za popunjavanje adrese dostave.",
     "allow": "Dopusti",
     "notNow": "Ne sada",
-    "locationOff": "Lokacija je isključena",
-    "locationOffMessage": "Dopustite pristup lokaciji za popunjavanje adrese ili je upišite.",
-    "notFound": "Nismo vas pronašli",
-    "notFoundMessage": "Upišite adresu umjesto toga.",
-    "locationSaved": "Lokacija spremljena",
-    "noStreet": "Nismo mogli pronaći ulicu. Upišite je.",
     "editTitle": "Uredi adresu",
     "newTitle": "Nova adresa",
     "finding": "Tražimo vas…",
@@ -270,7 +264,11 @@
     "savedWithLocation": "Lokacija spremljena uz ovu adresu.",
     "save": "Spremi adresu",
     "guestContactNote": "Pri narudžbi koristit ćemo ime i broj telefona s vašeg računa.",
-    "phoneOptionalHint": "Dostavljač će zvati ovaj broj. Ostavite prazno da se koristi broj s vašeg računa."
+    "phoneOptionalHint": "Dostavljač će zvati ovaj broj. Ostavite prazno da se koristi broj s vašeg računa.",
+    "gps": {
+      "denied": "Dopuštenje za lokaciju je blokirano. Dopustite pristup lokaciji ovoj aplikaciji u postavkama uređaja i pokušajte ponovno.",
+      "addStreet": "Lokacija je pronađena. Prije spremanja dodajte kućni broj i ulicu."
+    }
   },
   "auth": {
     "tagline": "Svježe dostavljeno, svaki put",

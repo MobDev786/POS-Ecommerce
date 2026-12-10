@@ -236,12 +236,6 @@
     "locateMessage": "Vi bruker bare posisjonen din til å fylle ut leveringsadressen.",
     "allow": "Tillat",
     "notNow": "Ikke nå",
-    "locationOff": "Posisjon er av",
-    "locationOffMessage": "Tillat posisjonstilgang for å fylle ut adressen, eller skriv den inn.",
-    "notFound": "Vi fant deg ikke",
-    "notFoundMessage": "Skriv inn adressen i stedet.",
-    "locationSaved": "Posisjon lagret",
-    "noStreet": "Vi fant ikke gaten. Skriv den inn.",
     "editTitle": "Endre adresse",
     "newTitle": "Ny adresse",
     "finding": "Finner deg…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Posisjon lagret med denne adressen.",
     "save": "Lagre adresse",
     "guestContactNote": "Når du bestiller, bruker vi navnet og telefonnummeret på kontoen din.",
-    "phoneOptionalHint": "Budet ringer dette nummeret. La feltet stå tomt for å bruke nummeret på kontoen din."
+    "phoneOptionalHint": "Budet ringer dette nummeret. La feltet stå tomt for å bruke nummeret på kontoen din.",
+    "gps": {
+      "denied": "Posisjonstillatelsen er blokkert. Tillat posisjon for denne appen i enhetsinnstillingene, og prøv igjen.",
+      "addStreet": "Posisjon funnet. Legg til husnummer og gate før du lagrer."
+    }
   },
   "auth": {
     "tagline": "Levert ferskt, hver gang",

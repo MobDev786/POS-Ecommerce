@@ -236,12 +236,6 @@
     "locateMessage": "Vendndodhjen tënde e përdorim vetëm për të plotësuar adresën e dërgesës.",
     "allow": "Lejo",
     "notNow": "Jo tani",
-    "locationOff": "Vendndodhja është e fikur",
-    "locationOffMessage": "Lejo qasjen te vendndodhja për të plotësuar adresën, ose shkruaje vetë.",
-    "notFound": "Nuk të gjetëm",
-    "notFoundMessage": "Shkruaje adresën vetë.",
-    "locationSaved": "Vendndodhja u ruajt",
-    "noStreet": "Rruga nuk u gjet. Shkruaje vetë.",
     "editTitle": "Ndrysho adresën",
     "newTitle": "Adresë e re",
     "finding": "Po të gjejmë…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Vendndodhja u ruajt me këtë adresë.",
     "save": "Ruaj adresën",
     "guestContactNote": "Kur të porosisni, do të përdorim emrin dhe numrin e telefonit të llogarisë suaj.",
-    "phoneOptionalHint": "Korrieri do të telefonojë këtë numër. Lëreni bosh për të përdorur numrin e llogarisë."
+    "phoneOptionalHint": "Korrieri do të telefonojë këtë numër. Lëreni bosh për të përdorur numrin e llogarisë.",
+    "gps": {
+      "denied": "Leja e vendndodhjes është bllokuar. Lejoni qasjen në vendndodhje për këtë aplikacion te cilësimet e pajisjes dhe provoni përsëri.",
+      "addStreet": "Vendndodhja u gjet. Shtoni numrin e shtëpisë dhe rrugën para se të ruani."
+    }
   },
   "auth": {
     "tagline": "E freskët në derë, çdo herë",

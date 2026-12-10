@@ -236,12 +236,6 @@
     "locateMessage": "Käytämme sijaintiasi vain toimitusosoitteen täyttämiseen.",
     "allow": "Salli",
     "notNow": "Ei nyt",
-    "locationOff": "Sijainti on pois päältä",
-    "locationOffMessage": "Salli sijainnin käyttö osoitteen täyttämiseksi tai kirjoita se.",
-    "notFound": "Emme löytäneet sinua",
-    "notFoundMessage": "Kirjoita osoitteesi sen sijaan.",
-    "locationSaved": "Sijainti tallennettu",
-    "noStreet": "Katua ei löytynyt. Kirjoita se.",
     "editTitle": "Muokkaa osoitetta",
     "newTitle": "Uusi osoite",
     "finding": "Etsitään sinua…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Sijainti tallennettu tämän osoitteen kanssa.",
     "save": "Tallenna osoite",
     "guestContactNote": "Tilatessasi käytämme tilisi nimeä ja puhelinnumeroa.",
-    "phoneOptionalHint": "Lähetti soittaa tähän numeroon. Jätä tyhjäksi, niin käytetään tilisi numeroa."
+    "phoneOptionalHint": "Lähetti soittaa tähän numeroon. Jätä tyhjäksi, niin käytetään tilisi numeroa.",
+    "gps": {
+      "denied": "Sijaintilupa on estetty. Salli sijainnin käyttö tälle sovellukselle laitteen asetuksista ja yritä uudelleen.",
+      "addStreet": "Sijainti löytyi. Lisää talon numero ja katu ennen tallentamista."
+    }
   },
   "auth": {
     "tagline": "Tuoreena perille, joka kerta",

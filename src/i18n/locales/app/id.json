@@ -227,12 +227,6 @@
     "locateMessage": "Kami hanya memakai lokasimu untuk mengisi alamat pengantaran.",
     "allow": "Izinkan",
     "notNow": "Nanti saja",
-    "locationOff": "Lokasi nonaktif",
-    "locationOffMessage": "Izinkan akses lokasi untuk mengisi alamatmu, atau ketik sendiri.",
-    "notFound": "Kami tidak dapat menemukanmu",
-    "notFoundMessage": "Ketik alamatmu sendiri.",
-    "locationSaved": "Lokasi tersimpan",
-    "noStreet": "Jalan tidak ditemukan. Ketik sendiri.",
     "editTitle": "Ubah alamat",
     "newTitle": "Alamat baru",
     "finding": "Mencari lokasimu…",
@@ -252,7 +246,11 @@
     "savedWithLocation": "Lokasi disimpan bersama alamat ini.",
     "save": "Simpan alamat",
     "guestContactNote": "Saat memesan, kami akan memakai nama dan nomor telepon di akun Anda.",
-    "phoneOptionalHint": "Kurir akan menelepon nomor ini. Kosongkan untuk memakai nomor akun Anda."
+    "phoneOptionalHint": "Kurir akan menelepon nomor ini. Kosongkan untuk memakai nomor akun Anda.",
+    "gps": {
+      "denied": "Izin lokasi diblokir. Izinkan akses lokasi untuk aplikasi ini di pengaturan perangkat, lalu coba lagi.",
+      "addStreet": "Lokasi ditemukan. Tambahkan nomor rumah dan jalan sebelum menyimpan."
+    }
   },
   "auth": {
     "tagline": "Segar sampai depan pintu, setiap saat",

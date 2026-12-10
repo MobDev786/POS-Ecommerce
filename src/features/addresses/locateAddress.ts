@@ -1,36 +1,85 @@
-import { getPosition, requestLocationPermission } from '../../services/location/currentPosition';
-import { mapNominatim, type AddressFields } from './reverseGeocode';
+import {
+  getPosition,
+  requestLocationPermission,
+  type PermissionOutcome,
+  type PositionResult,
+} from '../../services/location/currentPosition';
+import { hasStreet, mapNominatim, type AddressFields, type NominatimResult } from './reverseGeocode';
 
-export type LocatedAddress = { latitude: number; longitude: number; fields: AddressFields | null };
+export type Coordinates = { latitude: number; longitude: number };
 
-export type LocateFailure = 'denied' | 'unavailable';
+/** How the street lookup went: filled, no street at that spot, or no answer. */
+export type LookupResult = 'ok' | 'no-street' | 'failed';
+
+export type LocatedAddress = Coordinates & { lookup: LookupResult; fields: AddressFields | null };
 
 /**
- * "Use my location": the phone's position (GPS, Wi-Fi or cell), then one reverse lookup. The lookup is
- * identified by the app only, never by anything about the user. A failed
- * lookup still returns the coordinates, so the rest can be typed in.
+ * Why there is no position: refused this time, refused for good (only the
+ * phone's settings can undo it), location switched off, or no fix in time.
  */
-export async function locateAddress(): Promise<LocatedAddress | LocateFailure> {
-  if ((await requestLocationPermission()) !== 'granted') {
-    return 'denied';
-  }
+export type LocateFailure = 'denied' | 'blocked' | 'off' | 'timeout';
 
-  const position = await getPosition(60000);
-  if (!position.ok) {
-    return position.reason === 'denied' ? 'denied' : 'unavailable';
-  }
+export type LocateDeps = {
+  permission: () => Promise<PermissionOutcome>;
+  position: (maxAgeMs: number) => Promise<PositionResult>;
+  fetch: (url: string, init?: RequestInit) => Promise<Response>;
+  lookupTimeoutMs: number;
+};
 
-  const { latitude, longitude } = position.fix.coords;
+/** Nominatim asks native apps to name themselves; the app's name and version only, nothing about the user. */
+const USER_AGENT = 'Buzztill-Mobile/1.0';
+
+const PHONE: LocateDeps = {
+  permission: requestLocationPermission,
+  position: maxAgeMs => getPosition(maxAgeMs),
+  fetch: (url, init) => fetch(url, init),
+  lookupTimeoutMs: 10000,
+};
+
+async function lookUp(
+  { latitude, longitude }: Coordinates,
+  deps: LocateDeps,
+): Promise<{ lookup: LookupResult; fields: AddressFields | null }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), deps.lookupTimeoutMs);
   try {
-    const response = await fetch(
+    const response = await deps.fetch(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-      { headers: { 'User-Agent': 'BuzztillApp/1.0', Accept: 'application/json' } },
+      { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT }, signal: controller.signal },
     );
     if (!response.ok) {
-      return { latitude, longitude, fields: null };
+      return { lookup: 'failed', fields: null };
     }
-    return { latitude, longitude, fields: mapNominatim(await response.json()) };
+    const json = (await response.json()) as NominatimResult;
+    return { lookup: hasStreet(json) ? 'ok' : 'no-street', fields: mapNominatim(json) };
   } catch {
-    return { latitude, longitude, fields: null };
+    return { lookup: 'failed', fields: null };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+/**
+ * "Use my location", as the web does it: one fresh reading (precise, then
+ * Wi-Fi/cell), then one street lookup. `onCoordinates` gets the position
+ * before the lookup starts, so the form keeps it whatever the lookup does.
+ */
+export async function locateAddress(
+  deps: LocateDeps = PHONE,
+  onCoordinates?: (coordinates: Coordinates) => void,
+): Promise<LocatedAddress | LocateFailure> {
+  const permission = await deps.permission();
+  if (permission !== 'granted') {
+    return permission;
+  }
+
+  const position = await deps.position(0);
+  if (!position.ok) {
+    // Refused by the phone itself after the ask (iOS asks here): settings only.
+    return position.reason === 'denied' ? 'blocked' : position.reason;
+  }
+
+  const coordinates = { latitude: position.fix.coords.latitude, longitude: position.fix.coords.longitude };
+  onCoordinates?.(coordinates);
+  return { ...coordinates, ...(await lookUp(coordinates, deps)) };
 }

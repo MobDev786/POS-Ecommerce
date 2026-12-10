@@ -254,12 +254,6 @@
     "locateMessage": "Vaši polohu používáme jen k vyplnění doručovací adresy.",
     "allow": "Povolit",
     "notNow": "Teď ne",
-    "locationOff": "Poloha je vypnutá",
-    "locationOffMessage": "Povolte přístup k poloze pro vyplnění adresy, nebo ji napište.",
-    "notFound": "Nepodařilo se vás najít",
-    "notFoundMessage": "Napište raději adresu.",
-    "locationSaved": "Poloha uložena",
-    "noStreet": "Ulici se nepodařilo zjistit. Napište ji prosím.",
     "editTitle": "Upravit adresu",
     "newTitle": "Nová adresa",
     "finding": "Hledáme vás…",
@@ -279,7 +273,11 @@
     "savedWithLocation": "Poloha uložena s touto adresou.",
     "save": "Uložit adresu",
     "guestContactNote": "Při objednávce použijeme jméno a telefon z vašeho účtu.",
-    "phoneOptionalHint": "Kurýr zavolá na toto číslo. Nechte prázdné, chcete-li použít číslo z účtu."
+    "phoneOptionalHint": "Kurýr zavolá na toto číslo. Nechte prázdné, chcete-li použít číslo z účtu.",
+    "gps": {
+      "denied": "Přístup k poloze je zablokován. Povolte ho této aplikaci v nastavení zařízení a zkuste to znovu.",
+      "addStreet": "Poloha nalezena. Před uložením doplňte číslo domu a ulici."
+    }
   },
   "auth": {
     "tagline": "Doručeno čerstvé, pokaždé",

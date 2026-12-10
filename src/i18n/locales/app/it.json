@@ -236,12 +236,6 @@
     "locateMessage": "Usiamo la tua posizione solo per compilare l'indirizzo di consegna.",
     "allow": "Consenti",
     "notNow": "Non ora",
-    "locationOff": "La posizione è disattivata",
-    "locationOffMessage": "Consenti l'accesso alla posizione per compilare l'indirizzo, oppure scrivilo.",
-    "notFound": "Non ti abbiamo trovato",
-    "notFoundMessage": "Scrivi invece il tuo indirizzo.",
-    "locationSaved": "Posizione salvata",
-    "noStreet": "Non siamo riusciti a trovare la via. Scrivila tu.",
     "editTitle": "Modifica indirizzo",
     "newTitle": "Nuovo indirizzo",
     "finding": "Ti stiamo cercando…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Posizione salvata con questo indirizzo.",
     "save": "Salva indirizzo",
     "guestContactNote": "Quando ordini, useremo il nome e il numero di telefono del tuo account.",
-    "phoneOptionalHint": "Il rider chiamerà questo numero. Lascia vuoto per usare il numero del tuo account."
+    "phoneOptionalHint": "Il rider chiamerà questo numero. Lascia vuoto per usare il numero del tuo account.",
+    "gps": {
+      "denied": "Il permesso di posizione è bloccato. Consenti l'accesso alla posizione per questa app nelle impostazioni del dispositivo, poi riprova.",
+      "addStreet": "Posizione trovata. Aggiungi numero civico e via prima di salvare."
+    }
   },
   "auth": {
     "tagline": "Consegnato fresco, ogni volta",

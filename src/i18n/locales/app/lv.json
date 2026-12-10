@@ -245,12 +245,6 @@
     "locateMessage": "Mēs izmantojam tavu atrašanās vietu tikai piegādes adreses aizpildīšanai.",
     "allow": "Atļaut",
     "notNow": "Ne tagad",
-    "locationOff": "Atrašanās vieta ir izslēgta",
-    "locationOffMessage": "Atļauj piekļuvi atrašanās vietai, lai aizpildītu adresi, vai ieraksti to pats.",
-    "notFound": "Mēs tevi neatradām",
-    "notFoundMessage": "Ieraksti adresi pats.",
-    "locationSaved": "Atrašanās vieta saglabāta",
-    "noStreet": "Neizdevās atrast ielu. Ieraksti to pats.",
     "editTitle": "Rediģēt adresi",
     "newTitle": "Jauna adrese",
     "finding": "Meklējam tevi…",
@@ -270,7 +264,11 @@
     "savedWithLocation": "Atrašanās vieta saglabāta ar šo adresi.",
     "save": "Saglabāt adresi",
     "guestContactNote": "Pasūtot izmantosim jūsu konta vārdu un tālruņa numuru.",
-    "phoneOptionalHint": "Kurjers zvanīs uz šo numuru. Atstājiet tukšu, lai izmantotu konta numuru."
+    "phoneOptionalHint": "Kurjers zvanīs uz šo numuru. Atstājiet tukšu, lai izmantotu konta numuru.",
+    "gps": {
+      "denied": "Atrašanās vietas atļauja ir bloķēta. Ierīces iestatījumos atļaujiet šai lietotnei piekļūt atrašanās vietai un mēģiniet vēlreiz.",
+      "addStreet": "Atrašanās vieta atrasta. Pirms saglabāšanas pievienojiet mājas numuru un ielu."
+    }
   },
   "auth": {
     "tagline": "Svaigs piegādāts, katru reizi",

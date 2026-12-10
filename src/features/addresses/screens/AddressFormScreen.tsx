@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, Icon, LocatingOverlay, PhoneField, showDialog, TextField } from '../../../components/ui';
+import { AppText, Button, Icon, LocatingOverlay, PhoneField, TextField } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
@@ -17,11 +17,23 @@ import {
 } from '../addressRules';
 import { labelForKind, labelKind, type AddressKind } from '../addressLabels';
 import { AddressLabelPicker } from '../components/AddressLabelPicker';
-import { locateAddress } from '../locateAddress';
+import { locateAddress, type LocateFailure, type LookupResult } from '../locateAddress';
 import { t } from '../../../i18n/setup';
 import { joinPhone, splitPhone, type PhoneCountry } from '../../../utils/phone';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'label' | 'latitude' | 'longitude' | 'isDefault'>;
+
+/** What "Use my location" has to tell the customer, shown under the button as the web shows it. */
+type LocateNotice = { tone: 'error' | 'info'; text: string; openSettings?: boolean };
+
+const NOTICES: Record<LocateFailure | Exclude<LookupResult, 'ok'>, () => LocateNotice> = {
+  denied: () => ({ tone: 'error', text: t('app.addresses.gps.denied') }),
+  blocked: () => ({ tone: 'error', text: t('app.addresses.gps.denied'), openSettings: true }),
+  off: () => ({ tone: 'error', text: t('checkout.gps.unavailable') }),
+  timeout: () => ({ tone: 'error', text: t('checkout.gps.timeout') }),
+  'no-street': () => ({ tone: 'info', text: t('app.addresses.gps.addStreet') }),
+  failed: () => ({ tone: 'info', text: t('checkout.gps.lookupFailed') }),
+};
 
 /**
  * Add or edit a delivery address. A guest gives only the place: the name and
@@ -66,6 +78,7 @@ export function AddressFormScreen() {
   const [phone, setPhone] = useState(() => splitPhone(draft.recipientPhone));
   const [error, setError] = useState<AddressError | null>(null);
   const [locating, setLocating] = useState(false);
+  const [notice, setNotice] = useState<LocateNotice | null>(null);
 
   // Save stays off until the street is in and any phone given is valid.
   const canSave = validateAddress(draft).ok && !locating;
@@ -78,27 +91,28 @@ export function AddressFormScreen() {
   };
 
   const useMyLocation = useCallback(async () => {
+    setError(null);
+    setNotice(null);
     setLocating(true);
-    const result = await locateAddress();
-    setLocating(false);
-    if (result === 'denied') {
-      showDialog(t('app.addresses.locationOff'), t('app.addresses.locationOffMessage'));
-      return;
-    }
-    if (result === 'unavailable') {
-      showDialog(t('app.addresses.notFound'), t('app.addresses.notFoundMessage'));
-      return;
-    }
-    setDraft(current => ({
-      ...current,
-      latitude: result.latitude,
-      longitude: result.longitude,
-      ...(result.fields
-        ? Object.fromEntries(Object.entries(result.fields).filter(([, value]) => value))
-        : {}),
-    }));
-    if (!result.fields) {
-      showDialog(t('app.addresses.locationSaved'), t('app.addresses.noStreet'));
+    try {
+      // The coordinates go into the draft first, so a failed street lookup
+      // still leaves them to be saved with whatever is typed.
+      const result = await locateAddress(undefined, ({ latitude, longitude }) =>
+        setDraft(current => ({ ...current, latitude, longitude })),
+      );
+      const next =
+        typeof result === 'string' ? NOTICES[result]() : result.lookup === 'ok' ? null : NOTICES[result.lookup]();
+      if (typeof result !== 'string' && result.fields) {
+        // Only what the lookup found; the rest keeps what was typed.
+        const found = Object.fromEntries(Object.entries(result.fields).filter(([, value]) => value));
+        setDraft(current => ({ ...current, ...found }));
+      }
+      if (next) {
+        setNotice(next);
+        AccessibilityInfo.announceForAccessibility(next.text);
+      }
+    } finally {
+      setLocating(false);
     }
   }, []);
 
@@ -136,6 +150,26 @@ export function AddressFormScreen() {
           disabled={locating}
           onPress={useMyLocation}
         />
+        {notice ? (
+          <View
+            accessibilityLiveRegion="polite"
+            style={[styles.notice, notice.tone === 'error' ? styles.noticeError : styles.noticeInfo]}>
+            <View style={styles.noticeRow}>
+              <Icon name="pin" size={18} color={notice.tone === 'error' ? colors.danger : colors.accentPressed} />
+              <AppText variant="caption" color={notice.tone === 'error' ? 'danger' : 'text'} style={styles.flex}>
+                {notice.text}
+              </AppText>
+            </View>
+            {notice.openSettings ? (
+              <Button
+                label={t('app.dineIn.openSettings')}
+                variant="secondary"
+                size="sm"
+                onPress={() => Linking.openSettings()}
+              />
+            ) : null}
+          </View>
+        ) : null}
 
         <AddressLabelPicker
           kind={kind}
@@ -213,6 +247,10 @@ const styles = StyleSheet.create({
   content: { padding: SCREEN_GUTTER, gap: spacing.lg, paddingBottom: spacing.huge },
   row: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1 },
+  notice: { gap: spacing.md, padding: spacing.md, borderRadius: radii.lg },
+  noticeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  noticeError: { backgroundColor: colors.dangerSurface },
+  noticeInfo: { backgroundColor: colors.accentSurface },
   guestNote: {
     flexDirection: 'row',
     alignItems: 'center',

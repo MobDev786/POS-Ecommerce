@@ -236,12 +236,6 @@
     "locateMessage": "Nous utilisons votre position uniquement pour remplir votre adresse de livraison.",
     "allow": "Autoriser",
     "notNow": "Pas maintenant",
-    "locationOff": "La localisation est désactivée",
-    "locationOffMessage": "Autorisez l'accès à la position pour remplir votre adresse, ou saisissez-la.",
-    "notFound": "Position introuvable",
-    "notFoundMessage": "Saisissez plutôt votre adresse.",
-    "locationSaved": "Position enregistrée",
-    "noStreet": "Nous n'avons pas pu trouver la rue. Veuillez la saisir.",
     "editTitle": "Modifier l'adresse",
     "newTitle": "Nouvelle adresse",
     "finding": "Recherche de votre position…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Position enregistrée avec cette adresse.",
     "save": "Enregistrer l'adresse",
     "guestContactNote": "Lors de la commande, nous utiliserons le nom et le numéro de téléphone de votre compte.",
-    "phoneOptionalHint": "Le livreur appellera ce numéro. Laissez vide pour utiliser le numéro de votre compte."
+    "phoneOptionalHint": "Le livreur appellera ce numéro. Laissez vide pour utiliser le numéro de votre compte.",
+    "gps": {
+      "denied": "L'autorisation de localisation est bloquée. Autorisez l'accès à la position pour cette app dans les réglages de l'appareil, puis réessayez.",
+      "addStreet": "Position trouvée. Ajoutez le numéro et la rue avant d'enregistrer."
+    }
   },
   "auth": {
     "tagline": "Livré frais, à chaque fois",

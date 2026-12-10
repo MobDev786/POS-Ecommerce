@@ -254,12 +254,6 @@
     "locateMessage": "Jūsų vietą naudojame tik pristatymo adresui užpildyti.",
     "allow": "Leisti",
     "notNow": "Ne dabar",
-    "locationOff": "Vietos nustatymas išjungtas",
-    "locationOffMessage": "Leiskite prieigą prie vietos, kad užpildytume adresą, arba įveskite jį patys.",
-    "notFound": "Nepavyko jūsų rasti",
-    "notFoundMessage": "Įveskite adresą patys.",
-    "locationSaved": "Vieta išsaugota",
-    "noStreet": "Nepavyko rasti gatvės. Įveskite ją patys.",
     "editTitle": "Redaguoti adresą",
     "newTitle": "Naujas adresas",
     "finding": "Ieškome jūsų…",
@@ -279,7 +273,11 @@
     "savedWithLocation": "Vieta išsaugota su šiuo adresu.",
     "save": "Išsaugoti adresą",
     "guestContactNote": "Užsakydami naudosime jūsų paskyros vardą ir telefono numerį.",
-    "phoneOptionalHint": "Kurjeris skambins šiuo numeriu. Palikite tuščią, kad būtų naudojamas paskyros numeris."
+    "phoneOptionalHint": "Kurjeris skambins šiuo numeriu. Palikite tuščią, kad būtų naudojamas paskyros numeris.",
+    "gps": {
+      "denied": "Vietos leidimas užblokuotas. Įrenginio nustatymuose leiskite šiai programėlei naudoti vietą ir bandykite dar kartą.",
+      "addStreet": "Vieta rasta. Prieš išsaugodami įrašykite namo numerį ir gatvę."
+    }
   },
   "auth": {
     "tagline": "Šviežia pristatyta, kiekvieną kartą",

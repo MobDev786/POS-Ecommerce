@@ -263,12 +263,6 @@
     "locateMessage": "Nużaw il-post tiegħek biss biex nimlew l-indirizz tal-konsenja.",
     "allow": "Ippermetti",
     "notNow": "Mhux issa",
-    "locationOff": "Il-post huwa mitfi",
-    "locationOffMessage": "Ippermetti l-aċċess għall-post biex timla l-indirizz, jew iktbu.",
-    "notFound": "Ma sibniekx",
-    "notFoundMessage": "Ikteb l-indirizz minflok.",
-    "locationSaved": "Il-post ġie ssejvjat",
-    "noStreet": "Ma stajniex insibu t-triq. Jekk jogħġbok iktibha.",
     "editTitle": "Editja l-indirizz",
     "newTitle": "Indirizz ġdid",
     "finding": "Qed infittxuk…",
@@ -288,7 +282,11 @@
     "savedWithLocation": "Il-post ġie ssejvjat ma' dan l-indirizz.",
     "save": "Issejvja l-indirizz",
     "guestContactNote": "Meta tordna, nużaw l-isem u n-numru tat-telefon tal-kont tiegħek.",
-    "phoneOptionalHint": "Ir-rider iċempel lil dan in-numru. Ħallih vojt biex jintuża n-numru tal-kont tiegħek."
+    "phoneOptionalHint": "Ir-rider iċempel lil dan in-numru. Ħallih vojt biex jintuża n-numru tal-kont tiegħek.",
+    "gps": {
+      "denied": "Il-permess tal-post huwa mblukkat. Ippermetti l-aċċess għall-post għal din l-app fis-settings tal-apparat, imbagħad erġa' pprova.",
+      "addStreet": "Il-post instab. Żid in-numru tad-dar u t-triq qabel ma ssalva."
+    }
   },
   "auth": {
     "tagline": "Frisk sal-bieb, kull darba",

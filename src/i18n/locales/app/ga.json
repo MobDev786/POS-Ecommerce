@@ -263,12 +263,6 @@
     "locateMessage": "Ní úsáidimid do shuíomh ach chun do sheoladh seachadta a líonadh.",
     "allow": "Ceadaigh",
     "notNow": "Ní anois",
-    "locationOff": "Tá an suíomh múchta",
-    "locationOffMessage": "Ceadaigh rochtain ar do shuíomh chun do sheoladh a líonadh, nó clóscríobh é.",
-    "notFound": "Níor aimsíomar thú",
-    "notFoundMessage": "Clóscríobh do sheoladh ina ionad.",
-    "locationSaved": "Suíomh sábháilte",
-    "noStreet": "Níor aimsíodh an tsráid. Clóscríobh í.",
     "editTitle": "Cuir an seoladh in eagar",
     "newTitle": "Seoladh nua",
     "finding": "Do d'aimsiú…",
@@ -288,7 +282,11 @@
     "savedWithLocation": "Sábháladh an suíomh leis an seoladh seo.",
     "save": "Sábháil an seoladh",
     "guestContactNote": "Nuair a ordaíonn tú, úsáidfimid an t-ainm agus an uimhir ghutháin atá ar do chuntas.",
-    "phoneOptionalHint": "Glaofaidh an tiománaí ar an uimhir seo. Fág folamh í chun uimhir do chuntais a úsáid."
+    "phoneOptionalHint": "Glaofaidh an tiománaí ar an uimhir seo. Fág folamh í chun uimhir do chuntais a úsáid.",
+    "gps": {
+      "denied": "Tá cead suímh blocáilte. Ceadaigh rochtain suímh don aip seo i socruithe do ghléis, ansin bain triail eile as.",
+      "addStreet": "Aimsíodh an suíomh. Cuir uimhir an tí agus an tsráid leis sula sábhálann tú."
+    }
   },
   "auth": {
     "tagline": "Úr chuig do dhoras, gach uair",

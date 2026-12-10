@@ -236,12 +236,6 @@
     "locateMessage": "Usamos sua localização apenas para preencher seu endereço de entrega.",
     "allow": "Permitir",
     "notNow": "Agora não",
-    "locationOff": "A localização está desativada",
-    "locationOffMessage": "Permita o acesso à localização para preencher seu endereço ou digite-o.",
-    "notFound": "Não encontramos você",
-    "notFoundMessage": "Digite seu endereço.",
-    "locationSaved": "Localização salva",
-    "noStreet": "Não conseguimos encontrar a rua. Digite-a, por favor.",
     "editTitle": "Editar endereço",
     "newTitle": "Novo endereço",
     "finding": "Localizando você…",
@@ -261,7 +255,11 @@
     "savedWithLocation": "Localização salva com este endereço.",
     "save": "Salvar endereço",
     "guestContactNote": "Ao fazer o pedido, usaremos o nome e o telefone da sua conta.",
-    "phoneOptionalHint": "O estafeta liga para este número. Deixe em branco para usar o número da sua conta."
+    "phoneOptionalHint": "O estafeta liga para este número. Deixe em branco para usar o número da sua conta.",
+    "gps": {
+      "denied": "A permissão de localização está bloqueada. Permita o acesso à localização para esta app nas definições do dispositivo e tente novamente.",
+      "addStreet": "Localização encontrada. Adicione o número da porta e a rua antes de guardar."
+    }
   },
   "auth": {
     "tagline": "Entregue fresquinho, sempre",

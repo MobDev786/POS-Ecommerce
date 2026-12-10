@@ -227,12 +227,6 @@
     "locateMessage": "위치 정보는 배달 주소 입력에만 사용합니다.",
     "allow": "허용",
     "notNow": "나중에",
-    "locationOff": "위치가 꺼져 있습니다",
-    "locationOffMessage": "주소를 채우려면 위치 접근을 허용하거나 직접 입력하세요.",
-    "notFound": "위치를 찾을 수 없습니다",
-    "notFoundMessage": "주소를 직접 입력해 주세요.",
-    "locationSaved": "위치가 저장되었습니다",
-    "noStreet": "도로를 찾을 수 없습니다. 직접 입력해 주세요.",
     "editTitle": "주소 수정",
     "newTitle": "새 주소",
     "finding": "위치를 찾는 중…",
@@ -252,7 +246,11 @@
     "savedWithLocation": "이 주소와 함께 위치가 저장되었습니다.",
     "save": "주소 저장",
     "guestContactNote": "주문 시 계정에 등록된 이름과 전화번호를 사용합니다.",
-    "phoneOptionalHint": "라이더가 이 번호로 전화합니다. 비워 두면 계정의 번호를 사용합니다."
+    "phoneOptionalHint": "라이더가 이 번호로 전화합니다. 비워 두면 계정의 번호를 사용합니다.",
+    "gps": {
+      "denied": "위치 권한이 차단되었습니다. 기기 설정에서 이 앱의 위치 접근을 허용한 후 다시 시도하세요.",
+      "addStreet": "위치를 찾았습니다. 저장하기 전에 번지와 도로명을 입력하세요."
+    }
   },
   "auth": {
     "tagline": "언제나 신선하게 문 앞까지",
