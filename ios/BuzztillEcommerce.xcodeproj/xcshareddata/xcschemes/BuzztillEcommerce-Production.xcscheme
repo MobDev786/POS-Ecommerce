@@ -10,7 +10,7 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Use .env.production"
-               scriptText = "# react-native-config reads the env file named here (see src/config/target.ts).&#10;echo &quot;.env.production&quot; &gt; /tmp/envfile&#10;"
+               scriptText = "# react-native-config reads the env file named here (see src/config/target.ts).&#10;echo &quot;.env.production&quot; &gt; /tmp/envfile&#10;# The same values as build settings (bundle ID, name, link host): see ios/Config.xcconfig.&#10;ruby &quot;${SRCROOT}/../node_modules/react-native-config/ios/ReactNativeConfig/BuildXCConfig.rb&quot; &quot;${SRCROOT}/..&quot; &quot;${SRCROOT}/tmp.xcconfig&quot;&#10;"
                shellToInvoke = "/bin/sh">
                <EnvironmentBuildable>
                   <BuildableReference

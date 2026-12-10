@@ -1,0 +1,9 @@
+// Per-scheme values for the app target: the bundle ID, the home-screen name
+// and the Universal Links host. Each scheme's pre-action writes tmp.xcconfig
+// from its env file (.env.staging or .env.production) before the build, using
+// react-native-config's BuildXCConfig.rb. Set as the project-level base
+// configuration, so CocoaPods' own xcconfig on the target is left alone.
+//
+// No defaults on purpose: built without a scheme's pre-action, the bundle ID
+// is empty and Xcode stops, instead of quietly building one env as the other.
+#include? "tmp.xcconfig"

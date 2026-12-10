@@ -10,7 +10,14 @@ The same files go on **both** sites:
 - staging: `https://order.dakarpos.com`
 - production: `https://orders.buzztill.com`
 
-They already list both the staging and the production apps. Each app only claims its own site, so you can ship one copy with every build of the web project. No per-environment step is needed.
+They already list both the staging and the production apps, on Android and on iOS:
+
+| | Android package | iOS app ID |
+|---|---|---|
+| Staging app | `com.buzztill.ecommerce.staging` | `68G63ET53H.app.posmobile.buztillecommerce.staging` |
+| Production app | `com.buzztill.ecommerce` | `68G63ET53H.app.posmobile.buztillecommerce` |
+
+Each app only claims its own site (the staging app `order.dakarpos.com`, the production app `orders.buzztill.com`), so listing both apps on both sites is safe: you can ship one copy with every build of the web project. No per-environment step is needed.
 
 ## What to add to the web project
 
@@ -58,4 +65,4 @@ Swap in `order.dakarpos.com` to check staging.
 The mobile team will send a new version when:
 
 - the production Android app gets its Play Store signing key (a new fingerprint is added);
-- the staging iOS app gets its own bundle ID (a second entry is added to `appIDs`).
+- an app's bundle ID or package name changes.

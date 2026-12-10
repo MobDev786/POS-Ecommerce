@@ -2,7 +2,10 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["68G63ET53H.app.posmobile.buztillecommerce"],
+        "appIDs": [
+          "68G63ET53H.app.posmobile.buztillecommerce",
+          "68G63ET53H.app.posmobile.buztillecommerce.staging"
+        ],
         "components": [
           {
             "/": "/mt",
