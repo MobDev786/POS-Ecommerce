@@ -4,25 +4,24 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, Icon, LocatingOverlay, PhoneField, TextField, type IconName } from '../../../components/ui';
+import { AppText, Button, Icon, LocatingOverlay, TextField, type IconName } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
-import { useAppSelector } from '../../../store/hooks';
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { useAddressBook } from '../addressBook';
-import { addressSummary, validateAddress, type DeliveryAddress } from '../addressRules';
+import { addressSummary, type DeliveryAddress } from '../addressRules';
+import { confirmDeleteAddress } from '../confirmDeleteAddress';
 import { addressLabelText, labelForKind, labelIcon, labelKind, type AddressKind } from '../addressLabels';
 import { AddressLabelPicker } from '../components/AddressLabelPicker';
 import { LocateCard } from '../components/LocateCard';
 import { locateAddress, locateCardState, type LocateFailure, type LookupResult } from '../locateAddress';
 import { t } from '../../../i18n/setup';
-import { joinPhone, splitPhone, type PhoneCountry } from '../../../utils/phone';
 import { addressSchema, formErrors } from '../../../utils/validationSchema';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'label' | 'latitude' | 'longitude' | 'isDefault'>;
 
 /** The fields the address schema checks. */
-type CheckedField = 'addressLine1' | 'recipientPhone';
+type CheckedField = 'addressLine1';
 
 /** What "Use my location" has to tell the customer, shown under the button as the web shows it. */
 type LocateNotice = { tone: 'error' | 'info'; text: string; openSettings?: boolean };
@@ -37,17 +36,14 @@ const NOTICES: Record<LocateFailure | Exclude<LookupResult, 'ok'>, () => LocateN
 };
 
 /**
- * Add or edit a delivery address. A guest gives only the place: the name and
- * number come from the account they sign in with before ordering. A signed-in
- * customer may give the rider another name and number; left empty, the
- * account's are used.
+ * Add or edit a delivery address: only the place. The name and number the
+ * rider uses come from the account when the order is placed.
  */
 export function AddressFormScreen() {
   const navigation = useNavigation();
   const footerInset = useFooterInset();
   const { params } = useRoute<RouteProp<RootStackParamList, 'AddressForm'>>();
   const { addresses, save, remove } = useAddressBook();
-  const user = useAppSelector(state => state.auth.session?.user);
 
   const existing = addresses.find(address => address.id === params.id);
   const [draft, setDraft] = useState<DeliveryAddress>(
@@ -55,8 +51,9 @@ export function AddressFormScreen() {
       existing ?? {
         id: `a_${Date.now()}`,
         label: '',
-        recipientName: user ? `${user.firstName} ${user.lastName}`.trim() : '',
-        recipientPhone: user?.phone ?? '',
+        // Empty: the account's name and number are used when ordering.
+        recipientName: '',
+        recipientPhone: '',
         addressLine1: '',
         addressLine2: '',
         city: '',
@@ -75,25 +72,19 @@ export function AddressFormScreen() {
   const [otherName, setOtherName] = useState(() =>
     existing && labelKind(existing.label) === 'other' ? existing.label : '',
   );
-  // The phone as the field shows it: a country and the digits after its code.
-  const [phone, setPhone] = useState(() => splitPhone(draft.recipientPhone));
   // A field's problem shows once the customer has left it, never mid-typing.
   const [touched, setTouched] = useState<Partial<Record<CheckedField, boolean>>>({});
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState<LocateNotice | null>(null);
 
-  // Save stays off until the street is in and any phone given is valid.
-  const canSave = validateAddress(draft).ok && !locating;
+  // Save stays off until the street is in. The form checks only what it
+  // shows; a number saved with an older address is checked on save.
   const errors = formErrors(addressSchema, draft);
+  const canSave = !errors.addressLine1 && !locating;
   const fieldError = (field: CheckedField) => (touched[field] ? errors[field] : undefined);
   const leave = (field: CheckedField) => () => setTouched(current => ({ ...current, [field]: true }));
 
   const set = (key: TextKey) => (value: string) => setDraft(current => ({ ...current, [key]: value }));
-
-  const changePhone = (country: PhoneCountry, local: string) => {
-    setPhone({ country, local });
-    setDraft(current => ({ ...current, recipientPhone: joinPhone(country.code, local) }));
-  };
 
   const useMyLocation = useCallback(async () => {
     setNotice(null);
@@ -121,18 +112,23 @@ export function AddressFormScreen() {
   }, []);
 
   const onSave = useCallback(() => {
-    if (!validateAddress(draft).ok) {
-      setTouched({ addressLine1: true, recipientPhone: true });
+    if (errors.addressLine1) {
+      setTouched({ addressLine1: true });
       return;
     }
-    save({ ...draft, label: labelForKind(kind, otherName) });
+    // A number the form cannot show is not left to block an order: without
+    // it, the account's number is used.
+    const recipientPhone = errors.recipientPhone ? '' : draft.recipientPhone;
+    save({ ...draft, recipientPhone, label: labelForKind(kind, otherName) });
     navigation.goBack();
-  }, [draft, kind, otherName, save, navigation]);
+  }, [draft, errors, kind, otherName, save, navigation]);
 
   const onDelete = useCallback(() => {
-    remove(draft.id);
-    navigation.goBack();
-  }, [draft.id, remove, navigation]);
+    confirmDeleteAddress(draft, () => {
+      remove(draft.id);
+      navigation.goBack();
+    });
+  }, [draft, remove, navigation]);
 
   const label = labelForKind(kind, otherName);
   const summary = addressSummary(draft);
@@ -211,40 +207,6 @@ export function AddressFormScreen() {
               containerStyle={styles.half}
             />
           </View>
-        </FormSection>
-
-        <FormSection icon="user" title={t('restaurantPage.contact')}>
-          {user ? (
-            <>
-              <TextField
-                label={t('app.addresses.name')}
-                icon="user"
-                value={draft.recipientName}
-                onChangeText={set('recipientName')}
-                autoCapitalize="words"
-              />
-              <PhoneField
-                label={t('checkout.phone')}
-                placeholder="7912 3456"
-                country={phone.country}
-                onCountryChange={country => changePhone(country, phone.local)}
-                value={phone.local}
-                onChangeText={local => changePhone(phone.country, local)}
-                onBlur={leave('recipientPhone')}
-                error={fieldError('recipientPhone')}
-                hint={t('app.addresses.phoneOptionalHint')}
-              />
-            </>
-          ) : (
-            <View style={styles.guestNote}>
-              <View style={styles.guestIcon}>
-                <Icon name="shield" size={18} color={colors.primaryMuted} />
-              </View>
-              <AppText variant="caption" color="textMuted" style={styles.flex}>
-                {t('app.addresses.guestContactNote')}
-              </AppText>
-            </View>
-          )}
         </FormSection>
 
         <FormSection icon="bike" title={t('checkout.deliveryInstructions')}>
@@ -333,15 +295,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
     backgroundColor: colors.surface,
     ...shadows.subtle,
-  },
-  guestNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  guestIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
   },
   delete: {
     alignItems: 'center',
