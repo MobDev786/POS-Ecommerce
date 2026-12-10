@@ -7,10 +7,6 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen, HorizontalList } from '../../../components/layout';
@@ -34,7 +30,6 @@ import { DishCategories } from '../components/DishCategories';
 import { FinalCta } from '../components/FinalCta';
 import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
-import { StickyCategoryHeader } from '../components/StickyCategoryHeader';
 import type { EssentialTile } from '../homeContent';
 import { useAddressBook } from '../../addresses/addressBook';
 import { deliverToText } from '../../addresses/addressLabels';
@@ -66,21 +61,11 @@ type Section =
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
-const AnimatedFlatList = Animated.createAnimatedComponent(
-  FlatList as new () => FlatList<Section>,
-);
-
 export function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const { clearance } = useTabBarMetrics();
   const hasOrderCard = useAppSelector(state => selectOrdersInProgress(state).length > 0);
 
-  // Kept on the UI thread so the sticky bar tracks the finger even while the
-  // feed is busy rendering rows.
-  const scrollY = useSharedValue(0);
-  const handleScroll = useAnimatedScrollHandler(event => {
-    scrollY.value = event.contentOffset.y;
-  });
   const [selectedSlug, setSelectedSlug] = useState<string>();
 
   const { data: feed, isLoading, isFetching, isError, refetch } = useGetHomeFeedQuery();
@@ -357,7 +342,7 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <AnimatedFlatList
+      <FlatList<Section>
         data={isLoading ? [] : sections}
         renderItem={renderSection}
         keyExtractor={section => section.key}
@@ -375,8 +360,6 @@ export function HomeScreen() {
           { paddingBottom: clearance + spacing.xxl + (hasOrderCard ? ACTIVE_ORDER_BAR_HEIGHT + spacing.md : 0) },
         ]}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}
@@ -389,17 +372,6 @@ export function HomeScreen() {
         windowSize={7}
         removeClippedSubviews
       />
-
-      {feed ? (
-        <StickyCategoryHeader
-          scrollY={scrollY}
-          categories={feed.categories}
-          deliverTo={deliverTo}
-          selectedSlug={selectedSlug}
-          onSelect={openCategory}
-          onChangeAddress={openAddressPicker}
-        />
-      ) : null}
 
       <ActiveOrderBar bottom={clearance + spacing.md} />
 
