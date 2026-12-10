@@ -61,7 +61,7 @@ export const env = {
     linkPath: '/mt',
     qrKey: 'dakarpos-table-qr-v1',
     /** How close the phone must be to the outlet to order to a table. */
-    maxDistanceMeters: 450,
+    maxDistanceMeters: 550,
     /**
      * Stores now carry coordinates (GetAllStoresWithProducts storeInfo). While
      * false, a store still without them skips the distance check; set true to

@@ -51,7 +51,7 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
 /**
  * An outlet without coordinates passes (and says so) unless the app is set to
  * require them. Otherwise the measured distance must be within the radius
- * (450 m): the fix's inaccuracy does not stretch it, or an "Approximate"
+ * (550 m): the fix's inaccuracy does not stretch it, or an "Approximate"
  * location (off by kilometres) would let anyone nearby order. A fix that rough
  * landing outside the radius asks for precise location rather than "too far".
  */

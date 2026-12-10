@@ -27,27 +27,35 @@ describe('distanceMeters', () => {
 });
 
 describe('evaluateProximity', () => {
-  it('lets a customer within 450 m through', () => {
+  it('lets a customer within 550 m through', () => {
     expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 120), accuracy: 10 })).toEqual({
       ok: true,
       skipped: false,
     });
-    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 440), accuracy: 10 })).toEqual({
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 540), accuracy: 10 })).toEqual({
       ok: true,
       skipped: false,
     });
   });
 
-  it('refuses a customer beyond 450 m, saying how far', () => {
-    const result = evaluateProximity(VALLETTA, { coords: north(VALLETTA, 460), accuracy: 10 });
+  it('refuses a customer beyond 550 m, saying how far', () => {
+    const result = evaluateProximity(VALLETTA, { coords: north(VALLETTA, 560), accuracy: 10 });
     expect(result).toMatchObject({ ok: false, reason: 'too-far' });
-    expect((result as { distanceMeters: number }).distanceMeters).toBeCloseTo(460, -1);
+    expect((result as { distanceMeters: number }).distanceMeters).toBeCloseTo(560, -1);
   });
 
   it("does not stretch the radius by the fix's inaccuracy", () => {
-    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 600), accuracy: 300 })).toMatchObject({
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 700), accuracy: 300 })).toMatchObject({
       ok: false,
       reason: 'too-far',
+    });
+  });
+
+  it('lets in a customer about 500 m from an outlet in Karachi (a real test)', () => {
+    const outlet = { latitude: 24.8595, longitude: 67.0665 };
+    expect(evaluateProximity(outlet, { coords: { latitude: 24.864, longitude: 67.067 }, accuracy: 15 })).toEqual({
+      ok: true,
+      skipped: false,
     });
   });
 
