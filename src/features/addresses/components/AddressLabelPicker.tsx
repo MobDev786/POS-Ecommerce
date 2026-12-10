@@ -13,15 +13,14 @@ export type AddressLabelPickerProps = {
   onOtherNameChange: (name: string) => void;
 };
 
-/** Home / Work / Apartment / Other; Other opens a field for the place's own name. */
+/**
+ * Home / Work / Apartment / Other as four even tiles in one row; Other opens a
+ * field for the place's own name. The section around it carries the title.
+ */
 export function AddressLabelPicker({ kind, otherName, onKindChange, onOtherNameChange }: AddressLabelPickerProps) {
   return (
     <View style={styles.wrap}>
-      <AppText variant="label" color="textMuted" style={styles.title}>
-        {t('app.addresses.label')}
-      </AppText>
-
-      <View accessibilityRole="radiogroup" style={styles.options}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('app.addresses.label')} style={styles.options}>
         {ADDRESS_KINDS.map(option => {
           const selected = option === kind;
           return (
@@ -31,13 +30,20 @@ export function AddressLabelPicker({ kind, otherName, onKindChange, onOtherNameC
               accessibilityState={{ selected }}
               onPress={() => onKindChange(selected ? null : option)}
               style={({ pressed }) => [styles.option, selected && styles.selected, pressed && styles.pressed]}>
-              <Icon
-                name={labelIcon(option)}
-                filled={selected}
-                size={16}
-                color={selected ? colors.accentPressed : colors.textMuted}
-              />
-              <AppText variant="captionStrong" color={selected ? 'textAccent' : 'text'}>
+              <View style={[styles.iconBubble, selected && styles.iconBubbleSelected]}>
+                <Icon
+                  name={labelIcon(option)}
+                  filled={selected}
+                  size={18}
+                  color={selected ? colors.textInverse : colors.textMuted}
+                />
+              </View>
+              <AppText
+                variant="captionStrong"
+                color={selected ? 'textAccent' : 'text'}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}>
                 {kindText(option)}
               </AppText>
             </Pressable>
@@ -47,6 +53,7 @@ export function AddressLabelPicker({ kind, otherName, onKindChange, onOtherNameC
 
       {kind === 'other' ? (
         <TextField
+          icon="pin"
           placeholder={t('app.addresses.otherPlaceholder')}
           value={otherName}
           onChangeText={onOtherNameChange}
@@ -58,20 +65,28 @@ export function AddressLabelPicker({ kind, otherName, onKindChange, onOtherNameC
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.sm },
-  title: { marginLeft: spacing.xxs },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  wrap: { gap: spacing.md },
+  options: { flexDirection: 'row', gap: spacing.sm },
   option: {
-    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
     gap: spacing.xs,
-    height: 40,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.pill,
-    borderWidth: 1,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  selected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  pressed: { opacity: 0.85 },
+  selected: { borderColor: colors.accent, backgroundColor: colors.accentSurface },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
+  iconBubble: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
+  },
+  iconBubbleSelected: { backgroundColor: colors.accent },
 });

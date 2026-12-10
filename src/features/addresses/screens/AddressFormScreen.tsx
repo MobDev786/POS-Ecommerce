@@ -1,18 +1,20 @@
-import React, { useCallback, useState } from 'react';
-import { AccessibilityInfo, Linking, StyleSheet, View } from 'react-native';
+import React, { useCallback, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Linking, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, Icon, LocatingOverlay, PhoneField, TextField } from '../../../components/ui';
+import { AppText, Button, Icon, LocatingOverlay, PhoneField, TextField, type IconName } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
-import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
+import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { useAddressBook } from '../addressBook';
-import { validateAddress, type DeliveryAddress } from '../addressRules';
-import { labelForKind, labelKind, type AddressKind } from '../addressLabels';
+import { addressSummary, validateAddress, type DeliveryAddress } from '../addressRules';
+import { addressLabelText, labelForKind, labelIcon, labelKind, type AddressKind } from '../addressLabels';
 import { AddressLabelPicker } from '../components/AddressLabelPicker';
-import { locateAddress, type LocateFailure, type LookupResult } from '../locateAddress';
+import { LocateCard } from '../components/LocateCard';
+import { locateAddress, locateCardState, type LocateFailure, type LookupResult } from '../locateAddress';
 import { t } from '../../../i18n/setup';
 import { joinPhone, splitPhone, type PhoneCountry } from '../../../utils/phone';
 import { addressSchema, formErrors } from '../../../utils/validationSchema';
@@ -132,6 +134,9 @@ export function AddressFormScreen() {
     navigation.goBack();
   }, [draft.id, remove, navigation]);
 
+  const label = labelForKind(kind, otherName);
+  const summary = addressSummary(draft);
+
   return (
     <Screen edges={['top']}>
       <ScreenHeader title={existing ? t('app.addresses.editTitle') : t('app.addresses.newTitle')} />
@@ -142,12 +147,7 @@ export function AddressFormScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <Button
-          label={locating ? t('app.addresses.finding') : t('app.addresses.useLocation')}
-          variant="secondary"
-          disabled={locating}
-          onPress={useMyLocation}
-        />
+        <LocateCard state={locateCardState(locating, draft.latitude)} onPress={useMyLocation} />
         {notice ? (
           <View
             accessibilityLiveRegion="polite"
@@ -169,72 +169,127 @@ export function AddressFormScreen() {
           </View>
         ) : null}
 
-        <AddressLabelPicker
-          kind={kind}
-          otherName={otherName}
-          onKindChange={setKind}
-          onOtherNameChange={setOtherName}
-        />
-        <TextField
-          label={t('app.addresses.street')}
-          value={draft.addressLine1}
-          onChangeText={set('addressLine1')}
-          onBlur={leave('addressLine1')}
-          error={fieldError('addressLine1')}
-        />
-        <TextField label={t('app.addresses.area')} value={draft.addressLine2} onChangeText={set('addressLine2')} />
-        <View style={styles.row}>
-          <TextField label={t('checkout.city')} value={draft.city} onChangeText={set('city')} containerStyle={styles.half} />
-          <TextField
-            label={t('app.addresses.postcode')}
-            value={draft.postalCode}
-            onChangeText={set('postalCode')}
-            containerStyle={styles.half}
+        <FormSection icon={labelIcon(kind)} title={t('app.addresses.label')}>
+          <AddressLabelPicker
+            kind={kind}
+            otherName={otherName}
+            onKindChange={setKind}
+            onOtherNameChange={setOtherName}
           />
-        </View>
-        {user ? (
-          <>
-            <TextField label={t('app.addresses.name')} value={draft.recipientName} onChangeText={set('recipientName')} />
-            <PhoneField
-              label={t('checkout.phone')}
-              placeholder="7912 3456"
-              country={phone.country}
-              onCountryChange={country => changePhone(country, phone.local)}
-              value={phone.local}
-              onChangeText={local => changePhone(phone.country, local)}
-              onBlur={leave('recipientPhone')}
-              error={fieldError('recipientPhone')}
-              hint={t('app.addresses.phoneOptionalHint')}
+        </FormSection>
+
+        <FormSection icon="pin" title={t('checkout.deliveryDetails')}>
+          <TextField
+            label={t('app.addresses.street')}
+            icon="pin"
+            value={draft.addressLine1}
+            onChangeText={set('addressLine1')}
+            onBlur={leave('addressLine1')}
+            error={fieldError('addressLine1')}
+            autoCapitalize="words"
+          />
+          <TextField
+            label={t('app.addresses.area')}
+            icon="building"
+            value={draft.addressLine2}
+            onChangeText={set('addressLine2')}
+            autoCapitalize="words"
+          />
+          <View style={styles.row}>
+            <TextField
+              label={t('checkout.city')}
+              value={draft.city}
+              onChangeText={set('city')}
+              autoCapitalize="words"
+              containerStyle={styles.half}
             />
-          </>
-        ) : (
-          <View style={styles.guestNote}>
-            <Icon name="user" size={18} color={colors.textMuted} />
-            <AppText variant="caption" color="textMuted" style={styles.flex}>
-              {t('app.addresses.guestContactNote')}
-            </AppText>
+            <TextField
+              label={t('app.addresses.postcode')}
+              value={draft.postalCode}
+              onChangeText={set('postalCode')}
+              autoCapitalize="characters"
+              containerStyle={styles.half}
+            />
           </View>
-        )}
-        <TextField
-          label={t('app.addresses.notes')}
-          placeholder={t('app.addresses.notesPlaceholder')}
-          value={draft.notes}
-          onChangeText={set('notes')}
-        />
+        </FormSection>
+
+        <FormSection icon="user" title={t('restaurantPage.contact')}>
+          {user ? (
+            <>
+              <TextField
+                label={t('app.addresses.name')}
+                icon="user"
+                value={draft.recipientName}
+                onChangeText={set('recipientName')}
+                autoCapitalize="words"
+              />
+              <PhoneField
+                label={t('checkout.phone')}
+                placeholder="7912 3456"
+                country={phone.country}
+                onCountryChange={country => changePhone(country, phone.local)}
+                value={phone.local}
+                onChangeText={local => changePhone(phone.country, local)}
+                onBlur={leave('recipientPhone')}
+                error={fieldError('recipientPhone')}
+                hint={t('app.addresses.phoneOptionalHint')}
+              />
+            </>
+          ) : (
+            <View style={styles.guestNote}>
+              <View style={styles.guestIcon}>
+                <Icon name="shield" size={18} color={colors.primaryMuted} />
+              </View>
+              <AppText variant="caption" color="textMuted" style={styles.flex}>
+                {t('app.addresses.guestContactNote')}
+              </AppText>
+            </View>
+          )}
+        </FormSection>
+
+        <FormSection icon="bike" title={t('checkout.deliveryInstructions')}>
+          <TextField
+            accessibilityLabel={t('app.addresses.notes')}
+            placeholder={t('checkout.instructionsPlaceholder')}
+            value={draft.notes}
+            icon="bell"
+            onChangeText={set('notes')}
+            multiline
+            maxLength={250}
+          />
+        </FormSection>
 
         {existing ? (
-          <Button label={t('app.addresses.delete')} variant="ghost" onPress={onDelete} />
-        ) : null}
-        {draft.latitude !== null ? (
-          <AppText variant="caption" color="textMuted">
-            {t('app.addresses.savedWithLocation')}
-          </AppText>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onDelete}
+            style={({ pressed }) => [styles.delete, pressed && styles.deletePressed]}>
+            <AppText variant="bodyStrong" color="danger">
+              {t('app.addresses.delete')}
+            </AppText>
+          </Pressable>
         ) : null}
       </FormScrollView>
       {locating ? <LocatingOverlay label={t('app.addresses.finding')} /> : null}
       </View>
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
+        {summary ? (
+          <Animated.View entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(160)} style={styles.preview}>
+            <View style={styles.previewIcon}>
+              <Icon name={labelIcon(labelKind(label))} filled size={16} color={colors.textInverse} />
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="captionStrong" numberOfLines={1}>
+                {addressLabelText(label)}
+              </AppText>
+              <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                {summary}
+              </AppText>
+            </View>
+            {draft.latitude !== null ? <Icon name="check" size={18} color={colors.success} /> : null}
+          </Animated.View>
+        ) : null}
         <Button label={t('app.addresses.save')} onPress={onSave} disabled={!canSave} />
       </View>
       </KeyboardAvoider>
@@ -242,28 +297,80 @@ export function AddressFormScreen() {
   );
 }
 
+/** A titled white card that groups the fields about one thing. */
+function FormSection({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHead} accessibilityRole="header">
+        <Icon name={icon} size={14} color={colors.textAccent} />
+        <AppText variant="eyebrow" color="textMuted">
+          {title}
+        </AppText>
+      </View>
+      <View style={styles.sectionCard}>{children}</View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: SCREEN_GUTTER, gap: spacing.lg, paddingBottom: spacing.huge },
+  content: { padding: SCREEN_GUTTER, gap: spacing.xl, paddingBottom: spacing.huge },
   row: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1 },
-  notice: { gap: spacing.md, padding: spacing.md, borderRadius: radii.lg },
+  notice: { gap: spacing.md, padding: spacing.md, borderRadius: radii.lg, marginTop: -spacing.sm },
   noticeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   noticeError: { backgroundColor: colors.dangerSurface },
   noticeInfo: { backgroundColor: colors.accentSurface },
-  guestNote: {
-    flexDirection: 'row',
+  section: { gap: spacing.sm },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: spacing.xxs },
+  sectionCard: {
+    gap: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radii.xl,
+    backgroundColor: colors.surface,
+    ...shadows.subtle,
+  },
+  guestNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  guestIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radii.lg,
+    justifyContent: 'center',
     backgroundColor: colors.surfaceMuted,
   },
+  delete: {
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.dangerSurface,
+    backgroundColor: colors.surface,
+  },
+  deletePressed: { backgroundColor: colors.dangerSurface },
   footer: {
+    gap: spacing.md,
     paddingHorizontal: SCREEN_GUTTER,
     paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.divider,
     backgroundColor: colors.surface,
+  },
+  preview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.sm,
+    paddingRight: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceMuted,
+  },
+  previewIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
   },
 });

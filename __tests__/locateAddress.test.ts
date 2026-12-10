@@ -1,4 +1,4 @@
-import { locateAddress, type LocateDeps } from '../src/features/addresses/locateAddress';
+import { locateAddress, locateCardState, type LocateDeps } from '../src/features/addresses/locateAddress';
 
 const FIX = { ok: true as const, fix: { coords: { latitude: 35.91, longitude: 14.5 }, accuracy: 20 } };
 
@@ -91,5 +91,21 @@ describe('locateAddress', () => {
     expect(
       await locateAddress(deps({ position: () => Promise.resolve({ ok: false, reason: 'denied' }) })),
     ).toBe('blocked');
+  });
+});
+
+describe('locateCardState', () => {
+  it('is finding while a lookup runs, even over a saved spot', () => {
+    expect(locateCardState(true, null)).toBe('locating');
+    expect(locateCardState(true, 35.9)).toBe('locating');
+  });
+
+  it('is found once the address holds coordinates, including 0', () => {
+    expect(locateCardState(false, 35.9)).toBe('found');
+    expect(locateCardState(false, 0)).toBe('found');
+  });
+
+  it('is idle with no coordinates', () => {
+    expect(locateCardState(false, null)).toBe('idle');
   });
 });

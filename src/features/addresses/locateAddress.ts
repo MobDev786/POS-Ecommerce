@@ -83,3 +83,9 @@ export async function locateAddress(
   onCoordinates?.(coordinates);
   return { ...coordinates, ...(await lookUp(coordinates, deps)) };
 }
+
+export type LocateCardState = 'idle' | 'locating' | 'found';
+
+/** What the form's location card shows: a lookup running, a spot saved, or neither. */
+export const locateCardState = (locating: boolean, latitude: number | null): LocateCardState =>
+  locating ? 'locating' : latitude !== null ? 'found' : 'idle';
