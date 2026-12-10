@@ -37,7 +37,8 @@
     "timeoutMessage": "Vi kunne ikke finde din placering. Gå hen til et vindue eller indgangen, og tryk på Prøv igen.",
     "openSettings": "Åbn indstillinger",
     "tableOrderFailed": "Din bestilling kunne ikke sendes til bordet.",
-    "leave": "Forlad"
+    "leave": "Forlad",
+    "impreciseMessage": "Din telefon deler kun en omtrentlig placering, så vi kan ikke bekræfte, at du er på restauranten. Slå præcis placering til for denne app i Indstillinger, og prøv igen."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

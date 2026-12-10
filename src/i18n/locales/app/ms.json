@@ -36,7 +36,8 @@
     "timeoutMessage": "Kami tidak dapat menentukan lokasi anda. Bergerak dekat tingkap atau pintu masuk, kemudian ketik Cuba lagi.",
     "openSettings": "Buka tetapan",
     "tableOrderFailed": "Pesanan tidak dapat dihantar ke meja.",
-    "leave": "Keluar"
+    "leave": "Keluar",
+    "impreciseMessage": "Telefon anda hanya berkongsi lokasi anggaran, jadi kami tidak dapat mengesahkan anda berada di restoran. Hidupkan lokasi tepat untuk aplikasi ini dalam Tetapan, kemudian cuba lagi."
   },
   "callWaiter": {
     "seconds": "{{seconds}} saat",

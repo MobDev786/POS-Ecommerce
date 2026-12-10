@@ -40,7 +40,8 @@
     "timeoutMessage": "Ma stajniex insibu fejn int. Resaq lejn tieqa jew id-daħla, imbagħad agħfas Erġa’ pprova.",
     "openSettings": "Iftaħ is-settings",
     "tableOrderFailed": "L-ordni tiegħek ma setgħetx tintbagħat lill-mejda.",
-    "leave": "Ħalli"
+    "leave": "Ħalli",
+    "impreciseMessage": "It-telefown tiegħek qed jaqsam biss post approssimattiv, għalhekk ma nistgħux nikkonfermaw li qiegħed fir-ristorant. Ixgħel il-post preċiż għal din l-app fis-Settings, imbagħad erġa' pprova."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

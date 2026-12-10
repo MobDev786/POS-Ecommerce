@@ -37,7 +37,8 @@
     "timeoutMessage": "We couldn't pin down your location. Move near a window or the entrance, then tap Try again.",
     "openSettings": "Open settings",
     "tableOrderFailed": "Your order could not be sent to the table.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "impreciseMessage": "Your phone is only sharing an approximate location, so we can't confirm you're at the restaurant. Turn on precise location for this app in Settings, then try again."
   },
   "callWaiter": {
     "seconds": "{{seconds}}s",

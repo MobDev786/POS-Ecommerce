@@ -36,7 +36,8 @@
     "timeoutMessage": "无法确定你的位置。请靠近窗户或入口，然后点按“重试”。",
     "openSettings": "打开设置",
     "tableOrderFailed": "订单无法发送到餐桌。",
-    "leave": "离开"
+    "leave": "离开",
+    "impreciseMessage": "您的手机仅共享大致位置，因此无法确认您在餐厅。请在设置中为此应用开启精确位置，然后重试。"
   },
   "callWaiter": {
     "seconds": "{{seconds}} 秒",

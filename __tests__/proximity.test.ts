@@ -27,21 +27,39 @@ describe('distanceMeters', () => {
 });
 
 describe('evaluateProximity', () => {
-  it('lets a customer inside the radius through', () => {
+  it('lets a customer within 450 m through', () => {
     expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 120), accuracy: 10 })).toEqual({
+      ok: true,
+      skipped: false,
+    });
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 440), accuracy: 10 })).toEqual({
       ok: true,
       skipped: false,
     });
   });
 
-  it('refuses a customer outside the radius, saying how far', () => {
-    const result = evaluateProximity(VALLETTA, { coords: north(VALLETTA, 200), accuracy: 10 });
+  it('refuses a customer beyond 450 m, saying how far', () => {
+    const result = evaluateProximity(VALLETTA, { coords: north(VALLETTA, 460), accuracy: 10 });
     expect(result).toMatchObject({ ok: false, reason: 'too-far' });
-    expect((result as { distanceMeters: number }).distanceMeters).toBeCloseTo(200, -1);
+    expect((result as { distanceMeters: number }).distanceMeters).toBeCloseTo(460, -1);
   });
 
-  it('gives a poor GPS fix the benefit of the doubt', () => {
-    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 200), accuracy: 80 })).toEqual({
+  it("does not stretch the radius by the fix's inaccuracy", () => {
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 600), accuracy: 300 })).toMatchObject({
+      ok: false,
+      reason: 'too-far',
+    });
+  });
+
+  it('asks for precise location when a rough fix lands beyond the radius', () => {
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 1500), accuracy: 2000 })).toEqual({
+      ok: false,
+      reason: 'imprecise',
+    });
+  });
+
+  it('lets a rough fix through when it still lands within the radius', () => {
+    expect(evaluateProximity(VALLETTA, { coords: north(VALLETTA, 300), accuracy: 2000 })).toEqual({
       ok: true,
       skipped: false,
     });

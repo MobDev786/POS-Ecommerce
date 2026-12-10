@@ -112,7 +112,9 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
             ? t('app.dineIn.notNear', { restaurant: table.restaurantName })
             : near.reason === 'no-venue-location'
               ? t('app.dineIn.noVenueOrder', { restaurant: table.restaurantName })
-              : t('app.dineIn.allowLocationRetry'),
+              : near.reason === 'imprecise'
+                ? t('app.dineIn.impreciseMessage')
+                : t('app.dineIn.allowLocationRetry'),
         );
         return;
       case 'sign-in':

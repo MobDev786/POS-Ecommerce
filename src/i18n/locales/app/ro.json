@@ -38,7 +38,8 @@
     "timeoutMessage": "Nu am putut stabili locația ta. Apropie-te de o fereastră sau de intrare, apoi atinge Încearcă din nou.",
     "openSettings": "Deschide setările",
     "tableOrderFailed": "Comanda nu a putut fi trimisă la masă.",
-    "leave": "Pleacă"
+    "leave": "Pleacă",
+    "impreciseMessage": "Telefonul tău partajează doar o locație aproximativă, așa că nu putem confirma că ești la restaurant. Activează locația exactă pentru această aplicație din Setări, apoi încearcă din nou."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

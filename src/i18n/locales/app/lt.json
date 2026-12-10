@@ -39,7 +39,8 @@
     "timeoutMessage": "Nepavyko nustatyti jūsų vietos. Prieikite prie lango ar įėjimo ir bakstelėkite Bandyti dar kartą.",
     "openSettings": "Atidaryti nustatymus",
     "tableOrderFailed": "Nepavyko išsiųsti užsakymo prie staliuko.",
-    "leave": "Išeiti"
+    "leave": "Išeiti",
+    "impreciseMessage": "Jūsų telefonas bendrina tik apytikslę vietą, todėl negalime patvirtinti, kad esate restorane. Nustatymuose įjunkite tikslią vietą šiai programėlei ir bandykite dar kartą."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

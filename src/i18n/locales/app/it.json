@@ -37,7 +37,8 @@
     "timeoutMessage": "Non siamo riusciti a individuare la tua posizione. Avvicinati a una finestra o all’ingresso, poi tocca Riprova.",
     "openSettings": "Apri impostazioni",
     "tableOrderFailed": "Non è stato possibile inviare il tuo ordine al tavolo.",
-    "leave": "Esci"
+    "leave": "Esci",
+    "impreciseMessage": "Il telefono condivide solo una posizione approssimativa, quindi non possiamo confermare che sei al ristorante. Attiva la posizione precisa per questa app nelle Impostazioni, poi riprova."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

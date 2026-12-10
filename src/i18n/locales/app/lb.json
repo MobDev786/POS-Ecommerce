@@ -37,7 +37,8 @@
     "timeoutMessage": "Mir konnten Är Plaz net bestëmmen. Gitt bei eng Fënster oder den Entrée an tippt dann op „Nach eng Kéier probéieren“.",
     "openSettings": "Astellungen opmaachen",
     "tableOrderFailed": "D'Bestellung konnt net un den Dësch geschéckt ginn.",
-    "leave": "Verloossen"
+    "leave": "Verloossen",
+    "impreciseMessage": "Ären Telefon deelt nëmmen en ongeféieren Standuert, dofir kënne mir net bestätegen, datt Dir am Restaurant sidd. Schalt an den Astellungen de präzise Standuert fir dës App un a probéiert nach eng Kéier."
   },
   "callWaiter": {
     "seconds": "{{seconds}} Sek.",

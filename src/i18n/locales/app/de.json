@@ -37,7 +37,8 @@
     "timeoutMessage": "Wir konnten deinen Standort nicht bestimmen. Geh in die Nähe eines Fensters oder des Eingangs und tippe auf „Erneut versuchen“.",
     "openSettings": "Einstellungen öffnen",
     "tableOrderFailed": "Ihre Bestellung konnte nicht an den Tisch gesendet werden.",
-    "leave": "Verlassen"
+    "leave": "Verlassen",
+    "impreciseMessage": "Dein Telefon teilt nur einen ungefähren Standort, daher können wir nicht bestätigen, dass du im Restaurant bist. Aktiviere in den Einstellungen den genauen Standort für diese App und versuche es erneut."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

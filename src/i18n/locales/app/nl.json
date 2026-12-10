@@ -37,7 +37,8 @@
     "timeoutMessage": "We konden je locatie niet bepalen. Ga bij een raam of de ingang staan en tik op Opnieuw proberen.",
     "openSettings": "Instellingen openen",
     "tableOrderFailed": "Je bestelling kon niet naar de tafel worden verstuurd.",
-    "leave": "Verlaten"
+    "leave": "Verlaten",
+    "impreciseMessage": "Je telefoon deelt alleen een geschatte locatie, dus we kunnen niet bevestigen dat je in het restaurant bent. Zet nauwkeurige locatie aan voor deze app in Instellingen en probeer het opnieuw."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

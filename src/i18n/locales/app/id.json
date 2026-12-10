@@ -36,7 +36,8 @@
     "timeoutMessage": "Kami tidak dapat menemukan lokasi Anda. Mendekatlah ke jendela atau pintu masuk, lalu ketuk Coba lagi.",
     "openSettings": "Buka pengaturan",
     "tableOrderFailed": "Pesanan tidak dapat dikirim ke meja.",
-    "leave": "Keluar"
+    "leave": "Keluar",
+    "impreciseMessage": "Ponsel Anda hanya membagikan lokasi perkiraan, jadi kami tidak bisa memastikan Anda berada di restoran. Aktifkan lokasi akurat untuk aplikasi ini di Pengaturan, lalu coba lagi."
   },
   "callWaiter": {
     "seconds": "{{seconds}} dtk",

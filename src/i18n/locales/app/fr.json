@@ -37,7 +37,8 @@
     "timeoutMessage": "Nous n'avons pas pu déterminer votre position. Approchez-vous d'une fenêtre ou de l'entrée, puis touchez Réessayer.",
     "openSettings": "Ouvrir les réglages",
     "tableOrderFailed": "Votre commande n'a pas pu être envoyée à la table.",
-    "leave": "Quitter"
+    "leave": "Quitter",
+    "impreciseMessage": "Votre téléphone ne partage qu'une position approximative, nous ne pouvons donc pas confirmer que vous êtes au restaurant. Activez la position exacte pour cette app dans les Réglages, puis réessayez."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

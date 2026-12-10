@@ -15,6 +15,8 @@ export type ProximityFailure = 'denied' | 'blocked' | 'unavailable' | 'timeout';
 export type Proximity =
   | { ok: true; skipped: boolean }
   | { ok: false; reason: 'too-far'; distanceMeters: number }
+  /** Beyond the radius, but the fix is too rough to say so (Android's "Approximate"). */
+  | { ok: false; reason: 'imprecise' }
   | { ok: false; reason: ProximityFailure }
   /** The store has no coordinates, so nobody can be confirmed at it. */
   | { ok: false; reason: 'no-venue-location' };
@@ -48,8 +50,10 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
 
 /**
  * An outlet without coordinates passes (and says so) unless the app is set to
- * require them. GPS accuracy counts in the customer's favour, so indoor drift
- * does not lock out someone sitting at the table.
+ * require them. Otherwise the measured distance must be within the radius
+ * (450 m): the fix's inaccuracy does not stretch it, or an "Approximate"
+ * location (off by kilometres) would let anyone nearby order. A fix that rough
+ * landing outside the radius asks for precise location rather than "too far".
  */
 export function evaluateProximity(
   outlet: LatLng | null,
@@ -68,9 +72,13 @@ export function evaluateProximity(
     return { ok: false, reason: 'unavailable' };
   }
 
+  const radius = env.dineIn.maxDistanceMeters;
   const distance = distanceMeters(outlet, fix.coords);
-  return distance - fix.accuracy <= env.dineIn.maxDistanceMeters
-    ? { ok: true, skipped: false }
+  if (distance <= radius) {
+    return { ok: true, skipped: false };
+  }
+  return fix.accuracy > radius
+    ? { ok: false, reason: 'imprecise' }
     : { ok: false, reason: 'too-far', distanceMeters: distance };
 }
 

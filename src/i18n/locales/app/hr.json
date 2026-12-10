@@ -38,7 +38,8 @@
     "timeoutMessage": "Nismo uspjeli odrediti vašu lokaciju. Priđite prozoru ili ulazu pa dodirnite Pokušaj ponovno.",
     "openSettings": "Otvori postavke",
     "tableOrderFailed": "Vaša narudžba nije mogla biti poslana na stol.",
-    "leave": "Napusti"
+    "leave": "Napusti",
+    "impreciseMessage": "Vaš telefon dijeli samo približnu lokaciju pa ne možemo potvrditi da ste u restoranu. U Postavkama uključite preciznu lokaciju za ovu aplikaciju i pokušajte ponovno."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

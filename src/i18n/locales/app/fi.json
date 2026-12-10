@@ -37,7 +37,8 @@
     "timeoutMessage": "Sijaintiasi ei saatu selville. Siirry ikkunan tai sisäänkäynnin lähelle ja napauta Yritä uudelleen.",
     "openSettings": "Avaa asetukset",
     "tableOrderFailed": "Tilausta ei voitu lähettää pöytään.",
-    "leave": "Poistu"
+    "leave": "Poistu",
+    "impreciseMessage": "Puhelimesi jakaa vain likimääräisen sijainnin, joten emme voi varmistaa, että olet ravintolassa. Ota tarkka sijainti käyttöön tälle sovellukselle asetuksista ja yritä uudelleen."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

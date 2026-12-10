@@ -38,7 +38,8 @@
     "timeoutMessage": "Mēs nevarējām noteikt jūsu atrašanās vietu. Pieejiet pie loga vai ieejas un pieskarieties “Mēģināt vēlreiz”.",
     "openSettings": "Atvērt iestatījumus",
     "tableOrderFailed": "Neizdevās nosūtīt pasūtījumu uz galdu.",
-    "leave": "Aiziet"
+    "leave": "Aiziet",
+    "impreciseMessage": "Jūsu tālrunis kopīgo tikai aptuvenu atrašanās vietu, tāpēc nevaram apstiprināt, ka esat restorānā. Iestatījumos ieslēdziet precīzu atrašanās vietu šai lietotnei un mēģiniet vēlreiz."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

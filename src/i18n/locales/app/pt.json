@@ -37,7 +37,8 @@
     "timeoutMessage": "Não conseguimos determinar a sua localização. Aproxime-se de uma janela ou da entrada e toque em Tentar novamente.",
     "openSettings": "Abrir configurações",
     "tableOrderFailed": "Não foi possível enviar seu pedido para a mesa.",
-    "leave": "Sair"
+    "leave": "Sair",
+    "impreciseMessage": "O seu telemóvel só partilha uma localização aproximada, por isso não conseguimos confirmar que está no restaurante. Ative a localização exata para esta app nas Definições e tente novamente."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

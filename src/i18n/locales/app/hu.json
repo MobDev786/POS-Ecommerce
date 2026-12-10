@@ -37,7 +37,8 @@
     "timeoutMessage": "Nem sikerült meghatározni a tartózkodási helyét. Menjen egy ablakhoz vagy a bejárathoz, majd koppintson az Újra gombra.",
     "openSettings": "Beállítások megnyitása",
     "tableOrderFailed": "Nem sikerült elküldeni a rendelést az asztalhoz.",
-    "leave": "Kilépés"
+    "leave": "Kilépés",
+    "impreciseMessage": "A telefonod csak hozzávetőleges helyet oszt meg, így nem tudjuk megerősíteni, hogy az étteremben vagy. Kapcsold be a pontos helyet ennek az alkalmazásnak a Beállításokban, majd próbáld újra."
   },
   "callWaiter": {
     "seconds": "{{seconds}} mp",

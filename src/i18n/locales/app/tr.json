@@ -37,7 +37,8 @@
     "timeoutMessage": "Konumunuzu belirleyemedik. Bir pencereye veya girişe yaklaşın, ardından Tekrar dene’ye dokunun.",
     "openSettings": "Ayarları aç",
     "tableOrderFailed": "Sipariş masaya gönderilemedi.",
-    "leave": "Ayrıl"
+    "leave": "Ayrıl",
+    "impreciseMessage": "Telefonunuz yalnızca yaklaşık konum paylaşıyor, bu yüzden restoranda olduğunuzu doğrulayamıyoruz. Ayarlar'dan bu uygulama için tam konumu açın ve tekrar deneyin."
   },
   "callWaiter": {
     "seconds": "{{seconds}} sn",

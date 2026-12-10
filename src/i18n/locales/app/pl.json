@@ -39,7 +39,8 @@
     "timeoutMessage": "Nie udało się ustalić Twojej lokalizacji. Podejdź do okna lub wejścia i dotknij Spróbuj ponownie.",
     "openSettings": "Otwórz ustawienia",
     "tableOrderFailed": "Nie udało się wysłać zamówienia do stolika.",
-    "leave": "Wyjdź"
+    "leave": "Wyjdź",
+    "impreciseMessage": "Telefon udostępnia tylko przybliżoną lokalizację, więc nie możemy potwierdzić, że jesteś w restauracji. Włącz dokładną lokalizację dla tej aplikacji w Ustawieniach i spróbuj ponownie."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

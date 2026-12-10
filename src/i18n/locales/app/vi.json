@@ -36,7 +36,8 @@
     "timeoutMessage": "Chúng tôi không xác định được vị trí của bạn. Hãy đến gần cửa sổ hoặc lối vào, rồi nhấn Thử lại.",
     "openSettings": "Mở cài đặt",
     "tableOrderFailed": "Không gửi được đơn đến bàn.",
-    "leave": "Rời đi"
+    "leave": "Rời đi",
+    "impreciseMessage": "Điện thoại của bạn chỉ chia sẻ vị trí gần đúng nên chúng tôi không thể xác nhận bạn đang ở nhà hàng. Hãy bật vị trí chính xác cho ứng dụng này trong Cài đặt rồi thử lại."
   },
   "callWaiter": {
     "seconds": "{{seconds}} giây",

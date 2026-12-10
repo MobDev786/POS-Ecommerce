@@ -37,7 +37,8 @@
     "timeoutMessage": "No pudimos determinar tu ubicación. Acércate a una ventana o a la entrada y toca Reintentar.",
     "openSettings": "Abrir ajustes",
     "tableOrderFailed": "No se pudo enviar tu pedido a la mesa.",
-    "leave": "Salir"
+    "leave": "Salir",
+    "impreciseMessage": "Tu teléfono solo comparte una ubicación aproximada, así que no podemos confirmar que estás en el restaurante. Activa la ubicación precisa para esta app en Ajustes y vuelve a intentarlo."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

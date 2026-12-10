@@ -37,6 +37,8 @@ function explain(result: Proximity | null, restaurantName: string) {
       return { title: t('venueCheck.deniedTitle'), message: t('app.dineIn.deniedMessage') };
     case 'timeout':
       return { title: t('venueCheck.unavailableTitle'), message: t('app.dineIn.timeoutMessage') };
+    case 'imprecise':
+      return { title: t('venueCheck.unavailableTitle'), message: t('app.dineIn.impreciseMessage') };
     default:
       return { title: t('venueCheck.unavailableTitle'), message: t('venueCheck.unavailableMessage') };
   }
@@ -56,7 +58,8 @@ function ProximityGateBase({
   onClose,
 }: ProximityGateProps) {
   const { title, message } = explain(result, restaurantName);
-  const isBlocked = result && !result.ok && result.reason === 'blocked';
+  // Blocked permission, or only an approximate location: both are fixed in Settings.
+  const isBlocked = result && !result.ok && (result.reason === 'blocked' || result.reason === 'imprecise');
   const canRetry = !(result && !result.ok && result.reason === 'no-venue-location');
 
   return (

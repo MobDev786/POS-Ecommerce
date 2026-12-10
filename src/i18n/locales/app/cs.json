@@ -39,7 +39,8 @@
     "timeoutMessage": "Nepodařilo se zjistit vaši polohu. Přejděte k oknu nebo ke vchodu a klepněte na Zkusit znovu.",
     "openSettings": "Otevřít nastavení",
     "tableOrderFailed": "Objednávku se nepodařilo odeslat ke stolu.",
-    "leave": "Odejít"
+    "leave": "Odejít",
+    "impreciseMessage": "Telefon sdílí jen přibližnou polohu, takže nemůžeme ověřit, že jste v restauraci. V Nastavení zapněte pro tuto aplikaci přesnou polohu a zkuste to znovu."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

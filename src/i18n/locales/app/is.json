@@ -37,7 +37,8 @@
     "timeoutMessage": "Við gátum ekki fundið staðsetninguna þína. Farðu nær glugga eða innganginum og ýttu svo á Reyna aftur.",
     "openSettings": "Opna stillingar",
     "tableOrderFailed": "Ekki tókst að senda pöntunina á borðið.",
-    "leave": "Fara"
+    "leave": "Fara",
+    "impreciseMessage": "Síminn þinn deilir aðeins áætlaðri staðsetningu, svo við getum ekki staðfest að þú sért á veitingastaðnum. Kveiktu á nákvæmri staðsetningu fyrir þetta forrit í Stillingum og reyndu aftur."
   },
   "callWaiter": {
     "seconds": "{{seconds}} sek.",

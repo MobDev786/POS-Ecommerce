@@ -37,7 +37,8 @@
     "timeoutMessage": "Nuk arritëm të përcaktojmë vendndodhjen tuaj. Afrohuni te një dritare ose te hyrja, pastaj prekni Provo sërish.",
     "openSettings": "Hap cilësimet",
     "tableOrderFailed": "Porosia nuk u dërgua dot te tavolina.",
-    "leave": "Largohu"
+    "leave": "Largohu",
+    "impreciseMessage": "Telefoni juaj ndan vetëm një vendndodhje të përafërt, prandaj nuk mund të konfirmojmë që jeni në restorant. Aktivizoni vendndodhjen e saktë për këtë aplikacion te Cilësimet dhe provoni përsëri."
   },
   "callWaiter": {
     "seconds": "{{seconds}} sek.",

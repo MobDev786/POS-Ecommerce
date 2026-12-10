@@ -40,7 +40,8 @@
     "timeoutMessage": "Níorbh fhéidir linn do shuíomh a aimsiú. Téigh in aice le fuinneog nó leis an mbealach isteach, ansin tapáil Bain triail eile as.",
     "openSettings": "Oscail na socruithe",
     "tableOrderFailed": "Níorbh fhéidir an t-ordú a sheoladh chuig an mbord.",
-    "leave": "Fág"
+    "leave": "Fág",
+    "impreciseMessage": "Níl do ghuthán ag roinnt ach suíomh garbh, mar sin ní féidir linn a dheimhniú go bhfuil tú sa bhialann. Cas air suíomh beacht don aip seo sna Socruithe, ansin bain triail eile as."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

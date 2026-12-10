@@ -39,7 +39,8 @@
     "timeoutMessage": "Vaše lokacije nismo mogli določiti. Pojdite bližje oknu ali vhodu in tapnite Poskusi znova.",
     "openSettings": "Odpri nastavitve",
     "tableOrderFailed": "Naročila ni bilo mogoče poslati na mizo.",
-    "leave": "Zapusti"
+    "leave": "Zapusti",
+    "impreciseMessage": "Vaš telefon deli le približno lokacijo, zato ne moremo potrditi, da ste v restavraciji. V Nastavitvah vklopite natančno lokacijo za to aplikacijo in poskusite znova."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",

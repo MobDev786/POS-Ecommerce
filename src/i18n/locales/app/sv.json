@@ -37,7 +37,8 @@
     "timeoutMessage": "Vi kunde inte fastställa din plats. Gå närmare ett fönster eller entrén och tryck på Försök igen.",
     "openSettings": "Öppna inställningar",
     "tableOrderFailed": "Din beställning kunde inte skickas till bordet.",
-    "leave": "Lämna"
+    "leave": "Lämna",
+    "impreciseMessage": "Din telefon delar bara en ungefärlig plats, så vi kan inte bekräfta att du är på restaurangen. Aktivera exakt plats för den här appen i Inställningar och försök igen."
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
