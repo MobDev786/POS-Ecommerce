@@ -23,6 +23,7 @@ import type { RecipeExtraGroup } from '../../../types';
 import { lineAdded, recipeLineAdded } from '../../basket/basketSlice';
 import { buildRecipeAdd } from '../../basket/recipeLines';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
+import { closedStoreNotice } from '../openingText';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery, useGetProductQuery, useGetRecipeQuery } from '../api/merchantsApi';
 import { OptionGroupBlock } from '../components/OptionGroupBlock';
@@ -67,7 +68,9 @@ export function ProductScreen() {
   const unitPrice = recipe ? recipeSelection.unitPrice : selection.unitPrice;
   // Wait for the recipe so a recipe item is never added without its choices;
   // if it fails to load, the item can still be ordered as it is.
-  const canAdd = selection.isValid && !recipeQuery.isLoading && !recipe?.isUnavailable;
+  // A closed store's items can be looked at but not added.
+  const closed = merchantDetail ? closedStoreNotice(merchantDetail.merchant) : null;
+  const canAdd = selection.isValid && !recipeQuery.isLoading && !recipe?.isUnavailable && !closed;
 
   const guardBasketSwitch = useBasketSwitchGuard();
 
@@ -245,7 +248,20 @@ export function ProductScreen() {
                 )}
               </ScrollView>
 
-              <View style={[styles.footer, { paddingBottom: footerInset }]}>
+              {closed ? (
+                <View style={styles.closedNotice} accessibilityLiveRegion="polite">
+                  <AppText variant="bodyStrong" color="danger">
+                    {closed.title}
+                  </AppText>
+                  {closed.opens ? (
+                    <AppText variant="caption" color="textMuted">
+                      {closed.opens}
+                    </AppText>
+                  ) : null}
+                </View>
+              ) : null}
+
+              <View style={[styles.footer, closed && styles.footerUnderNotice, { paddingBottom: footerInset }]}>
                 <QuantityStepper
                   quantity={selection.quantity}
                   min={1}
@@ -344,6 +360,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   addButton: { flex: 1 },
+  footerUnderNotice: { borderTopWidth: 0 },
+  closedNotice: {
+    gap: spacing.xxs,
+    paddingHorizontal: SCREEN_GUTTER,
+    paddingTop: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.divider,
+    backgroundColor: colors.surface,
+  },
   recipeError: { alignItems: 'flex-start', gap: spacing.md },
 
   skeleton: { flex: 1 },

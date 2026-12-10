@@ -66,7 +66,9 @@ export function mapStoreToMerchantDetail(
   const outlet =
     (store.outlets ?? []).find(item => Number(item.storeOutletID) === outletID) ??
     (store.outlets ?? [])[0] ??
-    {};
+    // GetAllStoresWithProducts sends no outlets list: the asked outlet's id
+    // still picks its own opening hours out of outletTimings.
+    { storeOutletID: outletID };
 
   const merchant: Merchant = mapOutletToMerchant(store, outlet);
   const sections = (store.productsByCategory ?? [])

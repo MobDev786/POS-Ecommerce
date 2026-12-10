@@ -89,7 +89,12 @@ export const mockHandlers: Record<string, MockHandler> = {
       merchants: ALL_LISTED_MERCHANTS.filter(
         m => matches(m.name) || matches(m.tagline) || m.tags.some(matches),
       ).slice(0, 12),
-      products: ALL_PRODUCTS.filter(p => matches(p.name) || matches(p.description)).slice(0, 20),
+      products: ALL_PRODUCTS.filter(p => matches(p.name) || matches(p.description))
+        .flatMap(product => {
+          const merchant = ALL_LISTED_MERCHANTS.find(m => m.id === product.merchantId);
+          return merchant ? [{ product, merchant }] : [];
+        })
+        .slice(0, 20),
     });
   },
 

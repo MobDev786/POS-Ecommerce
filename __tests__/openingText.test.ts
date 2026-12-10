@@ -1,4 +1,24 @@
-import { openingText, opensTodayText } from '../src/features/merchants/openingText';
+import { closedStoreNotice, openingText, opensTodayText } from '../src/features/merchants/openingText';
+
+describe('closedStoreNotice', () => {
+  it('is null while the store is open', () => {
+    expect(closedStoreNotice({ name: 'Marks Cafe', isOpen: true })).toBeNull();
+  });
+
+  it('names the closed store and when it opens today', () => {
+    expect(closedStoreNotice({ name: 'Marks Cafe', isOpen: false, opensAt: '17:00', opensToday: true })).toEqual({
+      title: 'Marks Cafe is closed now.',
+      opens: 'opens at 17:00',
+    });
+  });
+
+  it('names the closed store alone when it opens another day', () => {
+    expect(closedStoreNotice({ name: 'Marks Cafe', isOpen: false, opensAt: '10:00', opensToday: false })).toEqual({
+      title: 'Marks Cafe is closed now.',
+      opens: null,
+    });
+  });
+});
 
 describe('openingText', () => {
   it('gives the closing time while open', () => {

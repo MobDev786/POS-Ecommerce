@@ -16,3 +16,16 @@ export function opensTodayText(merchant: Pick<Merchant, 'isOpen' | 'opensAt' | '
     ? t('restaurantPage.opensAtToday', { time: merchant.opensAt })
     : null;
 }
+
+/**
+ * Why a closed store's items cannot go in the basket: "Marks Cafe is closed
+ * now." plus, when it opens later today, "opens at 17:00". Null while open.
+ */
+export function closedStoreNotice(
+  merchant: Pick<Merchant, 'name' | 'isOpen' | 'opensAt' | 'opensToday'>,
+): { title: string; opens: string | null } | null {
+  if (merchant.isOpen) {
+    return null;
+  }
+  return { title: t('checkout.storeClosed', { store: merchant.name }), opens: opensTodayText(merchant) };
+}

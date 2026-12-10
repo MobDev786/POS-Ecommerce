@@ -19,9 +19,12 @@ export type ProductDetail = {
   optionGroups: readonly ProductOptionGroup[];
 };
 
+/** An item found by search, with the outlet that sells it. */
+export type SearchHit = { product: Product; merchant: Merchant };
+
 export type SearchResults = {
   merchants: readonly Merchant[];
-  products: readonly Product[];
+  products: readonly SearchHit[];
 };
 
 export const merchantsApi = apiSlice.injectEndpoints({

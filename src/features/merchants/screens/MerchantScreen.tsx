@@ -20,9 +20,11 @@ import {
   SearchBar,
   SectionHeader,
   SegmentedControl,
+  showDialog,
   Skeleton,
 } from '../../../components/ui';
 import { BasketBar } from '../../basket/components/BasketBar';
+import { closedStoreNotice } from '../openingText';
 import { DeliveryTimeSheet } from '../../basket/components/DeliveryTimeSheet';
 import {
   deliverySlotChosen,
@@ -81,6 +83,15 @@ type Fulfilment = 'delivery' | 'pickup';
  * grocery grid. Splitting them into two screens would duplicate everything
  * above the list.
  */
+/** A closed store's items can be looked at but not added: says so, and returns true. */
+function refuseClosedStore(detail: MerchantDetail): boolean {
+  const closed = closedStoreNotice(detail.merchant);
+  if (closed) {
+    showDialog(closed.title, closed.opens ?? undefined);
+  }
+  return closed !== null;
+}
+
 export function MerchantScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Merchant'>>();
@@ -177,6 +188,9 @@ export function MerchantScreen() {
   /** Groceries have no options, so they go straight into the basket. */
   const addGrocery = useCallback(
     (detail: MerchantDetail, product: Product) => {
+      if (refuseClosedStore(detail)) {
+        return;
+      }
       guardBasketSwitch(detail.merchant.id, () =>
         dispatch(
           lineAdded({
@@ -201,10 +215,14 @@ export function MerchantScreen() {
   );
 
   const setGroceryQuantity = useCallback(
-    (product: Product, quantity: number) => {
+    (detail: MerchantDetail, product: Product, quantity: number) => {
+      // Fewer is always fine; more of a closed store's item is not.
+      if (quantity > (quantities[product.id] ?? 0) && refuseClosedStore(detail)) {
+        return;
+      }
       dispatch(lineQuantityChanged({ productId: product.id, quantity }));
     },
-    [dispatch],
+    [dispatch, quantities],
   );
 
   return (
@@ -236,7 +254,7 @@ export function MerchantScreen() {
               quantityInBasket={quantities[item.id] ?? 0}
               onPress={openProduct}
               onAdd={product => addGrocery(detail, product)}
-              onChangeQuantity={setGroceryQuantity}
+              onChangeQuantity={(product, quantity) => setGroceryQuantity(detail, product, quantity)}
             />
           );
 

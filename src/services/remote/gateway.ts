@@ -54,8 +54,16 @@ import { env } from '../../config/env';
 import { REMOTE } from './endpoints';
 import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
-import { mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
-import { decodeMerchantId } from './mappers/common';
+import { mapProduct, mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
+import {
+  decodeMerchantId,
+  decodeProductId,
+  encodeProductId,
+  stripIdSuffix,
+  suffixId,
+  toMoney,
+} from './mappers/common';
+import { mapRecipe } from './mappers/recipe';
 import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
 import { assertTableOrderAccepted, buildSalePayload, tableQuery } from './mappers/sale';
 import {
@@ -76,7 +84,9 @@ import {
   mapStoresToChains,
   mapStoresToMerchants,
   kindForBusinessType,
+  mapStoreToChainDetail,
 } from './mappers/stores';
+import { buildSearchEntries, searchCatalogue, type SearchEntry } from './mappers/search';
 import { t } from '../../i18n/setup';
 
 /**
@@ -184,6 +194,31 @@ async function fetchFullCatalogue(
   return pages.length > 0 ? [mergeCataloguePages(pages)] : [];
 }
 
+/**
+ * Every outlet's catalogue, read once and kept for a few minutes: one search
+ * session types many terms, and each would otherwise refetch them all.
+ */
+const SEARCH_INDEX_TTL_MS = 3 * 60_000;
+let searchIndex: { loadedAt: number; entries: Promise<SearchEntry[]> } | null = null;
+
+function loadSearchIndex(context: GatewayContext): Promise<SearchEntry[]> {
+  if (searchIndex && Date.now() - searchIndex.loadedAt < SEARCH_INDEX_TTL_MS) {
+    return searchIndex.entries;
+  }
+  const entries = fetchStores(ALL_BUSINESS_TYPES, context).then(stores =>
+    buildSearchEntries(stores, async merchantId => (await fetchFullCatalogue(merchantId, context))?.[0]),
+  );
+  const loading = { loadedAt: Date.now(), entries };
+  searchIndex = loading;
+  // A failed load is not kept: the next term tries again.
+  entries.catch(() => {
+    if (searchIndex === loading) {
+      searchIndex = null;
+    }
+  });
+  return entries;
+}
+
 /** The outlet a reservation call needs its store's siteHash for. */
 async function fetchSiteHash(
   merchantId: MerchantId,
@@ -206,7 +241,6 @@ async function fetchSiteHash(
 
 /** GetEcommerceSalePromotionDetails for one outlet; active promotions only. */
 async function outletPromotions(siteHash: string, outletId: number, context: GatewayContext) {
-  const { suffixId } = await import('./mappers/common');
   const response = await remoteRequest<unknown>({
     endpoint: REMOTE.promotions.forOutlet,
     method: 'GET',
@@ -260,7 +294,6 @@ const handlers: Record<string, Handler> = {
       throw new RemoteError(404, t('app.errors.brandNotFound'));
     }
 
-    const { mapStoreToChainDetail } = await import('./mappers/stores');
     return mapStoreToChainDetail(store) satisfies ChainDetail;
   },
 
@@ -278,8 +311,6 @@ const handlers: Record<string, Handler> = {
   },
 
   'products/:id': async (request, context) => {
-    const { decodeProductId, stripIdSuffix } = await import('./mappers/common');
-    const { mapProduct } = await import('./mappers/catalogue');
     const { merchantId, productID } = decodeProductId(String(param(request, 'id')));
 
     const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
@@ -297,8 +328,6 @@ const handlers: Record<string, Handler> = {
   },
 
   'products/:id/recipe': async (request, context) => {
-    const { decodeProductId, stripIdSuffix, suffixId, toMoney } = await import('./mappers/common');
-    const { mapRecipe } = await import('./mappers/recipe');
     const { merchantId, productID } = decodeProductId(String(param(request, 'id')));
     const { outletID } = decodeMerchantId(merchantId as MerchantId);
 
@@ -331,19 +360,11 @@ const handlers: Record<string, Handler> = {
   },
 
   search: async (request, context) => {
-    const query = (param(request, 'q') ?? '').trim().toLowerCase();
-    if (!query) {
+    const term = (param(request, 'q') ?? '').trim();
+    if (!term) {
       return { merchants: [], products: [] };
     }
-
-    const stores = await fetchStores(ALL_BUSINESS_TYPES, context);
-    const merchants = mapStoresToMerchants(stores).filter(merchant =>
-      `${merchant.name} ${merchant.tagline}`.toLowerCase().includes(query),
-    );
-
-    // Product search needs a per-outlet catalogue call, so it stays out of
-    // the first pass rather than fanning out one request per store.
-    return { merchants: merchants.slice(0, 12), products: [] };
+    return searchCatalogue(await loadSearchIndex(context), term);
   },
 
   // Step A of a table link: the web asks for the link's business type and 4
@@ -380,7 +401,6 @@ const handlers: Record<string, Handler> = {
    * unavailable) so a line whose product was taken off sale is reported.
    */
   'checkout/menu-check': async (request, context) => {
-    const { encodeProductId, stripIdSuffix, toMoney } = await import('./mappers/common');
     const { merchantId } = request.body as MenuCheckRequest;
     const { businessTypeID, outletID } = decodeMerchantId(merchantId);
     const store = (await fetchFullCatalogue(merchantId, context))?.[0];
@@ -419,7 +439,6 @@ const handlers: Record<string, Handler> = {
   },
 
   'checkout/validate': async (request, context) => {
-    const { suffixId } = await import('./mappers/common');
     const { lines, discounts } = request.body as ValidateRequest;
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.promotions.validate,
@@ -452,7 +471,6 @@ const handlers: Record<string, Handler> = {
    * payload error shows, but no order reaches a restaurant.
    */
   'orders/sale': async (request, context) => {
-    const { suffixId } = await import('./mappers/common');
     const { siteHash, outletId, lines, discounts } = request.body as PlaceSaleRequest;
     const outletEnc = suffixId(outletId);
     // One encoded outlet id for the sale and every call after it, as the web.

@@ -19,6 +19,7 @@ import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatDeliveryFee, formatDeliveryWindow, formatPrice } from '../../../utils';
 import type { Merchant, Product } from '../../../types';
+import { openingText } from '../../merchants/openingText';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useSearchQuery } from '../../merchants/api/merchantsApi';
 import { t } from '../../../i18n/setup';
@@ -36,7 +37,7 @@ export function SearchScreen() {
   const debouncedTerm = useDebouncedValue(term, 300);
   const trimmed = debouncedTerm.trim();
 
-  const { data, isFetching } = useSearchQuery(trimmed, { skip: trimmed.length === 0 });
+  const { data, isFetching, isError, refetch } = useSearchQuery(trimmed, { skip: trimmed.length === 0 });
 
   const openMerchant = useCallback(
     (merchant: Merchant) => navigation.navigate('Merchant', { merchantId: merchant.id }),
@@ -88,6 +89,13 @@ export function SearchScreen() {
               ))}
             </View>
           </View>
+        ) : isError && !isFetching ? (
+          <EmptyState
+            icon="search"
+            title={t('app.errors.storesFailed')}
+            actionLabel={t('checkout.retry')}
+            onAction={refetch}
+          />
         ) : isFetching && !data ? (
           <View style={styles.block}>
             <Skeleton height={86} radius={14} />
@@ -113,25 +121,35 @@ export function SearchScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={merchant.name}
                     onPress={() => openMerchant(merchant)}
-                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                    style={({ pressed }) => [
+                      styles.row,
+                      !merchant.isOpen && styles.closed,
+                      pressed && styles.pressed,
+                    ]}>
                     <AppImage source={{ uri: merchant.imageUrl }} style={styles.thumb} />
                     <View style={styles.copy}>
                       <AppText variant="bodyStrong" numberOfLines={1}>
                         {merchant.name}
                       </AppText>
-                      <MetaRow
-                        items={[
-                          { icon: 'bike', label: formatDeliveryFee(merchant.deliveryFee) },
-                          {
-                            icon: 'clock',
-                            label: formatDeliveryWindow(
-                              merchant.deliveryMinMinutes,
-                              merchant.deliveryMaxMinutes,
-                            ),
-                          },
-                          { icon: 'star', label: merchant.rating.toFixed(1) },
-                        ]}
-                      />
+                      {!merchant.isOpen ? (
+                        <AppText variant="captionStrong" color="danger" numberOfLines={1}>
+                          {openingText(merchant)}
+                        </AppText>
+                      ) : (
+                        <MetaRow
+                          items={[
+                            { icon: 'bike', label: formatDeliveryFee(merchant.deliveryFee) },
+                            {
+                              icon: 'clock',
+                              label: formatDeliveryWindow(
+                                merchant.deliveryMinMinutes,
+                                merchant.deliveryMaxMinutes,
+                              ),
+                            },
+                            { icon: 'star', label: merchant.rating.toFixed(1) },
+                          ]}
+                        />
+                      )}
                     </View>
                     <Icon name="chevronRight" size={15} color={colors.textMuted} />
                   </Pressable>
@@ -144,21 +162,34 @@ export function SearchScreen() {
                 <AppText variant="eyebrow" color="textMuted">
                   {t('app.search.items')}
                 </AppText>
-                {data!.products.map(product => (
+                {data!.products.map(({ product, merchant }) => (
                   <Pressable
                     key={product.id}
                     accessibilityRole="button"
-                    accessibilityLabel={product.name}
+                    accessibilityLabel={
+                      merchant.isOpen
+                        ? `${product.name}, ${merchant.name}`
+                        : `${product.name}, ${merchant.name}, ${openingText(merchant)}`
+                    }
                     onPress={() => openProduct(product)}
-                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                    style={({ pressed }) => [
+                      styles.row,
+                      !merchant.isOpen && styles.closed,
+                      pressed && styles.pressed,
+                    ]}>
                     <AppImage source={{ uri: product.imageUrl }} style={styles.thumb} />
                     <View style={styles.copy}>
                       <AppText variant="bodyStrong" numberOfLines={1}>
                         {product.name}
                       </AppText>
                       <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                        {product.description}
+                        {merchant.name}
                       </AppText>
+                      {!merchant.isOpen ? (
+                        <AppText variant="captionStrong" color="danger" numberOfLines={1}>
+                          {openingText(merchant)}
+                        </AppText>
+                      ) : null}
                     </View>
                     <AppText variant="price">{formatPrice(product.price)}</AppText>
                   </Pressable>
@@ -194,4 +225,5 @@ const styles = StyleSheet.create({
   thumb: { width: 58, height: 58, borderRadius: radii.md },
   copy: { flex: 1, gap: spacing.xxs },
   pressed: { opacity: 0.9 },
+  closed: { opacity: 0.6 },
 });
