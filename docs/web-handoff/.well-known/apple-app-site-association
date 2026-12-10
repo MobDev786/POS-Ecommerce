@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["68G63ET53H.app.posmobile.buztillecommerce"],
+        "components": [
+          {
+            "/": "/mt",
+            "comment": "Table QR codes: /mt?q=<encrypted table>"
+          }
+        ]
+      }
+    ]
+  }
+}
