@@ -250,7 +250,9 @@
     "notesPlaceholder": "インターホンを2回押してください",
     "delete": "住所を削除",
     "savedWithLocation": "この住所と一緒に位置情報を保存しました。",
-    "save": "住所を保存"
+    "save": "住所を保存",
+    "guestContactNote": "ご注文時には、アカウントのお名前と電話番号を使用します。",
+    "phoneOptionalHint": "配達員がこの番号に電話します。空欄にするとアカウントの番号を使用します。"
   },
   "auth": {
     "tagline": "いつでも新鮮を玄関まで",
@@ -315,5 +317,9 @@
     "restaurant": "レストラン",
     "deliveringNear": "お近くへお届け",
     "greatFood": "あなたの一日においしい食事を。"
+  },
+  "phone": {
+    "countryTitle": "国番号",
+    "countryLabel": "国番号: {{country}}"
   }
 }

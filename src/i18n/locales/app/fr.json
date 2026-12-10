@@ -259,7 +259,9 @@
     "notesPlaceholder": "Sonner deux fois",
     "delete": "Supprimer l'adresse",
     "savedWithLocation": "Position enregistrée avec cette adresse.",
-    "save": "Enregistrer l'adresse"
+    "save": "Enregistrer l'adresse",
+    "guestContactNote": "Lors de la commande, nous utiliserons le nom et le numéro de téléphone de votre compte.",
+    "phoneOptionalHint": "Le livreur appellera ce numéro. Laissez vide pour utiliser le numéro de votre compte."
   },
   "auth": {
     "tagline": "Livré frais, à chaque fois",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Livraison près de chez vous",
     "greatFood": "De bons plats pour votre journée."
+  },
+  "phone": {
+    "countryTitle": "Indicatif du pays",
+    "countryLabel": "Indicatif du pays : {{country}}"
   }
 }

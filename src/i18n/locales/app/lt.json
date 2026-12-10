@@ -277,7 +277,9 @@
     "notesPlaceholder": "Paskambinkite du kartus",
     "delete": "Ištrinti adresą",
     "savedWithLocation": "Vieta išsaugota su šiuo adresu.",
-    "save": "Išsaugoti adresą"
+    "save": "Išsaugoti adresą",
+    "guestContactNote": "Užsakydami naudosime jūsų paskyros vardą ir telefono numerį.",
+    "phoneOptionalHint": "Kurjeris skambins šiuo numeriu. Palikite tuščią, kad būtų naudojamas paskyros numeris."
   },
   "auth": {
     "tagline": "Šviežia pristatyta, kiekvieną kartą",
@@ -345,5 +347,9 @@
     "restaurant": "Restoranas",
     "deliveringNear": "Pristatymas šalia jūsų",
     "greatFood": "Geras maistas jūsų dienai."
+  },
+  "phone": {
+    "countryTitle": "Šalies kodas",
+    "countryLabel": "Šalies kodas: {{country}}"
   }
 }

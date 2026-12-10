@@ -277,7 +277,9 @@
     "notesPlaceholder": "Zazvonit dvakrát",
     "delete": "Smazat adresu",
     "savedWithLocation": "Poloha uložena s touto adresou.",
-    "save": "Uložit adresu"
+    "save": "Uložit adresu",
+    "guestContactNote": "Při objednávce použijeme jméno a telefon z vašeho účtu.",
+    "phoneOptionalHint": "Kurýr zavolá na toto číslo. Nechte prázdné, chcete-li použít číslo z účtu."
   },
   "auth": {
     "tagline": "Doručeno čerstvé, pokaždé",
@@ -345,5 +347,9 @@
     "restaurant": "Restaurace",
     "deliveringNear": "Doručujeme ve vašem okolí",
     "greatFood": "Skvělé jídlo pro váš den."
+  },
+  "phone": {
+    "countryTitle": "Předvolba země",
+    "countryLabel": "Předvolba země: {{country}}"
   }
 }

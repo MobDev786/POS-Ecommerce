@@ -277,7 +277,9 @@
     "notesPlaceholder": "Pozvonite dvakrat",
     "delete": "Izbriši naslov",
     "savedWithLocation": "Lokacija shranjena s tem naslovom.",
-    "save": "Shrani naslov"
+    "save": "Shrani naslov",
+    "guestContactNote": "Pri naročilu bomo uporabili ime in telefonsko številko iz vašega računa.",
+    "phoneOptionalHint": "Dostavljavec bo poklical to številko. Pustite prazno, da se uporabi številka iz računa."
   },
   "auth": {
     "tagline": "Sveže dostavljeno, vsakič",
@@ -345,5 +347,9 @@
     "restaurant": "Restavracija",
     "deliveringNear": "Dostava v vaši bližini",
     "greatFood": "Dobra hrana za vaš dan."
+  },
+  "phone": {
+    "countryTitle": "Klicna koda države",
+    "countryLabel": "Klicna koda države: {{country}}"
   }
 }

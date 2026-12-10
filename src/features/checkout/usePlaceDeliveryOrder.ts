@@ -6,7 +6,7 @@ import { toastBus } from '../../components/ui/toastBus';
 import type { RootStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { ADDRESS_ERROR_TEXT } from '../addresses/addressRules';
-import { deliveryOrderStop } from './deliveryGate';
+import { deliveryOrderStop, withAccountContact } from './deliveryGate';
 import { useAddressBook } from '../addresses/addressBook';
 import { isSessionExpired, selectSession, signedOut } from '../auth/authSlice';
 import { linePricesUpdated, selectBasketStores, storeLinesRemoved } from '../basket/basketSlice';
@@ -61,7 +61,11 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     // The address first (a guest can add one), signing in last. An expired
     // token is refused by the server, so it counts as signed out.
     const expired = isSessionExpired(session, Date.now());
-    const stop = deliveryOrderStop({ address: defaultAddress, signedIn: Boolean(session) && !expired });
+    const stop = deliveryOrderStop({
+      address: defaultAddress,
+      signedIn: Boolean(session) && !expired,
+      accountPhone: session?.user.phone,
+    });
     if (stop?.kind === 'add-address') {
       setError(t('checkout.addAddressFirst'));
       navigation.navigate('AddressForm', {});
@@ -83,6 +87,8 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     if (!defaultAddress) {
       return;
     }
+    // An address added as a guest has no name or phone: the account's go with the order.
+    const address = withAccountContact(defaultAddress, session?.user ?? null);
 
     placing.current = true;
     setIsPlacing(true);
@@ -106,7 +112,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
       const result = await placeStoreOrders({
         stores,
         discounts: promotions.byLine,
-        address: defaultAddress,
+        address,
         placeSale: store =>
           placeSale({
             siteHash: store.siteHash ?? '',
@@ -119,7 +125,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
             salesOrderID: sale.salesOrderID,
             outletEnc: sale.outletEnc,
             siteHash: store.siteHash ?? '',
-            address: defaultAddress,
+            address,
           }).unwrap(),
         addOrder: runner.addOrder,
         removeStore: merchantId => dispatch(storeLinesRemoved({ merchantId })),

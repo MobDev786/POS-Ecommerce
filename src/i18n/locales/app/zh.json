@@ -250,7 +250,9 @@
     "notesPlaceholder": "请按两次门铃",
     "delete": "删除地址",
     "savedWithLocation": "已随此地址保存位置。",
-    "save": "保存地址"
+    "save": "保存地址",
+    "guestContactNote": "下单时，我们会使用您账户中的姓名和电话号码。",
+    "phoneOptionalHint": "骑手会拨打此号码。留空则使用您账户中的号码。"
   },
   "auth": {
     "tagline": "每一次，新鲜送到家",
@@ -315,5 +317,9 @@
     "restaurant": "餐厅",
     "deliveringNear": "配送至你附近",
     "greatFood": "美食伴你每一天。"
+  },
+  "phone": {
+    "countryTitle": "国家/地区代码",
+    "countryLabel": "国家/地区代码：{{country}}"
   }
 }

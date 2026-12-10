@@ -259,7 +259,9 @@
     "notesPlaceholder": "Hringja tvisvar",
     "delete": "Eyða heimilisfangi",
     "savedWithLocation": "Staðsetning vistuð með þessu heimilisfangi.",
-    "save": "Vista heimilisfang"
+    "save": "Vista heimilisfang",
+    "guestContactNote": "Þegar þú pantar notum við nafnið og símanúmerið á aðganginum þínum.",
+    "phoneOptionalHint": "Sendillinn hringir í þetta númer. Skildu eftir autt til að nota númerið á aðganginum."
   },
   "auth": {
     "tagline": "Ferskt heim, í hvert skipti",
@@ -325,5 +327,9 @@
     "restaurant": "Veitingastaður",
     "deliveringNear": "Sent heim nálægt þér",
     "greatFood": "Góður matur fyrir daginn þinn."
+  },
+  "phone": {
+    "countryTitle": "Landsnúmer",
+    "countryLabel": "Landsnúmer: {{country}}"
   }
 }

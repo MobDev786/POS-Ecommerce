@@ -259,7 +259,9 @@
     "notesPlaceholder": "ደወሉን ሁለት ጊዜ ይደውሉ",
     "delete": "አድራሻ ሰርዝ",
     "savedWithLocation": "አካባቢው ከዚህ አድራሻ ጋር ተቀምጧል።",
-    "save": "አድራሻ አስቀምጥ"
+    "save": "አድራሻ አስቀምጥ",
+    "guestContactNote": "ሲያዝዙ በመለያዎ ላይ ያለውን ስም እና ስልክ ቁጥር እንጠቀማለን።",
+    "phoneOptionalHint": "አሽከርካሪው ወደዚህ ቁጥር ይደውላል። የመለያዎን ቁጥር ለመጠቀም ባዶ ይተዉት።"
   },
   "auth": {
     "tagline": "ሁልጊዜም ትኩስ፣ በበርዎ",
@@ -325,5 +327,9 @@
     "restaurant": "ምግብ ቤት",
     "deliveringNear": "በአቅራቢያዎ ማድረስ",
     "greatFood": "ለቀንዎ ምርጥ ምግብ።"
+  },
+  "phone": {
+    "countryTitle": "የአገር ኮድ",
+    "countryLabel": "የአገር ኮድ፦ {{country}}"
   }
 }

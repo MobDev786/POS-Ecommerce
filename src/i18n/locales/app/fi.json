@@ -259,7 +259,9 @@
     "notesPlaceholder": "Soita ovikelloa kahdesti",
     "delete": "Poista osoite",
     "savedWithLocation": "Sijainti tallennettu tämän osoitteen kanssa.",
-    "save": "Tallenna osoite"
+    "save": "Tallenna osoite",
+    "guestContactNote": "Tilatessasi käytämme tilisi nimeä ja puhelinnumeroa.",
+    "phoneOptionalHint": "Lähetti soittaa tähän numeroon. Jätä tyhjäksi, niin käytetään tilisi numeroa."
   },
   "auth": {
     "tagline": "Tuoreena perille, joka kerta",
@@ -325,5 +327,9 @@
     "restaurant": "Ravintola",
     "deliveringNear": "Toimitus lähellesi",
     "greatFood": "Hyvää ruokaa päivääsi."
+  },
+  "phone": {
+    "countryTitle": "Maatunnus",
+    "countryLabel": "Maatunnus: {{country}}"
   }
 }

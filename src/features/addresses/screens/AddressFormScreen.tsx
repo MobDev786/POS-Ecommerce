@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Button, LocatingOverlay, showDialog, TextField } from '../../../components/ui';
+import { AppText, Button, Icon, LocatingOverlay, PhoneField, showDialog, TextField } from '../../../components/ui';
 import { useFooterInset } from '../../../hooks/useFooterInset';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
-import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
+import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { useAddressBook } from '../addressBook';
 import {
   ADDRESS_ERROR_TEXT,
@@ -19,12 +19,15 @@ import { labelForKind, labelKind, type AddressKind } from '../addressLabels';
 import { AddressLabelPicker } from '../components/AddressLabelPicker';
 import { locateAddress } from '../locateAddress';
 import { t } from '../../../i18n/setup';
+import { joinPhone, splitPhone, type PhoneCountry } from '../../../utils/phone';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'label' | 'latitude' | 'longitude' | 'isDefault'>;
 
 /**
- * Add or edit a delivery address. The phone is the rider's number for this
- * address, prefilled from the account when the app has one.
+ * Add or edit a delivery address. A guest gives only the place: the name and
+ * number come from the account they sign in with before ordering. A signed-in
+ * customer may give the rider another name and number; left empty, the
+ * account's are used.
  */
 export function AddressFormScreen() {
   const navigation = useNavigation();
@@ -59,13 +62,20 @@ export function AddressFormScreen() {
   const [otherName, setOtherName] = useState(() =>
     existing && labelKind(existing.label) === 'other' ? existing.label : '',
   );
+  // The phone as the field shows it: a country and the digits after its code.
+  const [phone, setPhone] = useState(() => splitPhone(draft.recipientPhone));
   const [error, setError] = useState<AddressError | null>(null);
   const [locating, setLocating] = useState(false);
 
-  // Save stays off until the street and a valid phone are in, as the web's.
+  // Save stays off until the street is in and any phone given is valid.
   const canSave = validateAddress(draft).ok && !locating;
 
   const set = (key: TextKey) => (value: string) => setDraft(current => ({ ...current, [key]: value }));
+
+  const changePhone = (country: PhoneCountry, local: string) => {
+    setPhone({ country, local });
+    setDraft(current => ({ ...current, recipientPhone: joinPhone(country.code, local) }));
+  };
 
   const useMyLocation = useCallback(async () => {
     setLocating(true);
@@ -149,16 +159,28 @@ export function AddressFormScreen() {
             containerStyle={styles.half}
           />
         </View>
-        <TextField label={t('app.addresses.name')} value={draft.recipientName} onChangeText={set('recipientName')} />
-        <TextField
-          label={t('checkout.phone')}
-          placeholder="+356 7912 3456"
-          keyboardType="phone-pad"
-          value={draft.recipientPhone}
-          onChangeText={set('recipientPhone')}
-          error={fieldError(['phone-missing', 'phone-invalid'])}
-          hint={t('app.addresses.phoneHint')}
-        />
+        {user ? (
+          <>
+            <TextField label={t('app.addresses.name')} value={draft.recipientName} onChangeText={set('recipientName')} />
+            <PhoneField
+              label={t('checkout.phone')}
+              placeholder="7912 3456"
+              country={phone.country}
+              onCountryChange={country => changePhone(country, phone.local)}
+              value={phone.local}
+              onChangeText={local => changePhone(phone.country, local)}
+              error={fieldError(['phone-missing', 'phone-invalid'])}
+              hint={t('app.addresses.phoneOptionalHint')}
+            />
+          </>
+        ) : (
+          <View style={styles.guestNote}>
+            <Icon name="user" size={18} color={colors.textMuted} />
+            <AppText variant="caption" color="textMuted" style={styles.flex}>
+              {t('app.addresses.guestContactNote')}
+            </AppText>
+          </View>
+        )}
         <TextField
           label={t('app.addresses.notes')}
           placeholder={t('app.addresses.notesPlaceholder')}
@@ -191,6 +213,14 @@ const styles = StyleSheet.create({
   content: { padding: SCREEN_GUTTER, gap: spacing.lg, paddingBottom: spacing.huge },
   row: { flexDirection: 'row', gap: spacing.md },
   half: { flex: 1 },
+  guestNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceMuted,
+  },
   footer: {
     paddingHorizontal: SCREEN_GUTTER,
     paddingTop: spacing.md,

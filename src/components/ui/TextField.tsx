@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useState, type ComponentRef } from 'react';
+import React, { forwardRef, useCallback, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -20,8 +20,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   hint?: string;
   /** Renders a show/hide toggle and starts masked. */
   secure?: boolean;
-  /** Fixed text before the input, e.g. a dialling code. */
-  prefix?: string;
+  /** Before the input, e.g. a dialling code: fixed text, or a control of its own. */
+  prefix?: ReactNode;
   containerStyle?: ViewStyle;
 };
 
@@ -102,9 +102,13 @@ export const TextField = forwardRef<TextFieldRef, TextFieldProps>(function TextF
 
         {prefix ? (
           <>
-            <AppText variant="bodyStrong" color="textMuted">
-              {prefix}
-            </AppText>
+            {typeof prefix === 'string' ? (
+              <AppText variant="bodyStrong" color="textMuted">
+                {prefix}
+              </AppText>
+            ) : (
+              prefix
+            )}
             <View style={styles.prefixDivider} />
           </>
         ) : null}

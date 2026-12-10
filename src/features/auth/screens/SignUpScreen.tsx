@@ -7,7 +7,7 @@ import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { AuthFormScreen } from '../components/AuthFormScreen';
 import { AuthHeader } from '../components/AuthHeader';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter';
-import { AppText, Button, Checkbox, TextField } from '../../../components/ui';
+import { AppText, Button, Checkbox, PhoneField, TextField } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import { useForm, type ValidationSchema } from '../../../hooks/useForm';
 import {
@@ -15,9 +15,9 @@ import {
   email as validateEmail,
   matches,
   minLength,
-  phoneNumber,
   required,
 } from '../../../utils/validation';
+import { DEFAULT_COUNTRY, joinPhone, PHONE_COUNTRIES, phoneProblem } from '../../../utils/phone';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { useSignUpMutation } from '../api/authApi';
@@ -33,19 +33,27 @@ type EmailValues = { email: string };
 type DetailsValues = {
   firstName: string;
   lastName: string;
+  /** The country picked beside the phone field, by ISO code. */
+  countryIso: string;
+  /** The digits typed after that country's code. */
   phone: string;
   password: string;
   confirmPassword: string;
 };
 
-const DIALLING_CODE = '+356';
+const countryOf = (iso: string) => PHONE_COUNTRIES.find(country => country.iso === iso) ?? DEFAULT_COUNTRY;
+
+const PHONE_MESSAGES = { required: 'app.form.phoneRequired', invalid: 'app.form.phoneInvalid' } as const;
 
 const emailSchema: ValidationSchema<EmailValues> = { email: validateEmail };
 
 const detailsSchema: ValidationSchema<DetailsValues> = {
   firstName: required('app.form.firstNameRequired'),
   lastName: required('app.form.lastNameRequired'),
-  phone: phoneNumber,
+  phone: (value, values) => {
+    const problem = phoneProblem(countryOf(values.countryIso).code, value);
+    return problem ? t(PHONE_MESSAGES[problem]) : undefined;
+  },
   password: compose(required('login.enterPassword'), minLength(8, 'app.form.passwordLength')),
   confirmPassword: matches<DetailsValues>('password', 'app.form.confirmRequired', 'signupFlow.mismatch'),
 };
@@ -82,7 +90,7 @@ export function SignUpScreen() {
           firstName: values.firstName,
           lastName: values.lastName,
           email,
-          phone: `${DIALLING_CODE}${values.phone.replace(/\D/g, '')}`,
+          phone: joinPhone(countryOf(values.countryIso).code, values.phone),
           password: values.password,
           acceptedTerms,
         }).unwrap();
@@ -106,7 +114,14 @@ export function SignUpScreen() {
   );
 
   const detailsForm = useForm<DetailsValues>({
-    initialValues: { firstName: '', lastName: '', phone: '', password: '', confirmPassword: '' },
+    initialValues: {
+      firstName: '',
+      lastName: '',
+      countryIso: DEFAULT_COUNTRY.iso,
+      phone: '',
+      password: '',
+      confirmPassword: '',
+    },
     schema: detailsSchema,
     onSubmit: submit,
   });
@@ -248,13 +263,11 @@ export function SignUpScreen() {
             />
           </View>
 
-          <TextField
+          <PhoneField
             label={t('signupFlow.phone')}
-            prefix={DIALLING_CODE}
+            country={countryOf(detailsForm.values.countryIso)}
+            onCountryChange={country => detailsForm.setValue('countryIso', country.iso)}
             placeholder="9931 8386"
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            textContentType="telephoneNumber"
             {...detailsField('phone')}
           />
 

@@ -286,7 +286,9 @@
     "notesPlaceholder": "Buail an cloigín faoi dhó",
     "delete": "Scrios an seoladh",
     "savedWithLocation": "Sábháladh an suíomh leis an seoladh seo.",
-    "save": "Sábháil an seoladh"
+    "save": "Sábháil an seoladh",
+    "guestContactNote": "Nuair a ordaíonn tú, úsáidfimid an t-ainm agus an uimhir ghutháin atá ar do chuntas.",
+    "phoneOptionalHint": "Glaofaidh an tiománaí ar an uimhir seo. Fág folamh í chun uimhir do chuntais a úsáid."
   },
   "auth": {
     "tagline": "Úr chuig do dhoras, gach uair",
@@ -355,5 +357,9 @@
     "restaurant": "Bialann",
     "deliveringNear": "Ag seachadadh in aice leat",
     "greatFood": "Bia breá do do lá."
+  },
+  "phone": {
+    "countryTitle": "Cód tíre",
+    "countryLabel": "Cód tíre: {{country}}"
   }
 }

@@ -250,7 +250,9 @@
     "notesPlaceholder": "초인종을 두 번 눌러 주세요",
     "delete": "주소 삭제",
     "savedWithLocation": "이 주소와 함께 위치가 저장되었습니다.",
-    "save": "주소 저장"
+    "save": "주소 저장",
+    "guestContactNote": "주문 시 계정에 등록된 이름과 전화번호를 사용합니다.",
+    "phoneOptionalHint": "라이더가 이 번호로 전화합니다. 비워 두면 계정의 번호를 사용합니다."
   },
   "auth": {
     "tagline": "언제나 신선하게 문 앞까지",
@@ -315,5 +317,9 @@
     "restaurant": "식당",
     "deliveringNear": "근처로 배달",
     "greatFood": "하루를 위한 맛있는 음식."
+  },
+  "phone": {
+    "countryTitle": "국가 번호",
+    "countryLabel": "국가 번호: {{country}}"
   }
 }

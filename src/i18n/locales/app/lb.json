@@ -259,7 +259,9 @@
     "notesPlaceholder": "Zweemol schellen",
     "delete": "Adress läschen",
     "savedWithLocation": "Positioun mat dëser Adress gespäichert.",
-    "save": "Adress späicheren"
+    "save": "Adress späicheren",
+    "guestContactNote": "Wann Dir bestellt, benotze mir den Numm an d'Telefonsnummer vun Ärem Kont.",
+    "phoneOptionalHint": "De Liwwerant rifft dës Nummer un. Eidel loossen, fir d'Nummer vun Ärem Kont ze benotzen."
   },
   "auth": {
     "tagline": "Frësch geliwwert, all Kéier",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Liwwerung an Ärer Géigend",
     "greatFood": "Gutt Iessen fir Ären Dag."
+  },
+  "phone": {
+    "countryTitle": "Landesvirwiel",
+    "countryLabel": "Landesvirwiel: {{country}}"
   }
 }

@@ -268,7 +268,9 @@
     "notesPlaceholder": "Zvaniet divreiz",
     "delete": "Dzēst adresi",
     "savedWithLocation": "Atrašanās vieta saglabāta ar šo adresi.",
-    "save": "Saglabāt adresi"
+    "save": "Saglabāt adresi",
+    "guestContactNote": "Pasūtot izmantosim jūsu konta vārdu un tālruņa numuru.",
+    "phoneOptionalHint": "Kurjers zvanīs uz šo numuru. Atstājiet tukšu, lai izmantotu konta numuru."
   },
   "auth": {
     "tagline": "Svaigs piegādāts, katru reizi",
@@ -335,5 +337,9 @@
     "restaurant": "Restorāns",
     "deliveringNear": "Piegāde tavā tuvumā",
     "greatFood": "Labs ēdiens tavai dienai."
+  },
+  "phone": {
+    "countryTitle": "Valsts kods",
+    "countryLabel": "Valsts kods: {{country}}"
   }
 }

@@ -259,7 +259,9 @@
     "notesPlaceholder": "Helista kaks korda kella",
     "delete": "Kustuta aadress",
     "savedWithLocation": "Asukoht salvestati selle aadressiga.",
-    "save": "Salvesta aadress"
+    "save": "Salvesta aadress",
+    "guestContactNote": "Tellimisel kasutame teie konto nime ja telefoninumbrit.",
+    "phoneOptionalHint": "Kuller helistab sellele numbrile. Jätke tühjaks, et kasutada konto numbrit."
   },
   "auth": {
     "tagline": "Värskelt kohale, iga kord",
@@ -325,5 +327,9 @@
     "restaurant": "Restoran",
     "deliveringNear": "Tarne sinu lähedal",
     "greatFood": "Hea toit sinu päeva."
+  },
+  "phone": {
+    "countryTitle": "Riigikood",
+    "countryLabel": "Riigikood: {{country}}"
   }
 }

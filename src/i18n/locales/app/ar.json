@@ -295,7 +295,9 @@
     "notesPlaceholder": "اضغط الجرس مرتين",
     "delete": "حذف العنوان",
     "savedWithLocation": "تم حفظ الموقع مع هذا العنوان.",
-    "save": "حفظ العنوان"
+    "save": "حفظ العنوان",
+    "guestContactNote": "عند الطلب، سنستخدم الاسم ورقم الهاتف المسجلين في حسابك.",
+    "phoneOptionalHint": "سيتصل السائق بهذا الرقم. اتركه فارغًا لاستخدام رقم حسابك."
   },
   "auth": {
     "tagline": "طازج إلى بابك، في كل مرة",
@@ -365,5 +367,9 @@
     "restaurant": "مطعم",
     "deliveringNear": "التوصيل بالقرب منك",
     "greatFood": "طعام رائع ليومك."
+  },
+  "phone": {
+    "countryTitle": "رمز الدولة",
+    "countryLabel": "رمز الدولة: {{country}}"
   }
 }

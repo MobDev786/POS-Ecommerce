@@ -250,7 +250,9 @@
     "notesPlaceholder": "Bunyikan bel dua kali",
     "delete": "Hapus alamat",
     "savedWithLocation": "Lokasi disimpan bersama alamat ini.",
-    "save": "Simpan alamat"
+    "save": "Simpan alamat",
+    "guestContactNote": "Saat memesan, kami akan memakai nama dan nomor telepon di akun Anda.",
+    "phoneOptionalHint": "Kurir akan menelepon nomor ini. Kosongkan untuk memakai nomor akun Anda."
   },
   "auth": {
     "tagline": "Segar sampai depan pintu, setiap saat",
@@ -315,5 +317,9 @@
     "restaurant": "Restoran",
     "deliveringNear": "Diantar ke dekatmu",
     "greatFood": "Makanan enak untuk harimu."
+  },
+  "phone": {
+    "countryTitle": "Kode negara",
+    "countryLabel": "Kode negara: {{country}}"
   }
 }

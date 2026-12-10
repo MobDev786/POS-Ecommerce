@@ -277,7 +277,9 @@
     "notesPlaceholder": "Zadzwonić dwa razy",
     "delete": "Usuń adres",
     "savedWithLocation": "Lokalizacja zapisana z tym adresem.",
-    "save": "Zapisz adres"
+    "save": "Zapisz adres",
+    "guestContactNote": "Przy zamówieniu użyjemy imienia i numeru telefonu z Twojego konta.",
+    "phoneOptionalHint": "Kurier zadzwoni pod ten numer. Zostaw puste, aby użyć numeru z konta."
   },
   "auth": {
     "tagline": "Świeżo dostarczone, za każdym razem",
@@ -345,5 +347,9 @@
     "restaurant": "Restauracja",
     "deliveringNear": "Dostawa w Twojej okolicy",
     "greatFood": "Dobre jedzenie na każdy dzień."
+  },
+  "phone": {
+    "countryTitle": "Kierunkowy kraju",
+    "countryLabel": "Kierunkowy kraju: {{country}}"
   }
 }

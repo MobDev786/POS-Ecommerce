@@ -259,7 +259,9 @@
     "notesPlaceholder": "Tocar duas vezes",
     "delete": "Excluir endereço",
     "savedWithLocation": "Localização salva com este endereço.",
-    "save": "Salvar endereço"
+    "save": "Salvar endereço",
+    "guestContactNote": "Ao fazer o pedido, usaremos o nome e o telefone da sua conta.",
+    "phoneOptionalHint": "O estafeta liga para este número. Deixe em branco para usar o número da sua conta."
   },
   "auth": {
     "tagline": "Entregue fresquinho, sempre",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurante",
     "deliveringNear": "Entregando perto de você",
     "greatFood": "Comida boa para o seu dia."
+  },
+  "phone": {
+    "countryTitle": "Indicativo do país",
+    "countryLabel": "Indicativo do país: {{country}}"
   }
 }

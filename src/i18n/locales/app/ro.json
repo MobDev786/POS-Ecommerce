@@ -268,7 +268,9 @@
     "notesPlaceholder": "Sunați de două ori",
     "delete": "Șterge adresa",
     "savedWithLocation": "Locația a fost salvată cu această adresă.",
-    "save": "Salvează adresa"
+    "save": "Salvează adresa",
+    "guestContactNote": "La comandă vom folosi numele și numărul de telefon din contul tău.",
+    "phoneOptionalHint": "Curierul va suna la acest număr. Lasă gol pentru a folosi numărul din cont."
   },
   "auth": {
     "tagline": "Proaspăt livrat, de fiecare dată",
@@ -335,5 +337,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Livrare în apropierea ta",
     "greatFood": "Mâncare bună pentru ziua ta."
+  },
+  "phone": {
+    "countryTitle": "Prefixul țării",
+    "countryLabel": "Prefixul țării: {{country}}"
   }
 }

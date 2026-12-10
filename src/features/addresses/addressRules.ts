@@ -9,7 +9,10 @@ export type DeliveryAddress = {
   /** Shown to the customer only: "home", "work", "apartment" or a typed name; never sent. */
   label: string;
   recipientName: string;
-  /** The number the rider calls — it belongs to the address, not the account. */
+  /**
+   * The number the rider calls, when it differs from the account's. Empty
+   * means the account's number is used at Place order (deliveryGate).
+   */
   recipientPhone: string;
   addressLine1: string;
   addressLine2: string;
@@ -26,7 +29,11 @@ export type AddressError = 'address-missing' | 'phone-missing' | 'phone-invalid'
 
 const PHONE_PATTERN = /^\+?[\d\s\-().]+$/;
 
-/** The web's rules: a street line, and a phone of 7 to 15 digits. */
+/**
+ * A street line, and a phone of 7 to 15 digits if one is given. An empty phone
+ * is filled from the account when the order is placed; a guest has no
+ * account yet, so the form does not ask them for one.
+ */
 export function validateAddress(
   address: Pick<DeliveryAddress, 'addressLine1' | 'recipientPhone'>,
 ): { ok: true } | { ok: false; error: AddressError } {
@@ -35,7 +42,7 @@ export function validateAddress(
   }
   const phone = address.recipientPhone.trim();
   if (!phone) {
-    return { ok: false, error: 'phone-missing' };
+    return { ok: true };
   }
   const digits = phone.replace(/\D/g, '').length;
   if (!PHONE_PATTERN.test(phone) || digits < 7 || digits > 15) {

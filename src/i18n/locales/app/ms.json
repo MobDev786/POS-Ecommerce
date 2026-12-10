@@ -250,7 +250,9 @@
     "notesPlaceholder": "Tekan loceng dua kali",
     "delete": "Padam alamat",
     "savedWithLocation": "Lokasi disimpan bersama alamat ini.",
-    "save": "Simpan alamat"
+    "save": "Simpan alamat",
+    "guestContactNote": "Semasa membuat pesanan, kami akan menggunakan nama dan nombor telefon dalam akaun anda.",
+    "phoneOptionalHint": "Penghantar akan menghubungi nombor ini. Biarkan kosong untuk menggunakan nombor akaun anda."
   },
   "auth": {
     "tagline": "Segar ke pintu anda, setiap kali",
@@ -315,5 +317,9 @@
     "restaurant": "Restoran",
     "deliveringNear": "Penghantaran berhampiran anda",
     "greatFood": "Makanan sedap untuk hari anda."
+  },
+  "phone": {
+    "countryTitle": "Kod negara",
+    "countryLabel": "Kod negara: {{country}}"
   }
 }

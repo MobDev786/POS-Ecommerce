@@ -259,7 +259,9 @@
     "notesPlaceholder": "Suonare due volte",
     "delete": "Elimina indirizzo",
     "savedWithLocation": "Posizione salvata con questo indirizzo.",
-    "save": "Salva indirizzo"
+    "save": "Salva indirizzo",
+    "guestContactNote": "Quando ordini, useremo il nome e il numero di telefono del tuo account.",
+    "phoneOptionalHint": "Il rider chiamerà questo numero. Lascia vuoto per usare il numero del tuo account."
   },
   "auth": {
     "tagline": "Consegnato fresco, ogni volta",
@@ -325,5 +327,9 @@
     "restaurant": "Ristorante",
     "deliveringNear": "Consegna vicino a te",
     "greatFood": "Buon cibo per la tua giornata."
+  },
+  "phone": {
+    "countryTitle": "Prefisso internazionale",
+    "countryLabel": "Prefisso internazionale: {{country}}"
   }
 }

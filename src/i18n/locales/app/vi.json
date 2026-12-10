@@ -250,7 +250,9 @@
     "notesPlaceholder": "Bấm chuông hai lần",
     "delete": "Xóa địa chỉ",
     "savedWithLocation": "Đã lưu vị trí cùng địa chỉ này.",
-    "save": "Lưu địa chỉ"
+    "save": "Lưu địa chỉ",
+    "guestContactNote": "Khi đặt hàng, chúng tôi sẽ dùng tên và số điện thoại trong tài khoản của bạn.",
+    "phoneOptionalHint": "Tài xế sẽ gọi số này. Để trống để dùng số trong tài khoản của bạn."
   },
   "auth": {
     "tagline": "Tươi ngon tận cửa, mọi lúc",
@@ -315,5 +317,9 @@
     "restaurant": "Nhà hàng",
     "deliveringNear": "Giao hàng gần bạn",
     "greatFood": "Món ngon cho ngày của bạn."
+  },
+  "phone": {
+    "countryTitle": "Mã quốc gia",
+    "countryLabel": "Mã quốc gia: {{country}}"
   }
 }

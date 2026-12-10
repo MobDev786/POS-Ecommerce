@@ -259,7 +259,9 @@
     "notesPlaceholder": "Zili iki kez çalın",
     "delete": "Adresi sil",
     "savedWithLocation": "Konum bu adresle birlikte kaydedildi.",
-    "save": "Adresi kaydet"
+    "save": "Adresi kaydet",
+    "guestContactNote": "Sipariş verdiğinizde hesabınızdaki ad ve telefon numarasını kullanacağız.",
+    "phoneOptionalHint": "Kurye bu numarayı arar. Hesabınızdaki numarayı kullanmak için boş bırakın."
   },
   "auth": {
     "tagline": "Her seferinde taze teslim",
@@ -325,5 +327,9 @@
     "restaurant": "Restoran",
     "deliveringNear": "Yakınına teslimat",
     "greatFood": "Gününe lezzetli yemekler."
+  },
+  "phone": {
+    "countryTitle": "Ülke kodu",
+    "countryLabel": "Ülke kodu: {{country}}"
   }
 }

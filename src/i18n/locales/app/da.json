@@ -259,7 +259,9 @@
     "notesPlaceholder": "Ring på to gange",
     "delete": "Slet adresse",
     "savedWithLocation": "Placering gemt med denne adresse.",
-    "save": "Gem adresse"
+    "save": "Gem adresse",
+    "guestContactNote": "Når du bestiller, bruger vi navnet og telefonnummeret på din konto.",
+    "phoneOptionalHint": "Buddet ringer til dette nummer. Lad feltet stå tomt for at bruge nummeret på din konto."
   },
   "auth": {
     "tagline": "Leveret frisk, hver gang",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Levering nær dig",
     "greatFood": "God mad til din dag."
+  },
+  "phone": {
+    "countryTitle": "Landekode",
+    "countryLabel": "Landekode: {{country}}"
   }
 }

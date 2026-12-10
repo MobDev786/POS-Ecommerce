@@ -259,7 +259,9 @@
     "notesPlaceholder": "Bie zilen dy herë",
     "delete": "Fshi adresën",
     "savedWithLocation": "Vendndodhja u ruajt me këtë adresë.",
-    "save": "Ruaj adresën"
+    "save": "Ruaj adresën",
+    "guestContactNote": "Kur të porosisni, do të përdorim emrin dhe numrin e telefonit të llogarisë suaj.",
+    "phoneOptionalHint": "Korrieri do të telefonojë këtë numër. Lëreni bosh për të përdorur numrin e llogarisë."
   },
   "auth": {
     "tagline": "E freskët në derë, çdo herë",
@@ -325,5 +327,9 @@
     "restaurant": "Restorant",
     "deliveringNear": "Dërgesë pranë teje",
     "greatFood": "Ushqim i mirë për ditën tënde."
+  },
+  "phone": {
+    "countryTitle": "Kodi i shtetit",
+    "countryLabel": "Kodi i shtetit: {{country}}"
   }
 }

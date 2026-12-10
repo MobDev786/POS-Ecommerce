@@ -15,6 +15,7 @@ export { Skeleton, type SkeletonProps } from './Skeleton';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { TextField, type TextFieldProps } from './TextField';
+export { PhoneField, type PhoneFieldProps } from './PhoneField';
 export { QuantityStepper, type QuantityStepperProps } from './QuantityStepper';
 export { Logo, type LogoProps } from './Logo';
 export { GradientScrim, type GradientScrimProps } from './GradientScrim';

@@ -259,7 +259,9 @@
     "notesPlaceholder": "Kétszer csengessen",
     "delete": "Cím törlése",
     "savedWithLocation": "A hely ezzel a címmel együtt mentve.",
-    "save": "Cím mentése"
+    "save": "Cím mentése",
+    "guestContactNote": "Rendeléskor a fiókodban szereplő nevet és telefonszámot használjuk.",
+    "phoneOptionalHint": "A futár ezt a számot hívja. Hagyd üresen, ha a fiókodban lévő számot szeretnéd használni."
   },
   "auth": {
     "tagline": "Frissen kiszállítva, minden alkalommal",
@@ -325,5 +327,9 @@
     "restaurant": "Étterem",
     "deliveringNear": "Szállítás a közeledbe",
     "greatFood": "Finom étel a napodhoz."
+  },
+  "phone": {
+    "countryTitle": "Országkód",
+    "countryLabel": "Országkód: {{country}}"
   }
 }

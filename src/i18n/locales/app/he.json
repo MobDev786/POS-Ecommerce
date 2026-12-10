@@ -268,7 +268,9 @@
     "notesPlaceholder": "לצלצל פעמיים",
     "delete": "מחיקת הכתובת",
     "savedWithLocation": "המיקום נשמר עם הכתובת הזו.",
-    "save": "שמירת הכתובת"
+    "save": "שמירת הכתובת",
+    "guestContactNote": "בעת ההזמנה נשתמש בשם ובמספר הטלפון שבחשבון שלך.",
+    "phoneOptionalHint": "השליח יתקשר למספר הזה. השאירו ריק כדי להשתמש במספר שבחשבון."
   },
   "auth": {
     "tagline": "טרי עד הדלת, בכל פעם",
@@ -335,5 +337,9 @@
     "restaurant": "מסעדה",
     "deliveringNear": "משלוח באזור שלך",
     "greatFood": "אוכל טוב ליום שלך."
+  },
+  "phone": {
+    "countryTitle": "קידומת מדינה",
+    "countryLabel": "קידומת מדינה: {{country}}"
   }
 }

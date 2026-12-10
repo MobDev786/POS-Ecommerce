@@ -259,7 +259,9 @@
     "notesPlaceholder": "Zweimal klingeln",
     "delete": "Adresse löschen",
     "savedWithLocation": "Standort mit dieser Adresse gespeichert.",
-    "save": "Adresse speichern"
+    "save": "Adresse speichern",
+    "guestContactNote": "Bei der Bestellung verwenden wir den Namen und die Telefonnummer aus deinem Konto.",
+    "phoneOptionalHint": "Der Fahrer ruft diese Nummer an. Leer lassen, um die Nummer aus deinem Konto zu verwenden."
   },
   "auth": {
     "tagline": "Frisch geliefert, jedes Mal",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Lieferung in Ihrer Nähe",
     "greatFood": "Gutes Essen für Ihren Tag."
+  },
+  "phone": {
+    "countryTitle": "Ländervorwahl",
+    "countryLabel": "Ländervorwahl: {{country}}"
   }
 }

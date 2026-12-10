@@ -286,7 +286,9 @@
     "notesPlaceholder": "Ċempel darbtejn",
     "delete": "Ħassar l-indirizz",
     "savedWithLocation": "Il-post ġie ssejvjat ma' dan l-indirizz.",
-    "save": "Issejvja l-indirizz"
+    "save": "Issejvja l-indirizz",
+    "guestContactNote": "Meta tordna, nużaw l-isem u n-numru tat-telefon tal-kont tiegħek.",
+    "phoneOptionalHint": "Ir-rider iċempel lil dan in-numru. Ħallih vojt biex jintuża n-numru tal-kont tiegħek."
   },
   "auth": {
     "tagline": "Frisk sal-bieb, kull darba",
@@ -355,5 +357,9 @@
     "restaurant": "Ristorant",
     "deliveringNear": "Konsenja qribek",
     "greatFood": "Ikel tajjeb għal ġurnatak."
+  },
+  "phone": {
+    "countryTitle": "Kodiċi tal-pajjiż",
+    "countryLabel": "Kodiċi tal-pajjiż: {{country}}"
   }
 }

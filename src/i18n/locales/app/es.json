@@ -259,7 +259,9 @@
     "notesPlaceholder": "Llamar dos veces",
     "delete": "Eliminar dirección",
     "savedWithLocation": "Ubicación guardada con esta dirección.",
-    "save": "Guardar dirección"
+    "save": "Guardar dirección",
+    "guestContactNote": "Al hacer el pedido, usaremos el nombre y el teléfono de tu cuenta.",
+    "phoneOptionalHint": "El repartidor llamará a este número. Déjalo vacío para usar el número de tu cuenta."
   },
   "auth": {
     "tagline": "Entregado fresco, siempre",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurante",
     "deliveringNear": "Entregas cerca de ti",
     "greatFood": "Buena comida para tu día."
+  },
+  "phone": {
+    "countryTitle": "Prefijo del país",
+    "countryLabel": "Prefijo del país: {{country}}"
   }
 }

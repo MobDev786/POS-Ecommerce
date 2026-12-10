@@ -259,7 +259,9 @@
     "notesPlaceholder": "Ring på två gånger",
     "delete": "Ta bort adress",
     "savedWithLocation": "Platsen sparad med adressen.",
-    "save": "Spara adress"
+    "save": "Spara adress",
+    "guestContactNote": "När du beställer använder vi namnet och telefonnumret på ditt konto.",
+    "phoneOptionalHint": "Budet ringer det här numret. Lämna tomt för att använda numret på ditt konto."
   },
   "auth": {
     "tagline": "Levererat färskt, varje gång",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurang",
     "deliveringNear": "Levererar nära dig",
     "greatFood": "God mat för din dag."
+  },
+  "phone": {
+    "countryTitle": "Landsnummer",
+    "countryLabel": "Landsnummer: {{country}}"
   }
 }

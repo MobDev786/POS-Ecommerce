@@ -259,7 +259,9 @@
     "notesPlaceholder": "Ring twice",
     "delete": "Delete address",
     "savedWithLocation": "Location saved with this address.",
-    "save": "Save address"
+    "save": "Save address",
+    "guestContactNote": "When you order, we'll use the name and phone number on your account.",
+    "phoneOptionalHint": "The rider calls this number. Leave it empty to use your account's number."
   },
   "auth": {
     "tagline": "Delivered fresh, every time",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Delivering near you",
     "greatFood": "Great food, made for your day."
+  },
+  "phone": {
+    "countryTitle": "Country code",
+    "countryLabel": "Country code: {{country}}"
   }
 }

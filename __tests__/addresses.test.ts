@@ -33,8 +33,11 @@ describe('validateAddress', () => {
     expect(validateAddress(address({ addressLine1: '  ' }))).toEqual({ ok: false, error: 'address-missing' });
   });
 
-  it('tells a missing phone from an invalid one', () => {
-    expect(validateAddress(address({ recipientPhone: ' ' }))).toEqual({ ok: false, error: 'phone-missing' });
+  it('takes an address without a phone (the account number is used at Place order)', () => {
+    expect(validateAddress(address({ recipientPhone: ' ' }))).toEqual({ ok: true });
+  });
+
+  it('still refuses a phone that is filled in wrong', () => {
     expect(validateAddress(address({ recipientPhone: '79x12345' }))).toEqual({ ok: false, error: 'phone-invalid' });
   });
 

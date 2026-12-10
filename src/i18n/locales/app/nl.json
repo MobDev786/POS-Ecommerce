@@ -259,7 +259,9 @@
     "notesPlaceholder": "Twee keer aanbellen",
     "delete": "Adres verwijderen",
     "savedWithLocation": "Locatie opgeslagen bij dit adres.",
-    "save": "Adres opslaan"
+    "save": "Adres opslaan",
+    "guestContactNote": "Bij het bestellen gebruiken we de naam en het telefoonnummer van je account.",
+    "phoneOptionalHint": "De bezorger belt dit nummer. Laat leeg om het nummer van je account te gebruiken."
   },
   "auth": {
     "tagline": "Vers bezorgd, elke keer",
@@ -325,5 +327,9 @@
     "restaurant": "Restaurant",
     "deliveringNear": "Bezorging bij jou in de buurt",
     "greatFood": "Lekker eten voor jouw dag."
+  },
+  "phone": {
+    "countryTitle": "Landcode",
+    "countryLabel": "Landcode: {{country}}"
   }
 }
