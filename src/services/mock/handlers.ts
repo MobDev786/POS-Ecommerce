@@ -25,6 +25,7 @@ import {
 import { MOCK_ORDERS, MOCK_RESERVATION_AVAILABILITY } from './orders';
 import { SALES_LOGS_SAMPLE } from './salesLogsSample';
 import { mapSalesLogs } from '../remote/mappers/salesLogs';
+import { searchCatalogue } from '../remote/mappers/search';
 
 /** Same shape RTK Query expects back from a base query. */
 export type MockResult = { data: unknown } | { error: ApiError };
@@ -80,22 +81,19 @@ export const mockHandlers: Record<string, MockHandler> = {
       .toLowerCase();
 
     if (query.length === 0) {
-      return ok({ merchants: [], products: [] });
+      return ok({ stores: [] });
     }
 
-    const matches = (text: string) => text.toLowerCase().includes(query);
-
-    return ok({
-      merchants: ALL_LISTED_MERCHANTS.filter(
-        m => matches(m.name) || matches(m.tagline) || m.tags.some(matches),
-      ).slice(0, 12),
-      products: ALL_PRODUCTS.filter(p => matches(p.name) || matches(p.description))
-        .flatMap(product => {
-          const merchant = ALL_LISTED_MERCHANTS.find(m => m.id === product.merchantId);
-          return merchant ? [{ product, merchant }] : [];
-        })
-        .slice(0, 20),
-    });
+    // The same matching and grouping as the live search.
+    return ok(
+      searchCatalogue(
+        ALL_LISTED_MERCHANTS.map(merchant => ({
+          merchant,
+          products: ALL_PRODUCTS.filter(product => product.merchantId === merchant.id),
+        })),
+        query,
+      ),
+    );
   },
 
   'merchants/:id': ({ params }) => {

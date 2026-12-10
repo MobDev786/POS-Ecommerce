@@ -62,40 +62,63 @@ const product = (merchantId: string, id: string, name: string): Product => ({
 describe('searchCatalogue', () => {
   const closedCafe: SearchEntry = {
     merchant: merchant('4.1.1', 'Ice Palace', false),
-    products: [product('4.1.1', '10', 'Ice Cream')],
+    products: [product('4.1.1', '10', 'Ice Cream'), product('4.1.1', '11', 'Coffee')],
   };
   const openCafe: SearchEntry = {
     merchant: merchant('4.2.1', 'Marks Cafe', true),
     products: [product('4.2.1', '20', 'Iced Latte'), product('4.2.1', '21', 'Fried Rice')],
   };
+  const busyCafe: SearchEntry = {
+    merchant: merchant('4.3.1', 'Corner Cafe', true),
+    products: [product('4.3.1', '30', 'Ice Tea'), product('4.3.1', '31', 'Ice Cream')],
+  };
+  const noMatch: SearchEntry = {
+    merchant: merchant('4.4.1', 'Burger Bar', true),
+    products: [product('4.4.1', '40', 'Burger')],
+  };
 
-  it('finds stores and items, each item with its store', () => {
-    const results = searchCatalogue([closedCafe, openCafe], 'ice');
+  it('groups the matching items under the store that sells them', () => {
+    const { stores } = searchCatalogue([openCafe, noMatch], 'ice');
 
-    expect(results.merchants.map(m => m.name)).toEqual(['Ice Palace']);
-    expect(results.products.map(hit => [hit.product.name, hit.merchant.name])).toEqual([
-      ['Iced Latte', 'Marks Cafe'],
-      ['Ice Cream', 'Ice Palace'],
+    expect(stores).toHaveLength(1);
+    expect(stores[0].merchant.name).toBe('Marks Cafe');
+    expect(stores[0].products.map(p => p.name)).toEqual(['Iced Latte']);
+  });
+
+  it('lists a store whose name matches, with any of its items that match too', () => {
+    const { stores } = searchCatalogue([closedCafe], 'ice');
+    expect(stores[0].merchant.name).toBe('Ice Palace');
+    expect(stores[0].products.map(p => p.name)).toEqual(['Ice Cream']);
+
+    const byName = searchCatalogue([noMatch], 'bar').stores;
+    expect(byName.map(store => [store.merchant.name, store.products.length])).toEqual([['Burger Bar', 0]]);
+  });
+
+  it('puts open stores first, those with more matching items first among them', () => {
+    const { stores } = searchCatalogue([closedCafe, openCafe, busyCafe], 'ice');
+    expect(stores.map(store => [store.merchant.name, store.merchant.isOpen])).toEqual([
+      ['Corner Cafe', true],
+      ['Marks Cafe', true],
+      ['Ice Palace', false],
     ]);
   });
 
-  it('keeps closed stores and their items, after the open ones', () => {
-    const results = searchCatalogue([closedCafe, openCafe], 'ice');
-
-    expect(results.products.map(hit => hit.merchant.isOpen)).toEqual([true, false]);
-    expect(results.merchants[0].isOpen).toBe(false);
-  });
-
-  it('caps each list', () => {
+  it('caps the stores and the items shown per store', () => {
     const many: SearchEntry = {
-      merchant: merchant('4.3.1', 'Ice World', true),
-      products: Array.from({ length: 50 }, (_, i) => product('4.3.1', String(i), `Ice ${i}`)),
+      merchant: merchant('4.5.1', 'Ice World', true),
+      products: Array.from({ length: 50 }, (_, i) => product('4.5.1', String(i), `Ice ${i}`)),
     };
-    expect(searchCatalogue([many], 'ice').products).toHaveLength(30);
+    const stores = Array.from({ length: 40 }, (_, i) => ({
+      ...many,
+      merchant: merchant(`4.5.${i}`, `Ice World ${i}`, true),
+    }));
+    const results = searchCatalogue(stores, 'ice');
+    expect(results.stores).toHaveLength(20);
+    expect(results.stores[0].products).toHaveLength(10);
   });
 
   it('finds nothing for a blank term', () => {
-    expect(searchCatalogue([closedCafe, openCafe], ' ')).toEqual({ merchants: [], products: [] });
+    expect(searchCatalogue([closedCafe, openCafe], ' ')).toEqual({ stores: [] });
   });
 });
 

@@ -1,25 +1,21 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen } from '../../../components/layout';
 import {
-  AppImage,
   AppText,
   Chip,
   EmptyState,
-  Icon,
   IconButton,
-  MetaRow,
   SearchBar,
   Skeleton,
 } from '../../../components/ui';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
-import { formatDeliveryFee, formatDeliveryWindow, formatPrice } from '../../../utils';
+import { SCREEN_GUTTER, spacing } from '../../../theme';
 import type { Merchant, Product } from '../../../types';
-import { openingText } from '../../merchants/openingText';
+import { SearchStoreCard } from '../components/SearchStoreCard';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useSearchQuery } from '../../merchants/api/merchantsApi';
 import { t } from '../../../i18n/setup';
@@ -53,7 +49,7 @@ export function SearchScreen() {
     [navigation],
   );
 
-  const hasResults = (data?.merchants.length ?? 0) + (data?.products.length ?? 0) > 0;
+  const hasResults = (data?.stores.length ?? 0) > 0;
 
   return (
     <Screen edges={['top']}>
@@ -98,9 +94,8 @@ export function SearchScreen() {
           />
         ) : isFetching && !data ? (
           <View style={styles.block}>
-            <Skeleton height={86} radius={14} />
-            <Skeleton height={86} radius={14} />
-            <Skeleton height={86} radius={14} />
+            <Skeleton height={200} radius={14} />
+            <Skeleton height={200} radius={14} />
           </View>
         ) : !hasResults ? (
           <EmptyState
@@ -109,94 +104,17 @@ export function SearchScreen() {
             body={t('app.search.tryDifferent')}
           />
         ) : (
-          <>
-            {data!.merchants.length > 0 ? (
-              <View style={styles.block}>
-                <AppText variant="eyebrow" color="textMuted">
-                  {t('app.search.stores')}
-                </AppText>
-                {data!.merchants.map(merchant => (
-                  <Pressable
-                    key={merchant.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={merchant.name}
-                    onPress={() => openMerchant(merchant)}
-                    style={({ pressed }) => [
-                      styles.row,
-                      !merchant.isOpen && styles.closed,
-                      pressed && styles.pressed,
-                    ]}>
-                    <AppImage source={{ uri: merchant.imageUrl }} style={styles.thumb} />
-                    <View style={styles.copy}>
-                      <AppText variant="bodyStrong" numberOfLines={1}>
-                        {merchant.name}
-                      </AppText>
-                      {!merchant.isOpen ? (
-                        <AppText variant="captionStrong" color="danger" numberOfLines={1}>
-                          {openingText(merchant)}
-                        </AppText>
-                      ) : (
-                        <MetaRow
-                          items={[
-                            { icon: 'bike', label: formatDeliveryFee(merchant.deliveryFee) },
-                            {
-                              icon: 'clock',
-                              label: formatDeliveryWindow(
-                                merchant.deliveryMinMinutes,
-                                merchant.deliveryMaxMinutes,
-                              ),
-                            },
-                            { icon: 'star', label: merchant.rating.toFixed(1) },
-                          ]}
-                        />
-                      )}
-                    </View>
-                    <Icon name="chevronRight" size={15} color={colors.textMuted} />
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
-
-            {data!.products.length > 0 ? (
-              <View style={styles.block}>
-                <AppText variant="eyebrow" color="textMuted">
-                  {t('app.search.items')}
-                </AppText>
-                {data!.products.map(({ product, merchant }) => (
-                  <Pressable
-                    key={product.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      merchant.isOpen
-                        ? `${product.name}, ${merchant.name}`
-                        : `${product.name}, ${merchant.name}, ${openingText(merchant)}`
-                    }
-                    onPress={() => openProduct(product)}
-                    style={({ pressed }) => [
-                      styles.row,
-                      !merchant.isOpen && styles.closed,
-                      pressed && styles.pressed,
-                    ]}>
-                    <AppImage source={{ uri: product.imageUrl }} style={styles.thumb} />
-                    <View style={styles.copy}>
-                      <AppText variant="bodyStrong" numberOfLines={1}>
-                        {product.name}
-                      </AppText>
-                      <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                        {merchant.name}
-                      </AppText>
-                      {!merchant.isOpen ? (
-                        <AppText variant="captionStrong" color="danger" numberOfLines={1}>
-                          {openingText(merchant)}
-                        </AppText>
-                      ) : null}
-                    </View>
-                    <AppText variant="price">{formatPrice(product.price)}</AppText>
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
-          </>
+          <View style={styles.results}>
+            {data!.stores.map(hit => (
+              <SearchStoreCard
+                key={hit.merchant.id}
+                hit={hit}
+                term={trimmed}
+                onOpenStore={openMerchant}
+                onOpenProduct={openProduct}
+              />
+            ))}
+          </View>
         )}
       </ScrollView>
     </Screen>
@@ -214,16 +132,6 @@ const styles = StyleSheet.create({
   field: { flex: 1 },
   content: { flexGrow: 1, padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.xl },
   block: { gap: spacing.sm },
+  results: { gap: spacing.md },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    ...surfaces.card,
-  },
-  thumb: { width: 58, height: 58, borderRadius: radii.md },
-  copy: { flex: 1, gap: spacing.xxs },
-  pressed: { opacity: 0.9 },
-  closed: { opacity: 0.6 },
 });

@@ -362,7 +362,7 @@ const handlers: Record<string, Handler> = {
   search: async (request, context) => {
     const term = (param(request, 'q') ?? '').trim();
     if (!term) {
-      return { merchants: [], products: [] };
+      return { stores: [] };
     }
     return searchCatalogue(await loadSearchIndex(context), term);
   },

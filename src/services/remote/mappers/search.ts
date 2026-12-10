@@ -16,7 +16,8 @@ import { mapStoresToMerchants } from './stores';
 
 export type SearchEntry = { merchant: Merchant; products: readonly Product[] };
 
-export const SEARCH_LIMITS = { merchants: 12, products: 30 } as const;
+/** Stores listed, and matching items shown per store. */
+export const SEARCH_LIMITS = { stores: 20, itemsPerStore: 10 } as const;
 
 const words = (value: string): string[] =>
   value
@@ -36,27 +37,30 @@ export function matchesTerm(value: string, term: string): boolean {
   return wanted.every(part => have.some(word => word.startsWith(part)));
 }
 
-const openFirst = <T>(items: readonly T[], isOpen: (item: T) => boolean): T[] =>
-  [...items].sort((a, b) => Number(isOpen(b)) - Number(isOpen(a)));
-
+/**
+ * Matching items grouped under the store that sells them, so the shopper sees
+ * who offers each one. A store whose name matches is listed even when none of
+ * its items do. Open stores first; among them, more matching items first.
+ */
 export function searchCatalogue(entries: readonly SearchEntry[], term: string): SearchResults {
   if (words(term).length === 0) {
-    return { merchants: [], products: [] };
+    return { stores: [] };
   }
 
-  const merchants = entries
-    .map(entry => entry.merchant)
-    .filter(merchant => matchesTerm(merchant.name, term) || merchant.tags.some(tag => matchesTerm(tag, term)));
-
-  const products = entries.flatMap(({ merchant, products: items }) =>
-    items
-      .filter(item => matchesTerm(item.name, term) || matchesTerm(item.description, term))
-      .map(item => ({ product: item, merchant })),
-  );
+  const stores = entries.flatMap(({ merchant, products }) => {
+    const matching = products.filter(item => matchesTerm(item.name, term) || matchesTerm(item.description, term));
+    const nameMatches = matchesTerm(merchant.name, term) || merchant.tags.some(tag => matchesTerm(tag, term));
+    return matching.length > 0 || nameMatches ? [{ merchant, products: matching }] : [];
+  });
 
   return {
-    merchants: openFirst(merchants, merchant => merchant.isOpen).slice(0, SEARCH_LIMITS.merchants),
-    products: openFirst(products, hit => hit.merchant.isOpen).slice(0, SEARCH_LIMITS.products),
+    stores: [...stores]
+      .sort(
+        (a, b) =>
+          Number(b.merchant.isOpen) - Number(a.merchant.isOpen) || b.products.length - a.products.length,
+      )
+      .slice(0, SEARCH_LIMITS.stores)
+      .map(store => ({ ...store, products: store.products.slice(0, SEARCH_LIMITS.itemsPerStore) })),
   };
 }
 
