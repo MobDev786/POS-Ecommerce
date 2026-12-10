@@ -27,9 +27,11 @@
         </intent-filter>
 
         <!--
-          Table QR codes: https://order.dakarpos.com/mt?q=<encrypted table>.
+          Table QR codes: https://<linkHost>/mt?q=<encrypted table>, where
+          linkHost is the flavor's storefront (order.dakarpos.com on staging,
+          orders.buzztill.com in production; set in app/build.gradle).
           autoVerify makes this an App Link, so the phone's camera opens the app
-          instead of the browser — once order.dakarpos.com serves
+          instead of the browser, once that host serves
           /.well-known/assetlinks.json naming this package and signing key.
           Until then Android 12+ keeps opening these in the browser.
         -->
@@ -38,7 +40,7 @@
             <category android:name="android.intent.category.DEFAULT" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
-            <data android:host="order.dakarpos.com" />
+            <data android:host="${linkHost}" />
             <data android:path="/mt" />
         </intent-filter>
       </activity>

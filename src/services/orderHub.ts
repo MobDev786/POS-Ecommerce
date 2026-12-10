@@ -13,7 +13,6 @@ import { parseOrderAccepted, STATUS_ACCEPTED, type HubEvent } from '../features/
  * seconds.
  */
 
-const HUB_URL = 'https://api.dakarpos.com/hubs/orders';
 const SIMULATED_DELAY_MS = 5000;
 
 type Listener = (event: HubEvent) => void;
@@ -46,7 +45,7 @@ export const orderHub = {
       // The hub offers Server-Sent Events and long polling, no WebSockets, and
       // React Native has no EventSource: long polling is the one that works.
       connection = new HubConnectionBuilder()
-        .withUrl(HUB_URL, { transport: HttpTransportType.LongPolling })
+        .withUrl(env.api.trackingHubUrl, { transport: HttpTransportType.LongPolling })
         .withAutomaticReconnect()
         .build();
       // Back after a drop: answers sent meanwhile were missed (see catch-up).

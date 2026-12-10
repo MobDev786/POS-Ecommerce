@@ -1,19 +1,36 @@
+import Config from 'react-native-config';
+
+import { readTarget } from './target';
+
 /**
  * Build-time configuration — the only place a URL, a credential or the data
  * source is named. Nothing else in the app may hard-code them.
+ *
+ * The hosts differ between staging and production and come from the env file
+ * the build was made with (.env.staging / .env.production); see target.ts.
  */
+
+/** Checked at startup: a build with a missing or mismatched env file stops here. */
+const target = readTarget(Config as Record<string, unknown>);
 
 /** 'mock' resolves every request from local fixtures; 'live' hits the backend. */
 export type DataSource = 'mock' | 'live';
 
 export const env = {
+  /** 'staging' or 'production'. */
+  appEnv: target.name,
+
   dataSource: 'live' as DataSource,
 
   api: {
     /** Base host for the legacy (non-versioned) endpoints. */
-    baseUrl: 'https://orderapi.dakarpos.com/api',
+    baseUrl: target.api.baseUrl,
     /** Base host for the v1 endpoints — most of the storefront lives here. */
-    v1BaseUrl: 'https://orderapi.dakarpos.com/api/v1',
+    v1BaseUrl: target.api.v1BaseUrl,
+    /** OrderPlaced: a new order in My orders. */
+    ordersHubUrl: target.api.ordersHubUrl,
+    /** OrderAccepted and OrderTrackingUpdated: the restaurant's answer and rider tracking. */
+    trackingHubUrl: target.api.trackingHubUrl,
     /** Requests are aborted after this, so a dead network fails a screen fast. */
     timeoutMs: 30000,
   },
@@ -32,14 +49,15 @@ export const env = {
   /**
    * Dine-in: the table QR codes printed in restaurants.
    *
-   * A code is https://order.dakarpos.com/mt?q=<payload>, where the payload is
+   * A code is https://<linkHost>/mt?q=<payload> (order.dakarpos.com on
+   * staging, orders.buzztill.com in production), where the payload is
    * the table's ids, AES-GCM encrypted under SHA-256(qrKey) — the same scheme
    * and key the web storefront uses, so one printed code serves both clients.
    * The key is not a secret (it ships in the web bundle); being at the table
    * is what the location check is for.
    */
   dineIn: {
-    linkHost: 'order.dakarpos.com',
+    linkHost: target.linkHost,
     linkPath: '/mt',
     qrKey: 'dakarpos-table-qr-v1',
     /** How close the phone must be to the outlet to order to a table. */

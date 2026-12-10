@@ -1,5 +1,6 @@
 import { HttpTransportType, HubConnectionBuilder, type HubConnection } from '@microsoft/signalr';
 
+import { env } from '../config/env';
 import { parseTrackingUpdated, type TrackingUpdate } from '../features/orders/trackingUpdates';
 
 /**
@@ -11,8 +12,8 @@ import { parseTrackingUpdated, type TrackingUpdate } from '../features/orders/tr
  * Listening places nothing, so it connects in development builds too.
  */
 
-const PLACED_HUB_URL = 'https://orderapi.dakarpos.com/hubs/orders';
-const TRACKING_HUB_URL = 'https://api.dakarpos.com/hubs/orders';
+const PLACED_HUB_URL = env.api.ordersHubUrl;
+const TRACKING_HUB_URL = env.api.trackingHubUrl;
 
 type Handlers = {
   onPlaced: () => void;
