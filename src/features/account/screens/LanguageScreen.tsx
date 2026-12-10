@@ -11,6 +11,7 @@ import { deviceLanguageTags } from '../../../i18n/deviceLanguage';
 import { directionChange } from '../../../i18n/direction';
 import { languageInfo } from '../../../i18n/languages';
 import { languageSections, type PickerLanguage } from '../../../i18n/languagePicker';
+import { LanguageFlag } from '../components/LanguageFlag';
 
 /** A language's name in another language, where the phone's Intl knows it. */
 function nameIn(language: string) {
@@ -135,11 +136,7 @@ function LanguageRow({
       accessibilityState={{ checked: selected }}
       accessibilityLabel={`${language.native}, ${language.secondary}`}
       style={({ pressed }) => [styles.row, selected && styles.rowSelected, pressed && styles.rowPressed]}>
-      <View style={styles.code}>
-        <AppText variant="captionStrong" color="textMuted">
-          {language.code.toUpperCase()}
-        </AppText>
-      </View>
+      <LanguageFlag language={language.code} size={36} />
       <View style={styles.names}>
         <AppText variant="bodyStrong" numberOfLines={1}>
           {language.native}
@@ -167,14 +164,6 @@ const styles = StyleSheet.create({
   },
   rowSelected: { backgroundColor: colors.surface },
   rowPressed: { opacity: 0.6 },
-  code: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.border,
-  },
   names: { flex: 1, gap: spacing.xxs },
   switching: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
 });

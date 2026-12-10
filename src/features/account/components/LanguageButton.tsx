@@ -5,12 +5,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, Icon } from '../../../components/ui';
+import { LanguageFlag } from './LanguageFlag';
 import { colors, radii, spacing } from '../../../theme';
 import { languageInfo } from '../../../i18n/languages';
 import type { RootStackParamList } from '../../../navigation/types';
 
 /**
- * A small globe-and-code pill that opens the language picker. It needs no
+ * A small flag-and-code pill that opens the language picker, as on the web. It needs no
  * account, so it sits wherever a guest might land first: the home header and
  * the sign-in and sign-up screens.
  */
@@ -27,8 +28,9 @@ function LanguageButtonBase() {
       hitSlop={spacing.sm}
       onPress={open}
       style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
-      <Icon name="globe" size={16} color={colors.text} />
+      <LanguageFlag language={i18n.language} size={20} />
       <AppText variant="captionStrong">{i18n.language.toUpperCase()}</AppText>
+      <Icon name="chevronDown" size={13} color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -38,7 +40,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingHorizontal: spacing.md,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.md,
     height: 36,
     borderRadius: radii.pill,
     borderWidth: StyleSheet.hairlineWidth,
