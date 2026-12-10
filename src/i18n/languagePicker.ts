@@ -10,6 +10,9 @@ export const foldText = (text: string) =>
 
 const MAX_SUGGESTED = 4;
 
+/** Listed first under All languages, whatever is selected. */
+const PINNED_FIRST = 'mt';
+
 /**
  * The picker's lists, as on the web: with no search, the current language and
  * the phone's (at most 4) as Suggested, then every other one; with a search,
@@ -59,6 +62,13 @@ export function languageSections({
     .filter((language): language is (typeof all)[number] => Boolean(language));
   return [
     { id: 'suggested', items: suggested.map(strip) },
-    { id: 'all', items: all.filter(language => !suggestedCodes.includes(language.code)).map(strip) },
+    {
+      id: 'all',
+      items: all
+        .filter(language => !suggestedCodes.includes(language.code))
+        // Maltese leads: the app is Malta's first.
+        .sort((a, b) => Number(b.code === PINNED_FIRST) - Number(a.code === PINNED_FIRST))
+        .map(strip),
+    },
   ];
 }

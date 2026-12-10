@@ -147,6 +147,19 @@ describe('languageSections', () => {
     expect(sections[1].items.some(l => l.code === 'fr')).toBe(false);
   });
 
+  it('lists Maltese first under All, the rest in their usual order', () => {
+    const [, all] = languageSections({ query: '', current: 'en', deviceTags: [], nameIn: () => '' });
+    expect(all.items.slice(0, 3).map(l => l.code)).toEqual(['mt', 'sq', 'ar']);
+    expect(all.items.filter(l => l.code === 'mt')).toHaveLength(1);
+  });
+
+  it('keeps Maltese in Suggested, not repeated under All, when it is chosen', () => {
+    const [suggested, all] = languageSections({ query: '', current: 'mt', deviceTags: [], nameIn: () => '' });
+    expect(suggested.items.map(l => l.code)).toEqual(['mt']);
+    expect(all.items[0].code).toBe('en');
+    expect(all.items.some(l => l.code === 'mt')).toBe(false);
+  });
+
   it('names each language in the current language when it can, else in English', () => {
     const [suggested] = languageSections({ query: '', current: 'fr', deviceTags: ['de'], nameIn: names });
     const de = suggested.items.find(l => l.code === 'de')!;
