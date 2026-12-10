@@ -1,4 +1,5 @@
 import { t } from '../../i18n/setup';
+import { addressSchema, formErrors } from '../../utils/validationSchema';
 
 /**
  * A delivery address, in the web app's shape plus a local id and a default
@@ -27,28 +28,21 @@ export type DeliveryAddress = {
 
 export type AddressError = 'address-missing' | 'phone-missing' | 'phone-invalid';
 
-const PHONE_PATTERN = /^\+?[\d\s\-().]+$/;
+const SCHEMA_ERRORS: Readonly<Record<string, AddressError>> = {
+  addressLine1: 'address-missing',
+  recipientPhone: 'phone-invalid',
+};
 
 /**
- * A street line, and a phone of 7 to 15 digits if one is given. An empty phone
- * is filled from the account when the order is placed; a guest has no
- * account yet, so the form does not ask them for one.
+ * The address schema's verdict (utils/validationSchema): a street line, and a
+ * phone of 7 to 15 digits if one is given. An empty phone is filled from the
+ * account when the order is placed.
  */
 export function validateAddress(
   address: Pick<DeliveryAddress, 'addressLine1' | 'recipientPhone'>,
 ): { ok: true } | { ok: false; error: AddressError } {
-  if (!address.addressLine1.trim()) {
-    return { ok: false, error: 'address-missing' };
-  }
-  const phone = address.recipientPhone.trim();
-  if (!phone) {
-    return { ok: true };
-  }
-  const digits = phone.replace(/\D/g, '').length;
-  if (!PHONE_PATTERN.test(phone) || digits < 7 || digits > 15) {
-    return { ok: false, error: 'phone-invalid' };
-  }
-  return { ok: true };
+  const failed = Object.keys(formErrors(addressSchema, address))[0];
+  return failed ? { ok: false, error: SCHEMA_ERRORS[failed] } : { ok: true };
 }
 
 const TEXT_FIELDS = [

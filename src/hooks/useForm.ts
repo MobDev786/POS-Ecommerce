@@ -1,29 +1,22 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { AnyObjectSchema } from 'yup';
 
-/** Returns an error message, or undefined when the value is acceptable. */
-export type Validator<TValues> = (
-  value: TValues[keyof TValues],
-  values: TValues,
-) => string | undefined;
-
-export type ValidationSchema<TValues> = {
-  [K in keyof TValues]?: (value: TValues[K], values: TValues) => string | undefined;
-};
+import { fieldError, formErrors } from '../utils/validationSchema';
 
 export type FormErrors<TValues> = Partial<Record<keyof TValues, string>>;
 
 export type UseFormOptions<TValues> = {
   initialValues: TValues;
-  schema?: ValidationSchema<TValues>;
+  /** A Yup schema from utils/validationSchema. */
+  schema?: AnyObjectSchema;
   onSubmit: (values: TValues) => void | Promise<void>;
 };
 
 /**
  * Small typed form controller.
  *
- * Deliberately dependency-free: the app's forms are short, and a local hook
- * keeps validation rules as plain functions that are trivial to unit test.
- * Fields validate on blur and on every change once they have been touched —
+ * The rules are Yup schemas (utils/validationSchema); this hook only decides
+ * when to show what they say. Fields validate on blur and on every change once they have been touched —
  * never while the user is still typing their first attempt, which would flash
  * errors at them mid-word.
  */
@@ -39,7 +32,7 @@ export function useForm<TValues extends Record<string, unknown>>({
 
   const validateField = useCallback(
     <K extends keyof TValues>(field: K, nextValues: TValues) =>
-      schema?.[field]?.(nextValues[field], nextValues),
+      schema ? fieldError(schema, field as K & string, nextValues) : undefined,
     [schema],
   );
 
@@ -69,18 +62,8 @@ export function useForm<TValues extends Record<string, unknown>>({
   );
 
   const validateAll = useCallback((): FormErrors<TValues> => {
-    if (!schema) {
-      return {};
-    }
-    const next: FormErrors<TValues> = {};
-    (Object.keys(schema) as (keyof TValues)[]).forEach(field => {
-      const message = validateField(field, values);
-      if (message) {
-        next[field] = message;
-      }
-    });
-    return next;
-  }, [schema, validateField, values]);
+    return schema ? formErrors(schema, values) : {};
+  }, [schema, values]);
 
   const handleSubmit = useCallback(async () => {
     const nextErrors = validateAll();

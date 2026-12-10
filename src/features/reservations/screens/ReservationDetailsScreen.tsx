@@ -14,7 +14,7 @@ import { AppText, Button, Checkbox, Chip, Icon, TextField } from '../../../compo
 import { colors, radii, SCREEN_GUTTER, spacing, textVariants, surfaces } from '../../../theme';
 import { formatCountdown, formatReservationDate, formatTime } from '../../../utils';
 import { useForm } from '../../../hooks/useForm';
-import { phoneNumber, required } from '../../../utils/validation';
+import { reservationDetailsSchema } from '../../../utils/validationSchema';
 import { useAppSelector } from '../../../store/hooks';
 import { selectUser } from '../../auth/authSlice';
 import type { SeatingKind } from '../../../types';
@@ -40,11 +40,6 @@ const HOLD_SECONDS = 5 * 60;
 type DetailsValues = {
   fullName: string;
   phone: string;
-};
-
-const schema = {
-  fullName: required('app.form.fullNameRequired'),
-  phone: phoneNumber,
 };
 
 export function ReservationDetailsScreen() {
@@ -108,7 +103,7 @@ export function ReservationDetailsScreen() {
       fullName: user ? `${user.firstName} ${user.lastName}` : '',
       phone: user?.phone ?? '',
     },
-    schema,
+    schema: reservationDetailsSchema,
     onSubmit: submit,
   });
 

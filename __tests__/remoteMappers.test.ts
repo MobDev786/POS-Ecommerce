@@ -95,7 +95,8 @@ describe('stores', () => {
     });
 
     it('reads the asked outlet\'s hours when the record has no outlets list (GetAllStoresWithProducts)', () => {
-      const { outlets: _none, ...withoutOutlets } = hours('17:00', '23:00');
+      const { outlets, ...withoutOutlets } = hours('17:00', '23:00');
+      expect(outlets).toBeDefined();
       const detail = mapStoreToMerchantDetail(withoutOutlets, '20.42.7' as MerchantId, 7);
       expect(detail.merchant).toMatchObject({ isOpen: false, opensAt: '17:00' });
     });

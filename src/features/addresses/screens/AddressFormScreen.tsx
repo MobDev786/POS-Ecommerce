@@ -9,19 +9,18 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { useAddressBook } from '../addressBook';
-import {
-  ADDRESS_ERROR_TEXT,
-  validateAddress,
-  type AddressError,
-  type DeliveryAddress,
-} from '../addressRules';
+import { validateAddress, type DeliveryAddress } from '../addressRules';
 import { labelForKind, labelKind, type AddressKind } from '../addressLabels';
 import { AddressLabelPicker } from '../components/AddressLabelPicker';
 import { locateAddress, type LocateFailure, type LookupResult } from '../locateAddress';
 import { t } from '../../../i18n/setup';
 import { joinPhone, splitPhone, type PhoneCountry } from '../../../utils/phone';
+import { addressSchema, formErrors } from '../../../utils/validationSchema';
 
 type TextKey = Exclude<keyof DeliveryAddress, 'id' | 'label' | 'latitude' | 'longitude' | 'isDefault'>;
+
+/** The fields the address schema checks. */
+type CheckedField = 'addressLine1' | 'recipientPhone';
 
 /** What "Use my location" has to tell the customer, shown under the button as the web shows it. */
 type LocateNotice = { tone: 'error' | 'info'; text: string; openSettings?: boolean };
@@ -76,12 +75,16 @@ export function AddressFormScreen() {
   );
   // The phone as the field shows it: a country and the digits after its code.
   const [phone, setPhone] = useState(() => splitPhone(draft.recipientPhone));
-  const [error, setError] = useState<AddressError | null>(null);
+  // A field's problem shows once the customer has left it, never mid-typing.
+  const [touched, setTouched] = useState<Partial<Record<CheckedField, boolean>>>({});
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState<LocateNotice | null>(null);
 
   // Save stays off until the street is in and any phone given is valid.
   const canSave = validateAddress(draft).ok && !locating;
+  const errors = formErrors(addressSchema, draft);
+  const fieldError = (field: CheckedField) => (touched[field] ? errors[field] : undefined);
+  const leave = (field: CheckedField) => () => setTouched(current => ({ ...current, [field]: true }));
 
   const set = (key: TextKey) => (value: string) => setDraft(current => ({ ...current, [key]: value }));
 
@@ -91,7 +94,6 @@ export function AddressFormScreen() {
   };
 
   const useMyLocation = useCallback(async () => {
-    setError(null);
     setNotice(null);
     setLocating(true);
     try {
@@ -117,9 +119,8 @@ export function AddressFormScreen() {
   }, []);
 
   const onSave = useCallback(() => {
-    const verdict = validateAddress(draft);
-    if (!verdict.ok) {
-      setError(verdict.error);
+    if (!validateAddress(draft).ok) {
+      setTouched({ addressLine1: true, recipientPhone: true });
       return;
     }
     save({ ...draft, label: labelForKind(kind, otherName) });
@@ -130,9 +131,6 @@ export function AddressFormScreen() {
     remove(draft.id);
     navigation.goBack();
   }, [draft.id, remove, navigation]);
-
-  const fieldError = (code: AddressError[]) =>
-    error && code.includes(error) ? ADDRESS_ERROR_TEXT[error] : undefined;
 
   return (
     <Screen edges={['top']}>
@@ -181,7 +179,8 @@ export function AddressFormScreen() {
           label={t('app.addresses.street')}
           value={draft.addressLine1}
           onChangeText={set('addressLine1')}
-          error={fieldError(['address-missing'])}
+          onBlur={leave('addressLine1')}
+          error={fieldError('addressLine1')}
         />
         <TextField label={t('app.addresses.area')} value={draft.addressLine2} onChangeText={set('addressLine2')} />
         <View style={styles.row}>
@@ -203,7 +202,8 @@ export function AddressFormScreen() {
               onCountryChange={country => changePhone(country, phone.local)}
               value={phone.local}
               onChangeText={local => changePhone(phone.country, local)}
-              error={fieldError(['phone-missing', 'phone-invalid'])}
+              onBlur={leave('recipientPhone')}
+              error={fieldError('recipientPhone')}
               hint={t('app.addresses.phoneOptionalHint')}
             />
           </>

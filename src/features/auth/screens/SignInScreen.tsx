@@ -8,7 +8,7 @@ import { AuthHeader } from '../components/AuthHeader';
 import { AppText, Button, TextField } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import { useForm } from '../../../hooks/useForm';
-import { email as validateEmail, required } from '../../../utils/validation';
+import { signInSchema } from '../../../utils/validationSchema';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { useSignInMutation } from '../api/authApi';
@@ -20,11 +20,6 @@ type Navigation = NativeStackNavigationProp<AuthStackParamList>;
 type SignInValues = {
   email: string;
   password: string;
-};
-
-const schema = {
-  email: validateEmail,
-  password: required('login.enterPassword'),
 };
 
 export function SignInScreen() {
@@ -44,7 +39,7 @@ export function SignInScreen() {
 
   const form = useForm<SignInValues>({
     initialValues: { email: params?.email ?? '', password: '' },
-    schema,
+    schema: signInSchema,
     onSubmit: submit,
   });
 

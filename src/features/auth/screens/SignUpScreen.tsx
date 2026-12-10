@@ -9,15 +9,9 @@ import { AuthHeader } from '../components/AuthHeader';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter';
 import { AppText, Button, Checkbox, PhoneField, TextField } from '../../../components/ui';
 import { spacing } from '../../../theme';
-import { useForm, type ValidationSchema } from '../../../hooks/useForm';
-import {
-  compose,
-  email as validateEmail,
-  matches,
-  minLength,
-  required,
-} from '../../../utils/validation';
-import { DEFAULT_COUNTRY, joinPhone, PHONE_COUNTRIES, phoneProblem } from '../../../utils/phone';
+import { useForm } from '../../../hooks/useForm';
+import { countryOf, signUpDetailsSchema, signUpEmailSchema } from '../../../utils/validationSchema';
+import { DEFAULT_COUNTRY, joinPhone } from '../../../utils/phone';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { useSignUpMutation } from '../api/authApi';
@@ -41,23 +35,6 @@ type DetailsValues = {
   confirmPassword: string;
 };
 
-const countryOf = (iso: string) => PHONE_COUNTRIES.find(country => country.iso === iso) ?? DEFAULT_COUNTRY;
-
-const PHONE_MESSAGES = { required: 'app.form.phoneRequired', invalid: 'app.form.phoneInvalid' } as const;
-
-const emailSchema: ValidationSchema<EmailValues> = { email: validateEmail };
-
-const detailsSchema: ValidationSchema<DetailsValues> = {
-  firstName: required('app.form.firstNameRequired'),
-  lastName: required('app.form.lastNameRequired'),
-  phone: (value, values) => {
-    const problem = phoneProblem(countryOf(values.countryIso).code, value);
-    return problem ? t(PHONE_MESSAGES[problem]) : undefined;
-  },
-  password: compose(required('login.enterPassword'), minLength(8, 'app.form.passwordLength')),
-  confirmPassword: matches<DetailsValues>('password', 'app.form.confirmRequired', 'signupFlow.mismatch'),
-};
-
 /**
  * Sign-up in two steps on one screen: the email first, then the account
  * details. Both live in one route so the back button (and Android's hardware
@@ -75,7 +52,7 @@ export function SignUpScreen() {
 
   const emailForm = useForm<EmailValues>({
     initialValues: { email: '' },
-    schema: emailSchema,
+    schema: signUpEmailSchema,
     onSubmit: () => {
       setDirection('forward');
       setStep('details');
@@ -122,7 +99,7 @@ export function SignUpScreen() {
       password: '',
       confirmPassword: '',
     },
-    schema: detailsSchema,
+    schema: signUpDetailsSchema,
     onSubmit: submit,
   });
 
