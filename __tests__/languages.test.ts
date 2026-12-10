@@ -3,6 +3,7 @@ import {
   isRtl,
   languageInfo,
   LANGUAGES,
+  OFFERED_LANGUAGES,
   SUPPORTED_LANGS,
 } from '../src/i18n/languages';
 import { matchLanguage, pickStartLanguage } from '../src/i18n/deviceLanguage';
@@ -20,11 +21,41 @@ const fs = require('fs') as {
 const path = require('path') as { join(...parts: string[]): string };
 
 describe('languages', () => {
-  it('offers the web’s 51 languages, English first and by default', () => {
+  it('keeps the web’s 51 languages, English first and by default', () => {
     expect(LANGUAGES).toHaveLength(51);
     expect(LANGUAGES[0].code).toBe('en');
     expect(DEFAULT_LANG).toBe('en');
     expect(SUPPORTED_LANGS).toContain('mt');
+  });
+
+  it("offers Europe's languages plus Arabic, Chinese, Russian and Turkish", () => {
+    expect([...SUPPORTED_LANGS].sort()).toEqual(
+      [
+        'en', 'sq', 'hy', 'bg', 'hr', 'cs', 'da', 'nl', 'et', 'fi', 'fr', 'ka', 'de', 'el', 'hu', 'is', 'ga', 'it',
+        'lv', 'lt', 'lb', 'mk', 'mt', 'no', 'pl', 'pt', 'ro', 'sr', 'sk', 'sl', 'es', 'sv', 'uk',
+        'ar', 'zh', 'ru', 'tr',
+      ].sort(),
+    );
+    expect(OFFERED_LANGUAGES.map(l => l.code)).toEqual(SUPPORTED_LANGS);
+  });
+
+  it('keeps the others hidden: not picked from the phone, a saved one falls back', () => {
+    for (const code of ['am', 'bn', 'he', 'hi', 'id', 'ja', 'ko', 'ms', 'ml', 'fa', 'ta', 'th', 'ur', 'vi']) {
+      expect(SUPPORTED_LANGS).not.toContain(code);
+      expect(languageInfo(code)?.hidden).toBe(true);
+    }
+    expect(matchLanguage('hi-IN')).toBeNull();
+    expect(matchLanguage('tr-TR')).toBe('tr');
+    expect(pickStartLanguage('ur', ['ur-PK', 'de-DE'])).toBe('de');
+    expect(pickStartLanguage('ur', ['ur-PK'])).toBe('en');
+  });
+
+  it('lists only offered languages in the picker', () => {
+    const codes = languageSections({ query: '', current: 'en', deviceTags: ['ja-JP'], nameIn: () => '' }).flatMap(
+      section => section.items.map(item => item.code),
+    );
+    expect(codes).toHaveLength(SUPPORTED_LANGS.length);
+    expect(codes).not.toContain('ja');
   });
 
   it('reads Arabic, Hebrew, Persian and Urdu right to left, and nothing else', () => {
@@ -42,7 +73,10 @@ describe('languages', () => {
     for (const { code } of LANGUAGES) {
       expect(fs.existsSync(path.join(dir, `${code}.json`))).toBe(true);
     }
-    expect(Object.keys(LOCALE_LOADERS).sort()).toEqual(SUPPORTED_LANGS.filter(c => c !== 'en').sort());
+    // Hidden languages keep their files, so they are quick to offer again.
+    expect(Object.keys(LOCALE_LOADERS).sort()).toEqual(
+      LANGUAGES.map(l => l.code).filter(c => c !== 'en').sort(),
+    );
   });
 
   it('loads a language file when asked', () => {
@@ -62,8 +96,6 @@ describe('matchLanguage', () => {
   it('maps the codes Android and others use for the same language', () => {
     expect(matchLanguage('nb-NO')).toBe('no');
     expect(matchLanguage('nn')).toBe('no');
-    expect(matchLanguage('iw-IL')).toBe('he');
-    expect(matchLanguage('in-ID')).toBe('id');
   });
 
   it('has no match for a language the app does not offer, or for nothing', () => {
@@ -78,7 +110,7 @@ describe('pickStartLanguage', () => {
   });
 
   it('otherwise takes the first phone language the app offers', () => {
-    expect(pickStartLanguage(null, ['sw-KE', 'ur-PK', 'en-US'])).toBe('ur');
+    expect(pickStartLanguage(null, ['sw-KE', 'tr-TR', 'en-US'])).toBe('tr');
   });
 
   it('falls back to English', () => {
@@ -111,7 +143,7 @@ describe('languageSections', () => {
     });
     expect(sections.map(s => s.id)).toEqual(['suggested', 'all']);
     expect(sections[0].items.map(l => l.code)).toEqual(['fr', 'de', 'it', 'es']);
-    expect(sections[1].items).toHaveLength(51 - 4);
+    expect(sections[1].items).toHaveLength(SUPPORTED_LANGS.length - 4);
     expect(sections[1].items.some(l => l.code === 'fr')).toBe(false);
   });
 

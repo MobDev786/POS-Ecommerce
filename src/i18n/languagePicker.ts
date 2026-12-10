@@ -1,4 +1,4 @@
-import { LANGUAGES, type Language } from './languages';
+import { OFFERED_LANGUAGES, type Language } from './languages';
 import { matchLanguage } from './deviceLanguage';
 
 export type PickerLanguage = Language & { secondary: string };
@@ -28,7 +28,7 @@ export function languageSections({
   /** The language's name in the current language, or '' when unknown. */
   nameIn: (code: string) => string;
 }): PickerSection[] {
-  const all = LANGUAGES.map(language => {
+  const all = OFFERED_LANGUAGES.map(language => {
     const local = nameIn(language.code);
     return {
       ...language,
