@@ -128,7 +128,7 @@ android {
         }
         production {
             dimension "env"
-            resValue "string", "app_name", "Buzztill Ecommerce"
+            resValue "string", "app_name", "Buzztill"
             manifestPlaceholders = [linkHost: envValue(".env.production", "LINK_HOST")]
         }
     }
