@@ -8,18 +8,16 @@ export type DeliveryOrderStop =
 /**
  * What a delivery order still needs before Place order can go ahead. A guest
  * shops and adds an address freely; signing in is asked for last, right
- * before the order is sent, and the address they added comes with them. An
- * address without a phone uses the account's number, so a phone is only
- * asked for when neither has one.
+ * before the order is sent, and the address they added comes with them. A
+ * phone is never asked for here: an address without one uses the account's
+ * contact when the order is sent (withAccountContact).
  */
 export function deliveryOrderStop({
   address,
   signedIn,
-  accountPhone,
 }: {
   address: Pick<DeliveryAddress, 'addressLine1' | 'recipientPhone'> | undefined;
   signedIn: boolean;
-  accountPhone?: string;
 }): DeliveryOrderStop | null {
   if (!address) {
     return { kind: 'add-address' };
@@ -30,9 +28,6 @@ export function deliveryOrderStop({
   }
   if (!signedIn) {
     return { kind: 'sign-in' };
-  }
-  if (!address.recipientPhone.trim() && !accountPhone?.trim()) {
-    return { kind: 'fix-address', error: 'phone-missing' };
   }
   return null;
 }

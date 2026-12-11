@@ -1,4 +1,4 @@
-import React, { useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
@@ -6,9 +6,12 @@ import { colors, radii, shadows, spacing } from '../../../theme';
 import { Button } from '../Button';
 import { AppText } from '../Text';
 import {
-  currentDialog,
+  dialogDismissed,
+  dialogForHost,
   dismissDialog,
+  newDialogHostId,
   pressDialogButton,
+  registerDialogHost,
   subscribeDialogs,
   type DialogButton,
 } from './dialogStore';
@@ -22,9 +25,18 @@ function ordered(buttons: DialogButton[]) {
   ];
 }
 
-/** Draws showDialog()'s dialogs over everything; mount once, at the app root. */
+/**
+ * Draws showDialog()'s dialogs over everything. Mounted at the app root and
+ * in every native modal screen (RootNavigator's withDialogs); only the newest
+ * mounted host draws, see dialogStore.
+ */
 export function DialogHost() {
-  const dialog = useSyncExternalStore(subscribeDialogs, currentDialog);
+  const [hostId] = useState(newDialogHostId);
+  useEffect(() => registerDialogHost(hostId), [hostId]);
+  const dialog = useSyncExternalStore(
+    subscribeDialogs,
+    useCallback(() => dialogForHost(hostId), [hostId]),
+  );
 
   return (
     <Modal
@@ -33,7 +45,8 @@ export function DialogHost() {
       animationType="fade"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={dismissDialog}>
+      onRequestClose={dismissDialog}
+      onDismiss={dialogDismissed}>
       <View style={styles.fill}>
         <Pressable accessibilityRole="none" style={StyleSheet.absoluteFill} onPress={dismissDialog} />
         {dialog ? (

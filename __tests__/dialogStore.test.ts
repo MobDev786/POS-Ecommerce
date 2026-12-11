@@ -1,6 +1,10 @@
 import {
   currentDialog,
+  dialogDismissed,
+  dialogForHost,
   dismissDialog,
+  newDialogHostId,
+  registerDialogHost,
   pressDialogButton,
   resetDialogs,
   showDialog,
@@ -23,8 +27,51 @@ describe('dialogStore', () => {
     const onPress = jest.fn();
     showDialog('Start a new basket?', undefined, [{ text: 'Keep', style: 'cancel' }, { text: 'Start', onPress }]);
     pressDialogButton(1);
-    expect(onPress).toHaveBeenCalledTimes(1);
     expect(currentDialog()).toBeNull();
+    dialogDismissed();
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('on iOS, runs the action only once the dialog has finished closing', () => {
+    const onPress = jest.fn();
+    showDialog('Delete?', undefined, [{ text: 'Delete', onPress }]);
+    pressDialogButton(0);
+    expect(onPress).not.toHaveBeenCalled();
+    dialogDismissed();
+    dialogDismissed();
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('still runs the action if the dialog never reports it closed', () => {
+    jest.useFakeTimers();
+    const onPress = jest.fn();
+    showDialog('Delete?', undefined, [{ text: 'Delete', onPress }]);
+    pressDialogButton(0);
+    jest.advanceTimersByTime(600);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
+  });
+
+  it('runs the action at once when another dialog follows', () => {
+    const onPress = jest.fn();
+    showDialog('First', undefined, [{ text: 'Go', onPress }]);
+    showDialog('Second');
+    pressDialogButton(0);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is drawn only by the newest host, the one on top', () => {
+    const root = newDialogHostId();
+    const modalScreen = newDialogHostId();
+    const unregisterRoot = registerDialogHost(root);
+    showDialog('Hello');
+    expect(dialogForHost(root)?.title).toBe('Hello');
+    const unregisterModal = registerDialogHost(modalScreen);
+    expect(dialogForHost(root)).toBeNull();
+    expect(dialogForHost(modalScreen)?.title).toBe('Hello');
+    unregisterModal();
+    expect(dialogForHost(root)?.title).toBe('Hello');
+    unregisterRoot();
   });
 
   it('shows dialogs one at a time, in order', () => {
@@ -43,6 +90,7 @@ describe('dialogStore', () => {
       { text: 'Start', onPress: onStart },
     ]);
     dismissDialog();
+    dialogDismissed();
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onStart).not.toHaveBeenCalled();
     expect(currentDialog()).toBeNull();
@@ -72,6 +120,7 @@ describe('dialogStore', () => {
     showDialog('Once', undefined, [{ text: 'Go', onPress }]);
     pressDialogButton(0);
     pressDialogButton(0);
+    dialogDismissed();
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

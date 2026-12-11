@@ -27,15 +27,8 @@ describe('deliveryOrderStop (what Place order needs first)', () => {
     expect(deliveryOrderStop({ address: valid, signedIn: true })).toBeNull();
   });
 
-  it("uses the account's number when the address has none", () => {
-    expect(deliveryOrderStop({ address: noPhone, signedIn: true, accountPhone: '+35679123456' })).toBeNull();
-  });
-
-  it('asks for a phone when neither the address nor the account has one', () => {
-    expect(deliveryOrderStop({ address: noPhone, signedIn: true, accountPhone: ' ' })).toEqual({
-      kind: 'fix-address',
-      error: 'phone-missing',
-    });
+  it('never asks a signed-in customer for a phone: the account contact goes with the order', () => {
+    expect(deliveryOrderStop({ address: noPhone, signedIn: true })).toBeNull();
   });
 });
 

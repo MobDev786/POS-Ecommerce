@@ -64,7 +64,6 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     const stop = deliveryOrderStop({
       address: defaultAddress,
       signedIn: Boolean(session) && !expired,
-      accountPhone: session?.user.phone,
     });
     if (stop?.kind === 'add-address') {
       setError(t('checkout.addAddressFirst'));

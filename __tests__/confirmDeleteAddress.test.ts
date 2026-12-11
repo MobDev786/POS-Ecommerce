@@ -1,6 +1,7 @@
 import { confirmDeleteAddress } from '../src/features/addresses/confirmDeleteAddress';
 import {
   currentDialog,
+  dialogDismissed,
   dismissDialog,
   pressDialogButton,
   resetDialogs,
@@ -25,10 +26,12 @@ describe('confirmDeleteAddress', () => {
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it('deletes on Delete', () => {
+  it('deletes on Delete, once the dialog has closed', () => {
     const onDelete = jest.fn();
     confirmDeleteAddress(address, onDelete);
     pressDialogButton(1);
+    expect(onDelete).not.toHaveBeenCalled();
+    dialogDismissed();
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
@@ -38,6 +41,7 @@ describe('confirmDeleteAddress', () => {
     pressDialogButton(0);
     confirmDeleteAddress(address, onDelete);
     dismissDialog();
+    dialogDismissed();
     expect(onDelete).not.toHaveBeenCalled();
   });
 

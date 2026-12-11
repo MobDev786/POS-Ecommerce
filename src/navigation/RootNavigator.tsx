@@ -3,6 +3,7 @@ import { NavigationContainer, DefaultTheme, type NavigationState, type Theme } f
 import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { DialogHost } from '../components/ui';
 import { colors } from '../theme';
 import { MainTabNavigator } from './MainTabNavigator';
 import type { RootStackParamList } from './types';
@@ -101,6 +102,19 @@ export function RootNavigator() {
   );
 }
 
+/**
+ * A native modal screen gets its own DialogHost: on iOS the app root cannot
+ * present a dialog while a modal screen is up (see dialogStore).
+ */
+function withDialogs({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      {children}
+      <DialogHost />
+    </>
+  );
+}
+
 function AppStack() {
   return (
     <Stack.Navigator
@@ -111,7 +125,7 @@ function AppStack() {
       }}>
       <Stack.Screen name="Main" component={MainTabNavigator} />
 
-      <Stack.Group screenOptions={{ presentation: 'modal', animation: 'slide_from_bottom' }}>
+      <Stack.Group screenOptions={{ presentation: 'modal', animation: 'slide_from_bottom' }} screenLayout={withDialogs}>
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="SignIn" component={SignInScreen} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
@@ -132,6 +146,7 @@ function AppStack() {
       <Stack.Screen
         name="Product"
         component={ProductScreen}
+        layout={withDialogs}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
 
@@ -177,12 +192,14 @@ function AppStack() {
       <Stack.Screen
         name="Language"
         component={LanguageScreen}
+        layout={withDialogs}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
       <Stack.Screen name="Favourites" component={FavouritesScreen} />
       <Stack.Screen
         name="AddressForm"
         component={AddressFormScreen}
+        layout={withDialogs}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
     </Stack.Navigator>
