@@ -263,7 +263,8 @@
     "phoneOptionalHint": "O estafeta liga para este número. Deixe em branco para usar o número da sua conta.",
     "gps": {
       "denied": "A permissão de localização está bloqueada. Permita o acesso à localização para esta app nas definições do dispositivo e tente novamente.",
-      "addStreet": "Localização encontrada. Adicione o número da porta e a rua antes de guardar."
+      "addStreet": "Localização encontrada. Adicione o número da porta e a rua antes de guardar.",
+      "imprecise": "Não conseguimos encontrá-lo apenas com uma localização aproximada. Ative a localização exata para esta app nas Definições e tente novamente."
     }
   },
   "auth": {

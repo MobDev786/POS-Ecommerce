@@ -272,7 +272,8 @@
     "phoneOptionalHint": "Curierul va suna la acest număr. Lasă gol pentru a folosi numărul din cont.",
     "gps": {
       "denied": "Permisiunea de localizare este blocată. Permite accesul la locație pentru această aplicație din setările dispozitivului, apoi încearcă din nou.",
-      "addStreet": "Locație găsită. Adaugă numărul și strada înainte de a salva."
+      "addStreet": "Locație găsită. Adaugă numărul și strada înainte de a salva.",
+      "imprecise": "Nu te-am putut găsi doar cu o locație aproximativă. Activează locația exactă pentru această aplicație din Setări, apoi încearcă din nou."
     }
   },
   "auth": {

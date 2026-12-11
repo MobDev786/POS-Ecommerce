@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Kuller helistab sellele numbrile. Jätke tühjaks, et kasutada konto numbrit.",
     "gps": {
       "denied": "Asukohaluba on blokeeritud. Lubage selle rakenduse asukohale juurdepääs seadme seadetes ja proovige uuesti.",
-      "addStreet": "Asukoht leitud. Lisage enne salvestamist majanumber ja tänav."
+      "addStreet": "Asukoht leitud. Lisage enne salvestamist majanumber ja tänav.",
+      "imprecise": "Ainult ligikaudse asukohaga ei õnnestunud teid leida. Lülitage seadetes sellele rakendusele täpne asukoht sisse ja proovige uuesti."
     }
   },
   "auth": {

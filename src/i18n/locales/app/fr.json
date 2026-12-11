@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Le livreur appellera ce numéro. Laissez vide pour utiliser le numéro de votre compte.",
     "gps": {
       "denied": "L'autorisation de localisation est bloquée. Autorisez l'accès à la position pour cette app dans les réglages de l'appareil, puis réessayez.",
-      "addStreet": "Position trouvée. Ajoutez le numéro et la rue avant d'enregistrer."
+      "addStreet": "Position trouvée. Ajoutez le numéro et la rue avant d'enregistrer.",
+      "imprecise": "Nous n'avons pas pu vous localiser avec une position approximative seulement. Activez la position exacte pour cette app dans les Réglages, puis réessayez."
     }
   },
   "auth": {

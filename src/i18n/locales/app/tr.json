@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Kurye bu numarayı arar. Hesabınızdaki numarayı kullanmak için boş bırakın.",
     "gps": {
       "denied": "Konum izni engellendi. Cihaz ayarlarından bu uygulamaya konum erişimi verin ve tekrar deneyin.",
-      "addStreet": "Konum bulundu. Kaydetmeden önce kapı numarası ve sokağı ekleyin."
+      "addStreet": "Konum bulundu. Kaydetmeden önce kapı numarası ve sokağı ekleyin.",
+      "imprecise": "Yalnızca yaklaşık konumla sizi bulamadık. Ayarlar'dan bu uygulama için tam konumu açın ve tekrar deneyin."
     }
   },
   "auth": {

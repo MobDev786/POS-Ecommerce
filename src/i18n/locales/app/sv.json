@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Budet ringer det här numret. Lämna tomt för att använda numret på ditt konto.",
     "gps": {
       "denied": "Platsbehörigheten är blockerad. Tillåt platsåtkomst för den här appen i enhetens inställningar och försök igen.",
-      "addStreet": "Plats hittad. Lägg till husnummer och gata innan du sparar."
+      "addStreet": "Plats hittad. Lägg till husnummer och gata innan du sparar.",
+      "imprecise": "Vi kunde inte hitta dig med bara en ungefärlig plats. Aktivera exakt plats för den här appen i Inställningar och försök igen."
     }
   },
   "auth": {

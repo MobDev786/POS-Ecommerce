@@ -263,7 +263,8 @@
     "phoneOptionalHint": "De Liwwerant rifft dës Nummer un. Eidel loossen, fir d'Nummer vun Ärem Kont ze benotzen.",
     "gps": {
       "denied": "D'Erlaabnes fir de Standuert ass blockéiert. Erlaabt dës App den Zougrëff op de Standuert an den Astellunge vum Apparat a probéiert nach eng Kéier.",
-      "addStreet": "Standuert fonnt. Füügt w.e.g. Hausnummer a Strooss derbäi, ier Dir späichert."
+      "addStreet": "Standuert fonnt. Füügt w.e.g. Hausnummer a Strooss derbäi, ier Dir späichert.",
+      "imprecise": "Mat nëmmen engem ongeféieren Standuert konnte mir Iech net fannen. Schalt an den Astellungen de präzise Standuert fir dës App un a probéiert nach eng Kéier."
     }
   },
   "auth": {

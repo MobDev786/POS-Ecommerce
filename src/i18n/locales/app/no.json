@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Budet ringer dette nummeret. La feltet stå tomt for å bruke nummeret på kontoen din.",
     "gps": {
       "denied": "Posisjonstillatelsen er blokkert. Tillat posisjon for denne appen i enhetsinnstillingene, og prøv igjen.",
-      "addStreet": "Posisjon funnet. Legg til husnummer og gate før du lagrer."
+      "addStreet": "Posisjon funnet. Legg til husnummer og gate før du lagrer.",
+      "imprecise": "Vi fant deg ikke med bare en omtrentlig posisjon. Slå på nøyaktig posisjon for denne appen i Innstillinger, og prøv igjen."
     }
   },
   "auth": {

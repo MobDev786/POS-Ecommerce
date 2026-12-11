@@ -290,7 +290,8 @@
     "phoneOptionalHint": "Glaofaidh an tiománaí ar an uimhir seo. Fág folamh í chun uimhir do chuntais a úsáid.",
     "gps": {
       "denied": "Tá cead suímh blocáilte. Ceadaigh rochtain suímh don aip seo i socruithe do ghléis, ansin bain triail eile as.",
-      "addStreet": "Aimsíodh an suíomh. Cuir uimhir an tí agus an tsráid leis sula sábhálann tú."
+      "addStreet": "Aimsíodh an suíomh. Cuir uimhir an tí agus an tsráid leis sula sábhálann tú.",
+      "imprecise": "Níorbh fhéidir linn tú a aimsiú le suíomh garbh amháin. Cas air suíomh beacht don aip seo sna Socruithe, ansin bain triail eile as."
     }
   },
   "auth": {

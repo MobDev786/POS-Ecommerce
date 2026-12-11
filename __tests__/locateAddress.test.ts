@@ -7,7 +7,7 @@ const answer = (status: number, json: unknown) =>
 
 function deps(overrides: Partial<LocateDeps> = {}): LocateDeps {
   return {
-    permission: () => Promise.resolve('granted'),
+    permission: () => Promise.resolve('precise'),
     position: () => Promise.resolve(FIX),
     fetch: () => answer(200, { address: { house_number: '12', road: 'Triq il-Kbira', city: 'Sliema' } }),
     lookupTimeoutMs: 50,
@@ -91,6 +91,21 @@ describe('locateAddress', () => {
     expect(
       await locateAddress(deps({ position: () => Promise.resolve({ ok: false, reason: 'denied' }) })),
     ).toBe('blocked');
+  });
+});
+
+describe('locateAddress with only approximate location', () => {
+  const approximate = { permission: () => Promise.resolve('approximate' as const) };
+
+  it('still uses a rough fix when one comes', async () => {
+    expect(await locateAddress(deps(approximate))).toMatchObject({ latitude: 35.91, lookup: 'ok' });
+  });
+
+  it('asks for precise location when no fix comes', async () => {
+    const timeout = { position: () => Promise.resolve({ ok: false as const, reason: 'timeout' as const }) };
+    const off = { position: () => Promise.resolve({ ok: false as const, reason: 'off' as const }) };
+    expect(await locateAddress(deps({ ...approximate, ...timeout }))).toBe('imprecise');
+    expect(await locateAddress(deps({ ...approximate, ...off }))).toBe('imprecise');
   });
 });
 

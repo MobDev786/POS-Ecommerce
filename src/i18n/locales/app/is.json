@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Sendillinn hringir í þetta númer. Skildu eftir autt til að nota númerið á aðganginum.",
     "gps": {
       "denied": "Staðsetningarheimild er lokuð. Leyfðu staðsetningu fyrir þetta forrit í stillingum tækisins og reyndu aftur.",
-      "addStreet": "Staðsetning fannst. Bættu við húsnúmeri og götu áður en þú vistar."
+      "addStreet": "Staðsetning fannst. Bættu við húsnúmeri og götu áður en þú vistar.",
+      "imprecise": "Við fundum þig ekki með aðeins áætlaðri staðsetningu. Kveiktu á nákvæmri staðsetningu fyrir þetta forrit í Stillingum og reyndu aftur."
     }
   },
   "auth": {

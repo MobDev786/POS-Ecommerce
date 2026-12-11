@@ -132,3 +132,35 @@ export async function requestLocationPermission(): Promise<PermissionOutcome> {
   ]);
   return permissionOutcome(results);
 }
+
+/** How much location the phone shares: precise, approximate only, or none. */
+export type LocationGrant = 'precise' | 'approximate' | 'denied' | 'blocked';
+
+export function locationGrant(results: Record<string, string>): LocationGrant {
+  if (results[FINE] === 'granted') {
+    return 'precise';
+  }
+  if (results[COARSE] === 'granted') {
+    return 'approximate';
+  }
+  return permissionOutcome(results) === 'blocked' ? 'blocked' : 'denied';
+}
+
+/**
+ * For a customer's own tap ("Use my location"): unless precise location is
+ * already granted, asks again. With approximate granted, Android 12+ then
+ * offers "Change to precise location", the only way back short of Settings.
+ */
+export async function requestPreciseLocation(): Promise<LocationGrant> {
+  if (Platform.OS !== 'android') {
+    return 'precise'; // iOS is configured when it ships; Geolocation asks there.
+  }
+  if (await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION)) {
+    return 'precise';
+  }
+  const results = await PermissionsAndroid.requestMultiple([
+    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+  ]);
+  return locationGrant(results);
+}

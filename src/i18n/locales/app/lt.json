@@ -281,7 +281,8 @@
     "phoneOptionalHint": "Kurjeris skambins šiuo numeriu. Palikite tuščią, kad būtų naudojamas paskyros numeris.",
     "gps": {
       "denied": "Vietos leidimas užblokuotas. Įrenginio nustatymuose leiskite šiai programėlei naudoti vietą ir bandykite dar kartą.",
-      "addStreet": "Vieta rasta. Prieš išsaugodami įrašykite namo numerį ir gatvę."
+      "addStreet": "Vieta rasta. Prieš išsaugodami įrašykite namo numerį ir gatvę.",
+      "imprecise": "Tik su apytiksle vieta jūsų rasti nepavyko. Nustatymuose įjunkite tikslią vietą šiai programėlei ir bandykite dar kartą."
     }
   },
   "auth": {

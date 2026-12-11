@@ -272,7 +272,8 @@
     "phoneOptionalHint": "Kurjers zvanīs uz šo numuru. Atstājiet tukšu, lai izmantotu konta numuru.",
     "gps": {
       "denied": "Atrašanās vietas atļauja ir bloķēta. Ierīces iestatījumos atļaujiet šai lietotnei piekļūt atrašanās vietai un mēģiniet vēlreiz.",
-      "addStreet": "Atrašanās vieta atrasta. Pirms saglabāšanas pievienojiet mājas numuru un ielu."
+      "addStreet": "Atrašanās vieta atrasta. Pirms saglabāšanas pievienojiet mājas numuru un ielu.",
+      "imprecise": "Tikai ar aptuvenu atrašanās vietu mēs jūs nevarējām atrast. Iestatījumos ieslēdziet precīzu atrašanās vietu šai lietotnei un mēģiniet vēlreiz."
     }
   },
   "auth": {

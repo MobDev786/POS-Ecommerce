@@ -254,7 +254,8 @@
     "phoneOptionalHint": "Tài xế sẽ gọi số này. Để trống để dùng số trong tài khoản của bạn.",
     "gps": {
       "denied": "Quyền vị trí đã bị chặn. Hãy cho phép ứng dụng này truy cập vị trí trong cài đặt thiết bị rồi thử lại.",
-      "addStreet": "Đã tìm thấy vị trí. Vui lòng thêm số nhà và tên đường trước khi lưu."
+      "addStreet": "Đã tìm thấy vị trí. Vui lòng thêm số nhà và tên đường trước khi lưu.",
+      "imprecise": "Chúng tôi không thể tìm thấy bạn chỉ với vị trí gần đúng. Hãy bật vị trí chính xác cho ứng dụng này trong Cài đặt rồi thử lại."
     }
   },
   "auth": {

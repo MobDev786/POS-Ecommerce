@@ -1,4 +1,12 @@
-import { getPosition, permissionOutcome, type PositionGetter } from '../src/services/location/currentPosition';
+import { PermissionsAndroid, Platform } from 'react-native';
+
+import {
+  getPosition,
+  locationGrant,
+  permissionOutcome,
+  requestPreciseLocation,
+  type PositionGetter,
+} from '../src/services/location/currentPosition';
 
 type Call = { enableHighAccuracy?: boolean; timeout?: number; maximumAge?: number };
 
@@ -91,6 +99,55 @@ describe('permissionOutcome', () => {
 
   it('is blocked when Android will not ask again', () => {
     expect(permissionOutcome({ [FINE]: 'never_ask_again', [COARSE]: 'never_ask_again' })).toBe('blocked');
+  });
+});
+
+describe('locationGrant', () => {
+  const FINE = 'android.permission.ACCESS_FINE_LOCATION';
+  const COARSE = 'android.permission.ACCESS_COARSE_LOCATION';
+
+  it('is precise when precise location is granted', () => {
+    expect(locationGrant({ [FINE]: 'granted', [COARSE]: 'granted' })).toBe('precise');
+  });
+
+  it('is approximate when the customer keeps Approximate', () => {
+    expect(locationGrant({ [FINE]: 'denied', [COARSE]: 'granted' })).toBe('approximate');
+    expect(locationGrant({ [FINE]: 'never_ask_again', [COARSE]: 'granted' })).toBe('approximate');
+  });
+
+  it('is denied or blocked as permissionOutcome says', () => {
+    expect(locationGrant({ [FINE]: 'denied', [COARSE]: 'denied' })).toBe('denied');
+    expect(locationGrant({ [FINE]: 'never_ask_again', [COARSE]: 'never_ask_again' })).toBe('blocked');
+  });
+});
+
+describe('requestPreciseLocation on Android', () => {
+  const os = Platform.OS;
+  beforeEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+  });
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
+    jest.restoreAllMocks();
+  });
+
+  it('asks again while only approximate is granted, so Android offers precise', async () => {
+    jest
+      .spyOn(PermissionsAndroid, 'check')
+      .mockImplementation(permission => Promise.resolve(permission === PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION));
+    const request = jest.spyOn(PermissionsAndroid, 'requestMultiple').mockResolvedValue({
+      [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION]: 'granted',
+      [PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION]: 'granted',
+    } as never);
+    expect(await requestPreciseLocation()).toBe('precise');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask when precise is already granted', async () => {
+    jest.spyOn(PermissionsAndroid, 'check').mockResolvedValue(true);
+    const request = jest.spyOn(PermissionsAndroid, 'requestMultiple');
+    expect(await requestPreciseLocation()).toBe('precise');
+    expect(request).not.toHaveBeenCalled();
   });
 });
 

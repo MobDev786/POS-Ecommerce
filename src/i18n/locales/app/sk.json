@@ -281,7 +281,8 @@
     "phoneOptionalHint": "Kuriér zavolá na toto číslo. Nechajte prázdne, ak chcete použiť číslo z účtu.",
     "gps": {
       "denied": "Prístup k polohe je zablokovaný. Povoľte ho tejto aplikácii v nastaveniach zariadenia a skúste to znova.",
-      "addStreet": "Poloha nájdená. Pred uložením doplňte číslo domu a ulicu."
+      "addStreet": "Poloha nájdená. Pred uložením doplňte číslo domu a ulicu.",
+      "imprecise": "Iba s približnou polohou vás nevieme nájsť. V Nastaveniach zapnite pre túto aplikáciu presnú polohu a skúste to znova."
     }
   },
   "auth": {

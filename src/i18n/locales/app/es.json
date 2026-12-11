@@ -263,7 +263,8 @@
     "phoneOptionalHint": "El repartidor llamará a este número. Déjalo vacío para usar el número de tu cuenta.",
     "gps": {
       "denied": "El permiso de ubicación está bloqueado. Permite el acceso a la ubicación para esta app en los ajustes del dispositivo e inténtalo de nuevo.",
-      "addStreet": "Ubicación encontrada. Añade el número y la calle antes de guardar."
+      "addStreet": "Ubicación encontrada. Añade el número y la calle antes de guardar.",
+      "imprecise": "No pudimos encontrarte solo con una ubicación aproximada. Activa la ubicación precisa para esta app en Ajustes y vuelve a intentarlo."
     }
   },
   "auth": {

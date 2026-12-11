@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Korrieri do të telefonojë këtë numër. Lëreni bosh për të përdorur numrin e llogarisë.",
     "gps": {
       "denied": "Leja e vendndodhjes është bllokuar. Lejoni qasjen në vendndodhje për këtë aplikacion te cilësimet e pajisjes dhe provoni përsëri.",
-      "addStreet": "Vendndodhja u gjet. Shtoni numrin e shtëpisë dhe rrugën para se të ruani."
+      "addStreet": "Vendndodhja u gjet. Shtoni numrin e shtëpisë dhe rrugën para se të ruani.",
+      "imprecise": "Nuk mundëm t'ju gjenim vetëm me një vendndodhje të përafërt. Aktivizoni vendndodhjen e saktë për këtë aplikacion te Cilësimet dhe provoni përsëri."
     }
   },
   "auth": {

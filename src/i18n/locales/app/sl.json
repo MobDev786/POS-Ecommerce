@@ -281,7 +281,8 @@
     "phoneOptionalHint": "Dostavljavec bo poklical to številko. Pustite prazno, da se uporabi številka iz računa.",
     "gps": {
       "denied": "Dovoljenje za lokacijo je blokirano. V nastavitvah naprave dovolite tej aplikaciji dostop do lokacije in poskusite znova.",
-      "addStreet": "Lokacija najdena. Pred shranjevanjem dodajte hišno številko in ulico."
+      "addStreet": "Lokacija najdena. Pred shranjevanjem dodajte hišno številko in ulico.",
+      "imprecise": "Samo s približno lokacijo vas nismo mogli najti. V Nastavitvah vklopite natančno lokacijo za to aplikacijo in poskusite znova."
     }
   },
   "auth": {

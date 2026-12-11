@@ -31,6 +31,7 @@ const NOTICES: Record<LocateFailure | Exclude<LookupResult, 'ok'>, () => LocateN
   blocked: () => ({ tone: 'error', text: t('app.addresses.gps.denied'), openSettings: true }),
   off: () => ({ tone: 'error', text: t('checkout.gps.unavailable') }),
   timeout: () => ({ tone: 'error', text: t('checkout.gps.timeout') }),
+  imprecise: () => ({ tone: 'error', text: t('app.addresses.gps.imprecise'), openSettings: true }),
   'no-street': () => ({ tone: 'info', text: t('app.addresses.gps.addStreet') }),
   failed: () => ({ tone: 'info', text: t('checkout.gps.lookupFailed') }),
 };

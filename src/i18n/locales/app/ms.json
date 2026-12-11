@@ -254,7 +254,8 @@
     "phoneOptionalHint": "Penghantar akan menghubungi nombor ini. Biarkan kosong untuk menggunakan nombor akaun anda.",
     "gps": {
       "denied": "Kebenaran lokasi disekat. Benarkan akses lokasi untuk aplikasi ini dalam tetapan peranti, kemudian cuba lagi.",
-      "addStreet": "Lokasi ditemui. Sila tambah nombor rumah dan jalan sebelum menyimpan."
+      "addStreet": "Lokasi ditemui. Sila tambah nombor rumah dan jalan sebelum menyimpan.",
+      "imprecise": "Kami tidak dapat mencari anda dengan lokasi anggaran sahaja. Hidupkan lokasi tepat untuk aplikasi ini dalam Tetapan, kemudian cuba lagi."
     }
   },
   "auth": {

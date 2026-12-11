@@ -281,7 +281,8 @@
     "phoneOptionalHint": "Kurier zadzwoni pod ten numer. Zostaw puste, aby użyć numeru z konta.",
     "gps": {
       "denied": "Dostęp do lokalizacji jest zablokowany. Zezwól tej aplikacji na dostęp do lokalizacji w ustawieniach urządzenia i spróbuj ponownie.",
-      "addStreet": "Znaleziono lokalizację. Przed zapisaniem dodaj numer domu i ulicę."
+      "addStreet": "Znaleziono lokalizację. Przed zapisaniem dodaj numer domu i ulicę.",
+      "imprecise": "Nie udało się Cię znaleźć tylko na podstawie przybliżonej lokalizacji. Włącz dokładną lokalizację dla tej aplikacji w Ustawieniach i spróbuj ponownie."
     }
   },
   "auth": {

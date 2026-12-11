@@ -263,7 +263,8 @@
     "phoneOptionalHint": "De bezorger belt dit nummer. Laat leeg om het nummer van je account te gebruiken.",
     "gps": {
       "denied": "Locatietoestemming is geblokkeerd. Sta locatietoegang voor deze app toe in de instellingen van je apparaat en probeer het opnieuw.",
-      "addStreet": "Locatie gevonden. Voeg huisnummer en straat toe voordat je opslaat."
+      "addStreet": "Locatie gevonden. Voeg huisnummer en straat toe voordat je opslaat.",
+      "imprecise": "We konden je niet vinden met alleen een geschatte locatie. Zet nauwkeurige locatie aan voor deze app in Instellingen en probeer het opnieuw."
     }
   },
   "auth": {

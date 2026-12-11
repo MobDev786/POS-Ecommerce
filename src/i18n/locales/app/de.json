@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Der Fahrer ruft diese Nummer an. Leer lassen, um die Nummer aus deinem Konto zu verwenden.",
     "gps": {
       "denied": "Der Standortzugriff ist blockiert. Erlaube ihn dieser App in den Geräteeinstellungen und versuche es erneut.",
-      "addStreet": "Standort gefunden. Bitte füge vor dem Speichern Hausnummer und Straße hinzu."
+      "addStreet": "Standort gefunden. Bitte füge vor dem Speichern Hausnummer und Straße hinzu.",
+      "imprecise": "Mit nur einem ungefähren Standort konnten wir Sie nicht finden. Aktivieren Sie in den Einstellungen den genauen Standort für diese App und versuchen Sie es erneut."
     }
   },
   "auth": {

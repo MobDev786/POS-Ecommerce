@@ -272,7 +272,8 @@
     "phoneOptionalHint": "Dostavljač će zvati ovaj broj. Ostavite prazno da se koristi broj s vašeg računa.",
     "gps": {
       "denied": "Dopuštenje za lokaciju je blokirano. Dopustite pristup lokaciji ovoj aplikaciji u postavkama uređaja i pokušajte ponovno.",
-      "addStreet": "Lokacija je pronađena. Prije spremanja dodajte kućni broj i ulicu."
+      "addStreet": "Lokacija je pronađena. Prije spremanja dodajte kućni broj i ulicu.",
+      "imprecise": "Samo s približnom lokacijom nismo vas uspjeli pronaći. U Postavkama uključite preciznu lokaciju za ovu aplikaciju i pokušajte ponovno."
     }
   },
   "auth": {

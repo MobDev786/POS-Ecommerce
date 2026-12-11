@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Lähetti soittaa tähän numeroon. Jätä tyhjäksi, niin käytetään tilisi numeroa.",
     "gps": {
       "denied": "Sijaintilupa on estetty. Salli sijainnin käyttö tälle sovellukselle laitteen asetuksista ja yritä uudelleen.",
-      "addStreet": "Sijainti löytyi. Lisää talon numero ja katu ennen tallentamista."
+      "addStreet": "Sijainti löytyi. Lisää talon numero ja katu ennen tallentamista.",
+      "imprecise": "Emme löytäneet sinua pelkällä likimääräisellä sijainnilla. Ota tarkka sijainti käyttöön tälle sovellukselle asetuksista ja yritä uudelleen."
     }
   },
   "auth": {

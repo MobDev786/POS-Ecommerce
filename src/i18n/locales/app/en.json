@@ -263,7 +263,8 @@
     "phoneOptionalHint": "The rider calls this number. Leave it empty to use your account's number.",
     "gps": {
       "denied": "Location permission was blocked. Allow location access for this app in your device settings, then try again.",
-      "addStreet": "Location found. Please add your house number and street before saving."
+      "addStreet": "Location found. Please add your house number and street before saving.",
+      "imprecise": "We couldn't find you with only an approximate location. Turn on precise location for this app in Settings, then try again."
     }
   },
   "auth": {

@@ -254,7 +254,8 @@
     "phoneOptionalHint": "Kurir akan menelepon nomor ini. Kosongkan untuk memakai nomor akun Anda.",
     "gps": {
       "denied": "Izin lokasi diblokir. Izinkan akses lokasi untuk aplikasi ini di pengaturan perangkat, lalu coba lagi.",
-      "addStreet": "Lokasi ditemukan. Tambahkan nomor rumah dan jalan sebelum menyimpan."
+      "addStreet": "Lokasi ditemukan. Tambahkan nomor rumah dan jalan sebelum menyimpan.",
+      "imprecise": "Kami tidak dapat menemukan Anda hanya dengan lokasi perkiraan. Aktifkan lokasi akurat untuk aplikasi ini di Pengaturan, lalu coba lagi."
     }
   },
   "auth": {

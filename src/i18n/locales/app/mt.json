@@ -290,7 +290,8 @@
     "phoneOptionalHint": "Ir-rider iċempel lil dan in-numru. Ħallih vojt biex jintuża n-numru tal-kont tiegħek.",
     "gps": {
       "denied": "Il-permess tal-post huwa mblukkat. Ippermetti l-aċċess għall-post għal din l-app fis-settings tal-apparat, imbagħad erġa' pprova.",
-      "addStreet": "Il-post instab. Żid in-numru tad-dar u t-triq qabel ma ssalva."
+      "addStreet": "Il-post instab. Żid in-numru tad-dar u t-triq qabel ma ssalva.",
+      "imprecise": "Ma stajniex insibuk b'post approssimattiv biss. Ixgħel il-post preċiż għal din l-app fis-Settings, imbagħad erġa' pprova."
     }
   },
   "auth": {

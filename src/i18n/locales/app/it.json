@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Il rider chiamerà questo numero. Lascia vuoto per usare il numero del tuo account.",
     "gps": {
       "denied": "Il permesso di posizione è bloccato. Consenti l'accesso alla posizione per questa app nelle impostazioni del dispositivo, poi riprova.",
-      "addStreet": "Posizione trovata. Aggiungi numero civico e via prima di salvare."
+      "addStreet": "Posizione trovata. Aggiungi numero civico e via prima di salvare.",
+      "imprecise": "Non siamo riusciti a trovarti con una posizione solo approssimativa. Attiva la posizione precisa per questa app nelle Impostazioni, poi riprova."
     }
   },
   "auth": {

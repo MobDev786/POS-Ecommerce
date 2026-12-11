@@ -263,7 +263,8 @@
     "phoneOptionalHint": "Buddet ringer til dette nummer. Lad feltet stå tomt for at bruge nummeret på din konto.",
     "gps": {
       "denied": "Adgang til placering er blokeret. Tillad placering for denne app i enhedens indstillinger, og prøv igen.",
-      "addStreet": "Placering fundet. Tilføj husnummer og gade, før du gemmer."
+      "addStreet": "Placering fundet. Tilføj husnummer og gade, før du gemmer.",
+      "imprecise": "Vi kunne ikke finde dig med kun en omtrentlig placering. Slå præcis placering til for denne app i Indstillinger, og prøv igen."
     }
   },
   "auth": {

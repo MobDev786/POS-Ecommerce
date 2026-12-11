@@ -1,7 +1,7 @@
 import {
   getPosition,
-  requestLocationPermission,
-  type PermissionOutcome,
+  requestPreciseLocation,
+  type LocationGrant,
   type PositionResult,
 } from '../../services/location/currentPosition';
 import { hasStreet, mapNominatim, type AddressFields, type NominatimResult } from './reverseGeocode';
@@ -15,12 +15,13 @@ export type LocatedAddress = Coordinates & { lookup: LookupResult; fields: Addre
 
 /**
  * Why there is no position: refused this time, refused for good (only the
- * phone's settings can undo it), location switched off, or no fix in time.
+ * phone's settings can undo it), location switched off, no fix in time, or
+ * no fix with only approximate location allowed.
  */
-export type LocateFailure = 'denied' | 'blocked' | 'off' | 'timeout';
+export type LocateFailure = 'denied' | 'blocked' | 'off' | 'timeout' | 'imprecise';
 
 export type LocateDeps = {
-  permission: () => Promise<PermissionOutcome>;
+  permission: () => Promise<LocationGrant>;
   position: (maxAgeMs: number) => Promise<PositionResult>;
   fetch: (url: string, init?: RequestInit) => Promise<Response>;
   lookupTimeoutMs: number;
@@ -30,7 +31,7 @@ export type LocateDeps = {
 const USER_AGENT = 'Buzztill-Mobile/1.0';
 
 const PHONE: LocateDeps = {
-  permission: requestLocationPermission,
+  permission: requestPreciseLocation,
   position: maxAgeMs => getPosition(maxAgeMs),
   fetch: (url, init) => fetch(url, init),
   lookupTimeoutMs: 10000,
@@ -68,15 +69,18 @@ export async function locateAddress(
   deps: LocateDeps = PHONE,
   onCoordinates?: (coordinates: Coordinates) => void,
 ): Promise<LocatedAddress | LocateFailure> {
-  const permission = await deps.permission();
-  if (permission !== 'granted') {
-    return permission;
+  const grant = await deps.permission();
+  if (grant === 'denied' || grant === 'blocked') {
+    return grant;
   }
 
   const position = await deps.position(0);
   if (!position.ok) {
     // Refused by the phone itself after the ask (iOS asks here): settings only.
-    return position.reason === 'denied' ? 'blocked' : position.reason;
+    if (position.reason === 'denied') {
+      return 'blocked';
+    }
+    return grant === 'approximate' ? 'imprecise' : position.reason;
   }
 
   const coordinates = { latitude: position.fix.coords.latitude, longitude: position.fix.coords.longitude };
