@@ -226,6 +226,15 @@ function localStamp(ms: number): string {
 }
 
 /**
+ * Where tapping an order in progress leads. Until the restaurant confirms it,
+ * the server's order list may not have it yet, so its details would come up
+ * empty: such an order opens its own tracking screen instead.
+ */
+export function opensTracking(order: OrderInProgress): boolean {
+  return order.status !== 'confirmed';
+}
+
+/**
  * My orders stays on screen when the server's list fails while an order placed
  * on this phone is still waiting, so that order is not hidden behind the error.
  */

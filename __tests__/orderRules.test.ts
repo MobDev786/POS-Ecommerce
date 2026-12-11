@@ -19,6 +19,7 @@ import {
   sentAgo,
   showsOrderList,
   showsListDespiteError,
+  opensTracking,
   stage,
   type OrderInProgress,
 } from '../src/features/ordersInProgress/orderRules';
@@ -428,5 +429,18 @@ describe('showsListDespiteError', () => {
 
   it('has nothing to work around when the list loaded', () => {
     expect(showsListDespiteError(false, 2)).toBe(false);
+  });
+});
+
+describe('opensTracking', () => {
+  it('opens tracking for an order the restaurant has not confirmed, as the server may not list it yet', () => {
+    expect(opensTracking(makeOrder({ status: 'pending' }))).toBe(true);
+    expect(opensTracking(makeOrder({ status: 'finalizing' }))).toBe(true);
+    expect(opensTracking(makeOrder({ status: 'attention' }))).toBe(true);
+    expect(opensTracking(makeOrder({ status: 'rejected' }))).toBe(true);
+  });
+
+  it('opens the order details once the restaurant confirmed it', () => {
+    expect(opensTracking(makeOrder({ status: 'confirmed' }))).toBe(false);
   });
 });
