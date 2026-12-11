@@ -5,7 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.buzztill.ecommerce",
       "sha256_cert_fingerprints": [
-        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+        "CC:0B:C4:2C:A9:CD:87:3C:DA:E4:15:28:57:3E:64:F0:4F:C1:B4:0D:69:D9:CB:C8:37:5B:2E:7F:DC:CF:F9:DC"
       ]
     }
   },
@@ -15,6 +15,7 @@
       "namespace": "android_app",
       "package_name": "com.buzztill.ecommerce.staging",
       "sha256_cert_fingerprints": [
+        "CC:0B:C4:2C:A9:CD:87:3C:DA:E4:15:28:57:3E:64:F0:4F:C1:B4:0D:69:D9:CB:C8:37:5B:2E:7F:DC:CF:F9:DC",
         "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
       ]
     }
