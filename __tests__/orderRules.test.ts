@@ -20,6 +20,7 @@ import {
   showsOrderList,
   showsListDespiteError,
   opensTracking,
+  orderIdentity,
   stage,
   type OrderInProgress,
 } from '../src/features/ordersInProgress/orderRules';
@@ -442,5 +443,18 @@ describe('opensTracking', () => {
 
   it('opens the order details once the restaurant confirmed it', () => {
     expect(opensTracking(makeOrder({ status: 'confirmed' }))).toBe(false);
+  });
+});
+
+describe('orderIdentity', () => {
+  it('names the store and the receipt number', () => {
+    expect(orderIdentity(makeOrder({ storeName: 'Antalya Kebab Luqa', receiptCode: '174' }))).toEqual({
+      store: 'Antalya Kebab Luqa',
+      code: '174',
+    });
+  });
+
+  it('falls back to the order id when there is no receipt number yet', () => {
+    expect(orderIdentity(makeOrder({ receiptCode: '', orderId: 57 })).code).toBe('57');
   });
 });

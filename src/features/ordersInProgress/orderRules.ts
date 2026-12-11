@@ -304,6 +304,11 @@ export type OrdersSummary = {
   look: 'waiting' | 'accepted' | 'alert';
 };
 
+/** How an order is named to the customer: its store and its number. */
+export function orderIdentity(order: OrderInProgress): { store: string; code: string } {
+  return { store: order.storeName || IN_PROGRESS.theRestaurant, code: order.receiptCode || String(order.orderId) };
+}
+
 /** The Home card and basket pill: the orders in progress in one line (newest first). */
 export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary | null {
   if (orders.length === 0) {
@@ -312,7 +317,8 @@ export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary
   const open = orders.filter(isOpen);
   const needing = orders.find(order => order.status === 'rejected' || order.status === 'attention');
   const shown = needing ?? open[0] ?? orders[0];
-  const subtitle = `${shown.storeName || IN_PROGRESS.theRestaurant} · #${shown.receiptCode || shown.orderId}`;
+  const { store, code } = orderIdentity(shown);
+  const subtitle = `${store} · #${code}`;
   const dismissible = open.length === 0;
   if (needing) {
     return { title: IN_PROGRESS.pillAlert, subtitle, alert: true, dismissible, look: 'alert' };

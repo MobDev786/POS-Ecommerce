@@ -2,14 +2,18 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { Button } from '../../../components/ui';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText, Button, Icon } from '../../../components/ui';
+import { colors, radii, spacing, surfaces } from '../../../theme';
+import { t } from '../../../i18n/setup';
 import type { RootStackParamList } from '../../../navigation/types';
 import { TrackingView } from '../../orders/components/TrackingView';
 import { orderSteps, type ProgressStage } from '../../orders/orderProgress';
 import { CHECKOUT, IN_PROGRESS } from '../../ordersInProgress/copy';
 import { OrdersInProgressList, useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
-import { scenarioOf, showsOrderList, type Scenario } from '../../ordersInProgress/orderRules';
+import { orderIdentity, scenarioOf, showsOrderList, type OrderInProgress, type Scenario } from '../../ordersInProgress/orderRules';
 import { env } from '../../../config/env';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -65,6 +69,7 @@ export function WaitingForRestaurantScreen() {
       status={copy.badge}
       title={copy.title}
       text={copy.text}
+      summary={orders.length === 1 ? <OrderIdentityRow order={orders[0]} /> : undefined}
       steps={orderSteps(STAGE[scenario])}
       note={scenario === 'waiting' ? { icon: 'bell', text: IN_PROGRESS.keepShopping } : undefined}
       footer={
@@ -77,3 +82,42 @@ export function WaitingForRestaurantScreen() {
     </TrackingView>
   );
 }
+
+/** Which order this is: the store it went to and its number. */
+function OrderIdentityRow({ order }: { order: OrderInProgress }) {
+  const { store, code } = orderIdentity(order);
+  return (
+    <View style={styles.identity}>
+      <View style={styles.identityIcon}>
+        <Icon name="store" size={20} color={colors.accentPressed} />
+      </View>
+      <View style={styles.identityCopy}>
+        <AppText variant="bodyStrong" numberOfLines={1}>
+          {store}
+        </AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('orders.orderNo', { code })}
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    ...surfaces.card,
+  },
+  identityIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accentSurface,
+  },
+  identityCopy: { flex: 1, gap: 2 },
+});
