@@ -14,7 +14,10 @@ export type QuantityStepperProps = {
   compact?: boolean;
 };
 
-/** −  2  +  control used in the basket and on grocery tiles. */
+/**
+ * −  2  +  in one soft pill, the app's one quantity control: product page,
+ * basket, grocery tiles. Orange signs, like every "+" in the app.
+ */
 function QuantityStepperBase({
   quantity,
   onIncrement,
@@ -23,9 +26,10 @@ function QuantityStepperBase({
   max = 99,
   compact = false,
 }: QuantityStepperProps) {
-  const size = compact ? 32 : 40;
+  const size = compact ? 32 : 44;
+  const icon = compact ? 16 : 20;
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, compact && styles.rowCompact]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('item.decrease')}
@@ -33,12 +37,11 @@ function QuantityStepperBase({
         onPress={onDecrement}
         style={({ pressed }) => [
           styles.button,
-          styles.minus,
           { width: size, height: size },
           quantity <= min && styles.disabled,
           pressed && styles.pressed,
         ]}>
-        <Icon name="minus" size={16} color={colors.text} />
+        <Icon name="minus" size={icon} color={colors.accent} />
       </Pressable>
 
       <AppText variant="bodyStrong" style={styles.value}>
@@ -52,24 +55,29 @@ function QuantityStepperBase({
         onPress={onIncrement}
         style={({ pressed }) => [
           styles.button,
-          styles.plus,
           { width: size, height: size },
           quantity >= max && styles.disabled,
           pressed && styles.pressed,
         ]}>
-        <Icon name="plus" size={16} color={colors.textInverse} />
+        <Icon name="plus" size={icon} color={colors.accent} />
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    padding: spacing.xs,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceMuted,
+  },
+  rowCompact: { gap: 0, padding: 2, borderRadius: radii.pill },
   button: { alignItems: 'center', justifyContent: 'center', borderRadius: radii.pill },
-  minus: { backgroundColor: colors.surfaceMuted },
-  plus: { backgroundColor: colors.primary },
   value: { minWidth: 22, textAlign: 'center' },
-  disabled: { opacity: 0.4 },
+  disabled: { opacity: 0.35 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.92 }] },
 });
 

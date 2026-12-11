@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     width: ADD_SIZE,
     height: ADD_SIZE,
     borderRadius: radii.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
