@@ -10,7 +10,10 @@ import {
   EmptyState,
   IconButton,
   SearchBar,
-  Skeleton,
+  logoRowHeight,
+  SkeletonFill,
+  SkeletonLogoRow,
+  SkeletonScreen,
 } from '../../../components/ui';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { SCREEN_GUTTER, spacing } from '../../../theme';
@@ -93,10 +96,13 @@ export function SearchScreen() {
             onAction={refetch}
           />
         ) : isFetching && !data ? (
-          <View style={styles.block}>
-            <Skeleton height={200} radius={14} />
-            <Skeleton height={200} radius={14} />
-          </View>
+          <SkeletonScreen>
+            <SkeletonFill
+              itemHeight={logoRowHeight(62)}
+              gap={spacing.lg}
+              renderItem={index => <SkeletonLogoRow index={index} logo={62} lines={2} />}
+            />
+          </SkeletonScreen>
         ) : !hasResults ? (
           <EmptyState
             icon="search"

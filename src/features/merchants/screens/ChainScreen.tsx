@@ -11,9 +11,14 @@ import {
   EmptyState,
   IconButton,
   SegmentedControl,
+  logoRowHeight,
   Skeleton,
+  SkeletonChips,
+  SkeletonFill,
+  SkeletonLogoRow,
+  SkeletonScreen,
 } from '../../../components/ui';
-import { colors, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
+import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import type { ChainLocation } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetChainQuery } from '../api/merchantsApi';
@@ -59,7 +64,7 @@ export function ChainScreen() {
 
   return (
     <Screen edges={['top']} background="background">
-      <QueryBoundary {...query} skeleton={<ChainSkeleton />} errorTitle={t('app.stores.brandFailed')}>
+      <QueryBoundary {...query} skeleton={<ChainSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.brandFailed')}>
         {detail => {
           // Filtering here rather than in the list keeps the row component
           // pure and the predicate in one readable place.
@@ -188,18 +193,21 @@ function Stat({ value, unit, label }: { value: string; unit?: string; label: str
 
 const Divider = () => <View style={styles.statDivider} />;
 
-function ChainSkeleton() {
+/** The brand's photo and facts, its filters, then locations to the bottom. */
+function ChainSkeleton({ onBack }: { onBack: () => void }) {
   return (
-    <View style={styles.skeleton}>
+    <SkeletonScreen exit={{ onPress: onBack }}>
       <Skeleton height={230} radius={0} />
       <View style={styles.skeletonBody}>
-        <Skeleton height={18} width="80%" />
-        <Skeleton height={86} radius={14} />
-        <Skeleton height={38} width="70%" radius={999} />
-        <Skeleton height={106} radius={14} />
-        <Skeleton height={106} radius={14} />
+        <Skeleton width="80%" height={14} />
+        <Skeleton height={86} radius={radii.lg} />
+        <SkeletonChips widths={[2, 3.5, 4]} />
+        <SkeletonFill
+          itemHeight={logoRowHeight(82)}
+          renderItem={index => <SkeletonLogoRow index={index} logo={82} lines={2} />}
+        />
       </View>
-    </View>
+    </SkeletonScreen>
   );
 }
 
@@ -244,6 +252,5 @@ const styles = StyleSheet.create({
   rowGutter: { paddingHorizontal: SCREEN_GUTTER },
   separator: { height: spacing.md },
 
-  skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
 });

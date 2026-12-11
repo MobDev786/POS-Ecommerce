@@ -1,10 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Badge, Icon } from '../../../components/ui';
-import { colors, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
+import { AppText, Badge, Icon, Skeleton, SkeletonScreen } from '../../../components/ui';
+import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
@@ -40,9 +40,7 @@ export function OrderDetailScreen() {
     return (
       <Screen edges={['top']}>
         <ScreenHeader title={t('tracking.order')} bordered />
-        <View style={styles.content}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
+        <OrderDetailSkeleton />
       </Screen>
     );
   }
@@ -136,6 +134,54 @@ export function OrderDetailScreen() {
   );
 }
 
+/** The page's own cards, empty: status and progress, items and totals, the address. */
+function OrderDetailSkeleton() {
+  return (
+    <SkeletonScreen style={styles.content}>
+      <View style={styles.skeletonCards}>
+        <View style={[styles.card, styles.progress]}>
+          <View style={styles.statusRow}>
+            <Skeleton width="40%" height={18} />
+            <Skeleton width={96} height={24} radius={radii.pill} />
+          </View>
+          <Skeleton height={64} radius={radii.lg} />
+          {[0, 1, 2, 3].map(step => (
+            <View key={step} style={styles.metaRow}>
+              <Skeleton width={28} height={28} radius={radii.pill} />
+              <Skeleton width={step % 2 ? '45%' : '60%'} height={14} />
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.card}>
+          <Skeleton width="30%" height={18} style={styles.blockTitle} />
+          {[0, 1, 2].map(item => (
+            <View key={item} style={[styles.itemRow, styles.item]}>
+              <Skeleton width={22} height={14} />
+              <Skeleton width={item === 1 ? '45%' : '60%'} height={14} style={styles.itemName} />
+              <Skeleton width={56} height={14} />
+            </View>
+          ))}
+          <View style={styles.divider} />
+          <View style={styles.totalRow}>
+            <Skeleton width="25%" height={14} />
+            <Skeleton width={56} height={14} />
+          </View>
+          <View style={styles.totalRow}>
+            <Skeleton width="20%" height={18} />
+            <Skeleton width={72} height={18} />
+          </View>
+        </View>
+
+        <View style={[styles.card, styles.metaRow]}>
+          <Skeleton width={18} height={18} radius={radii.pill} />
+          <Skeleton width="70%" height={14} />
+        </View>
+      </View>
+    </SkeletonScreen>
+  );
+}
+
 function TotalRow({
   label,
   value,
@@ -175,4 +221,5 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginVertical: spacing.md },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.xxs },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  skeletonCards: { gap: spacing.lg },
 });

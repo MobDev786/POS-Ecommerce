@@ -12,8 +12,13 @@ import {
   Badge,
   Button,
   IconButton,
+  OPTION_ROW_HEIGHT,
   QuantityStepper,
   Skeleton,
+  SkeletonFill,
+  SkeletonLines,
+  SkeletonOptionRow,
+  SkeletonScreen,
 } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { formatPrice, formatUnitPrice } from '../../../utils';
@@ -138,7 +143,7 @@ export function ProductScreen() {
 
   return (
     <Screen edges={[]} background="surface">
-      <QueryBoundary {...query} skeleton={<ProductSkeleton />} errorTitle={t('app.stores.itemFailed')}>
+      <QueryBoundary {...query} skeleton={<ProductSkeleton onBack={navigation.goBack} backTop={insets.top + spacing.sm} />} errorTitle={t('app.stores.itemFailed')}>
         {({ product, optionGroups }) => {
           const hasOptions = optionGroups.length > 0;
           const isDiscounted = product.originalPrice !== undefined;
@@ -295,17 +300,25 @@ function Fact({ label, value, last = false }: { label: string; value: string; la
   );
 }
 
-function ProductSkeleton() {
+/** The photo, name, price and description, then choices to the bottom. */
+function ProductSkeleton({ onBack, backTop }: { onBack: () => void; backTop: number }) {
   return (
-    <View style={styles.skeleton}>
+    <SkeletonScreen exit={{ onPress: onBack, icon: 'close', top: backTop }}>
       <Skeleton height={280} radius={0} />
       <View style={styles.skeletonBody}>
-        <Skeleton height={30} width="70%" />
-        <Skeleton height={22} width="35%" />
-        <Skeleton height={60} />
-        <Skeleton height={140} radius={14} />
+        <Skeleton width="70%" height={26} radius={radii.md} />
+        <Skeleton width={80} height={20} />
+        <SkeletonLines widths={['95%', '88%', '55%']} />
+        <View style={styles.skeletonGroup}>
+          <Skeleton width="45%" height={18} />
+          <SkeletonFill
+            itemHeight={OPTION_ROW_HEIGHT}
+            gap={spacing.sm}
+            renderItem={index => <SkeletonOptionRow index={index} />}
+          />
+        </View>
       </View>
-    </View>
+    </SkeletonScreen>
   );
 }
 
@@ -371,6 +384,6 @@ const styles = StyleSheet.create({
   },
   recipeError: { alignItems: 'flex-start', gap: spacing.md },
 
-  skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
+  skeletonGroup: { marginTop: spacing.sm, gap: spacing.md },
 });

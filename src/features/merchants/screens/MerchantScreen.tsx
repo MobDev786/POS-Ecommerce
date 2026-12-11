@@ -18,11 +18,16 @@ import {
   AppText,
   EmptyState,
   Icon,
+  MENU_ROW_HEIGHT,
   SearchBar,
   SectionHeader,
   SegmentedControl,
   showDialog,
   Skeleton,
+  SkeletonChips,
+  SkeletonFill,
+  SkeletonMenuRow,
+  SkeletonScreen,
 } from '../../../components/ui';
 import { BasketBar } from '../../basket/components/BasketBar';
 import { closedStoreNotice } from '../openingText';
@@ -35,7 +40,7 @@ import {
   selectDeliverySlot,
 } from '../../basket/basketSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { colors, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
+import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatDeliveryWindow, formatPrice } from '../../../utils';
 import type { MerchantDetail, Product, SectionId } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
@@ -228,7 +233,7 @@ export function MerchantScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<MerchantSkeleton />} errorTitle={t('app.stores.storeFailed')}>
+      <QueryBoundary {...query} skeleton={<MerchantSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.storeFailed')}>
         {detail => {
           const isMarket = detail.merchant.kind === 'market';
           // Ordering at a table: no delivery, pickup, scheduling or booking.
@@ -573,18 +578,25 @@ function Pill({
   );
 }
 
-function MerchantSkeleton() {
+/** The store's photo, name and ordering options, then menu rows to the bottom. */
+function MerchantSkeleton({ onBack }: { onBack: () => void }) {
   return (
-    <View style={styles.skeleton}>
+    <SkeletonScreen exit={{ onPress: onBack }}>
       <Skeleton height={220} radius={0} />
       <View style={styles.skeletonBody}>
-        <Skeleton height={26} width="60%" />
-        <Skeleton height={64} radius={14} />
-        <Skeleton height={96} radius={14} />
-        <Skeleton height={116} radius={14} />
-        <Skeleton height={116} radius={14} />
+        <View style={styles.skeletonCentred}>
+          <Skeleton width="62%" height={28} radius={radii.md} />
+          <Skeleton width="78%" height={14} />
+        </View>
+        <View style={styles.skeletonPair}>
+          <Skeleton height={72} radius={radii.lg} style={styles.skeletonHalf} />
+          <Skeleton height={72} radius={radii.lg} style={styles.skeletonHalf} />
+        </View>
+        <SkeletonChips />
+        <Skeleton width="40%" height={20} />
+        <SkeletonFill itemHeight={MENU_ROW_HEIGHT} renderItem={index => <SkeletonMenuRow index={index} />} />
       </View>
-    </View>
+    </SkeletonScreen>
   );
 }
 
@@ -648,6 +660,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
 
-  skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
+  skeletonCentred: { alignItems: 'center', gap: spacing.sm },
+  skeletonPair: { flexDirection: 'row', gap: spacing.md },
+  skeletonHalf: { flex: 1 },
 });

@@ -10,8 +10,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen, HorizontalList } from '../../../components/layout';
-import { AppText, Button, SectionHeader, Skeleton } from '../../../components/ui';
-import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
+import { AppText, Button, SectionHeader, Skeleton, SkeletonScreen, SkeletonStoreCard } from '../../../components/ui';
+import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { Category, CategoryId, Chain, Merchant, Promotion } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
@@ -395,16 +395,34 @@ const SectionSeparator = () => <View style={styles.separator} />;
 /** Mirrors the real layout so the feed doesn't jump when data arrives. */
 function HomeFeedSkeleton() {
   return (
-    <View style={[styles.gutter, styles.skeleton]}>
-      <Skeleton height={64} radius={14} />
-      <Skeleton height={216} radius={20} />
-      <View style={styles.quickPromoRow}>
-        <Skeleton height={148} radius={14} style={styles.flex} />
-        <Skeleton height={148} radius={14} style={styles.flex} />
+    <SkeletonScreen fill={false} style={styles.skeleton}>
+      <Skeleton width="62%" height={26} radius={radii.md} />
+      <View style={styles.skeletonRail}>
+        {[0, 1, 2, 3].map(index => (
+          <View key={index} style={styles.skeletonCategory}>
+            <Skeleton width={72} height={72} radius={radii.xl} />
+            <Skeleton width={52} height={12} />
+          </View>
+        ))}
       </View>
-      <Skeleton height={24} width="55%" />
-      <Skeleton height={210} radius={14} />
-    </View>
+      <Skeleton height={216} radius={radii.xl} />
+      <View style={styles.quickPromoRow}>
+        <Skeleton height={148} radius={radii.lg} style={styles.flex} />
+        <Skeleton height={148} radius={radii.lg} style={styles.flex} />
+      </View>
+      <View style={styles.skeletonTitleRow}>
+        <Skeleton width="50%" height={22} />
+        <Skeleton width={72} height={30} radius={radii.pill} />
+      </View>
+      <View style={styles.quickPromoRow}>
+        <View style={styles.flex}>
+          <SkeletonStoreCard />
+        </View>
+        <View style={styles.flex}>
+          <SkeletonStoreCard index={1} />
+        </View>
+      </View>
+    </SkeletonScreen>
   );
 }
 
@@ -413,7 +431,10 @@ const styles = StyleSheet.create({
   gutter: { paddingHorizontal: SCREEN_GUTTER },
   quickPromoRow: { flexDirection: 'row', gap: spacing.md },
   separator: { height: spacing.xxl },
-  skeleton: { gap: spacing.lg, paddingTop: spacing.lg },
+  skeleton: { gap: spacing.lg, paddingTop: spacing.lg, paddingHorizontal: SCREEN_GUTTER },
+  skeletonRail: { flexDirection: 'row', justifyContent: 'space-between' },
+  skeletonCategory: { alignItems: 'center', gap: spacing.sm },
+  skeletonTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   flex: { flex: 1 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
 });

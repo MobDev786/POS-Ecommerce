@@ -10,6 +10,10 @@ import {
   SearchBar,
   SegmentedControl,
   Skeleton,
+  SkeletonFill,
+  SkeletonScreen,
+  SkeletonStoreCard,
+  STORE_CARD_HEIGHT,
 } from '../../../components/ui';
 import { SCREEN_GUTTER, spacing } from '../../../theme';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
@@ -91,9 +95,62 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
     [openMerchant, isFavourite, toggleStore],
   );
 
+  // The heading, search and filters are known before the stores arrive, so
+  // they show at once; only the count and the cards wait.
+  const renderHeader = (count: number | null) => (
+    <View style={styles.header}>
+      {isTab ? null : (
+        <IconButton
+          name="arrowLeft"
+          accessibilityLabel={t('reservationPage.goBack')}
+          variant="outline"
+          size={40}
+          style={styles.back}
+          onPress={navigation.goBack}
+        />
+      )}
+      <AppText variant="eyebrow" color="textAccent">
+        {copy.eyebrow}
+      </AppText>
+      <AppText variant="h1" style={styles.title}>
+        {copy.title}
+      </AppText>
+      <AppText variant="body" color="textMuted">
+        {copy.subtitle}
+      </AppText>
+
+      <SearchBar
+        placeholder={copy.search}
+        onPress={() => navigation.navigate('Search')}
+        style={styles.search}
+      />
+
+      {/* Bled out to the screen edges so the track can run past
+          the gutter rather than wrapping onto a second line and
+          pushing the merchants down. */}
+      <View style={styles.filters}>
+        <SegmentedControl
+          options={FILTERS}
+          value={filter}
+          onChange={setFilter}
+          getLabel={filterLabel}
+          accessibilityLabel={t('app.stores.filterMerchants')}
+        />
+      </View>
+
+      {count === null ? (
+        <Skeleton width={120} height={14} style={styles.count} />
+      ) : (
+        <AppText variant="captionStrong" color="textMuted" style={styles.count}>
+          {copy.nearby(count)}
+        </AppText>
+      )}
+    </View>
+  );
+
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<ListSkeleton />}>
+      <QueryBoundary {...query} skeleton={<ListSkeleton header={renderHeader(null)} />}>
         {merchants => {
           const visible = merchants.filter(merchant => {
             switch (filter) {
@@ -119,52 +176,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
               ]}
               ItemSeparatorComponent={Separator}
               showsVerticalScrollIndicator={false}
-              ListHeaderComponent={
-                <View style={styles.header}>
-                  {isTab ? null : (
-                    <IconButton
-                      name="arrowLeft"
-                      accessibilityLabel={t('reservationPage.goBack')}
-                      variant="outline"
-                      size={40}
-                      style={styles.back}
-                      onPress={navigation.goBack}
-                    />
-                  )}
-                  <AppText variant="eyebrow" color="textAccent">
-                    {copy.eyebrow}
-                  </AppText>
-                  <AppText variant="h1" style={styles.title}>
-                    {copy.title}
-                  </AppText>
-                  <AppText variant="body" color="textMuted">
-                    {copy.subtitle}
-                  </AppText>
-
-                  <SearchBar
-                    placeholder={copy.search}
-                    onPress={() => navigation.navigate('Search')}
-                    style={styles.search}
-                  />
-
-                  {/* Bled out to the screen edges so the track can run past
-                      the gutter rather than wrapping onto a second line and
-                      pushing the merchants down. */}
-                  <View style={styles.filters}>
-                    <SegmentedControl
-                      options={FILTERS}
-                      value={filter}
-                      onChange={setFilter}
-                      getLabel={filterLabel}
-                      accessibilityLabel={t('app.stores.filterMerchants')}
-                    />
-                  </View>
-
-                  <AppText variant="captionStrong" color="textMuted" style={styles.count}>
-                    {copy.nearby(visible.length)}
-                  </AppText>
-                </View>
-              }
+              ListHeaderComponent={renderHeader(visible.length)}
             />
           );
         }}
@@ -175,14 +187,18 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
 
 const Separator = () => <View style={styles.separator} />;
 
-function ListSkeleton() {
+function ListSkeleton({ header }: { header: React.ReactNode }) {
   return (
-    <View style={styles.skeletonBody}>
-      <Skeleton height={34} width="60%" />
-      <Skeleton height={46} radius={10} />
-      <Skeleton height={38} width="80%" radius={999} />
-      <Skeleton height={250} radius={14} />
-      <Skeleton height={250} radius={14} />
+    <View style={styles.skeleton}>
+      {header}
+      <SkeletonScreen>
+        <SkeletonFill
+          itemHeight={STORE_CARD_HEIGHT}
+          gap={spacing.lg}
+          style={styles.rowGutter}
+          renderItem={index => <SkeletonStoreCard index={index} />}
+        />
+      </SkeletonScreen>
     </View>
   );
 }
@@ -201,5 +217,5 @@ const styles = StyleSheet.create({
   count: { marginTop: spacing.lg },
   rowGutter: { paddingHorizontal: SCREEN_GUTTER },
   separator: { height: spacing.lg },
-  skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
+  skeleton: { flex: 1 },
 });

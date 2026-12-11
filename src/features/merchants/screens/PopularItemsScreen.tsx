@@ -4,7 +4,15 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
-import { AppText, IconButton, Skeleton } from '../../../components/ui';
+import {
+  AppText,
+  IconButton,
+  MENU_ROW_HEIGHT,
+  Skeleton,
+  SkeletonFill,
+  SkeletonMenuRow,
+  SkeletonScreen,
+} from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketQuantities } from '../../basket/basketSlice';
 import { SCREEN_GUTTER, spacing } from '../../../theme';
@@ -52,7 +60,7 @@ export function PopularItemsScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<PopularSkeleton />}>
+      <QueryBoundary {...query} skeleton={<PopularSkeleton onBack={navigation.goBack} />}>
         {detail => (
           <FlatList
             data={detail.popular}
@@ -94,13 +102,31 @@ export function PopularItemsScreen() {
 
 const Separator = () => <View style={styles.separator} />;
 
-function PopularSkeleton() {
+/** The real heading (only the store's name waits), then dish rows to the bottom. */
+function PopularSkeleton({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.skeleton}>
-      <Skeleton height={34} width="60%" />
-      <Skeleton height={110} radius={14} />
-      <Skeleton height={110} radius={14} />
-      <Skeleton height={110} radius={14} />
+      <View style={styles.header}>
+        <IconButton
+          name="arrowLeft"
+          accessibilityLabel={t('reservationPage.goBack')}
+          variant="outline"
+          size={40}
+          style={styles.back}
+          onPress={onBack}
+        />
+        <Skeleton width="35%" height={12} />
+        <AppText variant="h1" style={styles.title}>
+          {t('app.stores.mostOrdered')}
+        </AppText>
+        <AppText variant="body" color="textMuted">
+          {t('app.stores.mostOrderedText')}
+        </AppText>
+        <Skeleton width={90} height={14} style={styles.count} />
+      </View>
+      <SkeletonScreen>
+        <SkeletonFill itemHeight={MENU_ROW_HEIGHT} renderItem={index => <SkeletonMenuRow index={index} />} />
+      </SkeletonScreen>
     </View>
   );
 }
@@ -112,5 +138,5 @@ const styles = StyleSheet.create({
   title: { marginTop: spacing.xxs, marginBottom: spacing.xs },
   count: { marginTop: spacing.lg },
   separator: { height: spacing.md },
-  skeleton: { padding: SCREEN_GUTTER, gap: spacing.lg },
+  skeleton: { flex: 1, paddingHorizontal: SCREEN_GUTTER },
 });

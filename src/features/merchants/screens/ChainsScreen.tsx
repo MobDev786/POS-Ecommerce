@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen, ScreenHeader } from '../../../components/layout';
-import { AppImage, AppText, Icon, Skeleton } from '../../../components/ui';
+import { AppImage, AppText, Icon, logoRowHeight, SkeletonFill, SkeletonLogoRow, SkeletonScreen } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import type { Chain } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
@@ -73,11 +73,15 @@ const Separator = () => <View style={styles.separator} />;
 
 function ChainsSkeleton() {
   return (
-    <View style={styles.skeletonBody}>
-      <Skeleton height={92} radius={14} />
-      <Skeleton height={92} radius={14} />
-      <Skeleton height={92} radius={14} />
-    </View>
+    <SkeletonScreen style={styles.skeletonBody}>
+      <AppText variant="body" color="textMuted" style={styles.intro}>
+        {t('app.stores.pickBrand')}
+      </AppText>
+      <SkeletonFill
+        itemHeight={logoRowHeight()}
+        renderItem={index => <SkeletonLogoRow index={index} />}
+      />
+    </SkeletonScreen>
   );
 }
 
@@ -95,5 +99,5 @@ const styles = StyleSheet.create({
   copy: { flex: 1, gap: spacing.xxs },
   separator: { height: spacing.md },
   pressed: { opacity: 0.9 },
-  skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.md },
+  skeletonBody: { padding: SCREEN_GUTTER },
 });

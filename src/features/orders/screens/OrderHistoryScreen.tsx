@@ -4,7 +4,17 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
-import { AppText, Badge, EmptyState, SegmentedControl, Skeleton, type BadgeTone } from '../../../components/ui';
+import {
+  AppText,
+  Badge,
+  EmptyState,
+  ORDER_CARD_HEIGHT,
+  SegmentedControl,
+  SkeletonFill,
+  SkeletonOrderCard,
+  SkeletonScreen,
+  type BadgeTone,
+} from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
@@ -238,13 +248,14 @@ function OrderCard({
 /** The real heading, with placeholders only where the orders will go. */
 function HistorySkeleton({ header }: { header: React.ReactNode }) {
   return (
-    <View style={styles.content}>
+    <View style={[styles.content, styles.skeleton]}>
       {header}
-      <View style={styles.skeletonCards}>
-        <Skeleton height={120} radius={14} />
-        <Skeleton height={120} radius={14} />
-        <Skeleton height={120} radius={14} />
-      </View>
+      <SkeletonScreen style={styles.skeletonCards}>
+        <SkeletonFill
+          itemHeight={ORDER_CARD_HEIGHT}
+          renderItem={index => <SkeletonOrderCard index={index} />}
+        />
+      </SkeletonScreen>
     </View>
   );
 }
@@ -282,5 +293,6 @@ const styles = StyleSheet.create({
   grow: { flexGrow: 1 },
   noOrders: { flex: 1, justifyContent: 'center' },
   pressed: { opacity: 0.92 },
-  skeletonCards: { marginTop: spacing.lg, gap: spacing.md },
+  skeleton: { flex: 1 },
+  skeletonCards: { marginTop: spacing.lg },
 });
