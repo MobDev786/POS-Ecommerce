@@ -7,6 +7,7 @@ import { QueryBoundary, Screen } from '../../../components/layout';
 import {
   AppText,
   Badge,
+  Button,
   EmptyState,
   ORDER_CARD_HEIGHT,
   SegmentedControl,
@@ -37,7 +38,7 @@ import {
 } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
-import { localWaitingOrders, orderKey } from '../../ordersInProgress/orderRules';
+import { localWaitingOrders, orderKey, showsListDespiteError } from '../../ordersInProgress/orderRules';
 import { useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { t } from '../../../i18n/setup';
 
@@ -83,6 +84,9 @@ export function OrderHistoryScreen() {
     [inProgress, query.data, now],
   );
   const local = useMemo(() => new Set(waiting.map(order => order.key)), [waiting]);
+  // The server's list failed: an order still waiting here stays in view, with
+  // the failure as a notice above it; it leaves when answered or after 15 minutes.
+  const listFailed = showsListDespiteError(query.isError, waiting.length);
 
   const openOrder = useCallback(
     (order: CustomerOrder) =>
@@ -136,7 +140,11 @@ export function OrderHistoryScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
+      <QueryBoundary
+        {...query}
+        data={listFailed ? query.data ?? [] : query.data}
+        isError={query.isError && !listFailed}
+        skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
           const orders = [...waiting, ...listed];
           return (
@@ -156,6 +164,26 @@ export function OrderHistoryScreen() {
               ListHeaderComponent={
                 <View>
                   {header}
+                  {listFailed ? (
+                    <View style={styles.failed} accessibilityRole="alert">
+                      <View style={styles.failedCopy}>
+                        <AppText variant="bodyStrong">{t('orders.loadErrorTitle')}</AppText>
+                        <AppText variant="caption" color="textMuted">
+                          {t('app.common.checkConnection')}
+                        </AppText>
+                      </View>
+                      <Button
+                        label={t('restaurantPage.tryAgain')}
+                        size="sm"
+                        variant="secondary"
+                        fullWidth={false}
+                        loading={query.isFetching}
+                        onPress={() => {
+                          refetch();
+                        }}
+                      />
+                    </View>
+                  ) : null}
                   {orders.length > 0 ? (
                     <View style={styles.filters}>
                       <SegmentedControl
@@ -267,6 +295,15 @@ const styles = StyleSheet.create({
   header: { paddingTop: spacing.sm },
   title: { marginTop: spacing.xxs, marginBottom: spacing.xs },
   filters: { marginTop: spacing.lg, marginBottom: spacing.md },
+  failed: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    ...surfaces.card,
+  },
+  failedCopy: { flex: 1, gap: spacing.xxs },
 
   card: {
     padding: spacing.md,
