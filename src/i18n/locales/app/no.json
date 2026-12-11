@@ -300,7 +300,30 @@
     "smsUpdates": "Ja, jeg vil få SMS med oppdateringer og påminnelser om reservasjonene mine.",
     "failed": "Kunne ikke fullføre reservasjonen.",
     "chooseAnother": "Velg et annet tidspunkt",
-    "optional": "(valgfritt)"
+    "optional": "(valgfritt)",
+    "booked": "Booket",
+    "checking": "Sjekker ledighet…",
+    "closePending": "Lukk (du får ikke se bekreftelsen her)",
+    "confirmedToast": "{{restaurant}} har bekreftet bordet ditt {{date}} kl. {{time}}.",
+    "freeCount": "Ledige: {{count}}",
+    "liveUnavailable": "Direkteoppdateringer er ikke tilgjengelige. Vi ser etter svar når du kommer tilbake.",
+    "loadingTitle": "Laster reservasjonsalternativer…",
+    "noTables": "Det er ikke noe ledig bord for dette antallet gjester ({{count}}) på dette tidspunktet. Prøv et annet tidspunkt.",
+    "noTimes": "Det er ingen tider igjen denne dagen. Velg en annen dato.",
+    "notAcceptedMessage": "Restauranten kunne ikke ta imot reservasjonen din. Prøv et annet tidspunkt.",
+    "period": {
+      "lateNight": "Sent på kvelden",
+      "morning": "Morgen",
+      "afternoon": "Ettermiddag",
+      "evening": "Kveld"
+    },
+    "request": "Forespørsel",
+    "required": "Dette feltet er påkrevd.",
+    "stepConfirms": "{{restaurant}} bekrefter",
+    "stepReserved": "Bord reservert",
+    "stepSent": "Forespørsel sendt",
+    "waitingBody": "Hold denne skjermen åpen. Den oppdateres så snart restauranten svarer.",
+    "waitingTitle": "Venter på at {{restaurant}} bekrefter"
   },
   "errors": {
     "storesFailed": "Kan ikke laste inn butikker akkurat nå.",

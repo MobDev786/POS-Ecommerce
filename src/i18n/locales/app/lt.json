@@ -320,7 +320,30 @@
     "smsUpdates": "Taip, noriu gauti SMS pranešimus ir priminimus apie savo rezervacijas.",
     "failed": "Nepavyko užbaigti rezervacijos.",
     "chooseAnother": "Pasirinkti kitą laiką",
-    "optional": "(neprivaloma)"
+    "optional": "(neprivaloma)",
+    "booked": "Užsakyta",
+    "checking": "Tikriname užimtumą…",
+    "closePending": "Uždaryti (patvirtinimo čia nematysite)",
+    "confirmedToast": "{{restaurant}} patvirtino jūsų staliuką {{date}} {{time}}.",
+    "freeCount": "Laisva: {{count}}",
+    "liveUnavailable": "Tiesioginiai atnaujinimai nepasiekiami. Atsakymą patikrinsime, kai grįšite.",
+    "loadingTitle": "Įkeliamos rezervacijos parinktys…",
+    "noTables": "Šiam svečių skaičiui ({{count}}) šiuo metu laisvo staliuko nėra. Pabandykite kitą laiką.",
+    "noTimes": "Šią dieną laisvo laiko nebeliko. Pasirinkite kitą datą.",
+    "notAcceptedMessage": "Restoranas negalėjo priimti jūsų rezervacijos. Pabandykite kitą laiką.",
+    "period": {
+      "lateNight": "Vėlai vakare",
+      "morning": "Rytas",
+      "afternoon": "Popietė",
+      "evening": "Vakaras"
+    },
+    "request": "Užklausa",
+    "required": "Šis laukas privalomas.",
+    "stepConfirms": "{{restaurant}} patvirtina",
+    "stepReserved": "Staliukas rezervuotas",
+    "stepSent": "Užklausa išsiųsta",
+    "waitingBody": "Laikykite šį ekraną atidarytą. Jis atsinaujins, kai tik restoranas atsakys.",
+    "waitingTitle": "Laukiame {{restaurant}} patvirtinimo"
   },
   "errors": {
     "storesFailed": "Šiuo metu nepavyksta įkelti parduotuvių.",

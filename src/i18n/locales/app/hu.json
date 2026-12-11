@@ -300,7 +300,30 @@
     "smsUpdates": "Igen, szeretnék SMS-értesítéseket és emlékeztetőket a foglalásaimról.",
     "failed": "Nem sikerült befejezni a foglalást.",
     "chooseAnother": "Másik időpont választása",
-    "optional": "(nem kötelező)"
+    "optional": "(nem kötelező)",
+    "booked": "Foglalt",
+    "checking": "Elérhetőség ellenőrzése…",
+    "closePending": "Bezárás (itt nem fogod látni a visszaigazolást)",
+    "confirmedToast": "{{restaurant}} visszaigazolta az asztalodat: {{date}}, {{time}}.",
+    "freeCount": "Szabad: {{count}}",
+    "liveUnavailable": "Az élő frissítések nem érhetők el. Amikor visszatérsz, megnézzük, van-e válasz.",
+    "loadingTitle": "Foglalási lehetőségek betöltése…",
+    "noTables": "Ennyi főre ({{count}}) ebben az időpontban nincs szabad asztal. Próbálj másik időpontot.",
+    "noTimes": "Erre a napra már nincs szabad időpont. Válassz másik napot.",
+    "notAcceptedMessage": "Az étterem nem tudta elfogadni a foglalásodat. Próbálj másik időpontot.",
+    "period": {
+      "lateNight": "Késő este",
+      "morning": "Reggel",
+      "afternoon": "Délután",
+      "evening": "Este"
+    },
+    "request": "Kérés",
+    "required": "Ez a mező kötelező.",
+    "stepConfirms": "{{restaurant}} visszaigazolja",
+    "stepReserved": "Asztal lefoglalva",
+    "stepSent": "Kérés elküldve",
+    "waitingBody": "Tartsd nyitva ezt a képernyőt. Amint az étterem válaszol, frissül.",
+    "waitingTitle": "Várakozás {{restaurant}} visszaigazolására"
   },
   "errors": {
     "storesFailed": "A boltok most nem tölthetők be.",

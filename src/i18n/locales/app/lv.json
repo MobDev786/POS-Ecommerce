@@ -310,7 +310,30 @@
     "smsUpdates": "Jā, vēlos saņemt SMS ziņas un atgādinājumus par savām rezervācijām.",
     "failed": "Neizdevās pabeigt rezervāciju.",
     "chooseAnother": "Izvēlēties citu laiku",
-    "optional": "(neobligāti)"
+    "optional": "(neobligāti)",
+    "booked": "Rezervēts",
+    "checking": "Pārbaudām pieejamību…",
+    "closePending": "Aizvērt (apstiprinājumu šeit neredzēsiet)",
+    "confirmedToast": "{{restaurant}} apstiprināja jūsu galdiņu {{date}} plkst. {{time}}.",
+    "freeCount": "Brīvi: {{count}}",
+    "liveUnavailable": "Tiešraides atjauninājumi nav pieejami. Atbildi pārbaudīsim, kad atgriezīsieties.",
+    "loadingTitle": "Ielādējam rezervācijas iespējas…",
+    "noTables": "Šim viesu skaitam ({{count}}) šajā laikā nav brīva galdiņa. Izmēģiniet citu laiku.",
+    "noTimes": "Šajā dienā vairs nav brīvu laiku. Izvēlieties citu datumu.",
+    "notAcceptedMessage": "Restorāns nevarēja pieņemt jūsu rezervāciju. Izmēģiniet citu laiku.",
+    "period": {
+      "lateNight": "Vēlu vakarā",
+      "morning": "Rīts",
+      "afternoon": "Pēcpusdiena",
+      "evening": "Vakars"
+    },
+    "request": "Pieprasījums",
+    "required": "Šis lauks ir obligāts.",
+    "stepConfirms": "{{restaurant}} apstiprina",
+    "stepReserved": "Galdiņš rezervēts",
+    "stepSent": "Pieprasījums nosūtīts",
+    "waitingBody": "Turiet šo ekrānu atvērtu. Tas atjaunosies, tiklīdz restorāns atbildēs.",
+    "waitingTitle": "Gaidām {{restaurant}} apstiprinājumu"
   },
   "errors": {
     "storesFailed": "Pašlaik nevar ielādēt veikalus.",

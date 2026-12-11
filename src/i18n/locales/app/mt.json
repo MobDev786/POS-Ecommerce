@@ -330,7 +330,30 @@
     "smsUpdates": "Iva, irrid nirċievi aġġornamenti u tfakkiriet bl-SMS dwar ir-riżervazzjonijiet tiegħi.",
     "failed": "Ir-riżervazzjoni tiegħek ma setgħetx titlesta.",
     "chooseAnother": "Agħżel ħin ieħor",
-    "optional": "(mhux obbligatorju)"
+    "optional": "(mhux obbligatorju)",
+    "booked": "Riservat",
+    "checking": "Qed niċċekkjaw id-disponibbiltà…",
+    "closePending": "Agħlaq (mhux se tara l-konferma hawn)",
+    "confirmedToast": "{{restaurant}} ikkonferma l-mejda tiegħek għal {{date}} fil-{{time}}.",
+    "freeCount": "Liberi: {{count}}",
+    "liveUnavailable": "L-aġġornamenti diretti mhumiex disponibbli. Se niċċekkjaw għal tweġiba meta terġa’ lura.",
+    "loadingTitle": "Qed intellgħu l-għażliet tar-riżerva…",
+    "noTables": "L-ebda mejda ma hi libera għal dan in-numru ta’ persuni ({{count}}) f’dan il-ħin. Ipprova ħin ieħor.",
+    "noTimes": "Ma fadal l-ebda ħin f’din il-ġurnata. Agħżel data oħra.",
+    "notAcceptedMessage": "Ir-ristorant ma setax jaċċetta r-riżerva tiegħek. Ipprova ħin ieħor.",
+    "period": {
+      "lateNight": "Tard bil-lejl",
+      "morning": "Filgħodu",
+      "afternoon": "Wara nofsinhar",
+      "evening": "Filgħaxija"
+    },
+    "request": "Talba",
+    "required": "Dan il-qasam huwa meħtieġ.",
+    "stepConfirms": "{{restaurant}} jikkonferma",
+    "stepReserved": "Mejda riservata",
+    "stepSent": "Talba mibgħuta",
+    "waitingBody": "Żomm dan l-iskrin miftuħ. Jinbidel hekk kif ir-ristorant iwieġeb.",
+    "waitingTitle": "Qed nistennew lil {{restaurant}} jikkonferma"
   },
   "errors": {
     "storesFailed": "Il-ħwienet ma jistgħux jittellgħu bħalissa.",

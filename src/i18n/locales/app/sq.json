@@ -300,7 +300,30 @@
     "smsUpdates": "Po, dua SMS me njoftime dhe kujtesa për rezervimet e mia.",
     "failed": "Rezervimi nuk u përfundua dot.",
     "chooseAnother": "Zgjidh një orë tjetër",
-    "optional": "(opsionale)"
+    "optional": "(opsionale)",
+    "booked": "E rezervuar",
+    "checking": "Po kontrollojmë disponueshmërinë…",
+    "closePending": "Mbyll (konfirmimin nuk do ta shihni këtu)",
+    "confirmedToast": "{{restaurant}} e konfirmoi tavolinën tuaj më {{date}} në {{time}}.",
+    "freeCount": "Të lira: {{count}}",
+    "liveUnavailable": "Përditësimet e drejtpërdrejta nuk janë të disponueshme. Do ta kontrollojmë përgjigjen kur të ktheheni.",
+    "loadingTitle": "Po ngarkohen opsionet e rezervimit…",
+    "noTables": "Nuk ka tavolinë të lirë për këtë numër personash ({{count}}) në këtë orë. Provoni një orë tjetër.",
+    "noTimes": "Nuk ka më orare për këtë ditë. Zgjidhni një datë tjetër.",
+    "notAcceptedMessage": "Restoranti nuk mundi ta pranonte rezervimin tuaj. Provoni një orë tjetër.",
+    "period": {
+      "lateNight": "Natën vonë",
+      "morning": "Mëngjes",
+      "afternoon": "Pasdite",
+      "evening": "Mbrëmje"
+    },
+    "request": "Kërkesë",
+    "required": "Kjo fushë është e detyrueshme.",
+    "stepConfirms": "{{restaurant}} konfirmon",
+    "stepReserved": "Tavolina u rezervua",
+    "stepSent": "Kërkesa u dërgua",
+    "waitingBody": "Mbajeni këtë ekran të hapur. Përditësohet sapo të përgjigjet restoranti.",
+    "waitingTitle": "Në pritje të konfirmimit nga {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Dyqanet nuk mund të ngarkohen tani.",

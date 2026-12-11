@@ -300,7 +300,30 @@
     "smsUpdates": "Ja, jag vill få sms med uppdateringar och påminnelser om mina bokningar.",
     "failed": "Det gick inte att slutföra bokningen.",
     "chooseAnother": "Välj en annan tid",
-    "optional": "(valfritt)"
+    "optional": "(valfritt)",
+    "booked": "Bokat",
+    "checking": "Kontrollerar tillgänglighet…",
+    "closePending": "Stäng (du ser inte bekräftelsen här)",
+    "confirmedToast": "{{restaurant}} har bekräftat ditt bord den {{date}} kl. {{time}}.",
+    "freeCount": "Lediga: {{count}}",
+    "liveUnavailable": "Liveuppdateringar är inte tillgängliga. Vi kollar efter svar när du kommer tillbaka.",
+    "loadingTitle": "Läser in bokningsalternativ…",
+    "noTables": "Det finns inget ledigt bord för detta antal gäster ({{count}}) vid den här tiden. Prova en annan tid.",
+    "noTimes": "Det finns inga tider kvar den här dagen. Välj ett annat datum.",
+    "notAcceptedMessage": "Restaurangen kunde inte ta emot din bokning. Prova en annan tid.",
+    "period": {
+      "lateNight": "Sent på kvällen",
+      "morning": "Morgon",
+      "afternoon": "Eftermiddag",
+      "evening": "Kväll"
+    },
+    "request": "Förfrågan",
+    "required": "Det här fältet är obligatoriskt.",
+    "stepConfirms": "{{restaurant}} bekräftar",
+    "stepReserved": "Bord reserverat",
+    "stepSent": "Förfrågan skickad",
+    "waitingBody": "Håll den här skärmen öppen. Den uppdateras så snart restaurangen svarar.",
+    "waitingTitle": "Väntar på att {{restaurant}} bekräftar"
   },
   "errors": {
     "storesFailed": "Det går inte att ladda butiker just nu.",

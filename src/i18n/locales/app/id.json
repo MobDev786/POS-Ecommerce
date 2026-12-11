@@ -290,7 +290,30 @@
     "smsUpdates": "Ya, saya ingin menerima SMS info dan pengingat tentang reservasi saya.",
     "failed": "Reservasi tidak dapat diselesaikan.",
     "chooseAnother": "Pilih waktu lain",
-    "optional": "(opsional)"
+    "optional": "(opsional)",
+    "booked": "Dipesan",
+    "checking": "Memeriksa ketersediaan…",
+    "closePending": "Tutup (Anda tidak akan melihat konfirmasinya di sini)",
+    "confirmedToast": "{{restaurant}} telah mengonfirmasi meja Anda pada {{date}} pukul {{time}}.",
+    "freeCount": "Kosong: {{count}}",
+    "liveUnavailable": "Pembaruan langsung tidak tersedia. Kami akan memeriksa jawabannya saat Anda kembali.",
+    "loadingTitle": "Memuat pilihan reservasi…",
+    "noTables": "Tidak ada meja kosong untuk jumlah tamu ini ({{count}}) pada waktu ini. Coba waktu lain.",
+    "noTimes": "Tidak ada waktu tersisa di hari ini. Pilih tanggal lain.",
+    "notAcceptedMessage": "Restoran tidak dapat menerima reservasi Anda. Coba waktu lain.",
+    "period": {
+      "lateNight": "Larut malam",
+      "morning": "Pagi",
+      "afternoon": "Siang",
+      "evening": "Malam"
+    },
+    "request": "Permintaan",
+    "required": "Kolom ini wajib diisi.",
+    "stepConfirms": "{{restaurant}} mengonfirmasi",
+    "stepReserved": "Meja dipesan",
+    "stepSent": "Permintaan terkirim",
+    "waitingBody": "Biarkan layar ini terbuka. Layar akan diperbarui begitu restoran menjawab.",
+    "waitingTitle": "Menunggu konfirmasi dari {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Toko tidak dapat dimuat saat ini.",

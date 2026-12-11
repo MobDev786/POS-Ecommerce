@@ -300,7 +300,30 @@
     "smsUpdates": "Yes, I want to get text updates and reminders about my reservations.",
     "failed": "Could not complete your reservation.",
     "chooseAnother": "Choose another time",
-    "optional": "(optional)"
+    "optional": "(optional)",
+    "booked": "Booked",
+    "checking": "Checking availability…",
+    "closePending": "Close (you won't see the confirmation here)",
+    "confirmedToast": "{{restaurant}} confirmed your table on {{date}} at {{time}}.",
+    "freeCount": "Free: {{count}}",
+    "liveUnavailable": "Live updates are unavailable. We'll check for an answer when you come back.",
+    "loadingTitle": "Loading reservation options…",
+    "noTables": "No table is free for this party size ({{count}}) at this time. Try another time.",
+    "noTimes": "No times left on this day. Pick another date.",
+    "notAcceptedMessage": "The restaurant couldn't accept your reservation. Try another time.",
+    "period": {
+      "lateNight": "Late night",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "request": "Request",
+    "required": "This field is required.",
+    "stepConfirms": "{{restaurant}} confirms",
+    "stepReserved": "Table reserved",
+    "stepSent": "Request sent",
+    "waitingBody": "Keep this screen open. It updates the moment the restaurant responds.",
+    "waitingTitle": "Waiting for {{restaurant}} to confirm"
   },
   "errors": {
     "storesFailed": "Unable to load stores right now.",

@@ -300,7 +300,30 @@
     "smsUpdates": "Kyllä, haluan tekstiviesti-ilmoituksia ja muistutuksia varauksistani.",
     "failed": "Varauksen viimeistely epäonnistui.",
     "chooseAnother": "Valitse toinen aika",
-    "optional": "(valinnainen)"
+    "optional": "(valinnainen)",
+    "booked": "Varattu",
+    "checking": "Tarkistetaan saatavuutta…",
+    "closePending": "Sulje (et näe vahvistusta täällä)",
+    "confirmedToast": "{{restaurant}} vahvisti pöytäsi {{date}} klo {{time}}.",
+    "freeCount": "Vapaana: {{count}}",
+    "liveUnavailable": "Reaaliaikaiset päivitykset eivät ole käytettävissä. Tarkistamme vastauksen, kun palaat.",
+    "loadingTitle": "Ladataan varausvaihtoehtoja…",
+    "noTables": "Tälle seurueen koolle ({{count}}) ei ole vapaata pöytää tähän aikaan. Kokeile toista aikaa.",
+    "noTimes": "Tälle päivälle ei ole enää aikoja. Valitse toinen päivä.",
+    "notAcceptedMessage": "Ravintola ei voinut hyväksyä varaustasi. Kokeile toista aikaa.",
+    "period": {
+      "lateNight": "Myöhäisilta",
+      "morning": "Aamu",
+      "afternoon": "Iltapäivä",
+      "evening": "Ilta"
+    },
+    "request": "Pyyntö",
+    "required": "Tämä kenttä on pakollinen.",
+    "stepConfirms": "{{restaurant}} vahvistaa",
+    "stepReserved": "Pöytä varattu",
+    "stepSent": "Pyyntö lähetetty",
+    "waitingBody": "Pidä tämä näkymä auki. Se päivittyy heti, kun ravintola vastaa.",
+    "waitingTitle": "Odotetaan vahvistusta: {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Kauppoja ei voi ladata juuri nyt.",

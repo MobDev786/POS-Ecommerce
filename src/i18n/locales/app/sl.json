@@ -320,7 +320,30 @@
     "smsUpdates": "Da, želim prejemati SMS-obvestila in opomnike o rezervacijah.",
     "failed": "Rezervacije ni bilo mogoče dokončati.",
     "chooseAnother": "Izberi drug čas",
-    "optional": "(neobvezno)"
+    "optional": "(neobvezno)",
+    "booked": "Zasedeno",
+    "checking": "Preverjamo razpoložljivost…",
+    "closePending": "Zapri (potrditve tukaj ne boste videli)",
+    "confirmedToast": "{{restaurant}} je potrdil vašo mizo za {{date}} ob {{time}}.",
+    "freeCount": "Prosto: {{count}}",
+    "liveUnavailable": "Posodobitve v živo niso na voljo. Odgovor bomo preverili, ko se vrnete.",
+    "loadingTitle": "Nalagamo možnosti rezervacije…",
+    "noTables": "Za to število gostov ({{count}}) ob tem času ni proste mize. Poskusite drug čas.",
+    "noTimes": "Za ta dan ni več prostih terminov. Izberite drug datum.",
+    "notAcceptedMessage": "Restavracija ni mogla sprejeti vaše rezervacije. Poskusite drug čas.",
+    "period": {
+      "lateNight": "Pozno ponoči",
+      "morning": "Jutro",
+      "afternoon": "Popoldne",
+      "evening": "Večer"
+    },
+    "request": "Zahteva",
+    "required": "To polje je obvezno.",
+    "stepConfirms": "{{restaurant}} potrjuje",
+    "stepReserved": "Miza rezervirana",
+    "stepSent": "Zahteva poslana",
+    "waitingBody": "Ta zaslon pustite odprt. Posodobil se bo takoj, ko restavracija odgovori.",
+    "waitingTitle": "Čakamo, da {{restaurant}} potrdi"
   },
   "errors": {
     "storesFailed": "Trgovin trenutno ni mogoče naložiti.",

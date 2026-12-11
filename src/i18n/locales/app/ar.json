@@ -340,7 +340,30 @@
     "smsUpdates": "نعم، أرغب في تلقي رسائل نصية بالتحديثات والتذكيرات حول حجوزاتي.",
     "failed": "تعذّر إكمال الحجز.",
     "chooseAnother": "اختر وقتًا آخر",
-    "optional": "(اختياري)"
+    "optional": "(اختياري)",
+    "booked": "محجوز",
+    "checking": "جارٍ التحقق من التوفر…",
+    "closePending": "إغلاق (لن ترى التأكيد هنا)",
+    "confirmedToast": "أكّد {{restaurant}} طاولتك يوم {{date}} الساعة {{time}}.",
+    "freeCount": "متاح: {{count}}",
+    "liveUnavailable": "التحديثات المباشرة غير متاحة. سنتحقق من الرد عند عودتك.",
+    "loadingTitle": "جارٍ تحميل خيارات الحجز…",
+    "noTables": "لا توجد طاولة متاحة لهذا العدد ({{count}}) في هذا الوقت. جرّب وقتًا آخر.",
+    "noTimes": "لم تعد هناك أوقات متاحة في هذا اليوم. اختر تاريخًا آخر.",
+    "notAcceptedMessage": "تعذّر على المطعم قبول حجزك. جرّب وقتًا آخر.",
+    "period": {
+      "lateNight": "آخر الليل",
+      "morning": "الصباح",
+      "afternoon": "بعد الظهر",
+      "evening": "المساء"
+    },
+    "request": "الطلب",
+    "required": "هذا الحقل مطلوب.",
+    "stepConfirms": "{{restaurant}} يؤكد",
+    "stepReserved": "تم حجز الطاولة",
+    "stepSent": "تم إرسال الطلب",
+    "waitingBody": "أبقِ هذه الشاشة مفتوحة. ستتحدث فور رد المطعم.",
+    "waitingTitle": "بانتظار تأكيد {{restaurant}}"
   },
   "errors": {
     "storesFailed": "تعذّر تحميل المتاجر حاليًا.",

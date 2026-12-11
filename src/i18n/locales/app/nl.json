@@ -300,7 +300,30 @@
     "smsUpdates": "Ja, ik wil sms-updates en herinneringen over mijn reserveringen.",
     "failed": "Je reservering kon niet worden afgerond.",
     "chooseAnother": "Kies een andere tijd",
-    "optional": "(optioneel)"
+    "optional": "(optioneel)",
+    "booked": "Geboekt",
+    "checking": "Beschikbaarheid controleren…",
+    "closePending": "Sluiten (je ziet de bevestiging hier niet)",
+    "confirmedToast": "{{restaurant}} heeft je tafel op {{date}} om {{time}} bevestigd.",
+    "freeCount": "Vrij: {{count}}",
+    "liveUnavailable": "Live-updates zijn niet beschikbaar. We kijken of er een antwoord is als je terugkomt.",
+    "loadingTitle": "Reserveringsopties laden…",
+    "noTables": "Er is op dit moment geen tafel vrij voor dit aantal personen ({{count}}). Probeer een ander tijdstip.",
+    "noTimes": "Er zijn geen tijden meer op deze dag. Kies een andere datum.",
+    "notAcceptedMessage": "Het restaurant kon je reservering niet aannemen. Probeer een ander tijdstip.",
+    "period": {
+      "lateNight": "Laat op de avond",
+      "morning": "Ochtend",
+      "afternoon": "Middag",
+      "evening": "Avond"
+    },
+    "request": "Aanvraag",
+    "required": "Dit veld is verplicht.",
+    "stepConfirms": "{{restaurant}} bevestigt",
+    "stepReserved": "Tafel gereserveerd",
+    "stepSent": "Aanvraag verstuurd",
+    "waitingBody": "Houd dit scherm open. Het wordt bijgewerkt zodra het restaurant reageert.",
+    "waitingTitle": "Wachten tot {{restaurant}} bevestigt"
   },
   "errors": {
     "storesFailed": "Winkels kunnen nu niet worden geladen.",

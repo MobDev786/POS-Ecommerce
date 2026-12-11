@@ -91,27 +91,6 @@ export type LoginDto = {
   businessTypeID?: number;
 };
 
-export type ReservationSlotDto = {
-  time?: string;
-  isAvailable?: boolean;
-};
-
-export type ReservationAvailabilityDto = {
-  slots?: ReservationSlotDto[];
-  availableTimes?: string[];
-  seatingOptions?: { seatingOption?: string; name?: string; isAvailable?: boolean }[];
-  maxGuests?: number;
-};
-
-export type HoldReservationDto = {
-  reservationCode?: string;
-};
-
-export type ConfirmReservationDto = {
-  reservationCode?: string;
-  reservationNumber?: string;
-};
-
 export type RecipeIngredientDto = {
   recipeIngredientID?: string;
   productID?: string;

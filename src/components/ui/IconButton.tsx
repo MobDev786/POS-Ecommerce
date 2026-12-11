@@ -15,6 +15,7 @@ export type IconButtonProps = {
   filled?: boolean;
   /** For a toggle, such as a favourite heart. */
   selected?: boolean;
+  disabled?: boolean;
   style?: ViewStyle;
 };
 
@@ -28,6 +29,7 @@ function IconButtonBase({
   color = colors.text,
   filled = false,
   selected,
+  disabled = false,
   style,
 }: IconButtonProps) {
   return (
@@ -36,6 +38,7 @@ function IconButtonBase({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selected === undefined ? undefined : { selected }}
       hitSlop={8}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,

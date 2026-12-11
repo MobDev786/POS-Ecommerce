@@ -320,7 +320,30 @@
     "smsUpdates": "Ano, chci dostávat SMS s novinkami a připomínkami k rezervacím.",
     "failed": "Rezervaci se nepodařilo dokončit.",
     "chooseAnother": "Vybrat jiný čas",
-    "optional": "(nepovinné)"
+    "optional": "(nepovinné)",
+    "booked": "Obsazeno",
+    "checking": "Ověřujeme dostupnost…",
+    "closePending": "Zavřít (potvrzení zde neuvidíte)",
+    "confirmedToast": "{{restaurant}} potvrdil váš stůl na {{date}} v {{time}}.",
+    "freeCount": "Volné: {{count}}",
+    "liveUnavailable": "Živé aktualizace nejsou k dispozici. Odpověď zkontrolujeme, až se vrátíte.",
+    "loadingTitle": "Načítáme možnosti rezervace…",
+    "noTables": "Pro tento počet hostů ({{count}}) není v tuto dobu volný žádný stůl. Zkuste jiný čas.",
+    "noTimes": "Na tento den už nezbývají žádné časy. Vyberte jiné datum.",
+    "notAcceptedMessage": "Restaurace nemohla vaši rezervaci přijmout. Zkuste jiný čas.",
+    "period": {
+      "lateNight": "Pozdě v noci",
+      "morning": "Ráno",
+      "afternoon": "Odpoledne",
+      "evening": "Večer"
+    },
+    "request": "Žádost",
+    "required": "Toto pole je povinné.",
+    "stepConfirms": "{{restaurant}} potvrzuje",
+    "stepReserved": "Stůl rezervován",
+    "stepSent": "Žádost odeslána",
+    "waitingBody": "Nechte tuto obrazovku otevřenou. Aktualizuje se, jakmile restaurace odpoví.",
+    "waitingTitle": "Čekáme na potvrzení od {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Obchody teď nelze načíst.",

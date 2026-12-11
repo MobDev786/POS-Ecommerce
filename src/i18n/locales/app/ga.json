@@ -330,7 +330,30 @@
     "smsUpdates": "Is ea, ba mhaith liom nuashonruithe agus meabhrúcháin SMS faoi m'áirithintí.",
     "failed": "Níorbh fhéidir an áirithint a chríochnú.",
     "chooseAnother": "Roghnaigh am eile",
-    "optional": "(roghnach)"
+    "optional": "(roghnach)",
+    "booked": "Curtha in áirithe",
+    "checking": "Ag seiceáil infhaighteachta…",
+    "closePending": "Dún (ní fheicfidh tú an deimhniú anseo)",
+    "confirmedToast": "Dheimhnigh {{restaurant}} do bhord ar {{date}} ag {{time}}.",
+    "freeCount": "Saor: {{count}}",
+    "liveUnavailable": "Níl nuashonruithe beo ar fáil. Seiceálfaimid freagra nuair a thiocfaidh tú ar ais.",
+    "loadingTitle": "Roghanna áirithinte á lódáil…",
+    "noTables": "Níl bord saor don líon daoine seo ({{count}}) ag an am seo. Bain triail as am eile.",
+    "noTimes": "Níl aon amanna fágtha an lá seo. Roghnaigh dáta eile.",
+    "notAcceptedMessage": "Níorbh fhéidir leis an mbialann d’áirithint a ghlacadh. Bain triail as am eile.",
+    "period": {
+      "lateNight": "Déanach san oíche",
+      "morning": "Maidin",
+      "afternoon": "Tráthnóna",
+      "evening": "Oíche"
+    },
+    "request": "Iarratas",
+    "required": "Tá an réimse seo riachtanach.",
+    "stepConfirms": "Deimhníonn {{restaurant}}",
+    "stepReserved": "Bord curtha in áirithe",
+    "stepSent": "Iarratas seolta",
+    "waitingBody": "Coinnigh an scáileán seo oscailte. Nuashonrófar é chomh luath is a fhreagraíonn an bhialann.",
+    "waitingTitle": "Ag fanacht ar {{restaurant}} le deimhniú"
   },
   "errors": {
     "storesFailed": "Ní féidir siopaí a lódáil faoi láthair.",

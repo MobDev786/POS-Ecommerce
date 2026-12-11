@@ -10,24 +10,18 @@ import type {
   TableOrderResult,
   WaiterAlertRequest,
 } from '../../features/dineIn/api/dineInApi';
-import type { CreateReservationRequest } from '../../features/reservations/api/reservationsApi';
 import type {
   ChainDetail,
   MerchantDetail,
   MerchantId,
   MerchantKind,
   ProductId,
-  Reservation,
-  ReservationAvailability,
 } from '../../types';
 import type { ApiRequest } from '../api/baseQuery';
 import type {
   BusinessTypeDto,
-  ConfirmReservationDto,
-  HoldReservationDto,
   LoginDto,
   RecipeDto,
-  ReservationAvailabilityDto,
   StoreDto,
   StoresWithProductsDto,
   StoreWithProductsDto,
@@ -76,7 +70,6 @@ import {
   saveDeliveryBody,
   statusBody,
 } from './mappers/orderCalls';
-import { mapAvailability, seatingNameFor } from './mappers/reservations';
 import { ordersFromEnvelope, SALES_LOGS_OUTLET } from './mappers/salesLogs';
 import {
   buildHomeFeed,
@@ -217,26 +210,6 @@ function loadSearchIndex(context: GatewayContext): Promise<SearchEntry[]> {
     }
   });
   return entries;
-}
-
-/** The outlet a reservation call needs its store's siteHash for. */
-async function fetchSiteHash(
-  merchantId: MerchantId,
-  context: GatewayContext,
-): Promise<{ siteHash: string; outletID: number; merchantName: string }> {
-  const { storeRequestID, outletID } = decodeMerchantId(merchantId);
-  const stores = await fetchStoreCatalogue(merchantId, 1, context);
-  const store = stores?.[0];
-
-  if (!store?.siteHash) {
-    throw new RemoteError(502, t('app.errors.bookingsClosed'));
-  }
-
-  return {
-    siteHash: store.siteHash,
-    outletID: outletID || Number(store.outlets?.[0]?.storeOutletID ?? 0),
-    merchantName: store.storeName ?? `Store ${storeRequestID}`,
-  };
 }
 
 /** GetEcommerceSalePromotionDetails for one outlet; active promotions only. */
@@ -647,80 +620,6 @@ const handlers: Record<string, Handler> = {
     } catch {
       return { session: null } satisfies SignUpResult;
     }
-  },
-
-  'reservations/availability': async (request, context) => {
-    const merchantId = param(request, 'merchantId') as MerchantId;
-    const date = param(request, 'date') ?? '';
-    const { siteHash, outletID, merchantName } = await fetchSiteHash(merchantId, context);
-
-    const envelope = await remoteRequest<ReservationAvailabilityDto>({
-      endpoint: REMOTE.reservations.availability,
-      body: { siteHash, outletID, date, time: '', guests: 2 },
-      token: context.token,
-    });
-
-    return mapAvailability(
-      unwrap(envelope, t('app.errors.availabilityFailed')),
-      merchantId,
-      merchantName,
-    ) satisfies ReservationAvailability;
-  },
-
-  'reservations/create': async (request, context) => {
-    const body = request.body as CreateReservationRequest;
-    const { siteHash, outletID, merchantName } = await fetchSiteHash(body.merchantId, context);
-
-    // The backend books in two steps: hold the table, then confirm it with
-    // the guest's details. The app models one action, so both happen here.
-    const held = await remoteRequest<HoldReservationDto>({
-      endpoint: REMOTE.reservations.hold,
-      body: {
-        siteHash,
-        outletID,
-        date: body.date,
-        time: body.time,
-        guests: body.guests,
-        seatingOption: seatingNameFor(body.seating),
-        replaceReservationCode: '',
-      },
-      token: context.token,
-    });
-
-    const reservationCode = unwrap(held, t('app.errors.tableTaken'))
-      .reservationCode;
-
-    if (!reservationCode) {
-      throw new RemoteError(409, t('app.errors.tableTaken'));
-    }
-
-    const confirmed = await remoteRequest<ConfirmReservationDto>({
-      endpoint: REMOTE.reservations.confirm,
-      body: {
-        siteHash,
-        reservationCode,
-        guestName: body.fullName,
-        guestPhone: body.phone,
-        occasion: body.occasion ?? '',
-        specialRequest: body.specialRequest ?? '',
-        optInRestaurant: false,
-        optInPlatform: false,
-        optInSms: body.wantsTextUpdates,
-      },
-      token: context.token,
-    });
-
-    const result = unwrap(confirmed, t('app.errors.bookingFailed'));
-
-    return {
-      reference: result.reservationNumber ?? result.reservationCode ?? reservationCode,
-      merchantName,
-      merchantImageUrl: '',
-      date: body.date,
-      time: body.time,
-      guests: body.guests,
-      seating: body.seating,
-    } satisfies Reservation;
   },
 };
 

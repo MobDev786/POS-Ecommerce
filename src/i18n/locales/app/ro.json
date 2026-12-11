@@ -310,7 +310,30 @@
     "smsUpdates": "Da, vreau SMS-uri cu noutăți și mementouri despre rezervările mele.",
     "failed": "Rezervarea nu a putut fi finalizată.",
     "chooseAnother": "Alege altă oră",
-    "optional": "(opțional)"
+    "optional": "(opțional)",
+    "booked": "Rezervat",
+    "checking": "Verificăm disponibilitatea…",
+    "closePending": "Închide (nu vei vedea confirmarea aici)",
+    "confirmedToast": "{{restaurant}} ți-a confirmat masa pe {{date}} la {{time}}.",
+    "freeCount": "Libere: {{count}}",
+    "liveUnavailable": "Actualizările în timp real nu sunt disponibile. Vom verifica răspunsul când revii.",
+    "loadingTitle": "Se încarcă opțiunile de rezervare…",
+    "noTables": "Nu există nicio masă liberă pentru acest număr de persoane ({{count}}) la această oră. Încearcă altă oră.",
+    "noTimes": "Nu mai sunt ore disponibile în această zi. Alege altă dată.",
+    "notAcceptedMessage": "Restaurantul nu a putut accepta rezervarea ta. Încearcă altă oră.",
+    "period": {
+      "lateNight": "Noaptea târziu",
+      "morning": "Dimineață",
+      "afternoon": "După-amiază",
+      "evening": "Seară"
+    },
+    "request": "Cerere",
+    "required": "Acest câmp este obligatoriu.",
+    "stepConfirms": "{{restaurant}} confirmă",
+    "stepReserved": "Masă rezervată",
+    "stepSent": "Cerere trimisă",
+    "waitingBody": "Ține acest ecran deschis. Se actualizează imediat ce restaurantul răspunde.",
+    "waitingTitle": "Așteptăm confirmarea de la {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Magazinele nu pot fi încărcate acum.",

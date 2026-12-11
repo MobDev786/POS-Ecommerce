@@ -300,7 +300,30 @@
     "smsUpdates": "Ja, jeg vil have sms-opdateringer og påmindelser om mine reservationer.",
     "failed": "Reservationen kunne ikke gennemføres.",
     "chooseAnother": "Vælg et andet tidspunkt",
-    "optional": "(valgfrit)"
+    "optional": "(valgfrit)",
+    "booked": "Booket",
+    "checking": "Tjekker ledighed…",
+    "closePending": "Luk (du får ikke bekræftelsen at se her)",
+    "confirmedToast": "{{restaurant}} har bekræftet dit bord den {{date}} kl. {{time}}.",
+    "freeCount": "Ledige: {{count}}",
+    "liveUnavailable": "Live-opdateringer er ikke tilgængelige. Vi tjekker for svar, når du kommer tilbage.",
+    "loadingTitle": "Indlæser reservationsmuligheder…",
+    "noTables": "Der er intet ledigt bord til dette antal gæster ({{count}}) på dette tidspunkt. Prøv et andet tidspunkt.",
+    "noTimes": "Der er ingen tider tilbage denne dag. Vælg en anden dato.",
+    "notAcceptedMessage": "Restauranten kunne ikke tage imod din reservation. Prøv et andet tidspunkt.",
+    "period": {
+      "lateNight": "Sent om aftenen",
+      "morning": "Morgen",
+      "afternoon": "Eftermiddag",
+      "evening": "Aften"
+    },
+    "request": "Anmodning",
+    "required": "Dette felt er påkrævet.",
+    "stepConfirms": "{{restaurant}} bekræfter",
+    "stepReserved": "Bord reserveret",
+    "stepSent": "Anmodning sendt",
+    "waitingBody": "Hold denne skærm åben. Den opdateres, så snart restauranten svarer.",
+    "waitingTitle": "Venter på, at {{restaurant}} bekræfter"
   },
   "errors": {
     "storesFailed": "Butikkerne kan ikke indlæses lige nu.",

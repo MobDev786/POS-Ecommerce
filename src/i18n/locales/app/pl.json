@@ -320,7 +320,30 @@
     "smsUpdates": "Tak, chcę otrzymywać SMS-y z informacjami i przypomnieniami o rezerwacjach.",
     "failed": "Nie udało się dokończyć rezerwacji.",
     "chooseAnother": "Wybierz inną godzinę",
-    "optional": "(opcjonalnie)"
+    "optional": "(opcjonalnie)",
+    "booked": "Zarezerwowane",
+    "checking": "Sprawdzamy dostępność…",
+    "closePending": "Zamknij (tutaj nie zobaczysz potwierdzenia)",
+    "confirmedToast": "{{restaurant}} potwierdził Twój stolik na {{date}} o {{time}}.",
+    "freeCount": "Wolne: {{count}}",
+    "liveUnavailable": "Aktualizacje na żywo są niedostępne. Sprawdzimy odpowiedź, gdy wrócisz.",
+    "loadingTitle": "Wczytujemy opcje rezerwacji…",
+    "noTables": "O tej porze nie ma wolnego stolika dla tej liczby gości ({{count}}). Wybierz inną godzinę.",
+    "noTimes": "Na ten dzień nie ma już wolnych godzin. Wybierz inną datę.",
+    "notAcceptedMessage": "Restauracja nie mogła przyjąć Twojej rezerwacji. Wybierz inną godzinę.",
+    "period": {
+      "lateNight": "Późny wieczór",
+      "morning": "Rano",
+      "afternoon": "Popołudnie",
+      "evening": "Wieczór"
+    },
+    "request": "Prośba",
+    "required": "To pole jest wymagane.",
+    "stepConfirms": "{{restaurant}} potwierdza",
+    "stepReserved": "Stolik zarezerwowany",
+    "stepSent": "Prośba wysłana",
+    "waitingBody": "Nie zamykaj tego ekranu. Zaktualizuje się, gdy tylko restauracja odpowie.",
+    "waitingTitle": "Czekamy na potwierdzenie od {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Nie można teraz wczytać sklepów.",

@@ -290,7 +290,30 @@
     "smsUpdates": "Có, tôi muốn nhận SMS cập nhật và nhắc nhở về đặt bàn của mình.",
     "failed": "Không hoàn tất được đặt bàn.",
     "chooseAnother": "Chọn giờ khác",
-    "optional": "(không bắt buộc)"
+    "optional": "(không bắt buộc)",
+    "booked": "Đã đặt",
+    "checking": "Đang kiểm tra chỗ trống…",
+    "closePending": "Đóng (bạn sẽ không thấy xác nhận ở đây)",
+    "confirmedToast": "{{restaurant}} đã xác nhận bàn của bạn vào {{date}} lúc {{time}}.",
+    "freeCount": "Còn trống: {{count}}",
+    "liveUnavailable": "Cập nhật trực tiếp không khả dụng. Chúng tôi sẽ kiểm tra phản hồi khi bạn quay lại.",
+    "loadingTitle": "Đang tải các tùy chọn đặt chỗ…",
+    "noTables": "Không có bàn trống cho số khách này ({{count}}) vào giờ này. Hãy thử giờ khác.",
+    "noTimes": "Ngày này không còn khung giờ nào. Hãy chọn ngày khác.",
+    "notAcceptedMessage": "Nhà hàng không thể nhận đặt chỗ của bạn. Hãy thử giờ khác.",
+    "period": {
+      "lateNight": "Khuya",
+      "morning": "Buổi sáng",
+      "afternoon": "Buổi chiều",
+      "evening": "Buổi tối"
+    },
+    "request": "Yêu cầu",
+    "required": "Trường này là bắt buộc.",
+    "stepConfirms": "{{restaurant}} xác nhận",
+    "stepReserved": "Đã giữ bàn",
+    "stepSent": "Đã gửi yêu cầu",
+    "waitingBody": "Hãy để màn hình này mở. Màn hình sẽ cập nhật ngay khi nhà hàng phản hồi.",
+    "waitingTitle": "Đang chờ {{restaurant}} xác nhận"
   },
   "errors": {
     "storesFailed": "Hiện không tải được cửa hàng.",

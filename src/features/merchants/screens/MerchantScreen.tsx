@@ -313,7 +313,7 @@ export function MerchantScreen() {
                                   value={t('restaurantPage.bookTable')}
                                   trailing="chevronRight"
                                   onPress={() =>
-                                    navigation.navigate('ReservationDateTime', {
+                                    navigation.navigate('Reservation', {
                                       merchantId: detail.merchant.id,
                                     })
                                   }

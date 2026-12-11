@@ -300,7 +300,30 @@
     "smsUpdates": "Jo, ech wëll SMS-Updates an Erënnerungen zu menge Reservatiounen.",
     "failed": "D'Reservatioun konnt net ofgeschloss ginn.",
     "chooseAnother": "Aner Zäit wielen",
-    "optional": "(fakultativ)"
+    "optional": "(fakultativ)",
+    "booked": "Reservéiert",
+    "checking": "Disponibilitéit gëtt gepréift…",
+    "closePending": "Zoumaachen (d’Bestätegung gesitt Dir hei net)",
+    "confirmedToast": "{{restaurant}} huet Ären Dësch fir den {{date}} ëm {{time}} bestätegt.",
+    "freeCount": "Fräi: {{count}}",
+    "liveUnavailable": "Live-Updates sinn net disponibel. Mir kucken no enger Äntwert, wann Dir zréckkommt.",
+    "loadingTitle": "Reservatiounsoptioune ginn gelueden…",
+    "noTables": "Fir dës Unzuel u Gäscht ({{count}}) ass zu dëser Zäit keen Dësch fräi. Probéiert eng aner Zäit.",
+    "noTimes": "Op dësem Dag gëtt et keng Zäite méi. Wielt en aneren Datum.",
+    "notAcceptedMessage": "De Restaurant konnt Är Reservatioun net unhuelen. Probéiert eng aner Zäit.",
+    "period": {
+      "lateNight": "Spéit owes",
+      "morning": "Moies",
+      "afternoon": "Mëttes",
+      "evening": "Owes"
+    },
+    "request": "Ufro",
+    "required": "Dëst Feld ass obligatoresch.",
+    "stepConfirms": "{{restaurant}} bestätegt",
+    "stepReserved": "Dësch reservéiert",
+    "stepSent": "Ufro geschéckt",
+    "waitingBody": "Loosst dësen Ecran op. En aktualiséiert sech, soubal de Restaurant äntwert.",
+    "waitingTitle": "Waarde bis {{restaurant}} bestätegt"
   },
   "errors": {
     "storesFailed": "D'Geschäfter kënnen de Moment net geluede ginn.",

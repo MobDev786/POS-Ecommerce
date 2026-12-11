@@ -310,7 +310,30 @@
     "smsUpdates": "כן, אני רוצה לקבל SMS עם עדכונים ותזכורות על ההזמנות שלי.",
     "failed": "לא הצלחנו להשלים את ההזמנה.",
     "chooseAnother": "בחירת שעה אחרת",
-    "optional": "(אופציונלי)"
+    "optional": "(אופציונלי)",
+    "booked": "תפוס",
+    "checking": "בודקים זמינות…",
+    "closePending": "סגירה (לא תראו כאן את האישור)",
+    "confirmedToast": "{{restaurant}} אישרה את השולחן שלכם ל-{{date}} בשעה {{time}}.",
+    "freeCount": "פנויים: {{count}}",
+    "liveUnavailable": "עדכונים חיים אינם זמינים. נבדוק אם יש תשובה כשתחזרו.",
+    "loadingTitle": "טוענים אפשרויות הזמנה…",
+    "noTables": "אין שולחן פנוי למספר הסועדים הזה ({{count}}) בשעה זו. נסו שעה אחרת.",
+    "noTimes": "לא נותרו שעות ביום זה. בחרו תאריך אחר.",
+    "notAcceptedMessage": "המסעדה לא הצליחה לקבל את ההזמנה שלכם. נסו שעה אחרת.",
+    "period": {
+      "lateNight": "מאוחר בלילה",
+      "morning": "בוקר",
+      "afternoon": "אחר הצהריים",
+      "evening": "ערב"
+    },
+    "request": "בקשה",
+    "required": "שדה זה הוא חובה.",
+    "stepConfirms": "{{restaurant}} מאשרת",
+    "stepReserved": "השולחן הוזמן",
+    "stepSent": "הבקשה נשלחה",
+    "waitingBody": "השאירו את המסך הזה פתוח. הוא יתעדכן ברגע שהמסעדה תשיב.",
+    "waitingTitle": "ממתינים לאישור של {{restaurant}}"
   },
   "errors": {
     "storesFailed": "לא ניתן לטעון חנויות כרגע.",

@@ -300,7 +300,30 @@
     "smsUpdates": "Evet, rezervasyonlarımla ilgili SMS bilgilendirme ve hatırlatmaları almak istiyorum.",
     "failed": "Rezervasyon tamamlanamadı.",
     "chooseAnother": "Başka saat seç",
-    "optional": "(isteğe bağlı)"
+    "optional": "(isteğe bağlı)",
+    "booked": "Dolu",
+    "checking": "Uygunluk kontrol ediliyor…",
+    "closePending": "Kapat (onayı burada görmeyeceksiniz)",
+    "confirmedToast": "{{restaurant}}, {{date}} tarihinde saat {{time}} için masanızı onayladı.",
+    "freeCount": "Boş: {{count}}",
+    "liveUnavailable": "Canlı güncellemeler kullanılamıyor. Geri döndüğünüzde yanıtı kontrol edeceğiz.",
+    "loadingTitle": "Rezervasyon seçenekleri yükleniyor…",
+    "noTables": "Bu saatte bu kişi sayısı ({{count}}) için boş masa yok. Başka bir saat deneyin.",
+    "noTimes": "Bu gün için kalan saat yok. Başka bir tarih seçin.",
+    "notAcceptedMessage": "Restoran rezervasyonunuzu kabul edemedi. Başka bir saat deneyin.",
+    "period": {
+      "lateNight": "Gece geç",
+      "morning": "Sabah",
+      "afternoon": "Öğleden sonra",
+      "evening": "Akşam"
+    },
+    "request": "Talep",
+    "required": "Bu alan zorunludur.",
+    "stepConfirms": "{{restaurant}} onaylar",
+    "stepReserved": "Masa ayrıldı",
+    "stepSent": "Talep gönderildi",
+    "waitingBody": "Bu ekranı açık tutun. Restoran yanıt verdiği anda güncellenir.",
+    "waitingTitle": "{{restaurant}} onayı bekleniyor"
   },
   "errors": {
     "storesFailed": "Mağazalar şu anda yüklenemiyor.",

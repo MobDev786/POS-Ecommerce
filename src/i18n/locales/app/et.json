@@ -300,7 +300,30 @@
     "smsUpdates": "Jah, soovin saada broneeringute kohta SMS-teavitusi ja meeldetuletusi.",
     "failed": "Broneeringut ei õnnestunud lõpetada.",
     "chooseAnother": "Vali teine aeg",
-    "optional": "(valikuline)"
+    "optional": "(valikuline)",
+    "booked": "Broneeritud",
+    "checking": "Kontrollime saadavust…",
+    "closePending": "Sulge (kinnitust sa siin ei näe)",
+    "confirmedToast": "{{restaurant}} kinnitas su laua {{date}} kell {{time}}.",
+    "freeCount": "Vabu: {{count}}",
+    "liveUnavailable": "Reaalajas uuendused pole saadaval. Kontrollime vastust, kui tagasi tuled.",
+    "loadingTitle": "Laadime broneerimisvalikuid…",
+    "noTables": "Selle seltskonna suuruse ({{count}}) jaoks pole sel ajal vaba lauda. Proovi muud aega.",
+    "noTimes": "Sellel päeval pole enam vabu aegu. Vali muu kuupäev.",
+    "notAcceptedMessage": "Restoran ei saanud su broneeringut vastu võtta. Proovi muud aega.",
+    "period": {
+      "lateNight": "Hilisõhtu",
+      "morning": "Hommik",
+      "afternoon": "Pärastlõuna",
+      "evening": "Õhtu"
+    },
+    "request": "Taotlus",
+    "required": "See väli on kohustuslik.",
+    "stepConfirms": "{{restaurant}} kinnitab",
+    "stepReserved": "Laud broneeritud",
+    "stepSent": "Taotlus saadetud",
+    "waitingBody": "Hoia see ekraan avatuna. See uueneb kohe, kui restoran vastab.",
+    "waitingTitle": "Ootame {{restaurant}} kinnitust"
   },
   "errors": {
     "storesFailed": "Poode ei saa praegu laadida.",

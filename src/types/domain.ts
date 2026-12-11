@@ -270,42 +270,6 @@ export type Order = {
   rider?: Rider;
 };
 
-/* --------------------------- reservations ------------------------------ */
-
-export type SeatingKind = 'standard' | 'outdoor' | 'high_top' | 'counter';
-
-export type SeatingOption = {
-  kind: SeatingKind;
-  name: string;
-  description: string;
-  isAvailable: boolean;
-};
-
-export type ReservationSlot = {
-  /** "19:30" in 24h; the UI formats it for display. */
-  time: string;
-  isAvailable: boolean;
-};
-
-export type ReservationAvailability = {
-  merchantId: MerchantId;
-  merchantName: string;
-  slots: readonly ReservationSlot[];
-  seating: readonly SeatingOption[];
-  maxGuests: number;
-};
-
-export type Reservation = {
-  reference: string;
-  merchantName: string;
-  merchantImageUrl: string;
-  /** ISO date, "2026-09-15". */
-  date: string;
-  time: string;
-  guests: number;
-  seating: SeatingKind;
-};
-
 /** One assembled slice of the home feed. Order comes from the server. */
 export type HomeFeed = {
   deliverTo: string;

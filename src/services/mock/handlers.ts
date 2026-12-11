@@ -7,8 +7,6 @@ import type {
   MerchantDetail,
   MerchantKind,
   Order,
-  Reservation,
-  ReservationAvailability,
 } from '../../types';
 import type { Session } from '../../features/auth/authSlice';
 import type { SignInRequest, SignUpRequest } from '../../features/auth/api/authApi';
@@ -22,7 +20,7 @@ import {
   MOCK_MERCHANT_DETAILS,
   optionGroupsForProduct,
 } from './menus';
-import { MOCK_ORDERS, MOCK_RESERVATION_AVAILABILITY } from './orders';
+import { MOCK_ORDERS } from './orders';
 import { SALES_LOGS_SAMPLE } from './salesLogsSample';
 import { mapSalesLogs } from '../remote/mappers/salesLogs';
 import { searchCatalogue } from '../remote/mappers/search';
@@ -167,25 +165,6 @@ export const mockHandlers: Record<string, MockHandler> = {
 
     placedOrders.unshift(order);
     return ok(order);
-  },
-
-  'reservations/availability': () =>
-    ok(MOCK_RESERVATION_AVAILABILITY satisfies ReservationAvailability),
-
-  'reservations/create': ({ body }) => {
-    const { date, time, guests, seating } = body as Omit<
-      Reservation,
-      'reference' | 'merchantName' | 'merchantImageUrl'
-    >;
-    return ok({
-      reference: 'RES-K8Q2MX7A',
-      merchantName: MOCK_RESERVATION_AVAILABILITY.merchantName,
-      merchantImageUrl: MOCK_MERCHANT_DETAILS.m_burger_oclock.merchant.imageUrl,
-      date,
-      time,
-      guests,
-      seating,
-    } satisfies Reservation);
   },
 
   // Any table link lands on the first mock restaurant.

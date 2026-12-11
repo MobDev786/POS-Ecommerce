@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, type ComponentRef } from 'react';
+import React, { useCallback, useEffect, useRef, type ComponentRef, type RefObject } from 'react';
 import {
   Keyboard,
   ScrollView,
@@ -24,7 +24,12 @@ export const scrollNeeded = (fieldBottom: number, viewBottom: number, room: numb
  * opens, the focused field is scrolled up until it and the line under it
  * (hint, error) are clear of whatever is pinned below the list.
  */
-export function FormScrollView({ onScroll, children, ...props }: ScrollViewProps) {
+export type FormScrollViewProps = ScrollViewProps & {
+  /** For a screen that scrolls itself, e.g. to a section that just appeared. */
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
+};
+
+export function FormScrollView({ onScroll, scrollRef, children, ...props }: FormScrollViewProps) {
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
 
@@ -65,7 +70,12 @@ export function FormScrollView({ onScroll, children, ...props }: ScrollViewProps
 
   return (
     <ScrollView
-      ref={ref}
+      ref={node => {
+        ref.current = node;
+        if (scrollRef) {
+          scrollRef.current = node;
+        }
+      }}
       keyboardShouldPersistTaps="handled"
       scrollEventThrottle={16}
       {...props}

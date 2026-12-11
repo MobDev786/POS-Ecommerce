@@ -24,16 +24,11 @@ export const REMOTE = {
     login: { path: '/Login/CustomerLogin', version: 'v1' },
     register: { path: '/Login/CustomerRegistration', version: 'v1' },
   },
-  /**
-   * Reservations are mid-move on the backend: only Confirm answers today.
-   * Availability and Hold 404 under every controller they have lived under,
-   * and the web storefront no longer calls them at all — so the feature is
-   * blocked on the backend, not on this registry.
-   */
+  /** Table reservations, as the web storefront books them; each takes ?siteHash=. */
   reservations: {
-    availability: { path: '/Reservation/GetReservationAvailability', version: 'v1' },
-    hold: { path: '/Reservation/HoldReservation', version: 'v1' },
-    confirm: { path: '/Reservation/ConfirmReservation', version: 'v1' },
+    schedules: { path: '/Reservation/GetReservationSchedules', version: 'v1' },
+    bookings: { path: '/Reservation/GetReservations', version: 'v1' },
+    create: { path: '/Reservation/CreateReservations', version: 'v1' },
   },
   promotions: {
     /** `/{enc(outlet)}?siteHash=`; answers an array of envelopes. */

@@ -290,7 +290,30 @@
     "smsUpdates": "予約に関するお知らせとリマインダーを SMS で受け取る。",
     "failed": "予約を完了できませんでした。",
     "chooseAnother": "別の時間を選ぶ",
-    "optional": "（任意）"
+    "optional": "（任意）",
+    "booked": "予約済み",
+    "checking": "空き状況を確認しています…",
+    "closePending": "閉じる（確認結果はここに表示されません）",
+    "confirmedToast": "{{restaurant}}が{{date}} {{time}}のお席を確定しました。",
+    "freeCount": "空き：{{count}}",
+    "liveUnavailable": "ライブ更新は利用できません。戻ったときに返答を確認します。",
+    "loadingTitle": "予約オプションを読み込んでいます…",
+    "noTables": "この時間はこの人数（{{count}}）で空いているテーブルがありません。別の時間をお試しください。",
+    "noTimes": "この日は空いている時間がありません。別の日付を選んでください。",
+    "notAcceptedMessage": "レストランは予約を受け付けられませんでした。別の時間をお試しください。",
+    "period": {
+      "lateNight": "深夜",
+      "morning": "朝",
+      "afternoon": "午後",
+      "evening": "夜"
+    },
+    "request": "リクエスト",
+    "required": "この項目は必須です。",
+    "stepConfirms": "{{restaurant}}が確認",
+    "stepReserved": "テーブル予約完了",
+    "stepSent": "リクエスト送信済み",
+    "waitingBody": "この画面を開いたままにしてください。レストランが返答するとすぐに更新されます。",
+    "waitingTitle": "{{restaurant}}の確認を待っています"
   },
   "errors": {
     "storesFailed": "現在ストアを読み込めません。",

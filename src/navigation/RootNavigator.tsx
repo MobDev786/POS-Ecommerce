@@ -35,8 +35,9 @@ import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from '../features/orders/screens/OrderConfirmationScreen';
 import { OrderDetailScreen } from '../features/orders/screens/OrderDetailScreen';
 import { OrderTrackingScreen } from '../features/orders/screens/OrderTrackingScreen';
-import { ReservationDateTimeScreen } from '../features/reservations/screens/ReservationDateTimeScreen';
-import { ReservationDetailsScreen } from '../features/reservations/screens/ReservationDetailsScreen';
+import { ReservationScreen } from '../features/reservations/screens/ReservationScreen';
+import { ReservationPendingScreen } from '../features/reservations/screens/ReservationPendingScreen';
+import { ReservationCatchUp } from '../features/reservations/reservationWatch';
 import { ReservationConfirmedScreen } from '../features/reservations/screens/ReservationConfirmedScreen';
 import { t } from '../i18n/setup';
 
@@ -95,6 +96,7 @@ export function RootNavigator() {
         <TableResumePrompt isNavigationReady={isReady} />
       </NavigationContainer>
       <ToastHost />
+      <ReservationCatchUp />
     </OrderRunnerProvider>
   );
 }
@@ -164,8 +166,8 @@ function AppStack() {
       <Stack.Screen name="OrderTracking" component={OrderTrackingScreen} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
 
-      <Stack.Screen name="ReservationDateTime" component={ReservationDateTimeScreen} />
-      <Stack.Screen name="ReservationDetails" component={ReservationDetailsScreen} />
+      <Stack.Screen name="Reservation" component={ReservationScreen} />
+      <Stack.Screen name="ReservationPending" component={ReservationPendingScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen
         name="ReservationConfirmed"
         component={ReservationConfirmedScreen}

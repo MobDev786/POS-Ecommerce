@@ -310,7 +310,30 @@
     "smsUpdates": "Da, želim primati SMS obavijesti i podsjetnike o rezervacijama.",
     "failed": "Rezervaciju nije bilo moguće dovršiti.",
     "chooseAnother": "Odaberi drugo vrijeme",
-    "optional": "(neobavezno)"
+    "optional": "(neobavezno)",
+    "booked": "Rezervirano",
+    "checking": "Provjeravamo dostupnost…",
+    "closePending": "Zatvori (ovdje nećete vidjeti potvrdu)",
+    "confirmedToast": "{{restaurant}} je potvrdio vaš stol za {{date}} u {{time}}.",
+    "freeCount": "Slobodno: {{count}}",
+    "liveUnavailable": "Ažuriranja uživo nisu dostupna. Provjerit ćemo odgovor kad se vratite.",
+    "loadingTitle": "Učitavamo mogućnosti rezervacije…",
+    "noTables": "Za ovaj broj gostiju ({{count}}) u ovo vrijeme nema slobodnog stola. Pokušajte drugo vrijeme.",
+    "noTimes": "Za ovaj dan nema više termina. Odaberite drugi datum.",
+    "notAcceptedMessage": "Restoran nije mogao prihvatiti vašu rezervaciju. Pokušajte drugo vrijeme.",
+    "period": {
+      "lateNight": "Kasno noću",
+      "morning": "Jutro",
+      "afternoon": "Poslijepodne",
+      "evening": "Večer"
+    },
+    "request": "Zahtjev",
+    "required": "Ovo polje je obavezno.",
+    "stepConfirms": "{{restaurant}} potvrđuje",
+    "stepReserved": "Stol rezerviran",
+    "stepSent": "Zahtjev poslan",
+    "waitingBody": "Ostavite ovaj zaslon otvorenim. Ažurirat će se čim restoran odgovori.",
+    "waitingTitle": "Čekamo da {{restaurant}} potvrdi"
   },
   "errors": {
     "storesFailed": "Trgovine se trenutačno ne mogu učitati.",

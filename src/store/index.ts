@@ -16,6 +16,7 @@ import { addressesReducer } from '../features/addresses/addressesSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
+import { reservationsReducer } from '../features/reservations/reservationsSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
 import { ordersInProgressReducer } from '../features/ordersInProgress/ordersInProgressSlice';
 import { migrateRoot } from './migrations';
@@ -30,6 +31,12 @@ const rootReducer = combineReducers({
   ordersInProgress: ordersInProgressReducer,
   // Persisted on its own so the table and waiter-call cooldowns survive a restart; a pending link
   // is for this launch only. The root whitelist below leaves it alone.
+  // A reservation waiting for the restaurant survives a restart, so reopening
+  // the app catches up on the answer; the answer itself is for this launch.
+  reservations: persistReducer(
+    { key: 'buzztill-reservations', storage: AsyncStorage, whitelist: ['pending'] },
+    reservationsReducer,
+  ),
   dineIn: persistReducer(
     { key: 'buzztill-dine-in', storage: AsyncStorage, whitelist: ['table', 'waiterCalls'] },
     dineInReducer,

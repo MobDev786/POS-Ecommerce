@@ -300,7 +300,30 @@
     "smsUpdates": "አዎ፣ ስለ ቦታ ማስያዣዎቼ የSMS ማሳወቂያዎችንና ማስታወሻዎችን እፈልጋለሁ።",
     "failed": "ቦታ ማስያዙን ማጠናቀቅ አልተቻለም።",
     "chooseAnother": "ሌላ ሰዓት ምረጥ",
-    "optional": "(አማራጭ)"
+    "optional": "(አማራጭ)",
+    "booked": "ተይዟል",
+    "checking": "መገኘቱን በማረጋገጥ ላይ…",
+    "closePending": "ዝጋ (ማረጋገጫውን እዚህ አያዩትም)",
+    "confirmedToast": "{{restaurant}} ጠረጴዛዎን ለ{{date}} በ{{time}} አረጋግጧል።",
+    "freeCount": "ነጻ፦ {{count}}",
+    "liveUnavailable": "ቀጥታ ዝማኔዎች አይገኙም። ሲመለሱ መልስ እንዳለ እናረጋግጣለን።",
+    "loadingTitle": "የቦታ ማስያዣ አማራጮችን በመጫን ላይ…",
+    "noTables": "ለዚህ የሰው ብዛት ({{count}}) በዚህ ሰዓት ነጻ ጠረጴዛ የለም። ሌላ ሰዓት ይሞክሩ።",
+    "noTimes": "በዚህ ቀን የቀረ ሰዓት የለም። ሌላ ቀን ይምረጡ።",
+    "notAcceptedMessage": "ምግብ ቤቱ ቦታ ማስያዣዎን መቀበል አልቻለም። ሌላ ሰዓት ይሞክሩ።",
+    "period": {
+      "lateNight": "የሌሊት",
+      "morning": "ጠዋት",
+      "afternoon": "ከሰዓት በኋላ",
+      "evening": "ምሽት"
+    },
+    "request": "ጥያቄ",
+    "required": "ይህ መስክ ያስፈልጋል።",
+    "stepConfirms": "{{restaurant}} ያረጋግጣል",
+    "stepReserved": "ጠረጴዛ ተይዟል",
+    "stepSent": "ጥያቄ ተልኳል",
+    "waitingBody": "ይህን ገጽ ክፍት ያድርጉት። ምግብ ቤቱ ሲመልስ ወዲያውኑ ይዘመናል።",
+    "waitingTitle": "{{restaurant}} እስኪያረጋግጥ በመጠበቅ ላይ"
   },
   "errors": {
     "storesFailed": "አሁን መደብሮችን መጫን አልተቻለም።",

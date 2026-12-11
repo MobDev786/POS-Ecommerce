@@ -290,7 +290,30 @@
     "smsUpdates": "是，我想通过短信接收预订动态和提醒。",
     "failed": "无法完成预订。",
     "chooseAnother": "选择其他时间",
-    "optional": "（选填）"
+    "optional": "（选填）",
+    "booked": "已订满",
+    "checking": "正在查询空位…",
+    "closePending": "关闭（你不会在这里看到确认结果）",
+    "confirmedToast": "{{restaurant}}已确认你在{{date}} {{time}}的餐桌。",
+    "freeCount": "空位：{{count}}",
+    "liveUnavailable": "实时更新不可用。你回来时我们会查看回复。",
+    "loadingTitle": "正在加载预订选项…",
+    "noTables": "此时间没有适合该人数（{{count}}）的空桌。请换个时间。",
+    "noTimes": "这一天已没有可选时间。请选择其他日期。",
+    "notAcceptedMessage": "餐厅无法接受你的预订。请换个时间。",
+    "period": {
+      "lateNight": "深夜",
+      "morning": "上午",
+      "afternoon": "下午",
+      "evening": "晚上"
+    },
+    "request": "申请",
+    "required": "此项为必填项。",
+    "stepConfirms": "{{restaurant}}确认",
+    "stepReserved": "餐桌已预订",
+    "stepSent": "申请已发送",
+    "waitingBody": "请保持此页面打开。餐厅一回复就会更新。",
+    "waitingTitle": "正在等待{{restaurant}}确认"
   },
   "errors": {
     "storesFailed": "暂时无法加载店铺。",

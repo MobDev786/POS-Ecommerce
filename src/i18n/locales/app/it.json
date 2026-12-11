@@ -300,7 +300,30 @@
     "smsUpdates": "Sì, voglio ricevere SMS con aggiornamenti e promemoria sulle mie prenotazioni.",
     "failed": "Impossibile completare la prenotazione.",
     "chooseAnother": "Scegli un altro orario",
-    "optional": "(facoltativo)"
+    "optional": "(facoltativo)",
+    "booked": "Prenotato",
+    "checking": "Verifica della disponibilità…",
+    "closePending": "Chiudi (qui non vedrai la conferma)",
+    "confirmedToast": "{{restaurant}} ha confermato il tuo tavolo il {{date}} alle {{time}}.",
+    "freeCount": "Liberi: {{count}}",
+    "liveUnavailable": "Gli aggiornamenti in tempo reale non sono disponibili. Controlleremo la risposta quando tornerai.",
+    "loadingTitle": "Caricamento delle opzioni di prenotazione…",
+    "noTables": "Nessun tavolo libero per questo numero di persone ({{count}}) a quest’ora. Prova un altro orario.",
+    "noTimes": "Non ci sono più orari in questo giorno. Scegli un’altra data.",
+    "notAcceptedMessage": "Il ristorante non ha potuto accettare la tua prenotazione. Prova un altro orario.",
+    "period": {
+      "lateNight": "Tarda notte",
+      "morning": "Mattina",
+      "afternoon": "Pomeriggio",
+      "evening": "Sera"
+    },
+    "request": "Richiesta",
+    "required": "Questo campo è obbligatorio.",
+    "stepConfirms": "{{restaurant}} conferma",
+    "stepReserved": "Tavolo prenotato",
+    "stepSent": "Richiesta inviata",
+    "waitingBody": "Tieni aperta questa schermata. Si aggiorna appena il ristorante risponde.",
+    "waitingTitle": "In attesa della conferma di {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Impossibile caricare i negozi al momento.",

@@ -300,7 +300,30 @@
     "smsUpdates": "Ja, ich möchte SMS-Updates und Erinnerungen zu meinen Reservierungen erhalten.",
     "failed": "Ihre Reservierung konnte nicht abgeschlossen werden.",
     "chooseAnother": "Andere Zeit wählen",
-    "optional": "(optional)"
+    "optional": "(optional)",
+    "booked": "Ausgebucht",
+    "checking": "Verfügbarkeit wird geprüft…",
+    "closePending": "Schließen (die Bestätigung sehen Sie hier nicht)",
+    "confirmedToast": "{{restaurant}} hat Ihren Tisch am {{date}} um {{time}} bestätigt.",
+    "freeCount": "Frei: {{count}}",
+    "liveUnavailable": "Live-Updates sind nicht verfügbar. Wir prüfen auf eine Antwort, wenn Sie zurückkommen.",
+    "loadingTitle": "Reservierungsoptionen werden geladen…",
+    "noTables": "Für diese Gruppengröße ({{count}}) ist zu dieser Zeit kein Tisch frei. Versuchen Sie eine andere Uhrzeit.",
+    "noTimes": "An diesem Tag sind keine Zeiten mehr frei. Wählen Sie ein anderes Datum.",
+    "notAcceptedMessage": "Das Restaurant konnte Ihre Reservierung nicht annehmen. Versuchen Sie eine andere Uhrzeit.",
+    "period": {
+      "lateNight": "Spät abends",
+      "morning": "Morgens",
+      "afternoon": "Nachmittags",
+      "evening": "Abends"
+    },
+    "request": "Anfrage",
+    "required": "Dieses Feld ist erforderlich.",
+    "stepConfirms": "{{restaurant}} bestätigt",
+    "stepReserved": "Tisch reserviert",
+    "stepSent": "Anfrage gesendet",
+    "waitingBody": "Lassen Sie diesen Bildschirm geöffnet. Er aktualisiert sich, sobald das Restaurant antwortet.",
+    "waitingTitle": "Warten auf die Bestätigung von {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Geschäfte können gerade nicht geladen werden.",

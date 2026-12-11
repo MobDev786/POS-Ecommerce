@@ -8,7 +8,6 @@ import {
 import { buildHomeFeed, mapStoresToMerchants } from '../src/services/remote/mappers/stores';
 import { mapStoreToMerchantDetail, mergeCataloguePages } from '../src/services/remote/mappers/catalogue';
 import { mapLoginToSession } from '../src/services/remote/mappers/auth';
-import { mapAvailability } from '../src/services/remote/mappers/reservations';
 import type { MerchantId } from '../src/types';
 
 const STORE = {
@@ -243,27 +242,6 @@ describe('auth', () => {
       accessToken: 't',
       user: { id: '3', firstName: 'Sara', lastName: 'Borg', email: 'sara@buzztill.com' },
     });
-  });
-});
-
-describe('reservations', () => {
-  it('maps slots and known seating names', () => {
-    const availability = mapAvailability(
-      {
-        availableTimes: ['19:00', '19:30'],
-        seatingOptions: [{ seatingOption: 'Outdoor' }, { seatingOption: 'Nonsense' }],
-        maxGuests: 8,
-      },
-      '1.42.7' as MerchantId,
-      'Burger O Clock',
-    );
-
-    expect(availability.slots).toEqual([
-      { time: '19:00', isAvailable: true },
-      { time: '19:30', isAvailable: true },
-    ]);
-    expect(availability.seating.map(option => option.kind)).toEqual(['outdoor']);
-    expect(availability.maxGuests).toBe(8);
   });
 });
 

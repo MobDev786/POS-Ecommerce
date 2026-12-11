@@ -300,7 +300,30 @@
     "smsUpdates": "Já, ég vil fá SMS með upplýsingum og áminningum um bókanir mínar.",
     "failed": "Ekki tókst að ljúka bókuninni.",
     "chooseAnother": "Velja annan tíma",
-    "optional": "(valfrjálst)"
+    "optional": "(valfrjálst)",
+    "booked": "Bókað",
+    "checking": "Athuga framboð…",
+    "closePending": "Loka (þú sérð ekki staðfestinguna hér)",
+    "confirmedToast": "{{restaurant}} staðfesti borðið þitt {{date}} kl. {{time}}.",
+    "freeCount": "Laus: {{count}}",
+    "liveUnavailable": "Rauntímauppfærslur eru ekki tiltækar. Við athugum svarið þegar þú kemur aftur.",
+    "loadingTitle": "Hleð bókunarvalkostum…",
+    "noTables": "Ekkert borð er laust fyrir þennan fjölda gesta ({{count}}) á þessum tíma. Prófaðu annan tíma.",
+    "noTimes": "Engir tímar eftir þennan dag. Veldu aðra dagsetningu.",
+    "notAcceptedMessage": "Veitingastaðurinn gat ekki tekið við bókuninni þinni. Prófaðu annan tíma.",
+    "period": {
+      "lateNight": "Seint um kvöld",
+      "morning": "Morgunn",
+      "afternoon": "Síðdegi",
+      "evening": "Kvöld"
+    },
+    "request": "Beiðni",
+    "required": "Þennan reit þarf að fylla út.",
+    "stepConfirms": "{{restaurant}} staðfestir",
+    "stepReserved": "Borð frátekið",
+    "stepSent": "Beiðni send",
+    "waitingBody": "Hafðu þennan skjá opinn. Hann uppfærist um leið og veitingastaðurinn svarar.",
+    "waitingTitle": "Bíð eftir staðfestingu frá {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Ekki er hægt að hlaða verslunum núna.",

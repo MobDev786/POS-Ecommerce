@@ -290,7 +290,30 @@
     "smsUpdates": "Ya, saya mahu menerima kemas kini dan peringatan SMS tentang tempahan saya.",
     "failed": "Tempahan tidak dapat diselesaikan.",
     "chooseAnother": "Pilih masa lain",
-    "optional": "(pilihan)"
+    "optional": "(pilihan)",
+    "booked": "Ditempah",
+    "checking": "Menyemak ketersediaan…",
+    "closePending": "Tutup (anda tidak akan melihat pengesahan di sini)",
+    "confirmedToast": "{{restaurant}} telah mengesahkan meja anda pada {{date}} pukul {{time}}.",
+    "freeCount": "Kosong: {{count}}",
+    "liveUnavailable": "Kemas kini langsung tidak tersedia. Kami akan menyemak jawapan apabila anda kembali.",
+    "loadingTitle": "Memuatkan pilihan tempahan…",
+    "noTables": "Tiada meja kosong untuk bilangan tetamu ini ({{count}}) pada masa ini. Cuba masa lain.",
+    "noTimes": "Tiada masa lagi pada hari ini. Pilih tarikh lain.",
+    "notAcceptedMessage": "Restoran tidak dapat menerima tempahan anda. Cuba masa lain.",
+    "period": {
+      "lateNight": "Lewat malam",
+      "morning": "Pagi",
+      "afternoon": "Petang",
+      "evening": "Malam"
+    },
+    "request": "Permintaan",
+    "required": "Medan ini wajib diisi.",
+    "stepConfirms": "{{restaurant}} mengesahkan",
+    "stepReserved": "Meja ditempah",
+    "stepSent": "Permintaan dihantar",
+    "waitingBody": "Biarkan skrin ini terbuka. Ia dikemas kini sebaik sahaja restoran menjawab.",
+    "waitingTitle": "Menunggu pengesahan daripada {{restaurant}}"
   },
   "errors": {
     "storesFailed": "Kedai tidak dapat dimuatkan sekarang.",
