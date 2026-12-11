@@ -5,9 +5,10 @@ import { AppText, Button, SheetModal } from '../../../components/ui';
 import { navigationRef } from '../../../navigation/navigationRef';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { spacing } from '../../../theme';
-import { selectBasket } from '../../basket/basketSlice';
+import { t } from '../../../i18n/setup';
+import { basketStores, selectBasket } from '../../basket/basketSlice';
 import { deliverySwitchDestination, shouldOfferTableResume } from '../arrivalBasket';
-import { selectActiveTable, tableEnded } from '../dineInSlice';
+import { selectActiveTable, selectPendingLink, tableEnded } from '../dineInSlice';
 import { isTableBasket } from '../tableCheckout';
 
 /** Once per launch: a resumed app keeps its JS, so this stays true. */
@@ -23,6 +24,14 @@ export function TableResumePrompt({ isNavigationReady }: { isNavigationReady: bo
   const table = useAppSelector(state => selectActiveTable(state));
   const basket = useAppSelector(selectBasket);
   const [open, setOpen] = useState(false);
+  const pendingLink = useAppSelector(selectPendingLink);
+
+  // A table link scanned while this is up answers it: the link takes over.
+  useEffect(() => {
+    if (pendingLink) {
+      setOpen(false);
+    }
+  }, [pendingLink]);
 
   useEffect(() => {
     if (!isNavigationReady || askedThisLaunch) {
@@ -66,25 +75,25 @@ export function TableResumePrompt({ isNavigationReady }: { isNavigationReady: bo
     return null;
   }
 
-  const itemCount = isTableBasket(table, basket.merchantId)
+  const itemCount = isTableBasket(table, basketStores(basket.lines))
     ? basket.lines.reduce((sum, line) => sum + line.quantity, 0)
     : 0;
   const message =
     itemCount > 0
-      ? `You have ${itemCount} ${itemCount === 1 ? 'item' : 'items'} in your basket. Continue your order at the table, or switch to delivery and keep ${itemCount === 1 ? 'it' : 'them'}.`
-      : `Continue ordering at ${table.restaurantName}, or switch to delivery.`;
+      ? t('app.dineIn.resumeWithItems', { count: itemCount })
+      : t('app.dineIn.resumeEmpty', { restaurant: table.restaurantName });
 
   return (
     <SheetModal
       visible={open}
-      title={`Table ${table.tableId} · ${table.restaurantName}`}
+      title={t('app.dineIn.resumeTitle', { table: table.tableId, restaurant: table.restaurantName })}
       onClose={close}>
       <View style={styles.body}>
         <AppText variant="body" color="textMuted">
           {message}
         </AppText>
-        <Button label="Continue at the table" iconLeft="store" onPress={continueAtTable} />
-        <Button label="Switch to delivery" variant="outline" onPress={switchToDelivery} />
+        <Button label={t('app.dineIn.continueAtTable')} iconLeft="store" onPress={continueAtTable} />
+        <Button label={t('app.dineIn.switchToDelivery')} variant="outline" onPress={switchToDelivery} />
       </View>
     </SheetModal>
   );

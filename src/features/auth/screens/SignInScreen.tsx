@@ -8,22 +8,18 @@ import { AuthHeader } from '../components/AuthHeader';
 import { AppText, Button, TextField } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import { useForm } from '../../../hooks/useForm';
-import { email as validateEmail, required } from '../../../utils/validation';
+import { signInSchema } from '../../../utils/validationSchema';
 import { useAppDispatch } from '../../../store/hooks';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { useSignInMutation } from '../api/authApi';
 import { sessionStarted } from '../authSlice';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<AuthStackParamList>;
 
 type SignInValues = {
   email: string;
   password: string;
-};
-
-const schema = {
-  email: validateEmail,
-  password: required('Password'),
 };
 
 export function SignInScreen() {
@@ -43,7 +39,7 @@ export function SignInScreen() {
 
   const form = useForm<SignInValues>({
     initialValues: { email: params?.email ?? '', password: '' },
-    schema,
+    schema: signInSchema,
     onSubmit: submit,
   });
 
@@ -70,7 +66,7 @@ export function SignInScreen() {
       footer={
         <>
           <Button
-            label="Sign in"
+            label={t('headings.login.signIn')}
             loading={isLoading}
             disabled={form.isSubmitting}
             onPress={form.handleSubmit}
@@ -80,16 +76,17 @@ export function SignInScreen() {
             onPress={() => navigation.replace('SignUp')}
             style={styles.switchLink}>
             <AppText variant="body" color="textMuted">
-              Don't have an account?{' '}
-              <AppText variant="bodyStrong">Sign up</AppText>
+              {t('login.noAccount')}{' '}
+              <AppText variant="bodyStrong">{t('nav.signup')}</AppText>
             </AppText>
           </Pressable>
         </>
       }>
       <AuthHeader
         showLogo
-        title="Sign in"
-        subtitle="Welcome back. Your basket and orders are waiting."
+        showLanguage
+        title={t('headings.login.signIn')}
+        subtitle={t('app.auth.welcomeBack')}
       />
 
       <View style={styles.fields}>
@@ -100,7 +97,7 @@ export function SignInScreen() {
         ) : null}
 
         <TextField
-          label="Email address"
+          label={t('login.email')}
           icon="mail"
           placeholder="you@example.com"
           keyboardType="email-address"
@@ -112,9 +109,9 @@ export function SignInScreen() {
         />
 
         <TextField
-          label="Password"
+          label={t('signupFlow.password')}
           icon="lock"
-          placeholder="Your password"
+          placeholder={t('app.auth.passwordPlaceholder')}
           secure
           autoComplete="current-password"
           textContentType="password"
@@ -128,13 +125,13 @@ export function SignInScreen() {
           onPress={() => navigation.navigate('ForgotPassword')}
           style={styles.forgot}>
           <AppText variant="captionStrong" color="textAccent">
-            Forgot password?
+            {t('app.auth.forgot')}
           </AppText>
         </Pressable>
 
         {error ? (
           <AppText variant="caption" color="danger">
-            {'message' in error ? String(error.message) : 'Could not sign you in.'}
+            {'message' in error ? String(error.message) : t('app.auth.signInFailed')}
           </AppText>
         ) : null}
       </View>

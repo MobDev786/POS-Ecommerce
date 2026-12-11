@@ -1,3 +1,4 @@
+import type { OutletTimingsEntry } from '../../features/checkout/openingHours';
 /**
  * The backend's own shapes, as received.
  *
@@ -36,6 +37,8 @@ export type StoreDto = {
   businessTypeID?: number;
   totalOutlets?: number;
   outlets?: OutletDto[];
+  /** Per outlet opening hours (GetAllStoresWithProducts; read where present). */
+  outletTimings?: OutletTimingsEntry[];
 };
 
 /** One entry of Storefront/GetBusinessTypes. */
@@ -59,6 +62,7 @@ export type ProductDto = {
   totalInventoryCount?: number | string;
   isActiveOnSale?: boolean;
   tags?: ProductTagDto[];
+  categoryID?: number | string;
 };
 
 export type ProductCategoryDto = {
@@ -68,6 +72,8 @@ export type ProductCategoryDto = {
 };
 
 export type StoreWithProductsDto = StoreDto & {
+  /** The store's own record, with its position (latitude / longitude). */
+  storeInfo?: OutletDto;
   productsByCategory?: ProductCategoryDto[];
   hasMoreProducts?: boolean;
 };
@@ -83,27 +89,6 @@ export type LoginDto = {
   userEmail?: string;
   roleName?: string;
   businessTypeID?: number;
-};
-
-export type ReservationSlotDto = {
-  time?: string;
-  isAvailable?: boolean;
-};
-
-export type ReservationAvailabilityDto = {
-  slots?: ReservationSlotDto[];
-  availableTimes?: string[];
-  seatingOptions?: { seatingOption?: string; name?: string; isAvailable?: boolean }[];
-  maxGuests?: number;
-};
-
-export type HoldReservationDto = {
-  reservationCode?: string;
-};
-
-export type ConfirmReservationDto = {
-  reservationCode?: string;
-  reservationNumber?: string;
 };
 
 export type RecipeIngredientDto = {

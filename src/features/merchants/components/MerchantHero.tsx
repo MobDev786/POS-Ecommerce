@@ -7,10 +7,15 @@ import { AppImage, AppText, Dot, IconButton, Rating } from '../../../components/
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { MerchantDetail } from '../../../types';
+import { t } from '../../../i18n/setup';
+import { openingText } from '../openingText';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 
 export type MerchantHeroProps = {
   detail: MerchantDetail;
   onSearch?: () => void;
+  /** At a table there is no delivery, so no delivery minimum to show. */
+  hideMinOrder?: boolean;
 };
 
 const HERO_HEIGHT = 230;
@@ -42,7 +47,7 @@ function Sweep() {
 }
 
 /** Photo, logo and the merchant's headline facts. */
-function MerchantHeroBase({ detail, onSearch }: MerchantHeroProps) {
+function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHeroProps) {
   const navigation = useNavigation();
   const { merchant } = detail;
 
@@ -54,18 +59,18 @@ function MerchantHeroBase({ detail, onSearch }: MerchantHeroProps) {
         <View style={styles.heroBar}>
           <IconButton
             name="arrowLeft"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('reservationPage.goBack')}
             onPress={navigation.goBack}
           />
           <View style={styles.heroActions}>
             {onSearch ? (
               <IconButton
                 name="search"
-                accessibilityLabel={`Search in ${merchant.name}`}
+                accessibilityLabel={t('app.stores.searchIn', { name: merchant.name })}
                 onPress={onSearch}
               />
             ) : null}
-            <IconButton name="heart" accessibilityLabel="Add to favourites" onPress={() => {}} />
+            <FavouriteButton entry={{ type: 'store', merchant }} />
           </View>
         </View>
 
@@ -90,19 +95,23 @@ function MerchantHeroBase({ detail, onSearch }: MerchantHeroProps) {
           <View style={styles.fact}>
             <Dot color={merchant.isOpen ? colors.success : colors.danger} />
             <AppText variant="captionStrong" color={merchant.isOpen ? 'success' : 'danger'}>
-              {merchant.isOpen ? `Open until ${merchant.closesAt}` : 'Closed'}
+              {openingText(merchant)}
             </AppText>
           </View>
           <AppText variant="caption" color="textSubtle">
             ·
           </AppText>
           <Rating value={merchant.rating} />
-          <AppText variant="caption" color="textSubtle">
-            ·
-          </AppText>
-          <AppText variant="caption" color="textMuted">
-            Min. {formatPrice(merchant.minOrder)}
-          </AppText>
+          {hideMinOrder ? null : (
+            <>
+              <AppText variant="caption" color="textSubtle">
+                ·
+              </AppText>
+              <AppText variant="caption" color="textMuted">
+                {t('market.minOrder', { amount: formatPrice(merchant.minOrder) })}
+              </AppText>
+            </>
+          )}
         </View>
       </View>
     </View>

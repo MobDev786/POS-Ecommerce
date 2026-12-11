@@ -34,13 +34,28 @@ export type TableArrival = Omit<TableSession, 'siteHash' | 'startedAt'>;
 export type DineInState = {
   pendingLink: ParsedLink | null;
   table: TableSession | null;
+  /**
+   * When each table may call a waiter again (epoch ms), by tableKey. Kept
+   * apart from `table` so a re-scan of the same table keeps its cooldown, and
+   * persisted so a reload does too.
+   */
+  waiterCalls: Record<string, number>;
 };
+
+/** One table at one store: "siteHash:floor:table". */
+export const tableKey = ({
+  siteHash,
+  floorId,
+  tableId,
+}: Pick<TableSession, 'siteHash' | 'floorId' | 'tableId'>): string =>
+  `${siteHash}:${floorId ?? '-'}:${tableId}`;
 
 export const TABLE_SESSION_TTL_MS = 4 * 60 * 60 * 1000;
 
 const initialState: DineInState = {
   pendingLink: null,
   table: null,
+  waiterCalls: {},
 };
 
 const dineInSlice = createSlice({
@@ -59,15 +74,32 @@ const dineInSlice = createSlice({
     tableEnded: state => {
       state.table = null;
     },
+    /** A waiter call went through; `now` prunes cooldowns that are over. */
+    waiterCalled: (state, action: PayloadAction<{ key: string; until: number; now: number }>) => {
+      const { key, until, now } = action.payload;
+      const kept: Record<string, number> = {};
+      for (const [other, otherUntil] of Object.entries(state.waiterCalls ?? {})) {
+        if (otherUntil > now) {
+          kept[other] = otherUntil;
+        }
+      }
+      kept[key] = until;
+      state.waiterCalls = kept;
+    },
   },
 });
 
-export const { linkReceived, linkHandled, tableStarted, tableEnded } = dineInSlice.actions;
+export const { linkReceived, linkHandled, tableStarted, tableEnded, waiterCalled } =
+  dineInSlice.actions;
 export const dineInReducer = dineInSlice.reducer;
 
 type RootSlice = { dineIn: DineInState };
 
 export const selectPendingLink = (state: RootSlice) => state.dineIn.pendingLink;
+
+/** When this table may call a waiter again; 0 when it may now. */
+export const selectWaiterUntil = (state: RootSlice, key: string): number =>
+  state.dineIn.waiterCalls?.[key] ?? 0;
 
 /** The table the customer is at, or null once it has expired. */
 export const selectActiveTable = (

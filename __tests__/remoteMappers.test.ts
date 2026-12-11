@@ -8,7 +8,6 @@ import {
 import { buildHomeFeed, mapStoresToMerchants } from '../src/services/remote/mappers/stores';
 import { mapStoreToMerchantDetail, mergeCataloguePages } from '../src/services/remote/mappers/catalogue';
 import { mapLoginToSession } from '../src/services/remote/mappers/auth';
-import { mapAvailability } from '../src/services/remote/mappers/reservations';
 import type { MerchantId } from '../src/types';
 
 const STORE = {
@@ -59,6 +58,52 @@ describe('stores', () => {
     expect(merchants[0].id).toBe('20.42.7');
     expect(merchants[0].kind).toBe('restaurant');
     expect(merchants[2].kind).toBe('market');
+  });
+
+  describe("reads each outlet's opening hours (outletTimings)", () => {
+    const hours = (open: string, close: string) => ({
+      ...STORE,
+      outletTimings: [
+        {
+          storeOutletID: 7,
+          outletName: 'Valletta',
+          timings: [1, 2, 3, 4, 5, 6, 7].map(day => ({ day, intervalMinutes: 60, ranges: [{ open, close }] })),
+        },
+        // Another outlet's entry, so Sliema (8) has none of its own.
+        { storeOutletID: 9, timings: [] },
+      ],
+    });
+    // Monday 12:00 on the phone's clock, which tests read hours on.
+    beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 11, 7, 12) }));
+    afterEach(() => jest.useRealTimers());
+
+    it('marks an outlet open, with its real closing time', () => {
+      const [valletta] = mapStoresToMerchants([hours('10:00', '23:55')]);
+      expect(valletta).toMatchObject({ isOpen: true, closesAt: '23:55' });
+    });
+
+    it('marks an outlet closed outside its hours, with when it opens', () => {
+      const [valletta] = mapStoresToMerchants([hours('17:00', '23:00')]);
+      expect(valletta).toMatchObject({ isOpen: false, opensAt: '17:00', opensToday: true });
+    });
+
+    it('leaves an outlet without hours open, with no made-up closing time', () => {
+      const [, sliema] = mapStoresToMerchants([hours('17:00', '23:00')]);
+      expect(sliema.isOpen).toBe(true);
+      expect(sliema.closesAt).toBeUndefined();
+    });
+
+    it('reads the asked outlet\'s hours when the record has no outlets list (GetAllStoresWithProducts)', () => {
+      const { outlets, ...withoutOutlets } = hours('17:00', '23:00');
+      expect(outlets).toBeDefined();
+      const detail = mapStoreToMerchantDetail(withoutOutlets, '20.42.7' as MerchantId, 7);
+      expect(detail.merchant).toMatchObject({ isOpen: false, opensAt: '17:00' });
+    });
+
+    it("shows the store page's outlet with its hours", () => {
+      const detail = mapStoreToMerchantDetail(hours('17:00', '23:00'), '20.42.7' as MerchantId, 7);
+      expect(detail.merchant).toMatchObject({ isOpen: false, opensAt: '17:00' });
+    });
   });
 
   it('drops outlets the backend marks inactive', () => {
@@ -119,6 +164,10 @@ describe('catalogue', () => {
     '1.42.7' as MerchantId,
     7,
   );
+
+  it("keeps each product's category, which promotions can target", () => {
+    expect(detail.sections[0].products[0].categoryId).toBe('5');
+  });
 
   it('gives a product the same id on every fetch, without the random suffix', () => {
     const fetched = (suffix: string) =>
@@ -196,23 +245,34 @@ describe('auth', () => {
   });
 });
 
-describe('reservations', () => {
-  it('maps slots and known seating names', () => {
-    const availability = mapAvailability(
-      {
-        availableTimes: ['19:00', '19:30'],
-        seatingOptions: [{ seatingOption: 'Outdoor' }, { seatingOption: 'Nonsense' }],
-        maxGuests: 8,
-      },
-      '1.42.7' as MerchantId,
-      'Burger O Clock',
-    );
+describe('store coordinates (GetAllStoresWithProducts storeInfo)', () => {
+  const STORE_INFO = {
+    storeOutletID: 0,
+    outletName: 'Main Outlet',
+    storeAddress: '',
+    zipCode: '0',
+    latitude: 24.8595,
+    longitude: 67.0665,
+  };
+  const detailOf = (store: Record<string, unknown>) =>
+    mapStoreToMerchantDetail({ ...STORE, productsByCategory: [], ...store }, '1.42.7' as MerchantId, 7);
 
-    expect(availability.slots).toEqual([
-      { time: '19:00', isAvailable: true },
-      { time: '19:30', isAvailable: true },
-    ]);
-    expect(availability.seating.map(option => option.kind)).toEqual(['outdoor']);
-    expect(availability.maxGuests).toBe(8);
+  it("reads the store's position from storeInfo", () => {
+    expect(detailOf({ storeInfo: STORE_INFO }).coordinates).toEqual({ latitude: 24.8595, longitude: 67.0665 });
+  });
+
+  it("prefers storeInfo over the outlet row's own", () => {
+    const outlets = [{ storeOutletID: 7, latitude: 35.9, longitude: 14.5 }];
+    expect(detailOf({ storeInfo: STORE_INFO, outlets }).coordinates).toEqual({ latitude: 24.8595, longitude: 67.0665 });
+  });
+
+  it('falls back to the outlet row when storeInfo has no position', () => {
+    const outlets = [{ storeOutletID: 7, latitude: 35.9, longitude: 14.5 }];
+    const blank = { ...STORE_INFO, latitude: 0, longitude: 0 };
+    expect(detailOf({ storeInfo: blank, outlets }).coordinates).toEqual({ latitude: 35.9, longitude: 14.5 });
+  });
+
+  it('has none when neither carries a position', () => {
+    expect(detailOf({}).coordinates).toBeNull();
   });
 });

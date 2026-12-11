@@ -1,14 +1,8 @@
 import React, { memo, type PropsWithChildren, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useFooterInset } from '../../../hooks/useFooterInset';
-import { Screen } from '../../../components/layout';
+import { FormScrollView, KeyboardAvoider, Screen } from '../../../components/layout';
 import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
 
 export type AuthFormScreenProps = PropsWithChildren<{
@@ -28,23 +22,21 @@ function AuthFormScreenBase({ children, footer }: AuthFormScreenProps) {
 
   return (
     <Screen edges={['top']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.select({ ios: 'padding', default: undefined })}>
-        <ScrollView
+      <KeyboardAvoider>
+        <FormScrollView
           style={styles.flex}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}>
           {children}
-        </ScrollView>
+        </FormScrollView>
 
         <View
           style={[styles.footer, { paddingBottom: footerInset }]}>
           {footer}
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Screen>
   );
 }

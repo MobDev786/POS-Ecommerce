@@ -4,6 +4,7 @@ import { AppImage, AppText, Badge, Icon } from '../../../components/ui';
 import { colors, radii, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { Product } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export type MenuItemRowProps = {
   product: Product;
@@ -20,7 +21,7 @@ function MenuItemRowBase({ product, quantityInBasket = 0, onPress }: MenuItemRow
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${product.name}, ${formatPrice(product.price)}`}
+      accessibilityLabel={t('app.stores.itemLabel', { name: product.name, price: formatPrice(product.price) })}
       onPress={handlePress}
       style={({ pressed }) => [
         styles.row,
@@ -45,7 +46,7 @@ function MenuItemRowBase({ product, quantityInBasket = 0, onPress }: MenuItemRow
 
         <View style={styles.priceRow}>
           <AppText variant="price">{formatPrice(product.price)}</AppText>
-          {product.isPopular ? <Badge label="Popular" tone="accent" /> : null}
+          {product.isPopular ? <Badge label={t('app.stores.popular')} tone="accent" /> : null}
         </View>
       </View>
 

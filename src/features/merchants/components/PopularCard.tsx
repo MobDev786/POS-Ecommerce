@@ -5,6 +5,7 @@ import { AppImage, AppText, Icon } from '../../../components/ui';
 import { colors, radii, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { Product } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export const POPULAR_CARD_WIDTH = 142;
 
@@ -34,7 +35,7 @@ function PopularCardBase({ product, quantityInBasket, onPress, onAdd }: PopularC
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${product.name}, ${formatPrice(product.price)}`}
+      accessibilityLabel={t('app.stores.itemLabel', { name: product.name, price: formatPrice(product.price) })}
       onPress={handlePress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.media}>
@@ -42,7 +43,7 @@ function PopularCardBase({ product, quantityInBasket, onPress, onAdd }: PopularC
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Add ${product.name}`}
+          accessibilityLabel={t('app.stores.addLabel', { name: product.name })}
           hitSlop={8}
           onPress={handleAdd}
           style={({ pressed }) => [styles.add, pressed && styles.addPressed]}>

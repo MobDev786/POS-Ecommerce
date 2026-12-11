@@ -3,7 +3,6 @@ import type {
   Order,
   OrderId,
   ProductId,
-  ReservationAvailability,
 } from '../../types';
 import { img } from './data';
 
@@ -185,27 +184,3 @@ export const MOCK_ORDERS: readonly Order[] = [
   },
 ];
 
-export const MOCK_RESERVATION_AVAILABILITY: ReservationAvailability = {
-  merchantId: 'm_burger_oclock' as MerchantId,
-  merchantName: "Burger O'Clock Valletta",
-  maxGuests: 10,
-  slots: [
-    { time: '12:00', isAvailable: true },
-    { time: '12:30', isAvailable: true },
-    { time: '13:00', isAvailable: true },
-    { time: '13:30', isAvailable: true },
-    { time: '18:00', isAvailable: true },
-    { time: '18:30', isAvailable: true },
-    { time: '19:00', isAvailable: true },
-    { time: '19:30', isAvailable: true },
-    { time: '20:00', isAvailable: false },
-    { time: '20:30', isAvailable: true },
-    { time: '21:00', isAvailable: true },
-  ],
-  seating: [
-    { kind: 'standard', name: 'Standard', description: 'Comfortable interior', isAvailable: true },
-    { kind: 'outdoor', name: 'Outdoor', description: 'Fresh-air seating', isAvailable: true },
-    { kind: 'high_top', name: 'High Top', description: 'Private & relaxed', isAvailable: true },
-    { kind: 'counter', name: 'Counter', description: 'Unavailable', isAvailable: false },
-  ],
-};

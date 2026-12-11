@@ -8,11 +8,11 @@ import { AppText, IconButton, Skeleton } from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketQuantities } from '../../basket/basketSlice';
 import { SCREEN_GUTTER, spacing } from '../../../theme';
-import { pluralise } from '../../../utils';
 import type { Product } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
 import { MenuItemRow } from '../components/MenuItemRow';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -65,7 +65,7 @@ export function PopularItemsScreen() {
               <View style={styles.header}>
                 <IconButton
                   name="arrowLeft"
-                  accessibilityLabel="Go back"
+                  accessibilityLabel={t('reservationPage.goBack')}
                   variant="outline"
                   size={40}
                   style={styles.back}
@@ -75,13 +75,13 @@ export function PopularItemsScreen() {
                   {detail.merchant.name}
                 </AppText>
                 <AppText variant="h1" style={styles.title}>
-                  Most ordered
+                  {t('app.stores.mostOrdered')}
                 </AppText>
                 <AppText variant="body" color="textMuted">
-                  What people here order the most.
+                  {t('app.stores.mostOrderedText')}
                 </AppText>
                 <AppText variant="captionStrong" color="textMuted" style={styles.count}>
-                  {pluralise(detail.popular.length, 'dish', 'dishes')}
+                  {t('app.stores.dishes', { count: detail.popular.length })}
                 </AppText>
               </View>
             }

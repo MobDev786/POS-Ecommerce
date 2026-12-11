@@ -35,6 +35,22 @@ describe('sameOutlet', () => {
 });
 
 describe('planArrivalBasket', () => {
+  it('clears a basket that also holds another store’s items', () => {
+    const plan = planArrivalBasket(
+      {
+        merchantId: mid('4.351.1'),
+        merchantName: 'mc',
+        lines: [
+          line('4.351.1|10', { merchantId: mid('4.351.1'), merchantName: 'mc' }),
+          line('4.348.7|3', { merchantId: mid('4.348.7'), merchantName: 'Kebab' }),
+        ],
+      },
+      mid('4.351.1'),
+      [],
+    );
+    expect(plan).toEqual({ kind: 'cleared', from: 'Kebab' });
+  });
+
   const arrival = mid('4.351.1');
   const menu = [product('4.351.1|10', 2373), product('4.351.1|11', 2966)];
 
@@ -139,7 +155,8 @@ describe('basketReplaced', () => {
     );
     expect(state.merchantId).toBe('4.351.1');
     expect(state.merchantName).toBe('mc');
-    expect(state.lines).toEqual([line('4.351.1|10')]);
+    // Each line keeps its store.
+    expect(state.lines).toEqual([{ ...line('4.351.1|10'), merchantId: '4.351.1', merchantName: 'mc' }]);
   });
 
   it('empties the basket when no lines remain', () => {

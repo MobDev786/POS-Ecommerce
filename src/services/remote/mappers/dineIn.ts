@@ -4,6 +4,7 @@ import type { MerchantId } from '../../../types';
 import type { OutletDto, StoreDto } from '../dto';
 import { RemoteError } from '../httpClient';
 import { encodeMerchantId, text } from './common';
+import { t } from '../../../i18n/setup';
 
 /**
  * Step A of a table link: which restaurant and which branch it means.
@@ -69,7 +70,7 @@ export function resolveRestaurant(data: unknown, link: TableLink): ResolvedResta
   if (!store) {
     throw new RemoteError(
       404,
-      "We couldn't find the restaurant for this link. It may be old or mistyped.",
+      t('app.dineIn.linkNotFound'),
     );
   }
 
@@ -93,7 +94,7 @@ export function resolveRestaurant(data: unknown, link: TableLink): ResolvedResta
     storeRequestID: link.storeId,
     outletId,
     businessTypeId,
-    restaurantName: text(store.storeName, 'Restaurant'),
+    restaurantName: text(store.storeName, t('app.fallback.restaurant')),
     coordinates: outletCoordinates(outlet),
   };
 }

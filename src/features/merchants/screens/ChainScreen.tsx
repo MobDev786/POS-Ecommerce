@@ -8,6 +8,7 @@ import {
   AppImage,
   AppText,
   Dot,
+  EmptyState,
   IconButton,
   SegmentedControl,
   Skeleton,
@@ -17,12 +18,20 @@ import type { ChainLocation } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetChainQuery } from '../api/merchantsApi';
 import { LocationRow } from '../components/LocationRow';
+import { t } from '../../../i18n/setup';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
 /** Filters the design offers above the locations list. */
 const FILTERS = ['All', 'Open now', 'Fast delivery'] as const;
 type Filter = (typeof FILTERS)[number];
+const FILTER_KEYS: Record<Filter, string> = {
+  All: 'brand.filter.all',
+  'Open now': 'brand.filter.openNow',
+  'Fast delivery': 'brand.filter.fast',
+};
+const filterLabel = (filter: Filter) => t(FILTER_KEYS[filter]);
 
 export function ChainScreen() {
   const navigation = useNavigation<Navigation>();
@@ -50,7 +59,7 @@ export function ChainScreen() {
 
   return (
     <Screen edges={['top']} background="background">
-      <QueryBoundary {...query} skeleton={<ChainSkeleton />} errorTitle="We couldn't load this brand">
+      <QueryBoundary {...query} skeleton={<ChainSkeleton />} errorTitle={t('app.stores.brandFailed')}>
         {detail => {
           // Filtering here rather than in the list keeps the row component
           // pure and the predicate in one readable place.
@@ -85,21 +94,17 @@ export function ChainScreen() {
                     <View style={styles.heroBar}>
                       <IconButton
                         name="arrowLeft"
-                        accessibilityLabel="Go back"
+                        accessibilityLabel={t('reservationPage.goBack')}
                         onPress={navigation.goBack}
                       />
-                      <IconButton
-                        name="heart"
-                        accessibilityLabel="Add to favourites"
-                        onPress={() => {}}
-                      />
+                      <FavouriteButton entry={{ type: 'chain', chain: detail.chain }} />
                     </View>
 
                     <View style={styles.heroCopy}>
                       <View style={styles.localRow}>
                         <Dot />
                         <AppText variant="eyebrow" color="textInverse">
-                          Local favourite
+                          {t('app.stores.localFavourite')}
                         </AppText>
                       </View>
                       <AppText variant="display" color="textInverse">
@@ -114,11 +119,11 @@ export function ChainScreen() {
                     </AppText>
 
                     <View style={styles.stats}>
-                      <Stat value={String(detail.chain.locationCount)} label="Locations" />
+                      <Stat value={String(detail.chain.locationCount)} label={t('brand.locations')} />
                       <Divider />
-                      <Stat value={String(openCount)} label="Open now" />
+                      <Stat value={String(openCount)} label={t('brand.filter.openNow')} />
                       <Divider />
-                      <Stat value={String(fastest)} unit="min" label="Fastest" />
+                      <Stat value={String(fastest)} unit={t('brand.min')} label={t('brand.fastest')} />
                     </View>
 
                     {/* Bled out so the track runs to the screen edge instead of
@@ -127,27 +132,24 @@ export function ChainScreen() {
                         options={FILTERS}
                         value={filter}
                         onChange={setFilter}
-                      accessibilityLabel="Filter locations"
+                        getLabel={filterLabel}
+                      accessibilityLabel={t('app.stores.filterLocations')}
                     />
 
                     <View style={styles.listHeading}>
                       <AppText variant="eyebrow" color="textAccent">
-                        Store locations
+                        {t('brand.storeLocations')}
                       </AppText>
                       <AppText variant="h2">Find your closest {detail.chain.name}</AppText>
                       <AppText variant="caption" color="textMuted">
-                        {detail.locations.length === 1
-                          ? '1 outlet available'
-                          : `${detail.locations.length} outlets available`}
+                        {t('brand.available', { count: detail.locations.length })}
                       </AppText>
                     </View>
                   </View>
                 </View>
               }
               ListEmptyComponent={
-                <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
-                  No locations match that filter.
-                </AppText>
+                <EmptyState icon="store" body={t('app.stores.noLocationMatch')} />
               }
             />
           );
@@ -241,7 +243,6 @@ const styles = StyleSheet.create({
 
   rowGutter: { paddingHorizontal: SCREEN_GUTTER },
   separator: { height: spacing.md },
-  empty: { paddingHorizontal: SCREEN_GUTTER, paddingTop: spacing.xl },
 
   skeleton: { flex: 1 },
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },

@@ -1,25 +1,24 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen } from '../../../components/layout';
 import {
-  AppImage,
   AppText,
   Chip,
-  Icon,
+  EmptyState,
   IconButton,
-  MetaRow,
   SearchBar,
   Skeleton,
 } from '../../../components/ui';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
-import { formatDeliveryFee, formatDeliveryWindow, formatPrice } from '../../../utils';
+import { SCREEN_GUTTER, spacing } from '../../../theme';
 import type { Merchant, Product } from '../../../types';
+import { SearchStoreCard } from '../components/SearchStoreCard';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useSearchQuery } from '../../merchants/api/merchantsApi';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -34,7 +33,7 @@ export function SearchScreen() {
   const debouncedTerm = useDebouncedValue(term, 300);
   const trimmed = debouncedTerm.trim();
 
-  const { data, isFetching } = useSearchQuery(trimmed, { skip: trimmed.length === 0 });
+  const { data, isFetching, isError, refetch } = useSearchQuery(trimmed, { skip: trimmed.length === 0 });
 
   const openMerchant = useCallback(
     (merchant: Merchant) => navigation.navigate('Merchant', { merchantId: merchant.id }),
@@ -50,20 +49,20 @@ export function SearchScreen() {
     [navigation],
   );
 
-  const hasResults = (data?.merchants.length ?? 0) + (data?.products.length ?? 0) > 0;
+  const hasResults = (data?.stores.length ?? 0) > 0;
 
   return (
     <Screen edges={['top']}>
       <View style={styles.header}>
         <IconButton
           name="arrowLeft"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('reservationPage.goBack')}
           variant="outline"
           size={40}
           onPress={navigation.goBack}
         />
         <SearchBar
-          placeholder="Search restaurants, dishes, shops..."
+          placeholder={t('nav.searchPlaceholder')}
           value={term}
           onChangeText={setTerm}
           autoFocus
@@ -78,7 +77,7 @@ export function SearchScreen() {
         {trimmed.length === 0 ? (
           <View style={styles.block}>
             <AppText variant="eyebrow" color="textMuted">
-              Try searching for
+              {t('app.search.tryFor')}
             </AppText>
             <View style={styles.suggestions}>
               {SUGGESTIONS.map(suggestion => (
@@ -86,87 +85,36 @@ export function SearchScreen() {
               ))}
             </View>
           </View>
+        ) : isError && !isFetching ? (
+          <EmptyState
+            icon="search"
+            title={t('app.errors.storesFailed')}
+            actionLabel={t('checkout.retry')}
+            onAction={refetch}
+          />
         ) : isFetching && !data ? (
           <View style={styles.block}>
-            <Skeleton height={86} radius={14} />
-            <Skeleton height={86} radius={14} />
-            <Skeleton height={86} radius={14} />
+            <Skeleton height={200} radius={14} />
+            <Skeleton height={200} radius={14} />
           </View>
         ) : !hasResults ? (
-          <View style={styles.empty}>
-            <AppText variant="h2" align="center">
-              No results for "{trimmed}"
-            </AppText>
-            <AppText variant="body" color="textMuted" align="center">
-              Try a different word, or browse the categories on the home screen.
-            </AppText>
-          </View>
+          <EmptyState
+            icon="search"
+            title={t('app.search.noResults', { term: trimmed })}
+            body={t('app.search.tryDifferent')}
+          />
         ) : (
-          <>
-            {data!.merchants.length > 0 ? (
-              <View style={styles.block}>
-                <AppText variant="eyebrow" color="textMuted">
-                  Stores
-                </AppText>
-                {data!.merchants.map(merchant => (
-                  <Pressable
-                    key={merchant.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={merchant.name}
-                    onPress={() => openMerchant(merchant)}
-                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                    <AppImage source={{ uri: merchant.imageUrl }} style={styles.thumb} />
-                    <View style={styles.copy}>
-                      <AppText variant="bodyStrong" numberOfLines={1}>
-                        {merchant.name}
-                      </AppText>
-                      <MetaRow
-                        items={[
-                          { icon: 'bike', label: formatDeliveryFee(merchant.deliveryFee) },
-                          {
-                            icon: 'clock',
-                            label: formatDeliveryWindow(
-                              merchant.deliveryMinMinutes,
-                              merchant.deliveryMaxMinutes,
-                            ),
-                          },
-                          { icon: 'star', label: merchant.rating.toFixed(1) },
-                        ]}
-                      />
-                    </View>
-                    <Icon name="chevronRight" size={15} color={colors.textMuted} />
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
-
-            {data!.products.length > 0 ? (
-              <View style={styles.block}>
-                <AppText variant="eyebrow" color="textMuted">
-                  Items
-                </AppText>
-                {data!.products.map(product => (
-                  <Pressable
-                    key={product.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={product.name}
-                    onPress={() => openProduct(product)}
-                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                    <AppImage source={{ uri: product.imageUrl }} style={styles.thumb} />
-                    <View style={styles.copy}>
-                      <AppText variant="bodyStrong" numberOfLines={1}>
-                        {product.name}
-                      </AppText>
-                      <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                        {product.description}
-                      </AppText>
-                    </View>
-                    <AppText variant="price">{formatPrice(product.price)}</AppText>
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
-          </>
+          <View style={styles.results}>
+            {data!.stores.map(hit => (
+              <SearchStoreCard
+                key={hit.merchant.id}
+                hit={hit}
+                term={trimmed}
+                onOpenStore={openMerchant}
+                onOpenProduct={openProduct}
+              />
+            ))}
+          </View>
         )}
       </ScrollView>
     </Screen>
@@ -182,18 +130,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   field: { flex: 1 },
-  content: { padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.xl },
+  content: { flexGrow: 1, padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.xl },
   block: { gap: spacing.sm },
+  results: { gap: spacing.md },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    ...surfaces.card,
-  },
-  thumb: { width: 58, height: 58, borderRadius: radii.md },
-  copy: { flex: 1, gap: spacing.xxs },
-  empty: { paddingTop: spacing.huge, gap: spacing.sm },
-  pressed: { opacity: 0.9 },
 });

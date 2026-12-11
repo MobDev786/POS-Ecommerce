@@ -11,12 +11,11 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { guestSessionStarted, selectIsAuthenticated } from '../../auth/authSlice';
 import { useResolveTableLinkQuery } from '../api/dineInApi';
 import { linkHandled, selectPendingLink, tableEnded } from '../dineInSlice';
+import { seatKey, tableEntered } from '../welcomeSeen';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
-const BROKEN = 'This link is invalid or has expired.';
-const MISSING_STORE = 'This restaurant link is missing a storehash or storeid.';
-const NOT_FOUND = "We couldn't find the restaurant for this link. It may be old or mistyped.";
 
 /**
  * Where every table link lands first.
@@ -54,6 +53,14 @@ export function TableLinkScreen() {
       dispatch(tableEnded());
       navigation.replace('Merchant', { merchantId: restaurant.merchantId });
     } else {
+      // A fresh entry: the welcome opens for this table again.
+      tableEntered(
+        seatKey({
+          merchantId: restaurant.merchantId,
+          floorId: link.link.floorId,
+          tableId: link.link.tableId,
+        }),
+      );
       navigation.replace('Merchant', {
         merchantId: restaurant.merchantId,
         tableArrival: {
@@ -73,12 +80,12 @@ export function TableLinkScreen() {
 
   let message: string | null = null;
   if (pending?.kind === 'broken') {
-    message = BROKEN;
+    message = t('app.dineIn.linkBroken');
   } else if (pending?.kind === 'missing-store') {
-    message = MISSING_STORE;
+    message = t('app.dineIn.linkMissingStore');
   } else if (resolve.isError) {
     const error = resolve.error as { message?: string } | undefined;
-    message = error?.message || NOT_FOUND;
+    message = error?.message || t('app.dineIn.linkNotFound');
   }
 
   if (message) {
@@ -89,12 +96,12 @@ export function TableLinkScreen() {
             <Icon name="close" size={22} color={colors.danger} />
           </View>
           <AppText variant="h2" align="center">
-            {pending?.kind === 'broken' ? 'Broken link' : "Can't open this table"}
+            {pending?.kind === 'broken' ? t('errors.brokenLink') : t('errors.brokenLinkTitle')}
           </AppText>
           <AppText variant="body" color="textMuted" align="center">
             {message}
           </AppText>
-          <Button label="Go home" fullWidth={false} style={styles.action} onPress={goHome} />
+          <Button label={t('errors.goHome')} fullWidth={false} style={styles.action} onPress={goHome} />
         </View>
       </Screen>
     );
@@ -105,7 +112,7 @@ export function TableLinkScreen() {
       <View style={styles.centered}>
         <ActivityIndicator color={colors.accent} />
         <AppText variant="bodyStrong" align="center">
-          Finding the restaurant…
+          {t('errors.findingRestaurant')}
         </AppText>
       </View>
     </Screen>

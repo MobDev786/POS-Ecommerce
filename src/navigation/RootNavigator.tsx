@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { NavigationContainer, DefaultTheme, type Theme } from '@react-navigation/native';
+import React, { useRef, useState } from 'react';
+import { NavigationContainer, DefaultTheme, type NavigationState, type Theme } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { colors } from '../theme';
@@ -8,6 +9,7 @@ import type { RootStackParamList } from './types';
 import { navigationRef } from './navigationRef';
 import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
 import { TableResumePrompt } from '../features/dineIn/components/TableResumePrompt';
+import { WaitingForRestaurantScreen } from '../features/checkout/screens/WaitingForRestaurantScreen';
 import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
 import { TableOrderSentScreen } from '../features/dineIn/screens/TableOrderSentScreen';
 
@@ -23,15 +25,21 @@ import { PopularItemsScreen } from '../features/merchants/screens/PopularItemsSc
 import { MerchantListScreen } from '../features/merchants/screens/MerchantListScreen';
 import { ProductScreen } from '../features/merchants/screens/ProductScreen';
 import { SearchScreen } from '../features/search/screens/SearchScreen';
-import { AddressesScreen } from '../features/account/screens/AddressesScreen';
+import { LanguageScreen } from '../features/account/screens/LanguageScreen';
+import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
+import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
+import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
+import { ToastHost } from '../components/ui/ToastHost';
 import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from '../features/orders/screens/OrderConfirmationScreen';
 import { OrderDetailScreen } from '../features/orders/screens/OrderDetailScreen';
 import { OrderTrackingScreen } from '../features/orders/screens/OrderTrackingScreen';
-import { ReservationDateTimeScreen } from '../features/reservations/screens/ReservationDateTimeScreen';
-import { ReservationDetailsScreen } from '../features/reservations/screens/ReservationDetailsScreen';
+import { ReservationScreen } from '../features/reservations/screens/ReservationScreen';
+import { ReservationPendingScreen } from '../features/reservations/screens/ReservationPendingScreen';
+import { ReservationCatchUp } from '../features/reservations/reservationWatch';
 import { ReservationConfirmedScreen } from '../features/reservations/screens/ReservationConfirmedScreen';
+import { t } from '../i18n/setup';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -50,8 +58,8 @@ const navigationTheme: Theme = {
 
 const ForgotPasswordScreen = () => (
   <PlaceholderScreen
-    title="Reset your password"
-    note="We'll email you a link to choose a new one."
+    title={t('app.common.resetTitle')}
+    note={t('app.common.resetNote')}
   />
 );
 
@@ -66,16 +74,30 @@ const ForgotPasswordScreen = () => (
  */
 export function RootNavigator() {
   const [isReady, setIsReady] = useState(false);
+  // A new language remounts the screens so every string follows it; the
+  // navigation state is handed back, so the customer stays where they were.
+  const { i18n } = useTranslation();
+  const navigationState = useRef<NavigationState | undefined>(undefined);
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      theme={navigationTheme}
-      onReady={() => setIsReady(true)}>
-      <AppStack />
-      <DineInLinkRouter isNavigationReady={isReady} />
-      <TableResumePrompt isNavigationReady={isReady} />
-    </NavigationContainer>
+    // One listener for the whole app finishes every order in progress.
+    <OrderRunnerProvider>
+      <NavigationContainer
+        key={i18n.language}
+        ref={navigationRef}
+        theme={navigationTheme}
+        initialState={navigationState.current}
+        onStateChange={state => {
+          navigationState.current = state;
+        }}
+        onReady={() => setIsReady(true)}>
+        <AppStack />
+        <DineInLinkRouter isNavigationReady={isReady} />
+        <TableResumePrompt isNavigationReady={isReady} />
+      </NavigationContainer>
+      <ToastHost />
+      <ReservationCatchUp />
+    </OrderRunnerProvider>
   );
 }
 
@@ -126,6 +148,11 @@ function AppStack() {
 
       <Stack.Screen name="Basket" component={BasketScreen} />
       <Stack.Screen
+        name="WaitingForRestaurant"
+        component={WaitingForRestaurantScreen}
+        options={{ animation: 'fade' }}
+      />
+      <Stack.Screen
         name="Checkout"
         component={CheckoutScreen}
         // No back gesture mid-payment: leaving would strand a placed order.
@@ -139,8 +166,8 @@ function AppStack() {
       <Stack.Screen name="OrderTracking" component={OrderTrackingScreen} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
 
-      <Stack.Screen name="ReservationDateTime" component={ReservationDateTimeScreen} />
-      <Stack.Screen name="ReservationDetails" component={ReservationDetailsScreen} />
+      <Stack.Screen name="Reservation" component={ReservationScreen} />
+      <Stack.Screen name="ReservationPending" component={ReservationPendingScreen} options={{ gestureEnabled: false }} />
       <Stack.Screen
         name="ReservationConfirmed"
         component={ReservationConfirmedScreen}
@@ -148,8 +175,14 @@ function AppStack() {
       />
 
       <Stack.Screen
-        name="Addresses"
-        component={AddressesScreen}
+        name="Language"
+        component={LanguageScreen}
+        options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+      />
+      <Stack.Screen name="Favourites" component={FavouritesScreen} />
+      <Stack.Screen
+        name="AddressForm"
+        component={AddressFormScreen}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
     </Stack.Navigator>

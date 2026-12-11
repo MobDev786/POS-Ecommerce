@@ -1,5 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { TableArrival } from '../features/dineIn/dineInSlice';
+import type { OrdersFilter } from '../features/orders/orderProgress';
+import type { ReservationResult } from '../features/reservations/reservationsSlice';
 import type {
   CategoryId,
   ChainId,
@@ -7,7 +9,6 @@ import type {
   MerchantKind,
   OrderId,
   ProductId,
-  SeatingKind,
 } from '../types';
 
 /**
@@ -23,7 +24,8 @@ export type AuthStackParamList = Pick<
 export type MainTabParamList = {
   HomeTab: undefined;
   MarketsTab: undefined;
-  OrdersTab: undefined;
+  /** `filter` selects a filter on arrival; without it the list keeps its own. */
+  OrdersTab: { filter?: OrdersFilter } | undefined;
   AccountTab: undefined;
 };
 
@@ -66,30 +68,24 @@ export type RootStackParamList = {
   Checkout: undefined;
   OrderConfirmation: { orderId: OrderId };
   OrderTracking: { orderId: OrderId };
-  OrderDetail: { orderId: OrderId };
+  /** A My orders entry, by CustomerOrder.key. */
+  OrderDetail: { orderKey: string };
 
-  // Reservations. Each step carries forward what the previous one collected,
-  // so the flow has no hidden shared state and any step can be deep-linked.
-  ReservationDateTime: { merchantId: MerchantId };
-  ReservationDetails: {
-    merchantId: MerchantId;
-    date: string;
-    time: string;
-    guests: number;
-    seating: SeatingKind;
-  };
-  ReservationConfirmed: {
-    reservationNumber: string;
-    merchantId: MerchantId;
-    merchantName?: string;
-    date: string;
-    time: string;
-    guests: number;
-    seatingName: string;
-  };
+  // Reservations (see features/reservations).
+  /** Party size, date, time and details on one screen, as on the web. */
+  Reservation: { merchantId: MerchantId };
+  /** The reservation saved as waiting for the restaurant. */
+  ReservationPending: undefined;
+  ReservationConfirmed: { result: ReservationResult };
 
   // Account
-  Addresses: undefined;
+  Language: undefined;
+  Favourites: undefined;
+  /** Without an id, a new address. */
+  AddressForm: { id?: string };
+  /** A delivery order in flight (see features/checkout). */
+  /** The orders one Place order created; without keys, every order in progress. */
+  WaitingForRestaurant: { keys?: string[] } | undefined;
 };
 
 /**

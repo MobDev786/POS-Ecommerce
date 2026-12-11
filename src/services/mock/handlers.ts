@@ -7,8 +7,6 @@ import type {
   MerchantDetail,
   MerchantKind,
   Order,
-  Reservation,
-  ReservationAvailability,
 } from '../../types';
 import type { Session } from '../../features/auth/authSlice';
 import type { SignInRequest, SignUpRequest } from '../../features/auth/api/authApi';
@@ -22,7 +20,10 @@ import {
   MOCK_MERCHANT_DETAILS,
   optionGroupsForProduct,
 } from './menus';
-import { MOCK_ORDERS, MOCK_RESERVATION_AVAILABILITY } from './orders';
+import { MOCK_ORDERS } from './orders';
+import { SALES_LOGS_SAMPLE } from './salesLogsSample';
+import { mapSalesLogs } from '../remote/mappers/salesLogs';
+import { searchCatalogue } from '../remote/mappers/search';
 
 /** Same shape RTK Query expects back from a base query. */
 export type MockResult = { data: unknown } | { error: ApiError };
@@ -78,17 +79,19 @@ export const mockHandlers: Record<string, MockHandler> = {
       .toLowerCase();
 
     if (query.length === 0) {
-      return ok({ merchants: [], products: [] });
+      return ok({ stores: [] });
     }
 
-    const matches = (text: string) => text.toLowerCase().includes(query);
-
-    return ok({
-      merchants: ALL_LISTED_MERCHANTS.filter(
-        m => matches(m.name) || matches(m.tagline) || m.tags.some(matches),
-      ).slice(0, 12),
-      products: ALL_PRODUCTS.filter(p => matches(p.name) || matches(p.description)).slice(0, 20),
-    });
+    // The same matching and grouping as the live search.
+    return ok(
+      searchCatalogue(
+        ALL_LISTED_MERCHANTS.map(merchant => ({
+          merchant,
+          products: ALL_PRODUCTS.filter(product => product.merchantId === merchant.id),
+        })),
+        query,
+      ),
+    );
   },
 
   'merchants/:id': ({ params }) => {
@@ -116,6 +119,8 @@ export const mockHandlers: Record<string, MockHandler> = {
   'products/:id/recipe': () => ok(null),
 
   orders: () => ok(allOrders()),
+
+  'orders/history': () => ok(mapSalesLogs(SALES_LOGS_SAMPLE)),
 
   'orders/:id': ({ params }) => {
     const id = (params as { id: string }).id;
@@ -162,25 +167,6 @@ export const mockHandlers: Record<string, MockHandler> = {
     return ok(order);
   },
 
-  'reservations/availability': () =>
-    ok(MOCK_RESERVATION_AVAILABILITY satisfies ReservationAvailability),
-
-  'reservations/create': ({ body }) => {
-    const { date, time, guests, seating } = body as Omit<
-      Reservation,
-      'reference' | 'merchantName' | 'merchantImageUrl'
-    >;
-    return ok({
-      reference: 'RES-K8Q2MX7A',
-      merchantName: MOCK_RESERVATION_AVAILABILITY.merchantName,
-      merchantImageUrl: MOCK_MERCHANT_DETAILS.m_burger_oclock.merchant.imageUrl,
-      date,
-      time,
-      guests,
-      seating,
-    } satisfies Reservation);
-  },
-
   // Any table link lands on the first mock restaurant.
   'dine-in/resolve': () => {
     const detail = Object.values(MOCK_MERCHANT_DETAILS).find(d => d.merchant.kind === 'restaurant');
@@ -200,6 +186,35 @@ export const mockHandlers: Record<string, MockHandler> = {
   'dine-in/waiter-alert': () => ok({ sent: true }),
 
   'dine-in/self-checkout': () => ok({ reference: 'T-1042' }),
+
+  // Mock stores run no promotions.
+  'promotions/list': () => ok([]),
+  'promotions/for-stores': () => ok({}),
+
+  'checkout/validate': () => ok({ valid: true }),
+
+  'orders/sale': ({ body }) => {
+    const { lines } = body as { lines: { unitPrice: number; quantity: number }[] };
+    const total = Number((lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0) / 100).toFixed(2));
+    const orderId = 900000 + (Date.now() % 100000);
+    return ok({ salesOrderID: `${orderId}&&_mock`, orderId, receiptCode: 'MOCK', outletEnc: '1&&_mock', total, subtotal: total, tax: 0, discount: 0 });
+  },
+  'orders/delivery': () => ok({ saved: true }),
+  'orders/payment': () => ok({ ok: true }),
+  'orders/status': () => ok({ ok: true }),
+
+  // The mock menu never changes and has no hours, so the check always passes.
+  'checkout/menu-check': ({ body }) => {
+    const detail = MOCK_MERCHANT_DETAILS[(body as { merchantId: string }).merchantId];
+    if (!detail) {
+      return notFound('Merchant');
+    }
+    const products = [...detail.popular, ...detail.sections.flatMap(section => section.products)];
+    return ok({
+      products: products.map(product => ({ id: product.id, price: product.price, unavailable: false })),
+      timings: null,
+    });
+  },
 
   'auth/sign-in': ({ body }) => {
     const { email, password } = body as SignInRequest;

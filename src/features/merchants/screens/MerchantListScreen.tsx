@@ -12,35 +12,43 @@ import {
   Skeleton,
 } from '../../../components/ui';
 import { SCREEN_GUTTER, spacing } from '../../../theme';
-import { pluralise } from '../../../utils';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import type { Merchant, MerchantKind } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantsQuery } from '../api/merchantsApi';
 import { MerchantCard } from '../../home/components/MerchantCard';
+import { useFavourites } from '../../favourites/useFavourites';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
 const FILTERS = ['All', 'Open now', 'Free delivery', 'Top rated'] as const;
 type Filter = (typeof FILTERS)[number];
-
-const COPY: Record<
-  MerchantKind,
-  { eyebrow: string; title: string; subtitle: string; noun: string }
-> = {
-  market: {
-    eyebrow: 'Discover nearby',
-    title: 'All markets',
-    subtitle: 'Groceries from shops near you.',
-    noun: 'market',
-  },
-  restaurant: {
-    eyebrow: 'Discover nearby',
-    title: 'All restaurants',
-    subtitle: 'Local kitchens and favourites.',
-    noun: 'restaurant',
-  },
+const FILTER_KEYS: Record<Filter, string> = {
+  All: 'brand.filter.all',
+  'Open now': 'brand.filter.openNow',
+  'Free delivery': 'brand.freeDelivery',
+  'Top rated': 'brand.sort.topRated',
 };
+const filterLabel = (filter: Filter) => t(FILTER_KEYS[filter]);
+
+/** The list's words, in the current language. */
+const copyFor = (kind: MerchantKind) =>
+  kind === 'market'
+    ? {
+        eyebrow: t('markets.discoverNearby'),
+        title: t('market.allMarkets'),
+        subtitle: t('app.stores.marketsSubtitle'),
+        search: t('app.stores.searchMarkets'),
+        nearby: (count: number) => t('app.stores.marketsNearby', { count }),
+      }
+    : {
+        eyebrow: t('markets.discoverNearby'),
+        title: t('app.stores.allRestaurants'),
+        subtitle: t('app.stores.restaurantsSubtitle'),
+        search: t('app.stores.searchRestaurants'),
+        nearby: (count: number) => t('app.stores.restaurantsNearby', { count }),
+      };
 
 export type MerchantListScreenProps = {
   /** Supplied when mounted as a tab, which carries no route params. */
@@ -59,20 +67,28 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
   const isTab = kindProp !== undefined;
   const kind = kindProp ?? route.params?.kind ?? 'restaurant';
   const query = useGetMerchantsQuery({ kind, categoryId: route.params?.categoryId });
-  const copy = COPY[kind];
+  const copy = copyFor(kind);
 
   const openMerchant = useCallback(
     (merchant: Merchant) => navigation.navigate('Merchant', { merchantId: merchant.id }),
     [navigation],
   );
+  const { isFavourite, toggle } = useFavourites();
+  const toggleStore = useCallback((merchant: Merchant) => toggle({ type: 'store', merchant }), [toggle]);
 
   const renderMerchant = useCallback<ListRenderItem<Merchant>>(
     ({ item }) => (
       <View style={styles.rowGutter}>
-        <MerchantCard merchant={item} layout="wide" onPress={openMerchant} />
+        <MerchantCard
+          merchant={item}
+          layout="wide"
+          onPress={openMerchant}
+          isFavourite={isFavourite('store', item.id)}
+          onToggleFavourite={toggleStore}
+        />
       </View>
     ),
-    [openMerchant],
+    [openMerchant, isFavourite, toggleStore],
   );
 
   return (
@@ -108,7 +124,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
                   {isTab ? null : (
                     <IconButton
                       name="arrowLeft"
-                      accessibilityLabel="Go back"
+                      accessibilityLabel={t('reservationPage.goBack')}
                       variant="outline"
                       size={40}
                       style={styles.back}
@@ -126,7 +142,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
                   </AppText>
 
                   <SearchBar
-                    placeholder={`Search ${copy.title.toLowerCase()}`}
+                    placeholder={copy.search}
                     onPress={() => navigation.navigate('Search')}
                     style={styles.search}
                   />
@@ -139,12 +155,13 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
                       options={FILTERS}
                       value={filter}
                       onChange={setFilter}
-                      accessibilityLabel="Filter merchants"
+                      getLabel={filterLabel}
+                      accessibilityLabel={t('app.stores.filterMerchants')}
                     />
                   </View>
 
                   <AppText variant="captionStrong" color="textMuted" style={styles.count}>
-                    {pluralise(visible.length, copy.noun)} nearby
+                    {copy.nearby(visible.length)}
                   </AppText>
                 </View>
               }

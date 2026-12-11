@@ -3,6 +3,37 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 /**
+ * Two flavors, one per backend: staging (dakarpos.com) and production
+ * (buzztill.com). react-native-config reads the flavor's env file into
+ * BuildConfig, where the JS reads it (src/config/target.ts).
+ */
+project.ext.envConfigFiles = [
+    staging: ".env.staging",
+    production: ".env.production",
+]
+
+// The env file is picked from the task name, so a task without a flavor
+// (assembleRelease builds both) would give both flavors one env file.
+gradle.startParameter.taskNames.each { task ->
+    if (task ==~ /(?:.*:)?(assemble|bundle|install)(Debug|DebugOptimized|Release)?/) {
+        throw new GradleException(
+            "\"${task}\" builds no single flavor. Name one, e.g. assembleStagingRelease " +
+            "or assembleProductionRelease (or use the npm scripts in package.json).")
+    }
+}
+
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
+/** One value from an env file at the repo root, for settings Gradle itself needs. */
+def envValue(String file, String key) {
+    def line = new File("$rootDir/../$file").readLines().find { it.trim().startsWith("${key}=") }
+    if (line == null) {
+        throw new GradleException("${key} is missing from ${file}")
+    }
+    return line.substring(line.indexOf('=') + 1).trim()
+}
+
+/**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
@@ -22,6 +53,7 @@ react {
     //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
     //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+    debuggableVariants = ["stagingDebug", "stagingDebugOptimized", "productionDebug", "productionDebugOptimized"]
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -85,6 +117,22 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    flavorDimensions "env"
+    productFlavors {
+        staging {
+            dimension "env"
+            // Its own app, so staging and production install side by side.
+            applicationIdSuffix ".staging"
+            resValue "string", "app_name", "Buzztill Staging"
+            manifestPlaceholders = [linkHost: envValue(".env.staging", "LINK_HOST")]
+        }
+        production {
+            dimension "env"
+            resValue "string", "app_name", "Buzztill Ecommerce"
+            manifestPlaceholders = [linkHost: envValue(".env.production", "LINK_HOST")]
+        }
+    }
+
     signingConfigs {
         debug {
             storeFile file('debug.keystore')

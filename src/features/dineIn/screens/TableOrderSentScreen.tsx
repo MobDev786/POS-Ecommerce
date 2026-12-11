@@ -8,6 +8,8 @@ import { AppText, Button } from '../../../components/ui';
 import { spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SuccessMark } from '../../orders/components/SuccessMark';
+import { tableOrderDoneState } from '../tableCheckout';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -17,7 +19,7 @@ export function TableOrderSentScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'TableOrderSent'>>();
 
   const done = useCallback(
-    () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] }),
+    () => navigation.reset(tableOrderDoneState()),
     [navigation],
   );
 
@@ -26,18 +28,18 @@ export function TableOrderSentScreen() {
       <View style={styles.centered}>
         <SuccessMark />
         <AppText variant="display" align="center">
-          Order sent to table {params.tableId}
+          {t('app.dineIn.orderSentTitle', { table: params.tableId })}
         </AppText>
         <AppText variant="body" color="textMuted" align="center">
-          {params.restaurantName} has your order and will bring it to your table.
+          {t('app.dineIn.orderSentMessage', { restaurant: params.restaurantName })}
         </AppText>
         {params.reference ? (
           <AppText variant="captionStrong" color="textMuted" align="center">
-            Order {params.reference}
+            {t('app.dineIn.orderReference', { reference: params.reference })}
           </AppText>
         ) : null}
       </View>
-      <Button label="Done" style={styles.done} onPress={done} />
+      <Button label={t('checkout.done')} style={styles.done} onPress={done} />
     </Screen>
   );
 }

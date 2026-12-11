@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, IconButton } from '../../../components/ui';
 import { colors, radii, spacing, surfaces } from '../../../theme';
+import i18n, { t } from '../../../i18n/setup';
 
 export type MonthCalendarProps = {
   /** ISO "YYYY-MM-DD". */
@@ -9,8 +10,10 @@ export type MonthCalendarProps = {
   onChange: (date: string) => void;
   month: Date;
   onChangeMonth: (month: Date) => void;
-  /** Dates before this are not selectable. */
+  /** Dates before this are not selectable, nor months before its month. */
   minDate: Date;
+  /** Days the restaurant takes no bookings: disabled and marked closed. */
+  isClosed?: (iso: string) => boolean;
 };
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
@@ -18,6 +21,19 @@ const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ] as const;
+
+/** Names in the current language through Intl; English where it can't say. */
+function calendarName(date: Date, options: Intl.DateTimeFormatOptions, fallback: string): string {
+  try {
+    return new Intl.DateTimeFormat(i18n.language, options).format(date);
+  } catch {
+    return fallback;
+  }
+}
+const monthName = (index: number) => calendarName(new Date(2000, index, 1), { month: 'long' }, MONTHS[index]);
+// 2 Jan 2000 was a Sunday, the first column.
+const weekdayName = (index: number) =>
+  calendarName(new Date(2000, 0, 2 + index), { weekday: 'narrow' }, WEEKDAYS[index]);
 
 const toIso = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
@@ -34,7 +50,7 @@ const startOfDay = (date: Date) =>
  * one month view with one selection, and a library would add a dependency
  * plus its own theming layer for something this contained.
  */
-function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: MonthCalendarProps) {
+function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate, isClosed }: MonthCalendarProps) {
   const cells = useMemo(() => {
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
     const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
@@ -50,24 +66,28 @@ function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: M
 
   const min = startOfDay(minDate);
   const todayIso = toIso(min);
+  const atFirstMonth =
+    month.getFullYear() < min.getFullYear() ||
+    (month.getFullYear() === min.getFullYear() && month.getMonth() <= min.getMonth());
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <IconButton
           name="chevronRight"
-          accessibilityLabel="Previous month"
+          accessibilityLabel={t('app.reservations.previousMonth')}
           variant="outline"
           size={36}
-          style={styles.flip}
+          style={atFirstMonth ? { ...styles.flip, ...styles.hidden } : styles.flip}
+          disabled={atFirstMonth}
           onPress={() => onChangeMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}
         />
         <AppText variant="h3">
-          {MONTHS[month.getMonth()]} {month.getFullYear()}
+          {monthName(month.getMonth())} {month.getFullYear()}
         </AppText>
         <IconButton
           name="chevronRight"
-          accessibilityLabel="Next month"
+          accessibilityLabel={t('app.reservations.nextMonth')}
           variant="outline"
           size={36}
           onPress={() => onChangeMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}
@@ -75,9 +95,9 @@ function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: M
       </View>
 
       <View style={styles.weekdays}>
-        {WEEKDAYS.map((day, index) => (
+        {WEEKDAYS.map((_, index) => (
           <AppText key={index} variant="label" color="textSubtle" align="center" style={styles.cell}>
-            {day}
+            {weekdayName(index)}
           </AppText>
         ))}
       </View>
@@ -92,14 +112,16 @@ function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: M
           const isSelected = iso === value;
           const isToday = iso === todayIso;
           const isPast = date < min;
+          const closed = !isPast && (isClosed?.(iso) ?? false);
+          const disabled = isPast || closed;
 
           return (
             <Pressable
               key={iso}
               accessibilityRole="button"
-              accessibilityLabel={iso}
-              accessibilityState={{ selected: isSelected, disabled: isPast }}
-              disabled={isPast}
+              accessibilityLabel={closed ? `${iso}, ${t('restaurantPage.closed')}` : iso}
+              accessibilityState={{ selected: isSelected, disabled }}
+              disabled={disabled}
               onPress={() => onChange(iso)}
               style={styles.cell}>
               <View
@@ -110,10 +132,16 @@ function MonthCalendarBase({ value, onChange, month, onChangeMonth, minDate }: M
                 ]}>
                 <AppText
                   variant="captionStrong"
-                  color={isSelected ? 'textInverse' : isPast ? 'textSubtle' : 'text'}>
+                  color={isSelected ? 'textInverse' : disabled ? 'textSubtle' : 'text'}
+                  style={closed ? styles.closedDay : undefined}>
                   {date.getDate()}
                 </AppText>
               </View>
+              {closed ? (
+                <AppText variant="label" color="textSubtle" numberOfLines={1} style={styles.closedLabel}>
+                  {t('restaurantPage.closed')}
+                </AppText>
+              ) : null}
             </Pressable>
           );
         })}
@@ -142,6 +170,9 @@ const styles = StyleSheet.create({
   },
   dayToday: { borderWidth: 1.5, borderColor: colors.accent },
   daySelected: { backgroundColor: colors.primary },
+  closedDay: { textDecorationLine: 'line-through' },
+  closedLabel: { fontSize: 9, lineHeight: 11, marginTop: -2 },
+  hidden: { opacity: 0 },
 });
 
 export const MonthCalendar = memo(MonthCalendarBase);

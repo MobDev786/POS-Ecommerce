@@ -44,7 +44,11 @@ export type Merchant = {
   deliveryMaxMinutes: number;
   minOrder: Money;
   isOpen: boolean;
+  /** Today's closing time while open, when the store gives its hours. */
   closesAt?: string;
+  /** While closed: when it next opens, and whether that is today. */
+  opensAt?: string;
+  opensToday?: boolean;
   /** e.g. "20% off", "3 for 2 · Summer" — rendered as a corner badge. */
   offerLabel?: string;
   tags: readonly string[];
@@ -88,6 +92,8 @@ export type Product = {
   isPopular: boolean;
   /** Units in stock (totalInventoryCount); the sale payload reports it. */
   stock?: number;
+  /** The catalogue category, bare id; promotions can target it. */
+  categoryId?: string;
 };
 
 /* ------------------------------ recipes -------------------------------- */
@@ -184,6 +190,8 @@ export type MerchantDetail = {
   address: string;
   /** The store's siteHash; table calls (waiter, self checkout) need it. */
   siteHash?: string;
+  /** Where the store is (storeInfo); a table order checks the phone is near it. */
+  coordinates?: { latitude: number; longitude: number } | null;
 };
 
 /** A branch of a chain, as listed on the brand screen. */
@@ -260,42 +268,6 @@ export type Order = {
   /** Present while the order is live. */
   etaMinutes?: number;
   rider?: Rider;
-};
-
-/* --------------------------- reservations ------------------------------ */
-
-export type SeatingKind = 'standard' | 'outdoor' | 'high_top' | 'counter';
-
-export type SeatingOption = {
-  kind: SeatingKind;
-  name: string;
-  description: string;
-  isAvailable: boolean;
-};
-
-export type ReservationSlot = {
-  /** "19:30" in 24h; the UI formats it for display. */
-  time: string;
-  isAvailable: boolean;
-};
-
-export type ReservationAvailability = {
-  merchantId: MerchantId;
-  merchantName: string;
-  slots: readonly ReservationSlot[];
-  seating: readonly SeatingOption[];
-  maxGuests: number;
-};
-
-export type Reservation = {
-  reference: string;
-  merchantName: string;
-  merchantImageUrl: string;
-  /** ISO date, "2026-09-15". */
-  date: string;
-  time: string;
-  guests: number;
-  seating: SeatingKind;
 };
 
 /** One assembled slice of the home feed. Order comes from the server. */

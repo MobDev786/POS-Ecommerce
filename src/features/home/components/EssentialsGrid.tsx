@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppImage, AppText } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
-import { ESSENTIAL_TILES, type EssentialTile } from '../homeContent';
+import { ESSENTIAL_TILES, essentialName, type EssentialTile } from '../homeContent';
 
 export type EssentialsGridProps = {
   onSelect: (tile: EssentialTile) => void;
@@ -23,7 +23,7 @@ function EssentialsGridBase({ onSelect }: EssentialsGridProps) {
         <Pressable
           key={tile.slug}
           accessibilityRole="button"
-          accessibilityLabel={tile.name}
+          accessibilityLabel={essentialName(tile)}
           onPress={() => onSelect(tile)}
           style={({ pressed }) => [styles.cell, pressed && styles.pressed]}>
           <View style={styles.card}>
@@ -31,7 +31,7 @@ function EssentialsGridBase({ onSelect }: EssentialsGridProps) {
           </View>
 
           <AppText variant="label" align="center" numberOfLines={2}>
-            {tile.name}
+            {essentialName(tile)}
           </AppText>
         </Pressable>
       ))}

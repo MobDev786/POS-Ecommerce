@@ -3,13 +3,14 @@
 <plist version="1.0">
 <dict>
 	<!--
-	  Universal Links for table QR codes (https://order.dakarpos.com/mt?q=...).
-	  Needs the Associated Domains capability on the App ID, and
-	  /.well-known/apple-app-site-association served by order.dakarpos.com.
+	  Universal Links for table QR codes (https://<host>/mt?q=...). LINK_HOST
+	  comes from the scheme's env file: staging claims order.dakarpos.com,
+	  production orders.buzztill.com. Needs the Associated Domains capability
+	  on each App ID, and /.well-known/apple-app-site-association on each host.
 	-->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:order.dakarpos.com</string>
+		<string>applinks:$(LINK_HOST)</string>
 	</array>
 </dict>
 </plist>

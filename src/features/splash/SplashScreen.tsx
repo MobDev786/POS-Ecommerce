@@ -11,6 +11,7 @@ import Animated, {
 import { Screen } from '../../components/layout';
 import { AppText, Logo } from '../../components/ui';
 import { spacing } from '../../theme';
+import { t } from '../../i18n/setup';
 
 /**
  * Shown while persisted state rehydrates.
@@ -41,7 +42,7 @@ export function SplashScreen() {
         <Logo size={104} elevated />
         <Animated.View style={animatedStyle}>
           <AppText variant="eyebrow" color="textInverse">
-            Delivered fresh, every time
+            {t('app.auth.tagline')}
           </AppText>
         </Animated.View>
       </View>

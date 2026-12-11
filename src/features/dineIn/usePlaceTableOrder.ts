@@ -5,21 +5,26 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { RootStackParamList } from '../../navigation/types';
 import { selectSession } from '../auth/authSlice';
-import { basketCleared, selectBasketLines } from '../basket/basketSlice';
+import { basketCleared, linePricesUpdated, selectBasketLines } from '../basket/basketSlice';
+import { useMenuCheckMutation, useValidatePromotionsMutation } from '../checkout/api/checkoutApi';
+import { runPreOrderChecks } from '../checkout/preOrderChecks';
 import { useSendTableOrderMutation } from './api/dineInApi';
 import { tableEnded, type TableSession } from './dineInSlice';
+import { t } from '../../i18n/setup';
 import { placeOrderStep } from './tableCheckout';
 import { useProximityCheck } from './useProximityCheck';
+import { shouldResumeAfterSignIn } from '../promotions/orderGate';
+import type { BasketPromotions } from '../promotions/useBasketPromotions';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
 /**
  * Place order for a table basket. Re-checks location when the last fix is
  * stale, sends a guest to sign in and — once they come back signed in —
- * places the order without another tap. On success the basket and table
+ * checks the menu and promotions, then places the order without another tap. On success the basket and table
  * session end and the confirmation replaces the basket.
  */
-export function usePlaceTableOrder(table: TableSession) {
+export function usePlaceTableOrder(table: TableSession, promotions: BasketPromotions) {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
@@ -27,15 +32,45 @@ export function usePlaceTableOrder(table: TableSession) {
   const lines = useAppSelector(selectBasketLines);
   const proximity = useProximityCheck(table.coordinates);
   const [sendTableOrder, { isLoading }] = useSendTableOrderMutation();
+  const [menuCheck] = useMenuCheckMutation();
+  const [validatePromotions] = useValidatePromotionsMutation();
 
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const awaitingSignIn = useRef(false);
 
+  /** As on the web: a fresh menu check and validation, then SelfCheckout. */
   const send = useCallback(async () => {
+    // Never without the discounts the backend will expect.
+    if (promotions.status !== 'ready') {
+      return;
+    }
     setError(null);
+    setIsChecking(true);
+    // The table's restaurant is the basket's one store (isTableBasket).
+    const store = {
+      merchantId: table.merchantId,
+      merchantName: table.restaurantName,
+      siteHash: table.siteHash,
+      outletId: table.outletId,
+      lines: lines.map(line => ({ ...line, merchantId: table.merchantId, siteHash: table.siteHash })),
+    };
+    const checks = await runPreOrderChecks({
+      stores: [store],
+      isTable: true,
+      now: new Date(),
+      discounts: promotions.byLine,
+      menuCheck: request => menuCheck(request).unwrap(),
+      validate: request => validatePromotions(request).unwrap(),
+      onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
+    });
+    setIsChecking(false);
+    if (!checks.ok) {
+      setError(checks.message);
+      return;
+    }
     try {
-      const { reference } = await sendTableOrder({ table, lines }).unwrap();
+      const { reference } = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
       dispatch(basketCleared());
       dispatch(tableEnded());
       navigation.replace('TableOrderSent', {
@@ -45,13 +80,24 @@ export function usePlaceTableOrder(table: TableSession) {
       });
     } catch (e) {
       setError(
-        (e as { message?: string })?.message || "We couldn't send your order. Please try again.",
+        (e as { message?: string })?.message || t('app.dineIn.sendFailed'),
       );
     }
-  }, [sendTableOrder, table, lines, dispatch, navigation]);
+  }, [
+    sendTableOrder,
+    menuCheck,
+    validatePromotions,
+    table,
+    lines,
+    promotions.status,
+    promotions.byLine,
+    dispatch,
+    navigation,
+  ]);
 
   const placeOrder = useCallback(async () => {
-    if (isLoading || isChecking || lines.length === 0) {
+    // Never without the discounts the backend will expect.
+    if (isLoading || isChecking || lines.length === 0 || promotions.status !== 'ready') {
       return;
     }
     setError(null);
@@ -63,8 +109,12 @@ export function usePlaceTableOrder(table: TableSession) {
       case 'not-near':
         setError(
           near.ok || near.reason === 'too-far'
-            ? `You need to be at ${table.restaurantName} to order to this table.`
-            : "Allow location so we can confirm you're at the restaurant, then try again.",
+            ? t('app.dineIn.notNear', { restaurant: table.restaurantName })
+            : near.reason === 'no-venue-location'
+              ? t('app.dineIn.noVenueOrder', { restaurant: table.restaurantName })
+              : near.reason === 'imprecise'
+                ? t('app.dineIn.impreciseMessage')
+                : t('app.dineIn.allowLocationRetry'),
         );
         return;
       case 'sign-in':
@@ -78,6 +128,7 @@ export function usePlaceTableOrder(table: TableSession) {
     isLoading,
     isChecking,
     lines.length,
+    promotions.status,
     proximity,
     session,
     table.restaurantName,
@@ -85,13 +136,21 @@ export function usePlaceTableOrder(table: TableSession) {
     send,
   ]);
 
-  // Back from sign-in (or sign-up) with a session: finish what they started.
+  // Back from sign-in (or sign-up) with a session: finish what they started,
+  // once the promotions have loaded again (signing in resets the cache).
   useEffect(() => {
-    if (isFocused && session && awaitingSignIn.current) {
+    if (
+      shouldResumeAfterSignIn({
+        awaiting: awaitingSignIn.current,
+        isFocused,
+        hasSession: Boolean(session),
+        status: promotions.status,
+      })
+    ) {
       awaitingSignIn.current = false;
       send();
     }
-  }, [isFocused, session, send]);
+  }, [isFocused, session, promotions.status, send]);
 
   return { placeOrder, isPlacing: isLoading || isChecking, error };
 }

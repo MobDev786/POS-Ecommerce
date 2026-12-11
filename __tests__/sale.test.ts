@@ -4,6 +4,7 @@ import {
   tableQuery,
 } from '../src/services/remote/mappers/sale';
 import type { BasketLine } from '../src/features/basket/basketSlice';
+import { lineKey } from '../src/features/basket/recipeLines';
 import type { ProductId } from '../src/types';
 
 const FIXED_UUID = () => '1234abcd-ab12-4c3d-8e9f-0123456789ab';
@@ -181,5 +182,30 @@ describe('recipe lines in the sale', () => {
     };
     const [line] = buildSalePayload([plainRecipe], 1, FIXED_UUID).Products;
     expect(line).toMatchObject({ isRecipeProduct: false, recipeLineCorrelationID: null, ProductNote: '' });
+  });
+});
+
+describe('buildSalePayload with discounts', () => {
+  const [sandwich, water] = LINES;
+  const discounts = {
+    [lineKey(sandwich)]: { id: '1&&_a', name: 'Sep Offer', amount: 250, percentage: 50, names: ['Sep Offer'] },
+  };
+  const sale = buildSalePayload(LINES, 1, FIXED_UUID, discounts);
+
+  it("puts each line's discount and its promotion on the line, as the web does", () => {
+    expect(sale.Products[0]).toMatchObject({
+      SalesItemDiscount: 2.5,
+      DiscountIsPercentage: true,
+      salesItemDiscountPercent: 0,
+      Promotions: [
+        { E_PromotionID: '1&&_a', PromotionName: 'Sep Offer', DiscountAmount: 2.5, IsPercentage: true, DiscountPercentage: 50 },
+      ],
+    });
+    expect(sale.Products[1]).toMatchObject({ SalesItemDiscount: 0, DiscountIsPercentage: false, Promotions: [] });
+  });
+
+  it('takes the discount off the order total', () => {
+    expect(sale).toMatchObject({ TotalDiscount: 2.5, SalesOrderDiscountPrice: 2.5, TotalSavings: 2.5, AmountToPay: 3.5, TotalPrice: 3.5, Balance: 3.5 });
+    expect(water).toBeDefined();
   });
 });

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppImage, AppText, GradientScrim } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
-import { DISH_CATEGORIES, type DishCategory } from '../homeContent';
+import { DISH_CATEGORIES, dishName, dishPlaces, type DishCategory } from '../homeContent';
 
 export type DishCategoriesProps = {
   onSelect: (dish: DishCategory) => void;
@@ -15,9 +15,9 @@ function DishCategoriesBase({ onSelect }: DishCategoriesProps) {
     <View style={styles.grid}>
       {DISH_CATEGORIES.map(dish => (
         <Pressable
-          key={dish.name}
+          key={dish.key}
           accessibilityRole="button"
-          accessibilityLabel={`${dish.name}, ${dish.count}`}
+          accessibilityLabel={`${dishName(dish)}, ${dishPlaces(dish)}`}
           onPress={() => onSelect(dish)}
           style={({ pressed }) => [styles.cell, pressed && styles.pressed]}>
           <View style={styles.card}>
@@ -26,10 +26,10 @@ function DishCategoriesBase({ onSelect }: DishCategoriesProps) {
 
             <View style={styles.caption}>
               <AppText variant="captionStrong" color="textInverse" numberOfLines={1}>
-                {dish.name}
+                {dishName(dish)}
               </AppText>
               <AppText variant="label" color="textInverse" style={styles.count}>
-                {dish.count}
+                {dishPlaces(dish)}
               </AppText>
             </View>
           </View>

@@ -9,10 +9,9 @@ import { Screen, ScreenHeader } from '../../../components/layout';
 import {
   AppImage,
   AppText,
-  Button,
+  EmptyState,
   Icon,
   QuantityStepper,
-  TextField,
 } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
@@ -23,15 +22,27 @@ import {
   deliverySlotChosen,
   lineQuantityChanged,
   selectBasket,
+  selectBasketStores,
   selectBasketSummary,
   selectDeliverySlot,
   type BasketLine,
 } from '../basketSlice';
 import { lineKey } from '../recipeLines';
+import { useAddressBook } from '../../addresses/addressBook';
+import { addressSummary } from '../../addresses/addressRules';
 import { DeliveryTimeSheet } from '../components/DeliveryTimeSheet';
 import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
+import { DeliveryOrderFooter } from '../../checkout/components/DeliveryOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
 import { isTableBasket } from '../../dineIn/tableCheckout';
+import type { LinePromotion } from '../../promotions/promotionEngine';
+import { useBasketPromotions } from '../../promotions/useBasketPromotions';
+import type { Money } from '../../../utils/format';
+import { IN_PROGRESS } from '../../ordersInProgress/copy';
+import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
+import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -46,10 +57,16 @@ export function BasketScreen() {
   const basket = useAppSelector(selectBasket);
   const summary = useAppSelector(selectBasketSummary);
   const scheduledFor = useAppSelector(selectDeliverySlot);
+  const { defaultAddress } = useAddressBook();
   const [whenOpen, setWhenOpen] = useState(false);
+  const [addressesOpen, setAddressesOpen] = useState(false);
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
-  const table = isTableBasket(activeTable, basket.merchantId) ? activeTable : null;
+  const stores = useAppSelector(selectBasketStores);
+  const hasOrdersInProgress = useAppSelector(state => selectOrdersInProgress(state).length > 0);
+  const table = isTableBasket(activeTable, stores) ? activeTable : null;
+  // Loaded fresh each time the basket opens, as the web does at checkout.
+  const promotions = useBasketPromotions({ fresh: true });
 
   const setQuantity = useCallback(
     (line: BasketLine, quantity: number) => {
@@ -66,36 +83,41 @@ export function BasketScreen() {
   if (summary.isEmpty) {
     return (
       <Screen edges={['top']}>
-        <ScreenHeader title="Your basket" />
-        <View style={styles.empty}>
-          <AppText variant="h2" align="center">
-            Your basket is empty
-          </AppText>
-          <AppText variant="body" color="textMuted" align="center">
-            Add something from a restaurant or market and it will show up here.
-          </AppText>
-          <Button label="Start an order" fullWidth={false} onPress={navigation.goBack} />
-        </View>
+        <ScreenHeader title={t('headings.checkout.basket')} />
+        {hasOrdersInProgress ? (
+          // Orders placed from this basket wait here, even once it is empty.
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <OrdersInProgressList />
+          </ScrollView>
+        ) : null}
+        <EmptyState
+          icon="bag"
+          title={t('headings.checkout.empty')}
+          body={t('checkout.basketEmptyMessage')}
+          actionLabel={t('orders.empty.action')}
+          onAction={navigation.goBack}
+        />
       </Screen>
     );
   }
 
-  const vat = Math.round(summary.subtotal * VAT_RATE);
+  const discount = promotions.discount;
+  const vat = Math.round((summary.subtotal - discount) * VAT_RATE);
   // An extra's row names the recipe line it was chosen on.
   const recipeNames = new Map(
     basket.lines.flatMap(line => (line.recipe ? [[line.recipe.key, line.name] as const] : [])),
   );
-  const total = table ? summary.subtotal : summary.total;
+  const total = (table ? summary.subtotal : summary.total) - discount;
 
   return (
     <Screen edges={['top']}>
       <ScreenHeader
-        title={table ? `Ordering to Table ${table.tableId}` : 'Your basket'}
-        subtitle={summary.merchantName ?? undefined}
+        title={table ? t('app.checkout.orderingToTable', { table: table.tableId }) : t('headings.checkout.basket')}
+        subtitle={stores.length > 1 ? t('app.checkout.stores', { count: stores.length }) : (summary.merchantName ?? undefined)}
         action={
           <Pressable accessibilityRole="button" hitSlop={8} onPress={clear}>
             <AppText variant="captionStrong" color="textAccent">
-              Clear
+              {t('app.checkout.clear')}
             </AppText>
           </Pressable>
         }
@@ -104,33 +126,60 @@ export function BasketScreen() {
       {table ? null : <ProgressBar />}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {hasOrdersInProgress ? (
+          <>
+            <OrdersInProgressList />
+            <AppText variant="h2" style={styles.sectionTitle}>
+              {IN_PROGRESS.basketHeading}
+            </AppText>
+          </>
+        ) : null}
+
         <View style={styles.card}>
-          {basket.lines.map((line, index) => (
-            <View
-              key={lineKey(line)}
-              style={[styles.line, index === basket.lines.length - 1 && styles.lineLast]}>
-              <AppImage source={{ uri: line.imageUrl }} style={styles.thumb} />
-
-              <View style={styles.lineBody}>
-                <AppText variant="bodyStrong" numberOfLines={1}>
-                  {line.name}
-                </AppText>
-                {line.recipeExtra || line.optionsSummary ? (
-                  <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                    {line.recipeExtra
-                      ? `Extra · ${recipeNames.get(line.recipeExtra.parentKey) ?? ''}`
-                      : line.optionsSummary}
+          {stores.map((store, storeIndex) => (
+            <View key={store.merchantId} style={storeIndex > 0 ? styles.storeDivider : undefined}>
+              {/* Each store is its own order; its lines and subtotal together. */}
+              {stores.length > 1 ? (
+                <View style={styles.storeHeader}>
+                  <AppText variant="bodyStrong" numberOfLines={1} style={styles.storeName}>
+                    {store.merchantName}
                   </AppText>
-                ) : null}
-                <AppText variant="price">{formatPrice(line.unitPrice * line.quantity)}</AppText>
-              </View>
+                  <AppText variant="caption" color="textMuted">
+                    {formatPrice(store.lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0))}
+                  </AppText>
+                </View>
+              ) : null}
+              {store.lines.map((line, index) => (
+                <View
+                  key={lineKey(line)}
+                  style={[styles.line, index === store.lines.length - 1 && styles.lineLast]}>
+                  <AppImage source={{ uri: line.imageUrl }} style={styles.thumb} />
 
-              <QuantityStepper
-                compact
-                quantity={line.quantity}
-                onIncrement={() => setQuantity(line, line.quantity + 1)}
-                onDecrement={() => setQuantity(line, line.quantity - 1)}
-              />
+                  <View style={styles.lineBody}>
+                    <AppText variant="bodyStrong" numberOfLines={1}>
+                      {line.name}
+                    </AppText>
+                    {line.recipeExtra || line.optionsSummary ? (
+                      <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                        {line.recipeExtra
+                          ? t('app.checkout.extraFor', { item: recipeNames.get(line.recipeExtra.parentKey) ?? '' })
+                          : line.optionsSummary}
+                      </AppText>
+                    ) : null}
+                    <LinePrice
+                      amount={line.unitPrice * line.quantity}
+                      promotion={promotions.byLine[lineKey(line)]}
+                    />
+                  </View>
+
+                  <QuantityStepper
+                    compact
+                    quantity={line.quantity}
+                    onIncrement={() => setQuantity(line, line.quantity + 1)}
+                    onDecrement={() => setQuantity(line, line.quantity - 1)}
+                  />
+                </View>
+              ))}
             </View>
           ))}
 
@@ -140,7 +189,7 @@ export function BasketScreen() {
             style={styles.addMore}>
             <Icon name="plus" size={16} color={colors.accentPressed} />
             <AppText variant="captionStrong" color="textAccent">
-              Add more items
+              {t('app.checkout.addMore')}
             </AppText>
           </Pressable>
         </View>
@@ -148,73 +197,59 @@ export function BasketScreen() {
         {table ? null : (
           <>
             <AppText variant="h2" style={styles.sectionTitle}>
-              Delivery details
+              {t('checkout.deliveryDetails')}
             </AppText>
 
             <View style={styles.card}>
               <DetailRow
                 icon="pin"
-                label="Delivery address"
-                value="12 Triq Hal Taxien, Valletta"
-                onChange={() => navigation.navigate('Addresses')}
+                label={t('checkout.deliveryAddress')}
+                value={defaultAddress ? addressSummary(defaultAddress) : t('app.checkout.addDeliveryAddress')}
+                onChange={() =>
+                  defaultAddress
+                    ? setAddressesOpen(true)
+                    : navigation.navigate('AddressForm', {})
+                }
               />
               <DetailRow
                 icon="clock"
-                label="When"
-                value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : 'Standard'}
+                label={t('app.checkout.when')}
+                value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : t('app.checkout.standard')}
                 onChange={() => setWhenOpen(true)}
               />
-              <DetailRow icon="card" label="Payment" value="Visa •••• 4421" onChange={() => {}} last />
+              <DetailRow icon="card" label={t('orders.payment')} value="Visa •••• 4421" onChange={() => {}} last />
             </View>
 
-            <View style={styles.promo}>
-              <TextField icon="gift" placeholder="Promo code" containerStyle={styles.promoField} />
-              <Pressable accessibilityRole="button" style={styles.promoApply}>
-                <AppText variant="captionStrong" color="textAccent">
-                  Apply
-                </AppText>
-              </Pressable>
-            </View>
           </>
         )}
 
         <View style={styles.card}>
-          <TotalRow label="Subtotal" value={formatPrice(summary.subtotal)} />
-          {table ? null : <TotalRow label="Delivery" value={formatPrice(basket.deliveryFee)} />}
-          <TotalRow label="VAT (18%) included" value={formatPrice(vat)} />
+          <TotalRow label={t('checkout.subtotal')} value={formatPrice(summary.subtotal)} />
+          {discount > 0 ? <TotalRow label={t('checkout.youSaved')} value={`−${formatPrice(discount)}`} saving /> : null}
+          {table ? null : <TotalRow label={t('checkout.delivery')} value={formatPrice(basket.deliveryFee)} />}
+          <TotalRow label={t('app.checkout.vatIncluded', { percent: VAT_RATE * 100 })} value={formatPrice(vat)} />
           <View style={styles.totalDivider} />
-          <TotalRow label="Total" value={formatPrice(total)} emphasis />
+          <TotalRow label={t('checkout.total')} value={formatPrice(total)} emphasis />
         </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: footerInset }]}>
         {table ? (
-          <TableOrderFooter table={table} total={total} />
+          <TableOrderFooter table={table} total={total} promotions={promotions} />
         ) : (
-          <>
-            <View style={styles.secure}>
-              <Icon name="shield" size={14} color={colors.success} />
-              <AppText variant="caption" color="textMuted">
-                Secure checkout
-              </AppText>
-            </View>
-            <Button
-              label="Place order"
-              trailingLabel={formatPrice(total)}
-              iconRight="arrowRight"
-              onPress={() => navigation.navigate('Checkout')}
-            />
-          </>
+          <DeliveryOrderFooter total={total} promotions={promotions} />
         )}
       </View>
 
       <DeliveryTimeSheet
         visible={whenOpen}
-        standardLabel="30-40 min"
+        standardLabel={t('app.checkout.standardTime')}
         value={scheduledFor}
         onChange={slot => dispatch(deliverySlotChosen(slot))}
         onClose={() => setWhenOpen(false)}
       />
+
+      <AddressPickerSheet visible={addressesOpen} onClose={() => setAddressesOpen(false)} />
     </Screen>
   );
 }
@@ -229,7 +264,7 @@ function ProgressBar() {
             1
           </AppText>
         </View>
-        <AppText variant="captionStrong">Review</AppText>
+        <AppText variant="captionStrong">{t('checkout.review')}</AppText>
       </View>
 
       <View style={styles.progressTrack}>
@@ -243,7 +278,7 @@ function ProgressBar() {
           </AppText>
         </View>
         <AppText variant="captionStrong" color="textMuted">
-          Confirm
+          {t('checkout.confirm')}
         </AppText>
       </View>
     </View>
@@ -278,7 +313,7 @@ function DetailRow({
       </View>
       <Pressable accessibilityRole="button" hitSlop={8} onPress={onChange}>
         <AppText variant="captionStrong" color="textAccent">
-          Change
+          {t('checkout.change')}
         </AppText>
       </Pressable>
     </View>
@@ -289,30 +324,50 @@ function TotalRow({
   label,
   value,
   emphasis = false,
+  saving = false,
 }: {
   label: string;
   value: string;
   emphasis?: boolean;
+  /** A promotion's saving, in the success colour as on the web. */
+  saving?: boolean;
 }) {
   return (
     <View style={styles.totalRow}>
-      <AppText variant={emphasis ? 'h2' : 'body'} color={emphasis ? 'text' : 'textMuted'}>
+      <AppText
+        variant={emphasis ? 'h2' : saving ? 'bodyStrong' : 'body'}
+        color={emphasis ? 'text' : saving ? 'success' : 'textMuted'}>
         {label}
       </AppText>
-      <AppText variant={emphasis ? 'priceLarge' : 'price'}>{value}</AppText>
+      <AppText variant={emphasis ? 'priceLarge' : 'price'} color={saving ? 'success' : undefined}>
+        {value}
+      </AppText>
+    </View>
+  );
+}
+
+/** A line's price; with a promotion, the old price struck through, the new one and its name. */
+function LinePrice({ amount, promotion }: { amount: Money; promotion?: LinePromotion }) {
+  if (!promotion) {
+    return <AppText variant="price">{formatPrice(amount)}</AppText>;
+  }
+  return (
+    <View>
+      <View style={styles.priceRow}>
+        <AppText variant="price">{formatPrice(Math.max(amount - promotion.amount, 0))}</AppText>
+        <AppText variant="caption" color="textSubtle" style={styles.struck}>
+          {formatPrice(amount)}
+        </AppText>
+      </View>
+      <AppText variant="caption" color="success" numberOfLines={1}>
+        {promotion.names.join(', ')}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   content: { padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.lg },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.xl,
-  },
 
   progress: {
     flexDirection: 'row',
@@ -358,6 +413,9 @@ const styles = StyleSheet.create({
   },
 
   sectionTitle: { marginTop: spacing.xs },
+  storeHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
+  storeName: { flex: 1 },
+  storeDivider: { borderTopWidth: 1, borderTopColor: colors.border },
 
   detailRow: {
     flexDirection: 'row',
@@ -377,9 +435,8 @@ const styles = StyleSheet.create({
   },
   detailCopy: { flex: 1, gap: spacing.xxs },
 
-  promo: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  promoField: { flex: 1 },
-  promoApply: { paddingHorizontal: spacing.sm },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+  struck: { textDecorationLine: 'line-through' },
 
   totalRow: {
     flexDirection: 'row',
@@ -397,5 +454,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.divider,
     backgroundColor: colors.surface,
   },
-  secure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
 });

@@ -10,42 +10,77 @@ import type {
   TableOrderResult,
   WaiterAlertRequest,
 } from '../../features/dineIn/api/dineInApi';
-import type { CreateReservationRequest } from '../../features/reservations/api/reservationsApi';
 import type {
   ChainDetail,
   MerchantDetail,
   MerchantId,
   MerchantKind,
-  Reservation,
-  ReservationAvailability,
+  ProductId,
 } from '../../types';
 import type { ApiRequest } from '../api/baseQuery';
 import type {
   BusinessTypeDto,
-  ConfirmReservationDto,
-  HoldReservationDto,
   LoginDto,
   RecipeDto,
-  ReservationAvailabilityDto,
   StoreDto,
   StoresWithProductsDto,
   StoreWithProductsDto,
 } from './dto';
+import type {
+  MenuCheckRequest,
+  PaymentRequest,
+  PlaceSaleRequest,
+  PlacedSale,
+  SaveDeliveryRequest,
+  StatusRequest,
+} from '../../features/checkout/api/checkoutApi';
+import { productUnavailable, type MenuSnapshot } from '../../features/checkout/menuCheck';
+import type { ValidateRequest } from '../../features/checkout/preOrderChecks';
+import { assertPromotionsValid, validationBody } from '../../features/checkout/promotions';
+import {
+  extractPromotionList,
+  promotionsSuffix,
+  type PromotionsRequest,
+  type StoresPromotionsRequest,
+} from '../../features/promotions/promotionEngine';
+import { timingsForOutlet } from '../../features/checkout/openingHours';
+import { env } from '../../config/env';
 import { REMOTE } from './endpoints';
 import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
-import { mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
-import { decodeMerchantId } from './mappers/common';
+import { mapProduct, mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
+import {
+  decodeMerchantId,
+  decodeProductId,
+  encodeProductId,
+  stripIdSuffix,
+  suffixId,
+  toMoney,
+} from './mappers/common';
+import { mapRecipe } from './mappers/recipe';
 import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
 import { assertTableOrderAccepted, buildSalePayload, tableQuery } from './mappers/sale';
-import { mapAvailability, seatingNameFor } from './mappers/reservations';
+import {
+  assertSellOk,
+  helperBody,
+  helperSalesOrderId,
+  idNumber,
+  parseSellBody,
+  paymentBody,
+  saveDeliveryBody,
+  statusBody,
+} from './mappers/orderCalls';
+import { ordersFromEnvelope, SALES_LOGS_OUTLET } from './mappers/salesLogs';
 import {
   buildHomeFeed,
   chainIdFor,
   mapStoresToChains,
   mapStoresToMerchants,
   kindForBusinessType,
+  mapStoreToChainDetail,
 } from './mappers/stores';
+import { buildSearchEntries, searchCatalogue, type SearchEntry } from './mappers/search';
+import { t } from '../../i18n/setup';
 
 /**
  * The anti-corruption layer between the app and the POS backend.
@@ -95,7 +130,7 @@ async function fetchStores(
     token: context.token,
   });
 
-  const stores = unwrap(envelope, 'Unable to load stores right now.');
+  const stores = unwrap(envelope, t('app.errors.storesFailed'));
   return Array.isArray(stores) ? stores : [];
 }
 
@@ -105,7 +140,7 @@ async function fetchBusinessTypes(context: GatewayContext): Promise<readonly Bus
     token: context.token,
   });
 
-  const types = unwrap(envelope, 'Unable to load categories right now.');
+  const types = unwrap(envelope, t('app.errors.categoriesFailed'));
   return Array.isArray(types) ? types : [];
 }
 
@@ -130,7 +165,7 @@ async function fetchStoreCatalogue(
     token: context.token,
   });
 
-  return unwrap(envelope, 'Unable to load this menu.').stores ?? [];
+  return unwrap(envelope, t('app.errors.menuFailed')).stores ?? [];
 }
 
 /** Every page of one outlet's catalogue, merged into one store record. */
@@ -152,24 +187,40 @@ async function fetchFullCatalogue(
   return pages.length > 0 ? [mergeCataloguePages(pages)] : [];
 }
 
-/** The outlet a reservation call needs its store's siteHash for. */
-async function fetchSiteHash(
-  merchantId: MerchantId,
-  context: GatewayContext,
-): Promise<{ siteHash: string; outletID: number; merchantName: string }> {
-  const { storeRequestID, outletID } = decodeMerchantId(merchantId);
-  const stores = await fetchStoreCatalogue(merchantId, 1, context);
-  const store = stores?.[0];
+/**
+ * Every outlet's catalogue, read once and kept for a few minutes: one search
+ * session types many terms, and each would otherwise refetch them all.
+ */
+const SEARCH_INDEX_TTL_MS = 3 * 60_000;
+let searchIndex: { loadedAt: number; entries: Promise<SearchEntry[]> } | null = null;
 
-  if (!store?.siteHash) {
-    throw new RemoteError(502, 'This restaurant is not accepting bookings right now.');
+function loadSearchIndex(context: GatewayContext): Promise<SearchEntry[]> {
+  if (searchIndex && Date.now() - searchIndex.loadedAt < SEARCH_INDEX_TTL_MS) {
+    return searchIndex.entries;
   }
+  const entries = fetchStores(ALL_BUSINESS_TYPES, context).then(stores =>
+    buildSearchEntries(stores, async merchantId => (await fetchFullCatalogue(merchantId, context))?.[0]),
+  );
+  const loading = { loadedAt: Date.now(), entries };
+  searchIndex = loading;
+  // A failed load is not kept: the next term tries again.
+  entries.catch(() => {
+    if (searchIndex === loading) {
+      searchIndex = null;
+    }
+  });
+  return entries;
+}
 
-  return {
-    siteHash: store.siteHash,
-    outletID: outletID || Number(store.outlets?.[0]?.storeOutletID ?? 0),
-    merchantName: store.storeName ?? `Store ${storeRequestID}`,
-  };
+/** GetEcommerceSalePromotionDetails for one outlet; active promotions only. */
+async function outletPromotions(siteHash: string, outletId: number, context: GatewayContext) {
+  const response = await remoteRequest<unknown>({
+    endpoint: REMOTE.promotions.forOutlet,
+    method: 'GET',
+    suffix: promotionsSuffix(outletId, siteHash, id => suffixId(id)),
+    token: context.token,
+  });
+  return extractPromotionList(response);
 }
 
 /* -------------------------------- handlers ------------------------------ */
@@ -213,10 +264,9 @@ const handlers: Record<string, Handler> = {
     const store = stores.find(candidate => chainIdFor(candidate) === id);
 
     if (!store) {
-      throw new RemoteError(404, 'Brand not found.');
+      throw new RemoteError(404, t('app.errors.brandNotFound'));
     }
 
-    const { mapStoreToChainDetail } = await import('./mappers/stores');
     return mapStoreToChainDetail(store) satisfies ChainDetail;
   },
 
@@ -227,24 +277,22 @@ const handlers: Record<string, Handler> = {
     const store = stores?.[0];
 
     if (!store) {
-      throw new RemoteError(404, 'This place is no longer available.');
+      throw new RemoteError(404, t('app.errors.placeGone'));
     }
 
     return mapStoreToMerchantDetail(store, merchantId, outletID) satisfies MerchantDetail;
   },
 
   'products/:id': async (request, context) => {
-    const { decodeProductId, stripIdSuffix } = await import('./mappers/common');
-    const { mapProduct } = await import('./mappers/catalogue');
     const { merchantId, productID } = decodeProductId(String(param(request, 'id')));
 
     const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
     const product = (stores?.[0]?.productsByCategory ?? [])
-      .flatMap(category => category.products ?? [])
+      .flatMap(category => (category.products ?? []).map(item => ({ ...item, categoryID: item.categoryID ?? category.categoryID })))
       .find(candidate => stripIdSuffix(candidate.productID ?? '') === stripIdSuffix(productID));
 
     if (!product) {
-      throw new RemoteError(404, 'This item is no longer on the menu.');
+      throw new RemoteError(404, t('app.errors.itemGone'));
     }
 
     // The catalogue endpoint carries no option groups, so the product sheet
@@ -253,8 +301,6 @@ const handlers: Record<string, Handler> = {
   },
 
   'products/:id/recipe': async (request, context) => {
-    const { decodeProductId, stripIdSuffix, suffixId, toMoney } = await import('./mappers/common');
-    const { mapRecipe } = await import('./mappers/recipe');
     const { merchantId, productID } = decodeProductId(String(param(request, 'id')));
     const { outletID } = decodeMerchantId(merchantId as MerchantId);
 
@@ -263,7 +309,7 @@ const handlers: Record<string, Handler> = {
     const stores = await fetchStoreCatalogue(merchantId as MerchantId, 1, context);
     const store = stores?.[0];
     if (!store?.siteHash) {
-      throw new RemoteError(502, 'This item could not be loaded right now.');
+      throw new RemoteError(502, t('app.errors.itemFailed'));
     }
 
     const menuPrices = new Map(
@@ -287,19 +333,11 @@ const handlers: Record<string, Handler> = {
   },
 
   search: async (request, context) => {
-    const query = (param(request, 'q') ?? '').trim().toLowerCase();
-    if (!query) {
-      return { merchants: [], products: [] };
+    const term = (param(request, 'q') ?? '').trim();
+    if (!term) {
+      return { stores: [] };
     }
-
-    const stores = await fetchStores(ALL_BUSINESS_TYPES, context);
-    const merchants = mapStoresToMerchants(stores).filter(merchant =>
-      `${merchant.name} ${merchant.tagline}`.toLowerCase().includes(query),
-    );
-
-    // Product search needs a per-outlet catalogue call, so it stays out of
-    // the first pass rather than fanning out one request per store.
-    return { merchants: merchants.slice(0, 12), products: [] };
+    return searchCatalogue(await loadSearchIndex(context), term);
   },
 
   // Step A of a table link: the web asks for the link's business type and 4
@@ -312,7 +350,7 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
     return resolveRestaurant(
-      unwrap(envelope, "We couldn't find the restaurant for this link. It may be old or mistyped."),
+      unwrap(envelope, t('app.dineIn.linkNotFound')),
       link,
     ) satisfies ResolvedRestaurant;
   },
@@ -325,17 +363,191 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
     if (envelope.msgCode && envelope.msgCode !== 'GENERAL_SUCCESS') {
-      throw new RemoteError(400, envelope.msgDescription?.trim() || 'Could not reach the restaurant.');
+      throw new RemoteError(400, envelope.msgDescription?.trim() || t('app.callWaiter.failed'));
     }
     return { sent: true };
   },
 
+  /**
+   * The web's pre-order look at the menu: the whole outlet catalogue, fresh,
+   * reduced to what the check needs. Off-menu products are kept (marked
+   * unavailable) so a line whose product was taken off sale is reported.
+   */
+  'checkout/menu-check': async (request, context) => {
+    const { merchantId } = request.body as MenuCheckRequest;
+    const { businessTypeID, outletID } = decodeMerchantId(merchantId);
+    const store = (await fetchFullCatalogue(merchantId, context))?.[0];
+
+    if (!store) {
+      throw new RemoteError(404, t('app.errors.placeGone'));
+    }
+
+    const products = (store.productsByCategory ?? [])
+      .flatMap(category => category.products ?? [])
+      .map(product => ({
+        id: encodeProductId(merchantId, stripIdSuffix(product.productID ?? '')) as ProductId,
+        price: toMoney(product.retailPrice),
+        unavailable: productUnavailable(product, businessTypeID),
+      }));
+
+    return {
+      products,
+      timings: timingsForOutlet(store.outletTimings, outletID),
+    } satisfies MenuSnapshot;
+  },
+
+  /** The basket store's promotions, as the web loads them at checkout. A read. */
+  'promotions/list': async (request, context) => {
+    const { siteHash, outletId } = request.body as PromotionsRequest;
+    return outletPromotions(siteHash, outletId, context);
+  },
+
+  /** Every store in the basket, as the web loads them: one call per store. */
+  'promotions/for-stores': async (request, context) => {
+    const { stores } = request.body as StoresPromotionsRequest;
+    const lists = await Promise.all(
+      stores.map(store => outletPromotions(store.siteHash, store.outletId, context)),
+    );
+    return Object.fromEntries(stores.map((store, index) => [store.merchantId, lists[index]]));
+  },
+
+  'checkout/validate': async (request, context) => {
+    const { lines, discounts } = request.body as ValidateRequest;
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.promotions.validate,
+      body: validationBody(lines, id => suffixId(id), discounts),
+      token: context.token,
+    });
+    assertPromotionsValid(envelope);
+    return { valid: true };
+  },
+
+  /*
+   * My orders: the signed-in customer's orders, as the web reads them. A read,
+   * so it is live in every build.
+   */
+  'orders/history': async (_request, context) => {
+    if (!context.token) {
+      throw new RemoteError(401, t('app.errors.signInForOrders'));
+    }
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.sales.logs,
+      body: { OutletID: SALES_LOGS_OUTLET },
+      token: context.token,
+    });
+    return ordersFromEnvelope(envelope);
+  },
+
+  /*
+   * Delivery orders, as the web places them. With env.liveOrders off (dev)
+   * each call is answered here instead: the bodies are still built, so a
+   * payload error shows, but no order reaches a restaurant.
+   */
+  'orders/sale': async (request, context) => {
+    const { siteHash, outletId, lines, discounts } = request.body as PlaceSaleRequest;
+    const outletEnc = suffixId(outletId);
+    // One encoded outlet id for the sale and every call after it, as the web.
+    const sale = { ...buildSalePayload(lines, outletId, undefined, discounts), E_OutletID: outletEnc };
+    const total = sale.AmountToPay;
+    // The order in progress keeps the store order's figures, as the web does.
+    const figures = {
+      subtotal: Number(sale.Products.reduce((sum, line) => sum + Number(line.UnitPrice || 0), 0).toFixed(2)),
+      tax: Number(sale.TotalTax) || 0,
+      discount: Number(sale.TotalDiscount) || 0,
+    };
+
+    if (!env.liveOrders) {
+      const orderId = 900000 + (Date.now() % 100000);
+      helperBody({ result: `${orderId}&&_dev` }, outletEnc);
+      return { salesOrderID: `${orderId}&&_dev`, orderId, receiptCode: 'DEV', outletEnc, total, ...figures } satisfies PlacedSale;
+    }
+
+    const query = `?sitehash=${encodeURIComponent(siteHash)}`;
+    const placed = parseSellBody(
+      await remoteRequest<unknown>({ endpoint: REMOTE.sales.create, suffix: query, body: sale, token: context.token }),
+    ) as { data?: Record<string, unknown> } | null;
+    assertSellOk(placed, t('app.errors.orderFailed'));
+    const saleData = (placed?.data ?? placed ?? {}) as Record<string, unknown>;
+
+    const confirmed = parseSellBody(
+      await remoteRequest<unknown>({
+        endpoint: REMOTE.sales.confirm,
+        suffix: query,
+        body: helperBody(saleData, outletEnc),
+        token: context.token,
+      }),
+    );
+    assertSellOk(confirmed, t('app.errors.orderFailed'));
+    const salesOrderID = helperSalesOrderId(confirmed);
+
+    return {
+      salesOrderID,
+      orderId: idNumber(salesOrderID),
+      receiptCode: String(saleData.receiptCode ?? ''),
+      outletEnc,
+      total,
+      ...figures,
+    } satisfies PlacedSale;
+  },
+
+  'orders/delivery': async (request, context) => {
+    const { salesOrderID, outletEnc, siteHash, address } = request.body as SaveDeliveryRequest;
+    const body = saveDeliveryBody(salesOrderID, outletEnc, siteHash, address);
+    if (!env.liveOrders) {
+      return { saved: true };
+    }
+    try {
+      const envelope = await remoteRequest<unknown>({ endpoint: REMOTE.delivery.save, body, token: context.token });
+      if (envelope.msgCode !== 'GENERAL_SUCCESS') {
+        throw new RemoteError(400, envelope.msgDescription || t('app.checkout.deliveryNotSaved'));
+      }
+      return { saved: true };
+    } catch (error) {
+      return { saved: false, message: (error as Error)?.message || t('app.checkout.deliveryNotSaved') };
+    }
+  },
+
+  'orders/payment': async (request, context) => {
+    const { siteHash, salesOrderID, total } = request.body as PaymentRequest;
+    const body = paymentBody(salesOrderID, total);
+    if (env.liveOrders) {
+      const answer = await remoteRequest<unknown>({
+        endpoint: REMOTE.sales.pay,
+        suffix: `?sitehash=${encodeURIComponent(siteHash)}`,
+        body,
+        token: context.token,
+      });
+      assertSellOk(parseSellBody(answer), t('app.errors.paymentFailed'));
+    }
+    return { ok: true };
+  },
+
+  'orders/status': async (request, context) => {
+    const { siteHash, order, statusId, promotions } = request.body as StatusRequest;
+    const body = statusBody(order, statusId, undefined, promotions);
+    if (env.liveOrders) {
+      const answer = await remoteRequest<unknown>({
+        endpoint: REMOTE.sales.setStatus,
+        suffix: `?sitehash=${encodeURIComponent(siteHash)}`,
+        body,
+        token: context.token,
+      });
+      assertSellOk(parseSellBody(answer), t('app.errors.statusFailed'));
+    }
+    return { ok: true };
+  },
+
   'dine-in/self-checkout': async (request, context) => {
-    const { table, lines } = request.body as SendTableOrderRequest;
+    const { table, lines, discounts } = request.body as SendTableOrderRequest;
+    if (!env.liveOrders) {
+      // Built as it would be sent, so a payload error still shows in dev.
+      buildSalePayload(lines, table.outletId);
+      return { reference: 'DEV-TABLE' } satisfies TableOrderResult;
+    }
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.dineIn.selfCheckout,
       suffix: tableQuery(table),
-      body: buildSalePayload(lines, table.outletId),
+      body: buildSalePayload(lines, table.outletId, undefined, discounts),
       token: context.token,
     });
     const data = assertTableOrderAccepted(envelope);
@@ -355,7 +567,7 @@ const handlers: Record<string, Handler> = {
     const login = unwrap(envelope, 'Invalid email or password. Please try again.');
 
     if (!login.token) {
-      throw new RemoteError(401, 'Signed in, but no session was returned. Please try again.');
+      throw new RemoteError(401, t('app.errors.noSession'));
     }
 
     return mapLoginToSession(login, email) satisfies Session;
@@ -382,7 +594,7 @@ const handlers: Record<string, Handler> = {
     // so the code must be checked here — otherwise the refusal surfaces later
     // as a confusing "invalid email or password" from the sign-in below.
     // On success `data` is the new customer's id, e.g. "32".
-    const customerId = unwrap(envelope, 'Could not create your account. Please try again.');
+    const customerId = unwrap(envelope, t('signupFlow.genericError'));
 
     // A validation refusal ALSO arrives as GENERAL_SUCCESS: `data` is then a
     // list of field errors and `msgDescription` holds the readable reason,
@@ -391,7 +603,7 @@ const handlers: Record<string, Handler> = {
     if (Array.isArray(customerId) || !/^\d+$/.test(String(customerId).trim())) {
       throw new RemoteError(
         400,
-        envelope.msgDescription?.trim() || 'Could not create your account. Please check your details.',
+        envelope.msgDescription?.trim() || t('app.errors.accountDetails'),
       );
     }
 
@@ -408,80 +620,6 @@ const handlers: Record<string, Handler> = {
     } catch {
       return { session: null } satisfies SignUpResult;
     }
-  },
-
-  'reservations/availability': async (request, context) => {
-    const merchantId = param(request, 'merchantId') as MerchantId;
-    const date = param(request, 'date') ?? '';
-    const { siteHash, outletID, merchantName } = await fetchSiteHash(merchantId, context);
-
-    const envelope = await remoteRequest<ReservationAvailabilityDto>({
-      endpoint: REMOTE.reservations.availability,
-      body: { siteHash, outletID, date, time: '', guests: 2 },
-      token: context.token,
-    });
-
-    return mapAvailability(
-      unwrap(envelope, 'Could not check availability. Please try again.'),
-      merchantId,
-      merchantName,
-    ) satisfies ReservationAvailability;
-  },
-
-  'reservations/create': async (request, context) => {
-    const body = request.body as CreateReservationRequest;
-    const { siteHash, outletID, merchantName } = await fetchSiteHash(body.merchantId, context);
-
-    // The backend books in two steps: hold the table, then confirm it with
-    // the guest's details. The app models one action, so both happen here.
-    const held = await remoteRequest<HoldReservationDto>({
-      endpoint: REMOTE.reservations.hold,
-      body: {
-        siteHash,
-        outletID,
-        date: body.date,
-        time: body.time,
-        guests: body.guests,
-        seatingOption: seatingNameFor(body.seating),
-        replaceReservationCode: '',
-      },
-      token: context.token,
-    });
-
-    const reservationCode = unwrap(held, 'That table was just taken. Try another time.')
-      .reservationCode;
-
-    if (!reservationCode) {
-      throw new RemoteError(409, 'That table was just taken. Try another time.');
-    }
-
-    const confirmed = await remoteRequest<ConfirmReservationDto>({
-      endpoint: REMOTE.reservations.confirm,
-      body: {
-        siteHash,
-        reservationCode,
-        guestName: body.fullName,
-        guestPhone: body.phone,
-        occasion: body.occasion ?? '',
-        specialRequest: body.specialRequest ?? '',
-        optInRestaurant: false,
-        optInPlatform: false,
-        optInSms: body.wantsTextUpdates,
-      },
-      token: context.token,
-    });
-
-    const result = unwrap(confirmed, 'Could not confirm your booking. Please try again.');
-
-    return {
-      reference: result.reservationNumber ?? result.reservationCode ?? reservationCode,
-      merchantName,
-      merchantImageUrl: '',
-      date: body.date,
-      time: body.time,
-      guests: body.guests,
-      seating: body.seating,
-    } satisfies Reservation;
   },
 };
 

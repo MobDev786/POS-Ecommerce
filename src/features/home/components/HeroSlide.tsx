@@ -13,6 +13,8 @@ import { AppText, Dot, GradientScrim, Icon } from '../../../components/ui';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import type { Promotion } from '../../../types';
 import { HERO_POSTER, HERO_VIDEO } from '../homeContent';
+import { localisePromotion } from '../promotionCopy';
+import { t } from '../../../i18n/setup';
 
 export type HeroSlideProps = {
   promotion: Promotion;
@@ -44,7 +46,7 @@ const PARALLAX = 26;
  * motion tied to the finger instead of animating on a timer afterwards.
  */
 function HeroSlideBase({
-  promotion,
+  promotion: loaded,
   index,
   scrollX,
   pageWidth,
@@ -53,6 +55,7 @@ function HeroSlideBase({
   isLast,
   onPress,
 }: HeroSlideProps) {
+  const promotion = localisePromotion(loaded);
   const inputRange = [
     (index - 1) * pageWidth,
     index * pageWidth,
@@ -128,7 +131,7 @@ function HeroSlideBase({
       <View style={styles.content}>
         <View style={styles.eyebrowRow}>
           <View style={styles.eyebrowDot} />
-          <AppText variant="eyebrow" color="accentBright">
+          <AppText variant="eyebrow" color="accentBright" style={styles.eyebrowText}>
             {promotion.eyebrow}
           </AppText>
         </View>
@@ -163,7 +166,7 @@ function HeroSlideBase({
               color="textInverse"
               style={styles.metaText}
             >
-              Under 30 min
+              {t('app.home.under30')}
             </AppText>
           </View>
         </View>
@@ -173,7 +176,7 @@ function HeroSlideBase({
       <View style={styles.liveBadge}>
         <Dot size={7} color={colors.success} />
         <AppText variant="eyebrow" color="textInverse" style={styles.liveLabel}>
-          Live nearby
+          {t('app.home.liveNearby')}
         </AppText>
       </View>
     </>
@@ -233,7 +236,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: spacing.sm,
   },
-  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // Kept clear of the live badge top-right; a long translation wraps instead.
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, maxWidth: '62%' },
+  eyebrowText: { flexShrink: 1 },
   eyebrowDot: {
     width: 6,
     height: 6,

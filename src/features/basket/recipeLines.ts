@@ -2,6 +2,7 @@ import { decodeProductId, encodeProductId, stripIdSuffix } from '../../services/
 import type { MerchantId, Product, ProductId, Recipe } from '../../types';
 import type { Money } from '../../utils/format';
 import type { BasketLine } from './basketSlice';
+import { t } from '../../i18n/setup';
 
 /**
  * Recipe products in the basket, built the way the web storefront builds them
@@ -39,13 +40,13 @@ export type RecipeExtraInfo = {
 
 /** The web's hash of a recipe line key. Must stay byte-for-byte the same. */
 export function recipeCorrelationId(key: string): number {
-  let t = 7;
+  let hash = 7;
   for (const char of key) {
     // Unsigned 32-bit overflow, as the web does it.
     // eslint-disable-next-line no-bitwise
-    t = (t * 31 + char.charCodeAt(0)) >>> 0;
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   }
-  return 10_000_000 + (t % 89_999_999);
+  return 10_000_000 + (hash % 89_999_999);
 }
 
 export function recipeLineKey(
@@ -65,7 +66,7 @@ export function recipeSummary(
 ): string {
   return [
     ...extras.map(extra => `+ ${extra.name}`),
-    ...removed.map(ingredient => `No ${ingredient.name.toLowerCase()}`),
+    ...removed.map(ingredient => t('app.stores.without', { ingredient: ingredient.name.toLowerCase() })),
   ].join(', ');
 }
 
@@ -156,6 +157,7 @@ export function buildRecipeAdd(input: {
     unitPrice: product.price,
     quantity,
     stock: product.stock,
+    categoryId: product.categoryId,
     recipe: info,
   };
   const summary = recipeLineSummary(info);

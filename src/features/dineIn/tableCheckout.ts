@@ -1,9 +1,33 @@
 import type { MerchantId } from '../../types';
 import type { TableSession } from './dineInSlice';
 
-/** The basket is a table order when it holds the table restaurant's items. */
-export function isTableBasket(table: TableSession | null, basketMerchantId: MerchantId | null) {
-  return Boolean(table && basketMerchantId && table.merchantId === basketMerchantId);
+/** Done after a table order: My orders on All, with nothing to go back to. */
+export function tableOrderDoneState() {
+  return {
+    index: 0,
+    routes: [{ name: 'Main' as const, params: { screen: 'OrdersTab' as const, params: { filter: 'All' as const } } }],
+  };
+}
+
+/**
+ * The basket is a table order when every line is the table restaurant's, as
+ * on the web: a basket with another store's items is a delivery order.
+ */
+export function isTableBasket(table: TableSession | null, stores: readonly { merchantId: MerchantId }[]) {
+  return Boolean(table && stores.length === 1 && stores[0].merchantId === table.merchantId);
+}
+
+/**
+ * Whether a restaurant's menu is being read at one of its tables: the table
+ * there is active, or a QR scan just opened it and the table is starting. A
+ * table menu leaves out delivery, pickup, scheduling and booking.
+ */
+export function isTableMenu(
+  table: TableSession | null,
+  merchantId: MerchantId,
+  arrivedByScan: boolean,
+) {
+  return arrivedByScan || table?.merchantId === merchantId;
 }
 
 export type PlaceOrderStep = 'not-near' | 'sign-in' | 'send';

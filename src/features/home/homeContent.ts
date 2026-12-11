@@ -1,5 +1,6 @@
 import type { ReactVideoSource } from 'react-native-video';
 import type { IconName } from '../../components/ui/Icon';
+import { t } from '../../i18n/setup';
 
 /**
  * Everything the home feed draws that the API does not serve: the fixed
@@ -141,6 +142,7 @@ export const categoryIconFor = (category: CategoryRef): IconName =>
  */
 export type EssentialTile = {
   slug: string;
+  /** English; shown through app.home.essential.<slug>. */
   name: string;
   businessTypeID: number;
   art: number;
@@ -180,15 +182,21 @@ export const ESSENTIAL_TILES: readonly EssentialTile[] = [
 const unsplash = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=400&q=80&auto=format&fit=crop`;
 
-export type DishCategory = { name: string; count: string; imageUrl: string };
+/** `key` names it under app.home.dish; `places` is the storefront's own count. */
+export type DishCategory = { key: string; places: number; imageUrl: string };
+
+export const dishName = (dish: DishCategory): string => t(`app.home.dish.${dish.key}`);
+export const dishPlaces = (dish: DishCategory): string => t('app.home.places', { count: dish.places });
+export const essentialName = (tile: EssentialTile): string =>
+  t(`app.home.essential.${tile.slug}`, { defaultValue: tile.name });
 
 export const DISH_CATEGORIES: readonly DishCategory[] = [
-  { name: 'Street food', count: '3 places', imageUrl: unsplash('1509722747041-616f39b57569') },
-  { name: 'Pizza', count: '27 places', imageUrl: unsplash('1565299624946-b28f40a0ae38') },
-  { name: 'Burgers', count: '18 places', imageUrl: unsplash('1568901346375-23c9450c58cd') },
-  { name: 'Vegetarian', count: '9 places', imageUrl: unsplash('1540189549336-e6e99c3679fe') },
-  { name: 'Bakery', count: '12 places', imageUrl: unsplash('1565958011703-44f9829ba187') },
-  { name: 'Bowls', count: '6 places', imageUrl: unsplash('1546069901-ba9599a7e63c') },
+  { key: 'streetFood', places: 3, imageUrl: unsplash('1509722747041-616f39b57569') },
+  { key: 'pizza', places: 27, imageUrl: unsplash('1565299624946-b28f40a0ae38') },
+  { key: 'burgers', places: 18, imageUrl: unsplash('1568901346375-23c9450c58cd') },
+  { key: 'vegetarian', places: 9, imageUrl: unsplash('1540189549336-e6e99c3679fe') },
+  { key: 'bakery', places: 12, imageUrl: unsplash('1565958011703-44f9829ba187') },
+  { key: 'bowls', places: 6, imageUrl: unsplash('1546069901-ba9599a7e63c') },
 ];
 
 /**

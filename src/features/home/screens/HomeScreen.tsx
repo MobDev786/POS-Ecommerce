@@ -7,10 +7,6 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Screen, HorizontalList } from '../../../components/layout';
@@ -18,7 +14,10 @@ import { AppText, Button, SectionHeader, Skeleton } from '../../../components/ui
 import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { Category, CategoryId, Chain, Merchant, Promotion } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
+import { useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
+import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/components/ActiveOrderBar';
+import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 
 import { useGetHomeFeedQuery } from '../api/homeApi';
 import { CategoryRail } from '../components/CategoryRail';
@@ -31,8 +30,12 @@ import { DishCategories } from '../components/DishCategories';
 import { FinalCta } from '../components/FinalCta';
 import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
-import { StickyCategoryHeader } from '../components/StickyCategoryHeader';
 import type { EssentialTile } from '../homeContent';
+import { useAddressBook } from '../../addresses/addressBook';
+import { useFavourites } from '../../favourites/useFavourites';
+import { deliverToText } from '../../addresses/addressLabels';
+import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
+import { t } from '../../../i18n/setup';
 
 /**
  * Each row of the feed is one item in a single virtualized list. Building the
@@ -59,20 +62,11 @@ type Section =
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
-const AnimatedFlatList = Animated.createAnimatedComponent(
-  FlatList as new () => FlatList<Section>,
-);
-
 export function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const { clearance } = useTabBarMetrics();
+  const hasOrderCard = useAppSelector(state => selectOrdersInProgress(state).length > 0);
 
-  // Kept on the UI thread so the sticky bar tracks the finger even while the
-  // feed is busy rendering rows.
-  const scrollY = useSharedValue(0);
-  const handleScroll = useAnimatedScrollHandler(event => {
-    scrollY.value = event.contentOffset.y;
-  });
   const [selectedSlug, setSelectedSlug] = useState<string>();
 
   const { data: feed, isLoading, isFetching, isError, refetch } = useGetHomeFeedQuery();
@@ -146,7 +140,13 @@ export function HomeScreen() {
   );
 
   const openSearch = useCallback(() => navigation.navigate('Search'), [navigation]);
-  const openAddressPicker = useCallback(() => navigation.navigate('Addresses'), [navigation]);
+  const [addressesOpen, setAddressesOpen] = useState(false);
+  const { defaultAddress } = useAddressBook();
+  const { isFavourite, toggle } = useFavourites();
+  const toggleStore = useCallback((merchant: Merchant) => toggle({ type: 'store', merchant }), [toggle]);
+  const deliverTo = deliverToText(defaultAddress, feed?.deliverTo ?? '—');
+  const openAddressPicker = useCallback(() => setAddressesOpen(true), []);
+  const closeAddressPicker = useCallback(() => setAddressesOpen(false), []);
 
   /* ------------------------------ rendering ----------------------------- */
 
@@ -170,8 +170,15 @@ export function HomeScreen() {
   );
 
   const renderMerchantRow = useCallback<ListRenderItem<Merchant>>(
-    ({ item }) => <MerchantCard merchant={item} onPress={openMerchant} onToggleFavourite={() => {}} />,
-    [openMerchant],
+    ({ item }) => (
+      <MerchantCard
+        merchant={item}
+        onPress={openMerchant}
+        isFavourite={isFavourite('store', item.id)}
+        onToggleFavourite={toggleStore}
+      />
+    ),
+    [openMerchant, isFavourite, toggleStore],
   );
 
   /** The four restaurant rows differ only in their heading and their data. */
@@ -186,7 +193,7 @@ export function HomeScreen() {
         <SectionHeader
           eyebrow={eyebrow}
           title={title}
-          actionLabel="See all"
+          actionLabel={t('home.restaurantRows.seeAll')}
           onActionPress={onSeeAll}
         />
         <HorizontalList
@@ -210,7 +217,7 @@ export function HomeScreen() {
         case 'categories':
           return (
             <>
-              <SectionHeader title="What are you looking for?" />
+              <SectionHeader title={t('headings.categoryRail')} />
               <CategoryRail
                 categories={feed.categories}
                 selectedSlug={selectedSlug}
@@ -243,10 +250,10 @@ export function HomeScreen() {
           return (
             <>
               <SectionHeader
-                eyebrow="Curated for you"
-                title="Brands you love"
-                subtitle="The names you already know, delivered locally."
-                actionLabel="See all"
+                eyebrow={t('app.home.curated')}
+                title={t('home.headings.brandsYouLove')}
+                subtitle={t('app.home.brandsSubtitle')}
+                actionLabel={t('home.restaurantRows.seeAll')}
                 onActionPress={() => navigation.navigate('Chains')}
               />
               <HorizontalList
@@ -261,23 +268,23 @@ export function HomeScreen() {
         case 'essentials':
           return (
             <>
-              <SectionHeader title="Essentials" />
+              <SectionHeader title={t('headings.essentials')} />
               <EssentialsGrid onSelect={openEssential} />
             </>
           );
 
         case 'popular':
           return merchantRow(
-            'Table for one, two, or the whole crew',
-            'Popular near you',
+            t('home.restaurantRows.popularEyebrow'),
+            t('home.restaurantRows.popularTitle'),
             feed.popularRestaurants,
             openRestaurants,
           );
 
         case 'fastest':
           return merchantRow(
-            'On your table in no time',
-            'Fastest delivery',
+            t('home.restaurantRows.fastestEyebrow'),
+            t('home.restaurantRows.fastestTitle'),
             feed.fastestDelivery,
             openRestaurants,
           );
@@ -285,29 +292,29 @@ export function HomeScreen() {
         case 'dishes':
           return (
             <>
-              <SectionHeader title="Categories" />
+              <SectionHeader title={t('headings.dishCategories')} />
               <DishCategories onSelect={openRestaurants} />
             </>
           );
 
         case 'dinner':
           return merchantRow(
-            "Tonight's table, sorted",
-            'Dinner near you',
+            t('home.restaurantRows.dinnerEyebrow'),
+            t('home.restaurantRows.dinnerTitle'),
             feed.dinner,
             openRestaurants,
           );
 
         case 'offers':
           return merchantRow(
-            'Good food, better price',
-            'Offers near you',
+            t('home.restaurantRows.offersEyebrow'),
+            t('home.restaurantRows.offersTitle'),
             feed.offers,
             openRestaurants,
           );
 
         case 'markets':
-          return merchantRow(undefined, 'Fill your basket', feed.markets, openMarkets);
+          return merchantRow(undefined, t('headings.marketCarousel'), feed.markets, openMarkets);
 
         case 'finalCta':
           return <FinalCta onPress={openMarkets} />;
@@ -332,12 +339,12 @@ export function HomeScreen() {
       <Screen gutter>
         <View style={styles.centered}>
           <AppText variant="h2" align="center">
-            We couldn't load your feed
+            {t('app.home.feedFailed')}
           </AppText>
           <AppText variant="body" color="textMuted" align="center">
-            Check your connection and try again.
+            {t('app.common.checkConnection')}
           </AppText>
-          <Button label="Try again" fullWidth={false} onPress={handleRefresh} />
+          <Button label={t('restaurantPage.tryAgain')} fullWidth={false} onPress={handleRefresh} />
         </View>
       </Screen>
     );
@@ -345,13 +352,13 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <AnimatedFlatList
+      <FlatList<Section>
         data={isLoading ? [] : sections}
         renderItem={renderSection}
         keyExtractor={section => section.key}
         ListHeaderComponent={
           <HomeHeader
-            deliverTo={feed?.deliverTo ?? '—'}
+            deliverTo={deliverTo}
             onChangeAddress={openAddressPicker}
             onSearchPress={openSearch}
           />
@@ -360,11 +367,9 @@ export function HomeScreen() {
         ItemSeparatorComponent={SectionSeparator}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: clearance + spacing.xxl },
+          { paddingBottom: clearance + spacing.xxl + (hasOrderCard ? ACTIVE_ORDER_BAR_HEIGHT + spacing.md : 0) },
         ]}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}
@@ -378,17 +383,9 @@ export function HomeScreen() {
         removeClippedSubviews
       />
 
-      {feed ? (
-        <StickyCategoryHeader
-          scrollY={scrollY}
-          categories={feed.categories}
-          deliverTo={feed.deliverTo}
-          selectedSlug={selectedSlug}
-          onSelect={openCategory}
-          onChangeAddress={openAddressPicker}
-        />
-      ) : null}
+      <ActiveOrderBar bottom={clearance + spacing.md} />
 
+      <AddressPickerSheet visible={addressesOpen} onClose={closeAddressPicker} />
     </Screen>
   );
 }

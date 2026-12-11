@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
+import { t } from '../../../i18n/setup';
 
 export type FinalCtaProps = {
   onPress: () => void;
@@ -25,26 +26,25 @@ function FinalCtaBase({ onPress }: FinalCtaProps) {
       <View style={styles.eyebrowRow}>
         <Icon name="bolt" size={12} color={colors.accentBright} filled />
         <AppText variant="eyebrow" color="accentBright">
-          Your neighbourhood, delivered
+          {t('app.home.finalEyebrow')}
         </AppText>
       </View>
 
       <AppText variant="h1" color="textInverse">
-        Whatever you're craving, it's closer than you think.
+        {t('home.headings.closerThanThink')}
       </AppText>
 
       <AppText variant="caption" color="textInverse" style={styles.body}>
-        Browse local restaurants, grocery stores, markets and everyday essentials — all in one
-        place.
+        {t('app.home.finalBody')}
       </AppText>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Start exploring"
+        accessibilityLabel={t('app.home.startExploring')}
         onPress={onPress}
         style={({ pressed }) => [styles.cta, pressed && styles.pressed]}>
         <AppText variant="button" color="textInverse">
-          Start exploring
+          {t('app.home.startExploring')}
         </AppText>
         <Icon name="arrowRight" size={16} color={colors.textInverse} />
       </Pressable>

@@ -1,0 +1,362 @@
+import type { BasketLine } from '../basket/basketSlice';
+import { normaliseSiteHash, STATUS_ACCEPTED, STATUS_REJECTED, type HubEvent } from '../checkout/hubEvents';
+import type { MerchantId } from '../../types';
+import type { Money } from '../../utils/format';
+import type { CustomerOrder } from '../orders/customerOrder';
+import { STATUS_WAITING } from '../orders/orderProgress';
+import { IN_PROGRESS } from './copy';
+
+/**
+ * Orders in progress, as the web storefront keeps them: one entry per store
+ * order, saved the moment its sale exists and finished on its own once the
+ * restaurant answers. Only rules here — no API, no UI — so every one of them
+ * is tested.
+ */
+
+export type OrderStatus = 'pending' | 'finalizing' | 'confirmed' | 'rejected' | 'attention';
+
+export type OrderItem = {
+  key: string;
+  name: string;
+  qty: number;
+  /** Cents, as the basket keeps prices. */
+  unitPrice: Money;
+  /** Cents, after the line's discount. */
+  amount: Money;
+  /** The basket line it was ordered from, so "Add items to basket" puts it back. */
+  line: BasketLine;
+};
+
+export type OrderInProgress = {
+  /** `siteHash:orderId`, the siteHash normalised (orderKey). */
+  key: string;
+  siteHash: string;
+  merchantId: MerchantId;
+  storeName: string;
+  /** "57&&_<guid>", as the Helper returned it. */
+  salesOrderID: string;
+  orderId: number;
+  receiptCode: string;
+  /** The encoded outlet the sale was placed with; payment and status reuse it. */
+  outletEnc: string;
+  items: OrderItem[];
+  /** Euros from here on, as the sale payload (AmountToPay) has them. */
+  subtotal: number;
+  tax: number;
+  discount: number;
+  deliveryFee: number;
+  total: number;
+  /** The promotions the order's lines carry, for the status post. */
+  promoCodeIDs: string[];
+  /** Euros saved, sent as the status' TotalSavings. */
+  savings: number;
+  address: string;
+  phone: string;
+  status: OrderStatus;
+  statusId: number | null;
+  paymentDone: boolean;
+  statusDone: boolean;
+  error: string;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export const OPEN_TTL_MS = 6 * 60 * 60 * 1000;
+export const FINISHED_TTL_MS = 12 * 60 * 60 * 1000;
+export const SLOW_AFTER_MS = 10 * 60 * 1000;
+/**
+ * The server rejects an order the restaurant hasn't accepted 15 minutes after
+ * it was placed, so the phone lets go of it then too: quietly, no toast and
+ * no call (there is no cancel endpoint), it simply leaves the list.
+ */
+export const ACCEPT_WINDOW_MS = 15 * 60 * 1000;
+/** Sales log statuses that mean the order will never be accepted. */
+const LOG_REJECTED = new Set([11, 13, 14, 15]);
+
+export const orderKey = (siteHash: string, orderId: number) => `${normaliseSiteHash(siteHash)}:${orderId}`;
+
+export const isOpen = (order: Pick<OrderInProgress, 'status'>) =>
+  order.status === 'pending' || order.status === 'finalizing' || order.status === 'attention';
+
+/** Still with the restaurant: placed, not answered, nothing paid. */
+const unanswered = (order: OrderInProgress) =>
+  order.status === 'pending' &&
+  !order.paymentDone &&
+  order.statusId !== STATUS_ACCEPTED &&
+  order.statusId !== STATUS_REJECTED;
+
+const placedAt = (order: OrderInProgress) => Number(order.createdAt || order.updatedAt || 0);
+
+/** Placed 15 minutes ago and still unanswered: the server has rejected it by now. */
+export const waitExpired = (order: OrderInProgress, now: number) =>
+  unanswered(order) && now - placedAt(order) >= ACCEPT_WINDOW_MS;
+
+/** Milliseconds until the next unanswered order reaches 15 minutes; null if none waits. */
+export function expiresIn(orders: readonly OrderInProgress[], now: number): number | null {
+  const waits = orders.filter(unanswered).map(order => Math.max(placedAt(order) + ACCEPT_WINDOW_MS - now, 0));
+  return waits.length > 0 ? Math.min(...waits) : null;
+}
+
+/** The hub broadcasts to everyone: an event is ours only if it names one of our orders. */
+export function findOrder(orders: readonly OrderInProgress[], event: HubEvent): OrderInProgress | null {
+  return (
+    orders.find(
+      order =>
+        order.orderId === event.orderId &&
+        (!event.siteHash || normaliseSiteHash(order.siteHash) === normaliseSiteHash(event.siteHash)),
+    ) ?? null
+  );
+}
+
+/** The same object back when there is nothing new: our own status echoing, or a repeat. */
+export function applyStatus(order: OrderInProgress, statusId: number, now: number): OrderInProgress {
+  if (order.statusDone || order.statusId === statusId) {
+    return order;
+  }
+  // Once the restaurant has accepted or rejected, a later status (the POS
+  // moving the order along) must not erase what is still to be done.
+  const decided = (id: number | null) => id === STATUS_ACCEPTED || id === STATUS_REJECTED;
+  if (decided(order.statusId) && !decided(statusId)) {
+    return order;
+  }
+  return { ...order, statusId, updatedAt: now };
+}
+
+export type NextAction = 'pay-and-post' | 'post-rejected';
+
+/** What an answered order still needs; null while waiting or once finished. */
+export function nextAction(order: OrderInProgress | undefined | null): NextAction | null {
+  if (!order || order.statusDone) {
+    return null;
+  }
+  if (order.statusId === STATUS_ACCEPTED) {
+    return 'pay-and-post';
+  }
+  return order.statusId === STATUS_REJECTED ? 'post-rejected' : null;
+}
+
+/**
+ * Old entries go: open ones after 6 hours, finished ones after 12. An order
+ * that was paid but whose status wasn't posted stays, however old: it still
+ * has to be finished, and must never be paid again.
+ */
+export function pruneOrders(orders: readonly OrderInProgress[], now: number): OrderInProgress[] {
+  return orders.filter(order => {
+    if (order.paymentDone && !order.statusDone) {
+      return true;
+    }
+    if (waitExpired(order, now)) {
+      return false;
+    }
+    const age = now - Number(order.updatedAt || order.createdAt || 0);
+    return age <= (isOpen(order) ? OPEN_TTL_MS : FINISHED_TTL_MS);
+  });
+}
+
+export type LogEntry = { orderId: number; siteHash: string; statusId: number };
+
+/**
+ * A rejection the hub event never brought, read from the sales log after a
+ * reconnect. A missed acceptance can't be read there, so it waits for the event.
+ */
+export function missedRejections(
+  orders: readonly OrderInProgress[],
+  logs: readonly LogEntry[],
+  now: number,
+): OrderInProgress[] {
+  const changed: OrderInProgress[] = [];
+  for (const order of orders) {
+    if (!isOpen(order) || order.paymentDone) {
+      continue;
+    }
+    const log = logs.find(
+      entry =>
+        entry.orderId === order.orderId &&
+        (!entry.siteHash || normaliseSiteHash(entry.siteHash) === normaliseSiteHash(order.siteHash)),
+    );
+    if (log && LOG_REJECTED.has(log.statusId)) {
+      changed.push({ ...order, status: 'rejected', statusId: STATUS_REJECTED, statusDone: true, updatedAt: now });
+    }
+  }
+  return changed;
+}
+
+export type StageId = 'pending' | 'slow' | 'finalizing' | 'confirmed' | 'rejected' | 'attention';
+export type Stage = { id: StageId; step: number; failed?: boolean };
+
+/** The stage chip and progress step a row shows. */
+export function stage(order: OrderInProgress, now: number): Stage {
+  switch (order.status) {
+    case 'finalizing':
+      return { id: 'finalizing', step: 2 };
+    case 'confirmed':
+      return { id: 'confirmed', step: 4 };
+    case 'rejected':
+      return { id: 'rejected', step: 1, failed: true };
+    case 'attention':
+      return { id: 'attention', step: order.statusId === STATUS_REJECTED ? 1 : 2 };
+    default:
+      return { id: now - Number(order.createdAt || now) > SLOW_AFTER_MS ? 'slow' : 'pending', step: 1 };
+  }
+}
+
+export type Scenario = 'waiting' | 'completing' | 'completed' | 'cancelled';
+
+/** What the screen after Place order says about the orders it created. */
+export function scenarioOf(orders: readonly Pick<OrderInProgress, 'status'>[]): Scenario {
+  if (orders.some(order => order.status === 'rejected')) {
+    return 'cancelled';
+  }
+  if (orders.length > 0 && orders.every(order => order.status === 'confirmed')) {
+    return 'completed';
+  }
+  return orders.some(order => order.status === 'finalizing' || order.status === 'confirmed')
+    ? 'completing'
+    : 'waiting';
+}
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** The phone's time as the sales log writes sellDate: "2026-12-11T10:05:00", no zone. */
+function localStamp(ms: number): string {
+  const date = new Date(ms);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+    date.getMinutes(),
+  )}:${pad(date.getSeconds())}`;
+}
+
+/**
+ * My orders' rows for orders still with the restaurant that the server's
+ * list doesn't have yet, newest first, so a customer sees what they just
+ * placed straight away. `listed` is the server list's keys (siteHash#orderId).
+ */
+export function localWaitingOrders(
+  orders: readonly OrderInProgress[],
+  listed: readonly string[],
+  now: number,
+): CustomerOrder[] {
+  const known = new Set(listed.map(key => key.replace(/ /g, '+')));
+  return orders
+    .filter(order => unanswered(order) && !waitExpired(order, now))
+    .filter(order => !known.has(orderDetailKey(order).replace(/ /g, '+')))
+    .sort((a, b) => placedAt(b) - placedAt(a))
+    .map(order => ({
+      key: orderDetailKey(order),
+      orderId: order.orderId,
+      salesOrderID: order.salesOrderID,
+      siteHash: order.siteHash,
+      receiptCode: order.receiptCode || String(order.orderId),
+      placedAt: localStamp(placedAt(order)),
+      statusId: STATUS_WAITING,
+      statusName: IN_PROGRESS.stage[stage(order, now).id === 'slow' ? 'slow' : 'pending'],
+      address: order.address || undefined,
+      // Euros here, cents in My orders.
+      deliveryFee: Math.round(order.deliveryFee * 100),
+      total: Math.round(order.total * 100),
+      items: order.items.map(item => ({
+        id: item.key,
+        name: item.name,
+        quantity: item.qty,
+        price: item.amount,
+        discount: 0,
+      })),
+    }));
+}
+
+/** "sent just now / N min ago / N hours ago". */
+export function sentAgo(createdAt: number, now: number): { key: 'justNow' | 'minutesAgo' | 'hoursAgo'; count: number } {
+  const minutes = Math.floor(Math.max(now - createdAt, 0) / 60000);
+  if (minutes < 1) {
+    return { key: 'justNow', count: 0 };
+  }
+  return minutes < 60 ? { key: 'minutesAgo', count: minutes } : { key: 'hoursAgo', count: Math.floor(minutes / 60) };
+}
+
+/** The lines "Add items to basket" puts back. */
+export function restoreLines(order: OrderInProgress): BasketLine[] {
+  return order.items.filter(item => item.line && item.qty > 0).map(item => ({ ...item.line, quantity: item.qty }));
+}
+
+export type OrdersSummary = {
+  title: string;
+  subtitle: string;
+  /** An order was not accepted or needs a retry. */
+  alert: boolean;
+  /** Nothing is open: the finished orders can be dismissed at once. */
+  dismissible: boolean;
+  look: 'waiting' | 'accepted' | 'alert';
+};
+
+/** The Home card and basket pill: the orders in progress in one line (newest first). */
+export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary | null {
+  if (orders.length === 0) {
+    return null;
+  }
+  const open = orders.filter(isOpen);
+  const needing = orders.find(order => order.status === 'rejected' || order.status === 'attention');
+  const shown = needing ?? open[0] ?? orders[0];
+  const subtitle = `${shown.storeName || IN_PROGRESS.theRestaurant} · #${shown.receiptCode || shown.orderId}`;
+  const dismissible = open.length === 0;
+  if (needing) {
+    return { title: IN_PROGRESS.pillAlert, subtitle, alert: true, dismissible, look: 'alert' };
+  }
+  if (open.length > 0) {
+    return { title: IN_PROGRESS.pill(open.length), subtitle, alert: false, dismissible, look: 'waiting' };
+  }
+  return { title: IN_PROGRESS.stage.confirmed, subtitle, alert: false, dismissible, look: 'accepted' };
+}
+
+export type OrdersCard =
+  | { kind: 'single'; summary: OrdersSummary }
+  | { kind: 'multiple'; count: number; title: string; alert: boolean };
+
+/**
+ * The Home card: one order keeps its own line (ordersSummary); two or more
+ * become a count that opens the list of them, flagged when one needs the
+ * customer.
+ */
+export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | null {
+  if (orders.length === 0) {
+    return null;
+  }
+  if (orders.length === 1) {
+    return { kind: 'single', summary: ordersSummary(orders)! };
+  }
+  return {
+    kind: 'multiple',
+    count: orders.length,
+    title: IN_PROGRESS.title,
+    alert: orders.some(order => order.status === 'rejected' || order.status === 'attention'),
+  };
+}
+
+/** The order's key in My orders, to open its progress there. */
+export const orderDetailKey = (order: Pick<OrderInProgress, 'siteHash' | 'orderId'>) =>
+  `${order.siteHash}#${order.orderId}`;
+
+export type RowAction = 'retry' | 'reorder' | 'track' | 'support' | 'dismiss';
+
+/** An order row's buttons, as on the web, in the order they are shown. */
+export function rowActions(id: StageId, { hasItems, canContact }: { hasItems: boolean; canContact: boolean }): RowAction[] {
+  const actions: RowAction[] = [];
+  if (id === 'attention') {
+    actions.push('retry');
+  }
+  if (id === 'rejected' && hasItems) {
+    actions.push('reorder');
+  }
+  if (id === 'confirmed') {
+    actions.push('track');
+  }
+  if ((id === 'slow' || id === 'attention') && canContact) {
+    actions.push('support');
+  }
+  if (id === 'rejected' || id === 'confirmed') {
+    actions.push('dismiss');
+  }
+  return actions;
+}
+
+/** Orders still with the restaurant or being confirmed: the pill's dot pulses for them. */
+export const waitingInPanel = (orders: readonly Pick<OrderInProgress, 'status'>[]) =>
+  orders.filter(order => order.status === 'pending' || order.status === 'finalizing').length;

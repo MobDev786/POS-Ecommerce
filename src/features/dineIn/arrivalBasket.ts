@@ -6,6 +6,7 @@ import {
 import type { MerchantId, Product } from '../../types';
 import type { BasketLine } from '../basket/basketSlice';
 import type { TableSession } from './dineInSlice';
+import { t } from '../../i18n/setup';
 import { parseTableLink } from './tableLink';
 
 /**
@@ -43,7 +44,12 @@ export function planArrivalBasket(
     return { kind: 'keep' };
   }
   if (!sameOutlet(basket.merchantId, arrivalMerchantId)) {
-    return { kind: 'cleared', from: basket.merchantName ?? 'another restaurant' };
+    return { kind: 'cleared', from: basket.merchantName ?? t('app.dineIn.anotherRestaurant') };
+  }
+  // A basket holding several stores: the table order is this restaurant's only.
+  const other = basket.lines.find(line => line.merchantId && !sameOutlet(line.merchantId, arrivalMerchantId));
+  if (other) {
+    return { kind: 'cleared', from: other.merchantName ?? t('app.dineIn.anotherRestaurant') };
   }
 
   const byStableId = new Map(menu.map(p => [stableProductId(p.id), p]));

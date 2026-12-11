@@ -4,6 +4,7 @@ import { AppImage, AppText, Icon } from '../../../components/ui';
 import { colors, radii, spacing, surfaces } from '../../../theme';
 import { formatDeliveryFee, formatDeliveryWindow } from '../../../utils';
 import type { Merchant } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export const MERCHANT_CARD_WIDTH = 248;
 
@@ -63,7 +64,7 @@ function MerchantCardBase({
         {onToggleFavourite ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+            accessibilityLabel={isFavourite ? t('market.removeFavourite') : t('market.saveFavourite')}
             hitSlop={10}
             onPress={handleFavourite}
             style={({ pressed }) => [styles.favourite, pressed && styles.favouritePressed]}>

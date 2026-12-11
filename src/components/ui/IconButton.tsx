@@ -11,6 +11,11 @@ export type IconButtonProps = {
   variant?: 'surface' | 'ghost' | 'outline';
   size?: number;
   color?: string;
+  /** Draws the solid glyph, e.g. a saved heart. */
+  filled?: boolean;
+  /** For a toggle, such as a favourite heart. */
+  selected?: boolean;
+  disabled?: boolean;
   style?: ViewStyle;
 };
 
@@ -22,13 +27,18 @@ function IconButtonBase({
   variant = 'surface',
   size = 44,
   color = colors.text,
+  filled = false,
+  selected,
+  disabled = false,
   style,
 }: IconButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       hitSlop={8}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
@@ -38,7 +48,7 @@ function IconButtonBase({
         pressed && styles.pressed,
         style,
       ]}>
-      <Icon name={name} size={size * 0.45} color={color} />
+      <Icon name={name} size={size * 0.45} color={color} filled={filled} />
     </Pressable>
   );
 }

@@ -4,6 +4,7 @@ import { AppImage, AppText, Badge, Icon, QuantityStepper } from '../../../compon
 import { colors, radii, spacing, surfaces } from '../../../theme';
 import { formatPrice, formatUnitPrice } from '../../../utils';
 import type { Product } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export type GroceryTileProps = {
   product: Product;
@@ -40,13 +41,13 @@ function GroceryTileBase({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${product.name}, ${formatPrice(product.price)}`}
+      accessibilityLabel={t('app.stores.itemLabel', { name: product.name, price: formatPrice(product.price) })}
       onPress={handlePress}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
       <View>
         <AppImage source={{ uri: product.imageUrl }} style={styles.image} />
 
-        {isDiscounted ? <Badge label="Save" tone="solid" style={styles.save} /> : null}
+        {isDiscounted ? <Badge label={t('item.save')} tone="solid" style={styles.save} /> : null}
 
         <View style={styles.control}>
           {quantityInBasket > 0 ? (
@@ -61,7 +62,7 @@ function GroceryTileBase({
           ) : (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Add ${product.name} to basket`}
+              accessibilityLabel={t('app.stores.addToBasketLabel', { name: product.name })}
               hitSlop={6}
               onPress={handleAdd}
               style={styles.add}>

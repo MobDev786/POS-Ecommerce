@@ -1,6 +1,7 @@
 import { env } from '../../config/env';
 import type { ApiError } from '../api/baseQuery';
 import type { RemoteEndpoint } from './endpoints';
+import { t } from '../../i18n/setup';
 
 /**
  * The one place an HTTP request is made.
@@ -28,7 +29,7 @@ export const toApiError = (error: unknown): ApiError =>
         message:
           error instanceof Error && error.message
             ? error.message
-            : 'Network unavailable. Check your connection and try again.',
+            : t('app.errors.offline'),
       };
 
 /** The backend answers 200 with a code; only this one means success. */
@@ -95,14 +96,21 @@ export async function remoteRequest<T>({
   } catch (error) {
     clearTimeout(timeout);
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new RemoteError(408, 'The request took too long. Please try again.');
+      throw new RemoteError(408, t('app.errors.timeout'));
     }
     throw error;
   }
   clearTimeout(timeout);
 
   const text = await response.text();
-  const payload = text ? (JSON.parse(text) as RemoteEnvelope<T>) : {};
+  let payload: RemoteEnvelope<T> = {};
+  try {
+    payload = text ? (JSON.parse(text) as RemoteEnvelope<T>) : {};
+  } catch {
+    // The server sometimes answers with a plain-text exception (an expired
+    // session, for one): a failure the caller can read, not a parse error.
+    throw new RemoteError(response.ok ? 502 : response.status, 'Something went wrong. Please try again.');
+  }
 
   if (!response.ok) {
     throw new RemoteError(
@@ -118,6 +126,9 @@ export async function remoteRequest<T>({
  * Unwraps an envelope, turning the backend's in-band failure codes into the
  * same RemoteError a transport failure produces — so callers branch once.
  */
+/** Whether an envelope's code means success (no code counts as success). */
+export const isSuccessCode = (msgCode: string | undefined): boolean => !msgCode || SUCCESS_CODES.has(msgCode);
+
 export function unwrap<T>(envelope: RemoteEnvelope<T>, fallbackMessage: string): T {
   if (envelope.msgCode && !SUCCESS_CODES.has(envelope.msgCode)) {
     throw new RemoteError(400, envelope.msgDescription ?? fallbackMessage);

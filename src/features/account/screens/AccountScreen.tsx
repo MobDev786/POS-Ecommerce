@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 
 import { Screen } from '../../../components/layout';
 import { AppText, Button, Icon } from '../../../components/ui';
@@ -9,10 +10,13 @@ import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { selectUser, signedOut } from '../../auth/authSlice';
-import { useGetOrdersQuery } from '../../orders/api/ordersApi';
-import { isOrderLive } from '../../orders/orderStatus';
+import { useGetCustomerOrdersQuery } from '../../orders/api/ordersApi';
+import { waitingCount } from '../../orders/orderProgress';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SettingsRow } from '../components/SettingsRow';
+import { languageInfo } from '../../../i18n/languages';
+import { useFavourites } from '../../favourites/useFavourites';
+import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -34,11 +38,8 @@ export function AccountScreen() {
 
   const user = useAppSelector(selectUser);
 
-  const { data: orders } = useGetOrdersQuery();
-  const liveOrderCount = useMemo(
-    () => (orders ?? []).filter(order => isOrderLive(order.status)).length,
-    [orders],
-  );
+  const { data: orders } = useGetCustomerOrdersQuery(undefined, { skip: !user });
+  const liveOrderCount = useMemo(() => waitingCount(orders), [orders]);
 
   const handleSignOut = useCallback(() => dispatch(signedOut()), [dispatch]);
   const goToSignIn = useCallback(() => navigation.navigate('SignIn'), [navigation]);
@@ -46,7 +47,13 @@ export function AccountScreen() {
     () => navigation.navigate('Main', { screen: 'OrdersTab' }),
     [navigation],
   );
-  const goToAddresses = useCallback(() => navigation.navigate('Addresses'), [navigation]);
+  const [addressesOpen, setAddressesOpen] = useState(false);
+  const goToAddresses = useCallback(() => setAddressesOpen(true), []);
+  const closeAddresses = useCallback(() => setAddressesOpen(false), []);
+  const goToLanguage = useCallback(() => navigation.navigate('Language'), [navigation]);
+  const goToFavourites = useCallback(() => navigation.navigate('Favourites'), [navigation]);
+  const { favourites } = useFavourites();
+  const { t, i18n } = useTranslation();
   const notYet = useCallback(() => {}, []);
 
   const initials = user ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase() : 'G';
@@ -57,10 +64,10 @@ export function AccountScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: clearance + spacing.xxl }]}
         showsVerticalScrollIndicator={false}>
         <AppText variant="eyebrow" color="textAccent">
-          Your account
+          {t('orders.hero.eyebrow')}
         </AppText>
         <AppText variant="h1" style={styles.title}>
-          {user ? user.firstName : 'Guest'}
+          {user ? user.firstName : t('app.account.guest')}
         </AppText>
 
         <View style={styles.profile}>
@@ -71,10 +78,10 @@ export function AccountScreen() {
           </View>
           <View style={styles.identity}>
             <AppText variant="bodyStrong" numberOfLines={1}>
-              {user ? `${user.firstName} ${user.lastName}` : 'Browsing as a guest'}
+              {user ? `${user.firstName} ${user.lastName}` : t('app.account.browsingAsGuest')}
             </AppText>
             <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              {user?.email ?? 'Your basket is saved on this device only'}
+              {user?.email ?? t('app.account.basketOnDevice')}
             </AppText>
           </View>
         </View>
@@ -84,40 +91,51 @@ export function AccountScreen() {
             <View style={styles.promptCopy}>
               <Icon name="bolt" size={16} color={colors.accentPressed} />
               <AppText variant="captionStrong" color="text" style={styles.promptText}>
-                Sign in to keep your orders, addresses and cards on every device.
+                {t('app.account.signInPrompt')}
               </AppText>
             </View>
-            <Button label="Sign in" size="md" onPress={goToSignIn} />
+            <Button label={t('headings.login.signIn')} size="md" onPress={goToSignIn} />
           </View>
         )}
 
-        <Group title="Orders & delivery">
+        <Group title={t('app.account.ordersDelivery')}>
           <SettingsRow
             icon="bag"
-            label="Your orders"
+            label={t('orders.signedOut.label')}
             badgeCount={liveOrderCount}
             onPress={goToOrders}
           />
-          <SettingsRow icon="pin" label="Delivery addresses" onPress={goToAddresses} />
-          <SettingsRow icon="card" label="Payment methods" value="Visa ···· 4421" onPress={notYet} />
-          <SettingsRow icon="gift" label="Promo codes" last onPress={notYet} />
+          <SettingsRow icon="pin" label={t('app.account.addresses')} onPress={goToAddresses} />
+          <SettingsRow icon="card" label={t('app.account.payment')} value="Visa ···· 4421" onPress={notYet} />
+          <SettingsRow icon="gift" label={t('app.account.promoCodes')} last onPress={notYet} />
         </Group>
 
-        <Group title="Preferences">
-          <SettingsRow icon="bell" label="Notifications" value="On" onPress={notYet} />
-          <SettingsRow icon="heart" label="Favourites" onPress={notYet} />
-          <SettingsRow icon="pin" label="Country & language" value="Malta · EN" last onPress={notYet} />
+        <Group title={t('app.account.preferences')}>
+          <SettingsRow icon="bell" label={t('app.account.notifications')} value={t('app.account.on')} onPress={notYet} />
+          <SettingsRow
+            icon="heart"
+            label={t('app.account.favourites')}
+            value={favourites.length ? String(favourites.length) : undefined}
+            onPress={goToFavourites}
+          />
+          <SettingsRow
+            icon="globe"
+            label={t('nav.language')}
+            value={languageInfo(i18n.language)?.native ?? i18n.language}
+            last
+            onPress={goToLanguage}
+          />
         </Group>
 
-        <Group title="Support">
-          <SettingsRow icon="shield" label="Help centre" onPress={notYet} />
-          <SettingsRow icon="mail" label="Contact us" onPress={notYet} />
-          <SettingsRow icon="lock" label="Privacy & terms" last onPress={notYet} />
+        <Group title={t('app.account.support')}>
+          <SettingsRow icon="shield" label={t('app.account.help')} onPress={notYet} />
+          <SettingsRow icon="mail" label={t('app.account.contact')} onPress={notYet} />
+          <SettingsRow icon="lock" label={t('app.account.privacy')} last onPress={notYet} />
         </Group>
 
         {user ? (
           <Button
-            label="Log out"
+            label={t('app.account.logOut')}
             variant="outline"
             style={styles.signOut}
             onPress={handleSignOut}
@@ -128,6 +146,8 @@ export function AccountScreen() {
           Buzztill · v1.0.0
         </AppText>
       </ScrollView>
+
+      <AddressPickerSheet visible={addressesOpen} onClose={closeAddresses} />
     </Screen>
   );
 }

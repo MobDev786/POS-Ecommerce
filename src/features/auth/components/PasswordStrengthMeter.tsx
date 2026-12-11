@@ -2,14 +2,15 @@ import React, { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
-import { PASSWORD_STRENGTH_LABELS, scorePassword } from '../../../utils/validation';
+import { passwordStrengthLabel, scorePassword } from '../../../utils/validation';
+import { t } from '../../../i18n/setup';
 
 const SEGMENTS = [0, 1, 2, 3] as const;
 
 /** Four bars that fill as the password gets stronger. */
 function PasswordStrengthMeterBase({ password }: { password: string }) {
   const score = useMemo(() => scorePassword(password), [password]);
-  const label = PASSWORD_STRENGTH_LABELS[score];
+  const label = passwordStrengthLabel(score);
 
   // Below "good" the bars stay amber, so the colour itself carries the advice.
   const fillColor = score >= 3 ? colors.success : colors.accent;
@@ -17,7 +18,7 @@ function PasswordStrengthMeterBase({ password }: { password: string }) {
   return (
     <View
       accessible
-      accessibilityLabel={label || 'Password strength'}
+      accessibilityLabel={label || t('app.auth.strength')}
       style={styles.wrapper}>
       <View style={styles.bars}>
         {SEGMENTS.map(index => (

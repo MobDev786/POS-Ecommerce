@@ -20,6 +20,8 @@ import {
   RESTAURANT_BUSINESS_TYPES,
 } from '../staticContent';
 import { encodeMerchantId, pickStable, text, toMoney } from './common';
+import { t } from '../../../i18n/setup';
+import { openingStatus, timingsForOutlet } from '../../../features/checkout/openingHours';
 
 /**
  * Turns the backend's store/outlet records into the storefront's merchants.
@@ -37,7 +39,6 @@ const DEFAULTS = {
   deliveryMaxMinutes: 30,
   deliveryFee: toMoney(0),
   minOrder: toMoney(10),
-  closesAt: '23:00',
 } as const;
 
 /**
@@ -48,6 +49,20 @@ export const kindForBusinessType = (businessTypeID: number | undefined): Merchan
   RESTAURANT_BUSINESS_TYPES.includes(Number(businessTypeID)) ? 'restaurant' : 'market';
 
 const isOpenOutlet = (outlet: OutletDto) => outlet.isActive !== false && outlet.isDelete !== true;
+
+/**
+ * Open = active on the platform and inside its opening hours right now, as of
+ * when the list was loaded; the order itself is checked again at Place order.
+ */
+function openState(store: StoreDto, outlet: OutletDto): Pick<Merchant, 'isOpen' | 'closesAt' | 'opensAt' | 'opensToday'> {
+  if (!isOpenOutlet(outlet)) {
+    return { isOpen: false };
+  }
+  const status = openingStatus(timingsForOutlet(store.outletTimings, Number(outlet.storeOutletID ?? 0)), new Date());
+  return status.open
+    ? { isOpen: true, closesAt: status.closesAt }
+    : { isOpen: false, opensAt: status.opensAt, opensToday: status.opensToday };
+}
 
 export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchant {
   const businessTypeID = Number(store.businessTypeID ?? 0);
@@ -68,7 +83,7 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
     kind,
     // A single-outlet business reads better as just its name.
     name: outletName && outletName !== 'Main Outlet' ? `${storeName} ${city || outletName}`.trim() : storeName,
-    tagline: text(outlet.storeAddress, city || 'Delivering near you'),
+    tagline: text(outlet.storeAddress, city || t('app.fallback.deliveringNear')),
     imageUrl: pickStable(
       kind === 'market' ? MARKET_PLACEHOLDER_IMAGES : MERCHANT_PLACEHOLDER_IMAGES,
       id,
@@ -78,8 +93,7 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
     deliveryMinMinutes: DEFAULTS.deliveryMinMinutes,
     deliveryMaxMinutes: DEFAULTS.deliveryMaxMinutes,
     minOrder: DEFAULTS.minOrder,
-    isOpen: isOpenOutlet(outlet),
-    closesAt: DEFAULTS.closesAt,
+    ...openState(store, outlet),
     tags: city ? [city] : [],
   };
 }
@@ -123,7 +137,7 @@ export function mapStoreToChainDetail(store: StoreDto): ChainDetail {
       // Most outlets carry no address yet, and a blank line under a branch
       // name reads as a loading failure — the storefront's own fallback goes
       // here instead.
-      address: text(outlet.storeAddress, text(outlet.storeCityName, 'Great food, made for your day.')),
+      address: text(outlet.storeAddress, text(outlet.storeCityName, t('app.fallback.greatFood'))),
       tag: outletName === MAIN_OUTLET ? 'Main outlet' : undefined,
     };
   });

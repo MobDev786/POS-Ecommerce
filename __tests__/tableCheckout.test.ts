@@ -1,7 +1,9 @@
 import {
   isTableBasket,
+  isTableMenu,
   basketSwitchPrompt,
   placeOrderStep,
+  tableOrderDoneState,
 } from '../src/features/dineIn/tableCheckout';
 import type { TableSession } from '../src/features/dineIn/dineInSlice';
 import type { MerchantId } from '../src/types';
@@ -24,13 +26,13 @@ const table: TableSession = {
 
 describe('isTableBasket', () => {
   it("is a table order when the basket belongs to the table's restaurant", () => {
-    expect(isTableBasket(table, here)).toBe(true);
+    expect(isTableBasket(table, [{ merchantId: here }])).toBe(true);
   });
 
   it('is a normal order for another restaurant, an empty basket or no table', () => {
-    expect(isTableBasket(table, elsewhere)).toBe(false);
-    expect(isTableBasket(table, null)).toBe(false);
-    expect(isTableBasket(null, here)).toBe(false);
+    expect(isTableBasket(table, [{ merchantId: elsewhere }])).toBe(false);
+    expect(isTableBasket(table, [])).toBe(false);
+    expect(isTableBasket(null, [{ merchantId: here }])).toBe(false);
   });
 });
 
@@ -65,5 +67,29 @@ describe('basketSwitchPrompt', () => {
     expect(basketSwitchPrompt(table, tableBasket, here)).toBeNull();
     expect(basketSwitchPrompt(table, { merchantId: null, lineCount: 0 }, elsewhere)).toBeNull();
     expect(basketSwitchPrompt(null, tableBasket, elsewhere)).toBeNull();
+  });
+});
+
+describe('isTableMenu', () => {
+  it("is the table's menu while that table is active", () => {
+    expect(isTableMenu(table, here, false)).toBe(true);
+  });
+
+  it('is the table menu as soon as a scan lands, before the table has started', () => {
+    expect(isTableMenu(null, here, true)).toBe(true);
+  });
+
+  it("is a normal menu for another restaurant or with no table", () => {
+    expect(isTableMenu(table, elsewhere, false)).toBe(false);
+    expect(isTableMenu(null, here, false)).toBe(false);
+  });
+});
+
+describe('tableOrderDoneState', () => {
+  it('opens My orders on the All filter, with nothing to go back to', () => {
+    expect(tableOrderDoneState()).toEqual({
+      index: 0,
+      routes: [{ name: 'Main', params: { screen: 'OrdersTab', params: { filter: 'All' } } }],
+    });
   });
 });

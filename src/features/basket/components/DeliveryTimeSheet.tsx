@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Icon, SheetModal } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
 import type { DeliverySlot } from '../basketSlice';
+import { t } from '../../../i18n/setup';
 
 export type DeliveryTimeSheetProps = {
   visible: boolean;
@@ -29,7 +30,10 @@ function buildSlots(): { label: string; detail: string }[] {
       `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     return {
       label: `${hhmm(from)} – ${hhmm(to)}`,
-      detail: from.getDate() === now.getDate() ? 'Today' : 'Tomorrow',
+      detail:
+        from.getDate() === now.getDate()
+          ? t('reservationPage.restaurantDetails.today')
+          : t('app.checkout.tomorrow'),
     };
   });
 }
@@ -56,17 +60,17 @@ function DeliveryTimeSheetBase({
   };
 
   return (
-    <SheetModal visible={visible} title="When would you like it?" onClose={onClose}>
+    <SheetModal visible={visible} title={t('app.checkout.whenTitle')} onClose={onClose}>
       <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
         <Option
-          label="As soon as possible"
+          label={t('app.checkout.asap')}
           detail={standardLabel}
           selected={value === null}
           onPress={() => choose(null)}
         />
 
         <AppText variant="eyebrow" color="textMuted" style={styles.groupLabel}>
-          Later today
+          {t('app.checkout.laterToday')}
         </AppText>
 
         {slots.map(slot => (

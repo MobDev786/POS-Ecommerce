@@ -1,5 +1,8 @@
 import type { BasketLine } from '../../../features/basket/basketSlice';
+import { lineKey } from '../../../features/basket/recipeLines';
+import type { LinePromotion, PromotionMap } from '../../../features/promotions/promotionEngine';
 import { RemoteError } from '../httpClient';
+import { t } from '../../../i18n/setup';
 import { decodeProductId, randomUuidV4, suffixId } from './common';
 
 /**
@@ -44,6 +47,14 @@ export type SaleTaxComponent = {
   TaxCode: string;
 };
 
+export type SalePromotion = {
+  E_PromotionID: string;
+  PromotionName: string;
+  DiscountAmount: number;
+  IsPercentage: boolean;
+  DiscountPercentage: number;
+};
+
 export type SaleLine = {
   BehaviorName: number;
   E_SalesOrderItemID: string;
@@ -72,7 +83,7 @@ export type SaleLine = {
   key: number;
   VariantName: string;
   PriceBooks: { E_PriceBookID: string; PriceBookName: string; UnitPrice: number }[];
-  Promotions: never[];
+  Promotions: SalePromotion[];
   TaxComponents: SaleTaxComponent[];
   displayPrice_index: number;
   indexKey: string;
@@ -125,7 +136,7 @@ export type SalePayload = {
   SellAttributes: never[];
 };
 
-function toSaleLine(line: BasketLine, uuid: () => string): SaleLine {
+function toSaleLine(line: BasketLine, uuid: () => string, promo?: LinePromotion): SaleLine {
   // The app keeps prices in cents; the POS wants euros.
   const basePrice = line.unitPrice / 100;
   const quantity = line.quantity;
@@ -133,6 +144,7 @@ function toSaleLine(line: BasketLine, uuid: () => string): SaleLine {
   const unitPrice = basePrice * quantity;
   const tax = unitPrice * taxRate;
   const total = unitPrice + tax;
+  const discount = promo ? promo.amount / 100 : 0;
 
   return {
     BehaviorName: 1,
@@ -151,10 +163,10 @@ function toSaleLine(line: BasketLine, uuid: () => string): SaleLine {
     TotalTaxWithoutFix: tax,
     E_Tax_id: DEFAULT_TAX_ID,
     ProductNote: line.optionsSummary ?? '',
-    DiscountIsPercentage: false,
+    DiscountIsPercentage: Boolean(promo?.percentage),
     salesItemDiscountPercent: 0,
     MarkupPercentage: 0,
-    SalesItemDiscount: 0,
+    SalesItemDiscount: discount,
     currentInventory: line.stock ?? 0,
     isProductInventory: true,
     supplyPrice: 0,
@@ -163,7 +175,18 @@ function toSaleLine(line: BasketLine, uuid: () => string): SaleLine {
     key: LINE_KEY,
     VariantName: '',
     PriceBooks: [{ E_PriceBookID: '', PriceBookName: '', UnitPrice: 0 }],
-    Promotions: [],
+    // The line's primary promotion only, as the web sends it.
+    Promotions: promo
+      ? [
+          {
+            E_PromotionID: promo.id,
+            PromotionName: promo.name,
+            DiscountAmount: discount,
+            IsPercentage: Boolean(promo.percentage),
+            DiscountPercentage: promo.percentage,
+          },
+        ]
+      : [],
     TaxComponents: [
       {
         E_SalesOrderItemTaxID: null,
@@ -215,12 +238,13 @@ export function buildSalePayload(
   lines: readonly BasketLine[],
   outletId: number,
   uuid: () => string = randomUuidV4,
+  discounts: PromotionMap = {},
 ): SalePayload {
-  const products = lines.map(line => toSaleLine(line, uuid));
+  const products = lines.map(line => toSaleLine(line, uuid, discounts[lineKey(line)]));
   const sum = (pick: (line: SaleLine) => number) =>
     products.reduce((total, line) => total + pick(line), 0);
 
-  const discount = sum(line => line.SalesItemDiscount);
+  const discount = round2(sum(line => line.SalesItemDiscount));
   const total = round2(sum(line => line.UnitPrice) - discount);
 
   return {
@@ -272,7 +296,6 @@ export function tableQuery(
   return `?${parts.join('&')}`;
 }
 
-const TABLE_ORDER_FAILED = 'Your order could not be sent to the table.';
 
 type TableOrderEnvelope = {
   msgCode?: string;
@@ -289,12 +312,12 @@ export function assertTableOrderAccepted(envelope: unknown): Record<string, unkn
   const response = (envelope ?? {}) as TableOrderEnvelope;
 
   if (response.msgCode && response.msgCode !== 'GENERAL_SUCCESS') {
-    throw new RemoteError(400, response.msgDescription?.trim() || TABLE_ORDER_FAILED);
+    throw new RemoteError(400, response.msgDescription?.trim() || t('app.dineIn.tableOrderFailed'));
   }
 
   const data = response.data ?? (response as Record<string, unknown>);
   if ((data as { success?: boolean }).success === false) {
-    throw new RemoteError(400, String((data as { message?: string }).message || TABLE_ORDER_FAILED));
+    throw new RemoteError(400, String((data as { message?: string }).message || t('app.dineIn.tableOrderFailed')));
   }
 
   return data as Record<string, unknown>;

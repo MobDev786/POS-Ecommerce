@@ -1,0 +1,52 @@
+import type { Money } from '../../utils/format';
+
+/**
+ * A customer's order as the backend's sales log reports it (GetSalesLogs):
+ * only what the backend sends, nothing inferred.
+ */
+
+export type CustomerOrderItem = {
+  /** salesOrderItemID */
+  id: string;
+  /** orderTrackingID, when the item is tracked. */
+  trackingId?: string;
+  name: string;
+  note?: string;
+  quantity: number;
+  /** The line's price before its discount. */
+  price: Money;
+  discount: Money;
+  promotionName?: string;
+  /** Set by a live tracking update only. */
+  statusName?: string;
+};
+
+export type CustomerOrder = {
+  /** `${siteHash}#${orderId}`: an order id is only unique within its store. */
+  key: string;
+  orderId: number;
+  salesOrderID: string;
+  siteHash: string;
+  receiptCode: string;
+  /** sellDate, as the backend sends it. */
+  placedAt: string;
+  statusId: number;
+  statusName?: string;
+  /** "Table 9908", for an order placed at a table. */
+  table?: string;
+  address?: string;
+  deliveryFee: Money;
+  /** Item prices less their discounts, plus the delivery fee. */
+  total: Money;
+  items: CustomerOrderItem[];
+};
+
+/** What the order's promotions took off: the sum of its items' discounts. */
+export const orderDiscount = (order: CustomerOrder): Money =>
+  order.items.reduce((sum, item) => sum + item.discount, 0);
+
+/**
+ * Whether two order keys name the same order. A store hash can arrive with
+ * spaces where it had plus signs (decoded from a URL), so those are equal.
+ */
+export const sameOrderKey = (a: string, b: string) => a.replace(/ /g, '+') === b.replace(/ /g, '+');

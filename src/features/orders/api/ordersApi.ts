@@ -1,6 +1,7 @@
 import { apiSlice } from '../../../services/api';
 import type { MerchantId, Order, OrderId } from '../../../types';
 import type { BasketLine } from '../../basket/basketSlice';
+import type { CustomerOrder } from '../customerOrder';
 
 export type PlaceOrderRequest = {
   merchantId: MerchantId;
@@ -13,6 +14,12 @@ export const ordersApi = apiSlice.injectEndpoints({
   endpoints: builder => ({
     getOrders: builder.query<readonly Order[], void>({
       query: () => ({ url: 'orders' }),
+      providesTags: ['Order'],
+    }),
+
+    /** My orders, from the backend's sales log; needs a signed-in customer. */
+    getCustomerOrders: builder.query<CustomerOrder[], void>({
+      query: () => ({ url: 'orders/history' }),
       providesTags: ['Order'],
     }),
 
@@ -29,4 +36,9 @@ export const ordersApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useGetOrdersQuery, useGetOrderQuery, usePlaceOrderMutation } = ordersApi;
+export const {
+  useGetOrdersQuery,
+  useGetCustomerOrdersQuery,
+  useGetOrderQuery,
+  usePlaceOrderMutation,
+} = ordersApi;

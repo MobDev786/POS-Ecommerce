@@ -24,19 +24,14 @@ export const REMOTE = {
     login: { path: '/Login/CustomerLogin', version: 'v1' },
     register: { path: '/Login/CustomerRegistration', version: 'v1' },
   },
-  /**
-   * Reservations are mid-move on the backend: only Confirm answers today.
-   * Availability and Hold 404 under every controller they have lived under,
-   * and the web storefront no longer calls them at all — so the feature is
-   * blocked on the backend, not on this registry.
-   */
+  /** Table reservations, as the web storefront books them; each takes ?siteHash=. */
   reservations: {
-    availability: { path: '/Reservation/GetReservationAvailability', version: 'v1' },
-    hold: { path: '/Reservation/HoldReservation', version: 'v1' },
-    confirm: { path: '/Reservation/ConfirmReservation', version: 'v1' },
+    schedules: { path: '/Reservation/GetReservationSchedules', version: 'v1' },
+    bookings: { path: '/Reservation/GetReservations', version: 'v1' },
+    create: { path: '/Reservation/CreateReservations', version: 'v1' },
   },
   promotions: {
-    /** Also 404 today; validate is the half that survived the rename. */
+    /** `/{enc(outlet)}?siteHash=`; answers an array of envelopes. */
     forOutlet: { path: '/Storefront/GetEcommerceSalePromotionDetails', version: 'v1' },
     validate: { path: '/Storefront/ValidateEcommercePromotions', version: 'v1' },
   },
@@ -54,6 +49,12 @@ export const REMOTE = {
     confirm: { path: '/Sell/PostMainSaleHelper', version: 'v1' },
     pay: { path: '/Sell/AddSalesOrderPayments', version: 'v1' },
     setStatus: { path: '/Sell/PostMainSaleStatus', version: 'v1' },
+    /** The signed-in customer's orders (My orders). */
+    logs: { path: '/Sell/GetSalesLogs', version: 'v1' },
+  },
+  delivery: {
+    /** The address a placed delivery order goes to; no sitehash in the query. */
+    save: { path: '/Delivery/SaveDelivery', version: 'v1' },
   },
 } as const;
 

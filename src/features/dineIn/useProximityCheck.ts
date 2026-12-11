@@ -1,51 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, PermissionsAndroid, Platform } from 'react-native';
-import Geolocation from '@react-native-community/geolocation';
+import { Linking } from 'react-native';
 
 import type { LatLng } from '../../services/remote/mappers/dineIn';
 import {
   evaluateProximity,
-  type LocationFix,
+  fixMaxAgeMs,
+  LOCATION_FRESH_MS,
   type Proximity,
   type ProximityFailure,
 } from './proximity';
+import {
+  getPosition,
+  requestLocationPermission,
+  type PositionFailure,
+} from '../../services/location/currentPosition';
 
-/** A fix this recent is reused; older ones are taken again before an action. */
-export const LOCATION_FRESH_MS = 5 * 60 * 1000;
-
-const RATIONALE = {
-  title: 'Confirm you are at the restaurant',
-  message: "We use your location only to confirm you're at the restaurant.",
-  buttonPositive: 'Allow',
-  buttonNegative: 'Not now',
-};
+export { LOCATION_FRESH_MS };
 
 async function requestPermission(): Promise<ProximityFailure | null> {
-  if (Platform.OS !== 'android') {
-    return null; // iOS is configured when it ships; Geolocation asks there.
-  }
-  const result = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-    RATIONALE,
-  );
-  if (result === PermissionsAndroid.RESULTS.GRANTED) {
-    return null;
-  }
-  return result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN ? 'blocked' : 'denied';
+  const outcome = await requestLocationPermission();
+  return outcome === 'granted' ? null : outcome;
 }
 
-const currentFix = () =>
-  new Promise<LocationFix>((resolve, reject) => {
-    Geolocation.getCurrentPosition(
-      position =>
-        resolve({
-          coords: { latitude: position.coords.latitude, longitude: position.coords.longitude },
-          accuracy: position.coords.accuracy ?? 0,
-        }),
-      reject,
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: LOCATION_FRESH_MS },
-    );
-  });
+const FAILURE: Record<PositionFailure, ProximityFailure> = {
+  denied: 'denied',
+  off: 'unavailable',
+  timeout: 'timeout',
+};
 
 /**
  * Checks the phone is near `outlet`. An outlet without coordinates passes
@@ -60,22 +41,22 @@ export function useProximityCheck(outlet: LatLng | null) {
   const latitude = outlet?.latitude;
   const longitude = outlet?.longitude;
 
-  const check = useCallback(async (): Promise<Proximity> => {
+  const check = useCallback(async (attempt: 'first' | 'retry' = 'first'): Promise<Proximity> => {
     const target =
       latitude === undefined || longitude === undefined ? null : { latitude, longitude };
     setStatus('checking');
 
     let outcome = evaluateProximity(target, null);
-    if (!(outcome.ok && outcome.skipped)) {
+    const settled = outcome.ok ? outcome.skipped : outcome.reason === 'no-venue-location';
+    if (!settled) {
       const failure = await requestPermission();
       if (failure) {
         outcome = evaluateProximity(target, null, failure);
       } else {
-        try {
-          outcome = evaluateProximity(target, await currentFix());
-        } catch {
-          outcome = evaluateProximity(target, null, 'unavailable');
-        }
+        const position = await getPosition(fixMaxAgeMs(attempt));
+        outcome = position.ok
+          ? evaluateProximity(target, position.fix)
+          : evaluateProximity(target, null, FAILURE[position.reason]);
       }
     }
 
@@ -95,9 +76,11 @@ export function useProximityCheck(outlet: LatLng | null) {
     [result, check],
   );
 
+  const retryCheck = useCallback(() => check('retry'), [check]);
+
   const openSettings = useCallback(() => {
     Linking.openSettings().catch(() => undefined);
   }, []);
 
-  return { status, result, retry: check, ensureFresh, openSettings };
+  return { status, result, retry: retryCheck, ensureFresh, openSettings };
 }

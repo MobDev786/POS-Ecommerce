@@ -20,9 +20,11 @@ import {
   SearchBar,
   SectionHeader,
   SegmentedControl,
+  showDialog,
   Skeleton,
 } from '../../../components/ui';
 import { BasketBar } from '../../basket/components/BasketBar';
+import { closedStoreNotice } from '../openingText';
 import { DeliveryTimeSheet } from '../../basket/components/DeliveryTimeSheet';
 import {
   deliverySlotChosen,
@@ -38,6 +40,8 @@ import type { MerchantDetail, Product, SectionId } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
 import { TableExperience } from '../../dineIn/components/TableExperience';
+import { selectActiveTable } from '../../dineIn/dineInSlice';
+import { isTableMenu } from '../../dineIn/tableCheckout';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
 import { MerchantHero } from '../components/MerchantHero';
 import { MenuItemRow } from '../components/MenuItemRow';
@@ -46,6 +50,7 @@ import { OfferCard, OFFER_CARD_WIDTH } from '../components/OfferCard';
 import { PopularCard, POPULAR_CARD_WIDTH } from '../components/PopularCard';
 import { buildMenuRows, sectionAtOffset, type MenuRow } from '../menuRows';
 import { quickAddAction } from '../quickAdd';
+import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -78,11 +83,21 @@ type Fulfilment = 'delivery' | 'pickup';
  * grocery grid. Splitting them into two screens would duplicate everything
  * above the list.
  */
+/** A closed store's items can be looked at but not added: says so, and returns true. */
+function refuseClosedStore(detail: MerchantDetail): boolean {
+  const closed = closedStoreNotice(detail.merchant);
+  if (closed) {
+    showDialog(closed.title, closed.opens ?? undefined);
+  }
+  return closed !== null;
+}
+
 export function MerchantScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<RouteProp<RootStackParamList, 'Merchant'>>();
   const dispatch = useAppDispatch();
   const quantities = useAppSelector(selectBasketQuantities);
+  const activeTable = useAppSelector(state => selectActiveTable(state));
 
   const [activeSectionId, setActiveSectionId] = useState<SectionId>();
   const [whenOpen, setWhenOpen] = useState(false);
@@ -173,12 +188,16 @@ export function MerchantScreen() {
   /** Groceries have no options, so they go straight into the basket. */
   const addGrocery = useCallback(
     (detail: MerchantDetail, product: Product) => {
+      if (refuseClosedStore(detail)) {
+        return;
+      }
       guardBasketSwitch(detail.merchant.id, () =>
         dispatch(
           lineAdded({
             merchantId: detail.merchant.id,
             merchantName: detail.merchant.name,
             merchantImageUrl: detail.merchant.imageUrl,
+            siteHash: detail.siteHash,
             line: {
               productId: product.id,
               name: product.name,
@@ -186,6 +205,7 @@ export function MerchantScreen() {
               unitPrice: product.price,
               quantity: 1,
               stock: product.stock,
+              categoryId: product.categoryId,
             },
           }),
         ),
@@ -195,17 +215,23 @@ export function MerchantScreen() {
   );
 
   const setGroceryQuantity = useCallback(
-    (product: Product, quantity: number) => {
+    (detail: MerchantDetail, product: Product, quantity: number) => {
+      // Fewer is always fine; more of a closed store's item is not.
+      if (quantity > (quantities[product.id] ?? 0) && refuseClosedStore(detail)) {
+        return;
+      }
       dispatch(lineQuantityChanged({ productId: product.id, quantity }));
     },
-    [dispatch],
+    [dispatch, quantities],
   );
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<MerchantSkeleton />} errorTitle="We couldn't load this store">
+      <QueryBoundary {...query} skeleton={<MerchantSkeleton />} errorTitle={t('app.stores.storeFailed')}>
         {detail => {
           const isMarket = detail.merchant.kind === 'market';
+          // Ordering at a table: no delivery, pickup, scheduling or booking.
+          const atTable = isTableMenu(activeTable, detail.merchant.id, Boolean(params.tableArrival));
           const sections = detail.sections;
           const visibleSections = sections.filter(section => section.products.length > 0);
           const activeId =
@@ -228,7 +254,7 @@ export function MerchantScreen() {
               quantityInBasket={quantities[item.id] ?? 0}
               onPress={openProduct}
               onAdd={product => addGrocery(detail, product)}
-              onChangeQuantity={setGroceryQuantity}
+              onChangeQuantity={(product, quantity) => setGroceryQuantity(detail, product, quantity)}
             />
           );
 
@@ -240,61 +266,64 @@ export function MerchantScreen() {
                     <MerchantHero
                       detail={detail}
                       onSearch={isMarket ? () => navigation.navigate('Search') : undefined}
+                      hideMinOrder={atTable}
                     />
 
-                    <View style={styles.header}>
-                      {isMarket ? (
-                        <>
-                          <View style={styles.statStrip}>
-                            <Stat
-                              label="Delivery"
-                              value={formatDeliveryWindow(
-                                detail.merchant.deliveryMinMinutes,
-                                detail.merchant.deliveryMaxMinutes,
-                              )}
-                            />
-                            <Stat label="Min. order" value={formatPrice(detail.merchant.minOrder)} />
-                            <Stat label="Rating" value={`★ ${detail.merchant.rating.toFixed(1)}`} />
-                          </View>
-
-                          <SearchBar
-                            placeholder={`Search in ${detail.merchant.name}`}
-                            onPress={() => navigation.navigate('Search')}
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <FulfilmentToggle
-                            detail={detail}
-                            value={fulfilment}
-                            onChange={setFulfilment}
-                          />
-
-                          <View style={styles.whenRow}>
-                            <Pill
-                              icon="clock"
-                              label="When?"
-                              value={scheduledFor?.label ?? 'Standard'}
-                              trailing="chevronDown"
-                              onPress={() => setWhenOpen(true)}
-                            />
-                            {detail.acceptsReservations ? (
-                              <Pill
-                                icon="calendar"
-                                label=""
-                                value="Book table"
-                                trailing="chevronRight"
-                                onPress={() =>
-                                  navigation.navigate('ReservationDateTime', {
-                                    merchantId: detail.merchant.id,
-                                  })
-                                }
+                    {atTable ? null : (
+                      <View style={styles.header}>
+                        {isMarket ? (
+                          <>
+                            <View style={styles.statStrip}>
+                              <Stat
+                                label={t('restaurantPage.delivery')}
+                                value={formatDeliveryWindow(
+                                  detail.merchant.deliveryMinMinutes,
+                                  detail.merchant.deliveryMaxMinutes,
+                                )}
                               />
-                            ) : null}
-                          </View>
-                        </>
-                      )}
-                    </View>
+                              <Stat label={t('restaurantPage.minOrder')} value={formatPrice(detail.merchant.minOrder)} />
+                              <Stat label={t('app.stores.rating')} value={`★ ${detail.merchant.rating.toFixed(1)}`} />
+                            </View>
+
+                            <SearchBar
+                              placeholder={t('restaurantPage.searchRestaurant', { name: detail.merchant.name })}
+                              onPress={() => navigation.navigate('Search')}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            <FulfilmentToggle
+                              detail={detail}
+                              value={fulfilment}
+                              onChange={setFulfilment}
+                            />
+
+                            <View style={styles.whenRow}>
+                              <Pill
+                                icon="clock"
+                                label={t('headings.schedule.when')}
+                                value={scheduledFor?.label ?? t('app.checkout.standard')}
+                                trailing="chevronDown"
+                                onPress={() => setWhenOpen(true)}
+                              />
+                              {detail.acceptsReservations ? (
+                                <Pill
+                                  icon="calendar"
+                                  label=""
+                                  value={t('restaurantPage.bookTable')}
+                                  trailing="chevronRight"
+                                  onPress={() =>
+                                    navigation.navigate('Reservation', {
+                                      merchantId: detail.merchant.id,
+                                    })
+                                  }
+                                />
+                              ) : null}
+                            </View>
+                          </>
+                        )}
+                      </View>
+                    )}
 
                     {detail.offers.length > 0 ? (
                       <View style={styles.offers}>
@@ -313,8 +342,8 @@ export function MerchantScreen() {
                     {detail.popular.length > 0 ? (
                       <View style={styles.popular}>
                         <SectionHeader
-                          title="Most ordered"
-                          actionLabel="See all"
+                          title={t('app.stores.mostOrdered')}
+                          actionLabel={t('market.seeAll')}
                           onActionPress={openPopular}
                         />
                         <HorizontalList
@@ -352,7 +381,7 @@ export function MerchantScreen() {
                       getLabel={(id: string) =>
                         sections.find(section => section.id === id)?.name ?? id
                       }
-                      accessibilityLabel="Menu sections"
+                      accessibilityLabel={t('app.stores.menuSections')}
                     />
                   </View>
                 );
@@ -446,7 +475,7 @@ function FulfilmentToggle({
       <ToggleOption
         selected={value === 'delivery'}
         icon="bike"
-        title="Delivery"
+        title={t('restaurantPage.delivery')}
         subtitle={`${formatDeliveryWindow(
           detail.merchant.deliveryMinMinutes,
           detail.merchant.deliveryMaxMinutes,
@@ -457,7 +486,7 @@ function FulfilmentToggle({
         <ToggleOption
           selected={value === 'pickup'}
           icon="pin"
-          title="Pickup"
+          title={t('restaurantPage.pickup')}
           subtitle={formatDeliveryWindow(detail.pickupMinMinutes, detail.pickupMaxMinutes)}
           onPress={() => onChange('pickup')}
         />

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Icon } from '../../../components/ui';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import type { Offer } from '../../../types';
+import { t } from '../../../i18n/setup';
 
 export const OFFER_CARD_WIDTH = 196;
 
@@ -20,7 +21,7 @@ function OfferCardBase({ offer }: { offer: Offer }) {
 
       <View style={styles.body}>
         <AppText variant="eyebrow" color="textMuted">
-          Offer
+          {t('restaurantPage.offer')}
         </AppText>
         <AppText variant="captionStrong" numberOfLines={2}>
           {offer.title}
