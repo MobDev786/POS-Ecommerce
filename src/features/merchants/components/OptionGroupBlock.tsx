@@ -1,7 +1,7 @@
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Badge, Icon } from '../../../components/ui';
-import { colors, radii, spacing } from '../../../theme';
+import { colors, radii, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { OptionId, ProductOption, ProductOptionGroup } from '../../../types';
 import { t } from '../../../i18n/setup';
@@ -83,6 +83,7 @@ function OptionGroupBlockBase({
               onPress={() => handlePress(option)}
               style={({ pressed }) => [
                 styles.option,
+                isSelected && styles.optionSelected,
                 isLocked && styles.optionLocked,
                 pressed && styles.pressed,
               ]}>
@@ -122,7 +123,7 @@ function OptionGroupBlockBase({
 }
 
 const styles = StyleSheet.create({
-  block: { gap: spacing.sm },
+  block: { ...surfaces.card, padding: spacing.lg, gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
   headerCopy: { flex: 1, gap: spacing.xxs },
   requiredBadge: { backgroundColor: colors.primary },
@@ -132,7 +133,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    marginHorizontal: -spacing.sm,
+    borderRadius: radii.md,
   },
+  optionSelected: { backgroundColor: colors.accentSurface },
   optionLocked: { opacity: 0.45 },
   optionName: { flex: 1 },
 

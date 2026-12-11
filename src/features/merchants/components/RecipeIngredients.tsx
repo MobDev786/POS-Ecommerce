@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Chip } from '../../../components/ui';
-import { spacing } from '../../../theme';
+import { spacing, surfaces } from '../../../theme';
 import type { ProductOption, RecipeIngredient } from '../../../types';
 import { t } from '../../../i18n/setup';
 import { removalGroup } from '../recipeRemoval';
@@ -70,7 +70,7 @@ function RecipeIngredientsBase({ productName, ingredients, removedIds, onToggle 
 }
 
 const styles = StyleSheet.create({
-  block: { gap: spacing.sm },
+  block: { ...surfaces.card, padding: spacing.lg, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });
 

@@ -11,6 +11,7 @@ import {
   AppText,
   Badge,
   Button,
+  Icon,
   IconButton,
   OPTION_ROW_HEIGHT,
   QuantityStepper,
@@ -20,7 +21,7 @@ import {
   SkeletonOptionRow,
   SkeletonScreen,
 } from '../../../components/ui';
-import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
+import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice, formatUnitPrice } from '../../../utils';
 import { useAppDispatch } from '../../../store/hooks';
 import { decodeMerchantId } from '../../../services/remote/mappers/common';
@@ -142,7 +143,7 @@ export function ProductScreen() {
   ]);
 
   return (
-    <Screen edges={[]} background="surface">
+    <Screen edges={[]} background="background">
       <QueryBoundary {...query} skeleton={<ProductSkeleton onBack={navigation.goBack} backTop={insets.top + spacing.sm} />} errorTitle={t('app.stores.itemFailed')}>
         {({ product, optionGroups }) => {
           const hasOptions = optionGroups.length > 0;
@@ -155,19 +156,22 @@ export function ProductScreen() {
                 showsVerticalScrollIndicator={false}>
                 <View>
                   <AppImage source={{ uri: product.imageUrl }} style={styles.image} />
-                  <View style={[styles.closeBar, { paddingTop: insets.top + spacing.sm }]}>
-                    <IconButton
-                      name="close"
-                      accessibilityLabel={t('checkout.close')}
-                      onPress={navigation.goBack}
-                    />
-                  </View>
                 </View>
 
-                <View style={styles.body}>
+                <View style={styles.sheet}>
+                  <View style={styles.grabber} />
                   {product.isPopular ? <Badge label={t('app.stores.popular')} tone="accent" /> : null}
 
                   <AppText variant="display">{product.name}</AppText>
+
+                  {merchantDetail ? (
+                    <View style={styles.storeRow}>
+                      <Icon name="store" size={15} color={colors.textMuted} />
+                      <AppText variant="caption" color="textMuted" numberOfLines={1} style={styles.storeName}>
+                        {merchantDetail.merchant.name}
+                      </AppText>
+                    </View>
+                  ) : null}
 
                   <View style={styles.priceRow}>
                     <AppText variant="priceLarge">{formatPrice(product.price)}</AppText>
@@ -184,30 +188,37 @@ export function ProductScreen() {
                     ) : null}
                   </View>
 
-                  <AppText variant="body" color="textMuted">
-                    {product.description}
-                  </AppText>
+                  {product.description ? (
+                    <AppText variant="body" color="textMuted" style={styles.description}>
+                      {product.description}
+                    </AppText>
+                  ) : null}
                 </View>
 
                 {recipeQuery.isLoading ? (
-                  <View style={styles.groups}>
+                  <View style={[styles.groups, styles.card]}>
                     <Skeleton height={22} width="40%" />
                     <Skeleton height={36} />
                     <Skeleton height={120} radius={14} />
                   </View>
                 ) : recipeQuery.isError ? (
-                  <View style={[styles.groups, styles.recipeError]}>
+                  <View style={styles.groups}>
+                  <View style={[styles.card, styles.recipeError]}>
                     <AppText variant="body" color="textMuted">
                       {t('app.stores.choicesFailed')}
                     </AppText>
                     <Button label={t('checkout.retry')} fullWidth={false} onPress={recipeQuery.refetch} />
                   </View>
+                  </View>
                 ) : recipe ? (
                   <View style={styles.groups}>
                     {recipe.isUnavailable ? (
-                      <AppText variant="bodyStrong" color="danger">
-                        {t('item.unavailable')}
-                      </AppText>
+                      <View style={styles.dangerBanner}>
+                        <Icon name="clock" size={18} color={colors.danger} />
+                        <AppText variant="bodyStrong" color="danger" style={styles.flex}>
+                          {t('item.unavailable')}
+                        </AppText>
+                      </View>
                     ) : null}
                     {recipe.ingredients.length > 0 ? (
                       <RecipeIngredients
@@ -254,20 +265,28 @@ export function ProductScreen() {
                 )}
               </ScrollView>
 
-              {closed ? (
-                <View style={styles.closedNotice} accessibilityLiveRegion="polite">
-                  <AppText variant="bodyStrong" color="danger">
-                    {closed.title}
-                  </AppText>
-                  {closed.opens ? (
-                    <AppText variant="caption" color="textMuted">
-                      {closed.opens}
-                    </AppText>
-                  ) : null}
-                </View>
-              ) : null}
+              {/* Pinned, so it stays in reach (and off the status bar) while scrolling. */}
+              <View style={[styles.closeBar, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+                <IconButton name="close" accessibilityLabel={t('checkout.close')} onPress={navigation.goBack} />
+              </View>
 
-              <View style={[styles.footer, closed && styles.footerUnderNotice, { paddingBottom: footerInset }]}>
+              <View style={[styles.footer, { paddingBottom: footerInset }]}>
+                {closed ? (
+                  <View style={styles.dangerBanner} accessibilityLiveRegion="polite">
+                    <Icon name="clock" size={18} color={colors.danger} />
+                    <View style={styles.flex}>
+                      <AppText variant="bodyStrong" color="danger">
+                        {closed.title}
+                      </AppText>
+                      {closed.opens ? (
+                        <AppText variant="caption" color="textMuted">
+                          {closed.opens}
+                        </AppText>
+                      ) : null}
+                    </View>
+                  </View>
+                ) : null}
+                <View style={styles.footerRow}>
                 <QuantityStepper
                   quantity={selection.quantity}
                   min={1}
@@ -281,6 +300,7 @@ export function ProductScreen() {
                   style={styles.addButton}
                   onPress={addToBasket}
                 />
+                </View>
               </View>
             </>
           );
@@ -324,33 +344,61 @@ function ProductSkeleton({ onBack, backTop }: { onBack: () => void; backTop: num
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   content: { paddingBottom: spacing.huge * 2 },
-  image: { height: 280 },
-  closeBar: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'flex-end',
-    paddingHorizontal: SCREEN_GUTTER,
+  image: { height: 300 },
+  closeBar: { position: 'absolute', right: SCREEN_GUTTER },
+  grabber: {
+    alignSelf: 'center',
+    width: 40,
+    height: 5,
+    marginTop: -spacing.md,
+    marginBottom: spacing.xs,
+    borderRadius: radii.pill,
+    backgroundColor: colors.border,
   },
 
-  body: { paddingHorizontal: SCREEN_GUTTER, paddingTop: spacing.xl, gap: spacing.sm },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
-  strike: { textDecorationLine: 'line-through' },
-
-  groups: {
-    marginTop: spacing.xl,
+  // The details sheet slides up over the photo, rounded like a card.
+  sheet: {
+    marginTop: -radii.xxl,
     paddingHorizontal: SCREEN_GUTTER,
     paddingTop: spacing.xl,
-    gap: spacing.xxl,
-    borderTopWidth: 8,
-    borderTopColor: colors.surfaceMuted,
+    paddingBottom: spacing.xl,
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xxl,
+    borderTopRightRadius: radii.xxl,
+    borderBottomLeftRadius: radii.xl,
+    borderBottomRightRadius: radii.xl,
+    ...surfaces.card,
+    borderWidth: 0,
+  },
+  storeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  storeName: { flexShrink: 1 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap', marginTop: spacing.xs },
+  strike: { textDecorationLine: 'line-through' },
+  description: { marginTop: spacing.xs },
+
+  // Each choice section is its own card on the soft page.
+  groups: {
+    paddingHorizontal: SCREEN_GUTTER,
+    paddingTop: spacing.lg,
+    gap: spacing.md,
+  },
+  card: { ...surfaces.card, padding: spacing.lg, gap: spacing.md },
+  dangerBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.dangerSurface,
   },
 
   facts: {
-    margin: SCREEN_GUTTER,
-    marginTop: spacing.xl,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...surfaces.card,
+    marginHorizontal: SCREEN_GUTTER,
+    marginTop: spacing.lg,
   },
   fact: {
     flexDirection: 'row',
@@ -363,27 +411,23 @@ const styles = StyleSheet.create({
   },
   factLast: { borderBottomWidth: 0 },
 
+  // A floating bar: rounded top, lifted off the page by a shadow.
   footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: SCREEN_GUTTER,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.divider,
+    paddingTop: spacing.lg,
     backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xxl,
+    borderTopRightRadius: radii.xxl,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 16,
   },
+  footerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   addButton: { flex: 1 },
-  footerUnderNotice: { borderTopWidth: 0 },
-  closedNotice: {
-    gap: spacing.xxs,
-    paddingHorizontal: SCREEN_GUTTER,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.divider,
-    backgroundColor: colors.surface,
-  },
-  recipeError: { alignItems: 'flex-start', gap: spacing.md },
+  recipeError: { alignItems: 'flex-start' },
 
   skeletonBody: { padding: SCREEN_GUTTER, gap: spacing.lg },
   skeletonGroup: { marginTop: spacing.sm, gap: spacing.md },
