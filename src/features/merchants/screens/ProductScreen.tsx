@@ -21,7 +21,7 @@ import {
   SkeletonOptionRow,
   SkeletonScreen,
 } from '../../../components/ui';
-import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
+import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { formatPrice, formatUnitPrice } from '../../../utils';
 import { useAppDispatch } from '../../../store/hooks';
 import { decodeMerchantId } from '../../../services/remote/mappers/common';
@@ -143,7 +143,7 @@ export function ProductScreen() {
   ]);
 
   return (
-    <Screen edges={[]} background="background">
+    <Screen edges={[]} background="surface">
       <QueryBoundary {...query} skeleton={<ProductSkeleton onBack={navigation.goBack} backTop={insets.top + spacing.sm} />} errorTitle={t('app.stores.itemFailed')}>
         {({ product, optionGroups }) => {
           const hasOptions = optionGroups.length > 0;
@@ -346,7 +346,7 @@ function ProductSkeleton({ onBack, backTop }: { onBack: () => void; backTop: num
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingBottom: spacing.huge * 2 },
-  image: { height: 300 },
+  image: { height: 320 },
   closeBar: { position: 'absolute', right: SCREEN_GUTTER },
   grabber: {
     alignSelf: 'center',
@@ -368,10 +368,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xxl,
     borderTopRightRadius: radii.xxl,
-    borderBottomLeftRadius: radii.xl,
-    borderBottomRightRadius: radii.xl,
-    ...surfaces.card,
-    borderWidth: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.divider,
+    marginHorizontal: 0,
   },
   storeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   storeName: { flexShrink: 1 },
@@ -379,13 +378,13 @@ const styles = StyleSheet.create({
   strike: { textDecorationLine: 'line-through' },
   description: { marginTop: spacing.xs },
 
-  // Each choice section is its own card on the soft page.
+  // Open sections on the white page, spaced apart rather than boxed in.
   groups: {
     paddingHorizontal: SCREEN_GUTTER,
-    paddingTop: spacing.lg,
-    gap: spacing.md,
+    paddingTop: spacing.xl,
+    gap: spacing.xxl,
   },
-  card: { ...surfaces.card, padding: spacing.lg, gap: spacing.md },
+  card: { gap: spacing.md },
   dangerBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -396,9 +395,10 @@ const styles = StyleSheet.create({
   },
 
   facts: {
-    ...surfaces.card,
     marginHorizontal: SCREEN_GUTTER,
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceMuted,
   },
   fact: {
     flexDirection: 'row',
@@ -406,8 +406,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
     padding: spacing.lg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.divider,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surface,
   },
   factLast: { borderBottomWidth: 0 },
 

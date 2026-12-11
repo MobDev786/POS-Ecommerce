@@ -1,7 +1,7 @@
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Badge, Icon } from '../../../components/ui';
-import { colors, radii, spacing, surfaces } from '../../../theme';
+import { colors, radii, spacing } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { OptionId, ProductOption, ProductOptionGroup } from '../../../types';
 import { t } from '../../../i18n/setup';
@@ -67,7 +67,7 @@ function OptionGroupBlockBase({
         />
       </View>
 
-      <View>
+      <View style={styles.options}>
         {group.options.map(option => {
           const isSelected = selectedIds.includes(option.id);
           // A full multi-select group locks its unchosen options rather than
@@ -123,7 +123,8 @@ function OptionGroupBlockBase({
 }
 
 const styles = StyleSheet.create({
-  block: { ...surfaces.card, padding: spacing.lg, gap: spacing.sm },
+  block: { gap: spacing.md },
+  options: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
   headerCopy: { flex: 1, gap: spacing.xxs },
   requiredBadge: { backgroundColor: colors.primary },
@@ -132,12 +133,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    minHeight: 56,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    marginHorizontal: -spacing.sm,
-    borderRadius: radii.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
+    borderColor: colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
   },
-  optionSelected: { backgroundColor: colors.accentSurface },
+  optionSelected: { backgroundColor: colors.accentSurface, borderColor: colors.accent },
   optionLocked: { opacity: 0.45 },
   optionName: { flex: 1 },
 
@@ -147,6 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     borderWidth: 2,
     borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -157,6 +162,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     borderWidth: 2,
     borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

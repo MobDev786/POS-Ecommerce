@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Chip } from '../../../components/ui';
-import { spacing, surfaces } from '../../../theme';
+import { colors, spacing } from '../../../theme';
 import type { ProductOption, RecipeIngredient } from '../../../types';
 import { t } from '../../../i18n/setup';
 import { removalGroup } from '../recipeRemoval';
@@ -47,6 +47,7 @@ function RecipeIngredientsBase({ productName, ingredients, removedIds, onToggle 
                 key={ingredient.id}
                 label={ingredient.name}
                 struck={isRemoved}
+                style={isRemoved ? undefined : styles.chip}
                 accessibilityLabel={
                   isRemoved ? t('app.stores.without', { ingredient: ingredient.name.toLowerCase() }) : undefined
                 }
@@ -70,7 +71,9 @@ function RecipeIngredientsBase({ productName, ingredients, removedIds, onToggle 
 }
 
 const styles = StyleSheet.create({
-  block: { ...surfaces.card, padding: spacing.lg, gap: spacing.md },
+  block: { gap: spacing.md },
+  // Filled, borderless pills: lighter than outlined ones.
+  chip: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });
 
