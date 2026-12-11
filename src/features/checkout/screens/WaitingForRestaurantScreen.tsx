@@ -7,9 +7,10 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { TrackingView } from '../../orders/components/TrackingView';
 import { orderSteps, type ProgressStage } from '../../orders/orderProgress';
 import { CHECKOUT, IN_PROGRESS } from '../../ordersInProgress/copy';
-import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
+import { OrdersInProgressList, useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
-import { scenarioOf, type Scenario } from '../../ordersInProgress/orderRules';
+import { scenarioOf, showsOrderList, type Scenario } from '../../ordersInProgress/orderRules';
+import { env } from '../../../config/env';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -31,6 +32,7 @@ export function WaitingForRestaurantScreen() {
   const keys = route.params?.keys;
   const { orders: all } = useOrdersInProgress();
   const orders = useMemo(() => (keys ? all.filter(order => keys.includes(order.key)) : all), [all, keys]);
+  const now = useNow();
   const scenario = scenarioOf(orders);
   const copy = CHECKOUT.scenario[scenario];
   const done = scenario === 'completed' || scenario === 'completing';
@@ -71,7 +73,7 @@ export function WaitingForRestaurantScreen() {
           <Button label={IN_PROGRESS.myOrders} variant="ghost" onPress={myOrders} />
         </>
       }>
-      <OrdersInProgressList keys={keys} />
+      {showsOrderList(orders, now, Boolean(env.supportEmail)) ? <OrdersInProgressList keys={keys} /> : null}
     </TrackingView>
   );
 }

@@ -226,6 +226,14 @@ function localStamp(ms: number): string {
 }
 
 /**
+ * My orders stays on screen when the server's list fails while an order placed
+ * on this phone is still waiting, so that order is not hidden behind the error.
+ */
+export function showsListDespiteError(isError: boolean, waiting: number): boolean {
+  return isError && waiting > 0;
+}
+
+/**
  * My orders' rows for orders still with the restaurant that the server's
  * list doesn't have yet, newest first, so a customer sees what they just
  * placed straight away. `listed` is the server list's keys (siteHash#orderId).
@@ -355,6 +363,25 @@ export function rowActions(id: StageId, { hasItems, canContact }: { hasItems: bo
     actions.push('dismiss');
   }
   return actions;
+}
+
+/** What only an order's own row offers: the tracking screen has no other button for these. */
+const ROW_ONLY: readonly RowAction[] = ['retry', 'reorder', 'support'];
+
+/**
+ * Whether the tracking screen lists its orders under the progress. One order
+ * is already described by the screen above, so its row only repeats it,
+ * unless the customer has something to do that only the row offers (retry a
+ * payment, reorder a rejected order, contact support about a slow one).
+ */
+export function showsOrderList(orders: readonly OrderInProgress[], now: number, canContact: boolean): boolean {
+  if (orders.length !== 1) {
+    return orders.length > 1;
+  }
+  const [order] = orders;
+  return rowActions(stage(order, now).id, { hasItems: order.items.length > 0, canContact }).some(action =>
+    ROW_ONLY.includes(action),
+  );
 }
 
 /** Orders still with the restaurant or being confirmed: the pill's dot pulses for them. */

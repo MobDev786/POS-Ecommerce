@@ -17,6 +17,8 @@ import {
   restoreLines,
   scenarioOf,
   sentAgo,
+  showsOrderList,
+  showsListDespiteError,
   stage,
   type OrderInProgress,
 } from '../src/features/ordersInProgress/orderRules';
@@ -383,5 +385,48 @@ describe('localWaitingOrders', () => {
   it('says so once the wait has passed 10 minutes', () => {
     const [row] = localWaitingOrders([makeOrder({ createdAt: NOW - 11 * MIN })], [], NOW);
     expect(row.statusName).toBe('Still waiting for the restaurant');
+  });
+});
+
+describe('showsOrderList', () => {
+  const second = { key: orderKey('hash+A', 58), orderId: 58 };
+
+  it('is hidden for one order the screen above already describes', () => {
+    expect(showsOrderList([makeOrder()], NOW, true)).toBe(false);
+    expect(showsOrderList([makeOrder({ status: 'finalizing' })], NOW, true)).toBe(false);
+    expect(showsOrderList([makeOrder({ status: 'confirmed' })], NOW, true)).toBe(false);
+  });
+
+  it('shows two or more orders, so each can be told apart', () => {
+    expect(showsOrderList([makeOrder(), makeOrder(second)], NOW, true)).toBe(true);
+  });
+
+  it('shows one order the customer has to act on, as only its row offers the button', () => {
+    expect(showsOrderList([makeOrder({ status: 'attention' })], NOW, true)).toBe(true);
+    const item = { productId: '1' as ProductId, name: 'Kebab', qty: 1, amount: 8 } as unknown as OrderInProgress['items'][number];
+    expect(showsOrderList([makeOrder({ status: 'rejected', items: [item] })], NOW, true)).toBe(true);
+    expect(showsOrderList([makeOrder({ createdAt: NOW - 11 * MIN })], NOW, true)).toBe(true);
+  });
+
+  it('hides a slow order when there is no support address to write to', () => {
+    expect(showsOrderList([makeOrder({ createdAt: NOW - 11 * MIN })], NOW, false)).toBe(false);
+  });
+
+  it('shows nothing with no orders', () => {
+    expect(showsOrderList([], NOW, true)).toBe(false);
+  });
+});
+
+describe('showsListDespiteError', () => {
+  it('keeps My orders on screen when the list fails but an order is still waiting on this phone', () => {
+    expect(showsListDespiteError(true, 1)).toBe(true);
+  });
+
+  it('shows the error screen when the list fails and nothing is waiting', () => {
+    expect(showsListDespiteError(true, 0)).toBe(false);
+  });
+
+  it('has nothing to work around when the list loaded', () => {
+    expect(showsListDespiteError(false, 2)).toBe(false);
   });
 });
