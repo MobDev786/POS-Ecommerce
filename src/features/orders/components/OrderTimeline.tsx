@@ -1,5 +1,15 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { AppText, Icon, type IconName } from '../../../components/ui';
 import { colors, radii, spacing } from '../../../theme';
@@ -7,25 +17,19 @@ import type { ProgressStep, StepState } from '../orderProgress';
 import { t } from '../../../i18n/setup';
 
 /**
- * An order's progress as the web shows it while the restaurant decides:
- * four steps down the side, each done, in progress, rejected or still ahead.
+ * A tracked flow's steps down the side, each done, in progress, rejected or
+ * still ahead. Shared by orders and reservations; each flow names its icons.
  */
 
-const STEP_ICON: Record<ProgressStep['key'], IconName> = {
-  sent: 'check',
-  accept: 'store',
-  payment: 'card',
-  prepare: 'bag',
-};
-
-const MARK = 34;
+const MARK = 36;
+const GAP = 22;
 
 const markStyle = (state: StepState) => {
   switch (state) {
     case 'done':
       return { backgroundColor: colors.success, borderColor: colors.success };
     case 'current':
-      return { backgroundColor: colors.accentSurface, borderColor: colors.accentSoft };
+      return { backgroundColor: colors.accentSurface, borderColor: colors.accent };
     case 'rejected':
       return { backgroundColor: colors.danger, borderColor: colors.danger };
     default:
@@ -40,11 +44,58 @@ const markIcon = (step: ProgressStep): { name: IconName; color: string } => {
     case 'rejected':
       return { name: 'close', color: colors.textInverse };
     case 'current':
-      return { name: STEP_ICON[step.key], color: colors.accent };
+      return { name: step.icon, color: colors.accent };
     default:
-      return { name: STEP_ICON[step.key], color: colors.textSubtle };
+      return { name: step.icon, color: colors.textSubtle };
   }
 };
+
+/** A soft ring breathing out of the step being waited on. */
+function Halo() {
+  const reduceMotion = useReducedMotion();
+  const pulse = useSharedValue(0);
+  useEffect(() => {
+    if (!reduceMotion) {
+      pulse.value = withRepeat(withTiming(1, { duration: 1400 }), -1, false);
+    }
+    return () => cancelAnimation(pulse);
+  }, [pulse, reduceMotion]);
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.55 * (1 - pulse.value),
+    transform: [{ scale: 1 + pulse.value * 0.55 }],
+  }));
+  return <Animated.View pointerEvents="none" style={[styles.halo, style]} />;
+}
+
+/** "•••", one dot after another, while the step is in progress. */
+function Dots() {
+  return (
+    <View style={styles.dots}>
+      {[0, 1, 2].map(index => (
+        <Dot key={index} delay={index * 180} />
+      ))}
+    </View>
+  );
+}
+
+function Dot({ delay }: { delay: number }) {
+  const reduceMotion = useReducedMotion();
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    if (!reduceMotion) {
+      lift.value = withDelay(
+        delay,
+        withRepeat(withSequence(withTiming(1, { duration: 360 }), withTiming(0, { duration: 360 })), -1, false),
+      );
+    }
+    return () => cancelAnimation(lift);
+  }, [delay, lift, reduceMotion]);
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.35 + lift.value * 0.65,
+    transform: [{ translateY: -lift.value * 2 }],
+  }));
+  return <Animated.View style={[styles.dot, style]} />;
+}
 
 function OrderTimelineBase({ steps }: { steps: readonly ProgressStep[] }) {
   return (
@@ -59,8 +110,11 @@ function OrderTimelineBase({ steps }: { steps: readonly ProgressStep[] }) {
             accessible
             accessibilityLabel={t('app.orders.stepLabel', { step: step.label, state: t(ACCESSIBLE_STATE[step.state]) })}>
             <View style={styles.rail}>
-              <View style={[styles.mark, markStyle(step.state)]}>
-                <Icon name={icon.name} size={16} color={icon.color} filled={step.state === 'current'} />
+              <View style={styles.markBox}>
+                {step.state === 'current' ? <Halo /> : null}
+                <View style={[styles.mark, markStyle(step.state)]}>
+                  <Icon name={icon.name} size={16} color={icon.color} filled={step.state === 'current'} />
+                </View>
               </View>
               {last ? null : (
                 <View style={[styles.connector, step.state === 'done' ? styles.connectorDone : null]} />
@@ -68,15 +122,12 @@ function OrderTimelineBase({ steps }: { steps: readonly ProgressStep[] }) {
             </View>
             <View style={styles.labelRow}>
               <AppText
-                variant="h3"
-                color={step.state === 'todo' ? 'textSubtle' : step.state === 'rejected' ? 'danger' : 'text'}>
+                variant={step.state === 'todo' ? 'body' : 'bodyStrong'}
+                color={step.state === 'todo' ? 'textSubtle' : step.state === 'rejected' ? 'danger' : 'text'}
+                style={styles.label}>
                 {step.label}
               </AppText>
-              {step.state === 'current' ? (
-                <AppText variant="h3" color="textSubtle">
-                  •••
-                </AppText>
-              ) : null}
+              {step.state === 'current' ? <Dots /> : null}
             </View>
           </View>
         );
@@ -98,6 +149,14 @@ export const OrderTimeline = memo(OrderTimelineBase);
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md },
   rail: { alignItems: 'center', width: MARK },
+  markBox: { width: MARK, height: MARK, alignItems: 'center', justifyContent: 'center' },
+  halo: {
+    position: 'absolute',
+    width: MARK,
+    height: MARK,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accentSoft,
+  },
   mark: {
     width: MARK,
     height: MARK,
@@ -106,13 +165,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  connector: { width: 2, height: spacing.xl, backgroundColor: colors.border },
+  connector: { width: 2, height: GAP, borderRadius: 1, backgroundColor: colors.border, marginVertical: 2 },
   connectorDone: { backgroundColor: colors.success },
-  labelRow: {
-    flex: 1,
-    height: MARK,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+  labelRow: { flex: 1, height: MARK, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  label: { flexShrink: 1 },
+  dots: { flexDirection: 'row', gap: 4, paddingTop: 2 },
+  dot: { width: 5, height: 5, borderRadius: radii.pill, backgroundColor: colors.textSubtle },
 });

@@ -2,6 +2,7 @@ import { STATUS_ACCEPTED, STATUS_REJECTED } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
 import i18n, { t } from '../../i18n/setup';
 import { CHECKOUT } from '../ordersInProgress/copy';
+import type { IconName } from '../../components/ui/Icon';
 
 /**
  * Where an order stands, in the web's terms: placed, waiting for the
@@ -90,10 +91,13 @@ export const waitingCount = (orders: readonly CustomerOrder[] | undefined): numb
 
 export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'rejected' | 'placed';
 export type StepState = 'done' | 'current' | 'rejected' | 'todo';
+/** One step of a tracked flow: an order, a reservation, whatever comes next. */
 export type ProgressStep = {
-  key: 'sent' | 'accept' | 'payment' | 'prepare';
+  key: string;
   label: string;
   state: StepState;
+  /** Drawn while the step is current or still ahead; done and rejected draw a tick or a cross. */
+  icon: IconName;
 };
 
 const STEP_STATES: Record<ProgressStage, [StepState, StepState, StepState, StepState]> = {
@@ -108,10 +112,15 @@ const STEP_STATES: Record<ProgressStage, [StepState, StepState, StepState, StepS
 export function orderSteps(stage: ProgressStage): ProgressStep[] {
   const [sent, accept, payment, prepare] = STEP_STATES[stage];
   return [
-    { key: 'sent', label: CHECKOUT.flow.sent, state: sent },
-    { key: 'accept', label: accept === 'rejected' ? t('app.orders.rejected') : CHECKOUT.flow.accepted, state: accept },
-    { key: 'payment', label: CHECKOUT.flow.paid, state: payment },
-    { key: 'prepare', label: CHECKOUT.flow.preparing, state: prepare },
+    { key: 'sent', label: CHECKOUT.flow.sent, state: sent, icon: 'check' },
+    {
+      key: 'accept',
+      label: accept === 'rejected' ? t('app.orders.rejected') : CHECKOUT.flow.accepted,
+      state: accept,
+      icon: 'store',
+    },
+    { key: 'payment', label: CHECKOUT.flow.paid, state: payment, icon: 'card' },
+    { key: 'prepare', label: CHECKOUT.flow.preparing, state: prepare, icon: 'bag' },
   ];
 }
 
