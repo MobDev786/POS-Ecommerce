@@ -17,7 +17,7 @@ export type RecipeIngredientsProps = {
 /**
  * As on the web storefront: every ingredient as a chip, to read, then the ones
  * that may be left out as an optional "Remove from …" block of checkboxes. A
- * ticked ingredient's chip fades, so the change shows in both places.
+ * ticked ingredient's chip turns orange and crossed out, so the change shows in both places.
  */
 function RecipeIngredientsBase({ productName, ingredients, removedIds, onToggle }: RecipeIngredientsProps) {
   const group = useMemo(
@@ -40,9 +40,19 @@ function RecipeIngredientsBase({ productName, ingredients, removedIds, onToggle 
       <View style={styles.block}>
         <AppText variant="h3">{t('item.ingredients')}</AppText>
         <View style={styles.chips}>
-          {ingredients.map(ingredient => (
-            <Chip key={ingredient.id} label={ingredient.name} disabled={removedIds.includes(ingredient.id)} />
-          ))}
+          {ingredients.map(ingredient => {
+            const isRemoved = removedIds.includes(ingredient.id);
+            return (
+              <Chip
+                key={ingredient.id}
+                label={ingredient.name}
+                struck={isRemoved}
+                accessibilityLabel={
+                  isRemoved ? t('app.stores.without', { ingredient: ingredient.name.toLowerCase() }) : undefined
+                }
+              />
+            );
+          })}
         </View>
       </View>
 

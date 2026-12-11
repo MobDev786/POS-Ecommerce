@@ -11,6 +11,10 @@ export type ChipProps = {
   label: string;
   selected?: boolean;
   disabled?: boolean;
+  /** Crossed out in orange — something taken away, such as a removed ingredient. */
+  struck?: boolean;
+  /** What a screen reader says in place of the label. */
+  accessibilityLabel?: string;
   tone?: ChipTone;
   onPress?: () => void;
   style?: ViewStyle;
@@ -26,15 +30,18 @@ function ChipBase({
   label,
   selected = false,
   disabled,
+  struck = false,
+  accessibilityLabel,
   tone = 'light',
   onPress,
   style,
 }: ChipProps) {
-  const color = selected ? CONTENT_COLOR[tone].selected : CONTENT_COLOR[tone].unselected;
+  const color = struck ? 'textAccent' : selected ? CONTENT_COLOR[tone].selected : CONTENT_COLOR[tone].unselected;
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected, disabled: !!disabled }}
       disabled={disabled || !onPress}
       onPress={onPress}
@@ -47,11 +54,17 @@ function ChipBase({
           : selected
             ? styles.lightSelected
             : styles.lightUnselected,
+        struck && styles.struck,
         disabled && styles.disabled,
         pressed && styles.pressed,
         style,
       ]}>
-      <AppText variant="captionStrong" color={color}>
+      {/* Keyed on `struck`: Android does not redraw a line-through added to text already on screen. */}
+      <AppText
+        key={struck ? 'struck' : 'plain'}
+        variant="captionStrong"
+        color={color}
+        style={struck ? styles.struckText : undefined}>
         {label}
       </AppText>
     </Pressable>
@@ -74,6 +87,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
     borderColor: 'rgba(255, 255, 255, 0.3)',
   },
+  struck: { backgroundColor: colors.accentSurface, borderColor: colors.accentSoft },
+  struckText: { textDecorationLine: 'line-through' },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });

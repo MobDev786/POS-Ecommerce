@@ -55,9 +55,15 @@ function OptionGroupBlockBase({
           </AppText>
         </View>
         <Badge
-          label={isRequired ? t('item.required') : t('item.optional')}
-          tone={isRequired ? 'solid' : 'neutral'}
-          style={isRequired ? styles.requiredBadge : undefined}
+          label={
+            isRequired
+              ? t('item.required')
+              : selectedIds.length > 0
+                ? t('item.selected', { count: selectedIds.length })
+                : t('item.optional')
+          }
+          tone={isRequired || selectedIds.length > 0 ? 'solid' : 'neutral'}
+          style={isRequired || selectedIds.length > 0 ? styles.requiredBadge : undefined}
         />
       </View>
 
