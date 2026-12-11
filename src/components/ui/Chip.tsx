@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Pressable, StyleSheet, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors, radii, shadows, spacing } from '../../theme';
 import { AppText } from './Text';
 import type { ColorToken } from '../../theme';
@@ -36,7 +36,7 @@ function ChipBase({
   onPress,
   style,
 }: ChipProps) {
-  const color = struck ? 'textAccent' : selected ? CONTENT_COLOR[tone].selected : CONTENT_COLOR[tone].unselected;
+  const color = struck ? 'accentPressed' : selected ? CONTENT_COLOR[tone].selected : CONTENT_COLOR[tone].unselected;
 
   return (
     <Pressable
@@ -59,14 +59,14 @@ function ChipBase({
         pressed && styles.pressed,
         style,
       ]}>
-      {/* Keyed on `struck`: Android does not redraw a line-through added to text already on screen. */}
-      <AppText
-        key={struck ? 'struck' : 'plain'}
-        variant="captionStrong"
-        color={color}
-        style={struck ? styles.struckText : undefined}>
-        {label}
-      </AppText>
+      <View>
+        <AppText variant="captionStrong" color={color}>
+          {label}
+        </AppText>
+        {/* A drawn line, not textDecorationLine: the font's own is hairline-thin
+            and Android does not redraw it when added to text already shown. */}
+        {struck ? <View style={styles.strikeLine} pointerEvents="none" /> : null}
+      </View>
     </Pressable>
   );
 }
@@ -88,7 +88,16 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   struck: { backgroundColor: colors.accentSurface, borderColor: colors.accentSoft },
-  struckText: { textDecorationLine: 'line-through' },
+  strikeLine: {
+    position: 'absolute',
+    left: -2,
+    right: -2,
+    top: '50%',
+    height: 2,
+    marginTop: -1,
+    borderRadius: 1,
+    backgroundColor: colors.accentPressed,
+  },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });
