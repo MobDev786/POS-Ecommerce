@@ -1,5 +1,8 @@
 import {
+  ACCEPT_WINDOW_MS,
   applyStatus,
+  expiresIn,
+  localWaitingOrders,
   findOrder,
   isOpen,
   missedRejections,
@@ -124,6 +127,28 @@ describe('pruneOrders', () => {
     const done = makeOrder({ key: 'c', status: 'confirmed', statusDone: true, updatedAt: NOW - 11 * HOUR });
     const doneOld = makeOrder({ key: 'd', status: 'confirmed', statusDone: true, updatedAt: NOW - 13 * HOUR });
     expect(pruneOrders([open, openFresh, done, doneOld], NOW).map(o => o.key)).toEqual(['b', 'c']);
+  });
+
+  it('quietly drops an order the restaurant has not answered 15 minutes after it was placed', () => {
+    const fresh = makeOrder({ key: 'fresh', createdAt: NOW - 14 * MIN, updatedAt: NOW - 14 * MIN });
+    const stale = makeOrder({ key: 'stale', createdAt: NOW - 15 * MIN, updatedAt: NOW - MIN });
+    expect(pruneOrders([fresh, stale], NOW).map(o => o.key)).toEqual(['fresh']);
+  });
+
+  it('keeps an order past 15 minutes once the restaurant has answered it', () => {
+    const old = NOW - 20 * MIN;
+    const accepted = makeOrder({ key: 'accepted', statusId: 6, createdAt: old });
+    const finalizing = makeOrder({ key: 'finalizing', status: 'finalizing', statusId: 6, createdAt: old });
+    const attention = makeOrder({ key: 'attention', status: 'attention', statusId: 6, createdAt: old });
+    const rejectedUnposted = makeOrder({ key: 'rejected', statusId: 11, createdAt: old });
+    const paid = makeOrder({ key: 'paid', paymentDone: true, createdAt: old });
+    expect(pruneOrders([accepted, finalizing, attention, rejectedUnposted, paid], NOW).map(o => o.key)).toEqual([
+      'accepted',
+      'finalizing',
+      'attention',
+      'rejected',
+      'paid',
+    ]);
   });
 
   it('keeps a paid-but-not-posted order after 3 days', () => {
@@ -298,5 +323,65 @@ describe('waitingInPanel', () => {
         makeOrder({ key: 'd', status: 'attention' }),
       ]),
     ).toBe(2);
+  });
+});
+
+describe('expiresIn', () => {
+  it('is the time until the first waiting order reaches 15 minutes', () => {
+    const orders = [
+      makeOrder({ key: 'a', createdAt: NOW - 2 * MIN }),
+      makeOrder({ key: 'b', createdAt: NOW - 10 * MIN }),
+      makeOrder({ key: 'c', status: 'finalizing', statusId: 6, createdAt: NOW - 14 * MIN }),
+    ];
+    expect(expiresIn(orders, NOW)).toBe(ACCEPT_WINDOW_MS - 10 * MIN);
+  });
+
+  it('is null when nothing is waiting, and 0 for one already due', () => {
+    expect(expiresIn([makeOrder({ status: 'confirmed', statusDone: true })], NOW)).toBeNull();
+    expect(expiresIn([makeOrder({ createdAt: NOW - 16 * MIN })], NOW)).toBe(0);
+  });
+});
+
+describe('localWaitingOrders', () => {
+  const waiting = makeOrder({
+    createdAt: Date.UTC(2026, 11, 11, 9, 5),
+    total: 12.5,
+    deliveryFee: 2,
+    items: [
+      {
+        key: 'kebab',
+        name: 'Kebab',
+        qty: 2,
+        unitPrice: 525,
+        amount: 1050,
+        line: {} as never,
+      },
+    ],
+  });
+
+  it("shows an order still with the restaurant that the server's list does not have yet", () => {
+    const [row] = localWaitingOrders([waiting], [], waiting.createdAt + MIN);
+    expect(row).toMatchObject({
+      key: 'hash+A#57',
+      orderId: 57,
+      receiptCode: 'R-57',
+      statusId: 12,
+      statusName: 'Waiting for the restaurant',
+      address: 'Main St 1',
+      total: 1250,
+      deliveryFee: 200,
+      items: [{ id: 'kebab', name: 'Kebab', quantity: 2, price: 1050, discount: 0 }],
+    });
+    expect(row.placedAt).toMatch(/^2026-12-11T\d{2}:05/);
+  });
+
+  it('leaves out one the server lists, and any order no longer waiting', () => {
+    const answered = makeOrder({ key: 'x', orderId: 58, status: 'confirmed', statusDone: true });
+    expect(localWaitingOrders([waiting, answered], ['hash A#57'], waiting.createdAt + MIN)).toEqual([]);
+  });
+
+  it('says so once the wait has passed 10 minutes', () => {
+    const [row] = localWaitingOrders([makeOrder({ createdAt: NOW - 11 * MIN })], [], NOW);
+    expect(row.statusName).toBe('Still waiting for the restaurant');
   });
 });

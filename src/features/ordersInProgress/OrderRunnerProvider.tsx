@@ -13,9 +13,11 @@ import { ordersApi } from '../orders/api/ordersApi';
 import { IN_PROGRESS } from './copy';
 import { createOrderRunner, type OrderRunner } from './orderRunner';
 import { orderDismissed, selectOpenOrders, selectOrdersInProgress } from './ordersInProgressSlice';
-import { restoreLines } from './orderRules';
+import { expiresIn, restoreLines } from './orderRules';
 
 const OrderRunnerContext = createContext<OrderRunner | null>(null);
+
+const EXPIRY_CHECK_MS = 30 * 1000;
 
 /**
  * Mounted once at the root: creates the order runner with the real hub, API
@@ -80,6 +82,18 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     runner.sync();
   }, [orders, runner]);
+
+  // An order the restaurant hasn't answered in 15 minutes has been rejected
+  // by the server; checked every 30 seconds while one waits.
+  const waiting = expiresIn(orders, Date.now()) !== null;
+  useEffect(() => {
+    if (!waiting) {
+      return;
+    }
+    runner.expire();
+    const timer = setInterval(() => runner.expire(), EXPIRY_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [waiting, runner]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {

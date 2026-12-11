@@ -87,6 +87,38 @@ const orderOf = (store: { getState(): { ordersInProgress: { orders: OrderInProgr
   store.getState().ordersInProgress.orders.find(order => order.orderId === orderId);
 
 describe('the order runner', () => {
+  it('quietly lets go of an order the restaurant has not answered in 15 minutes', async () => {
+    const { store, deps, hub, runner } = setup();
+    runner.start();
+    runner.addOrder(newOrder(57));
+    await flush();
+    expect(hub.connect).toHaveBeenCalled();
+    const toasts = deps.toast.mock.calls.length;
+
+    deps.now = () => NOW + 14 * 60 * 1000;
+    runner.expire();
+    expect(orderOf(store, 57)).toBeDefined();
+
+    deps.now = () => NOW + 15 * 60 * 1000;
+    runner.expire();
+    expect(store.getState().ordersInProgress.orders).toEqual([]);
+    // Nothing left to answer: stop listening. No toast, nothing posted.
+    expect(hub.disconnect).toHaveBeenCalled();
+    expect(deps.toast.mock.calls.length).toBe(toasts);
+    expect(deps.postStatus).not.toHaveBeenCalled();
+    expect(deps.pay).not.toHaveBeenCalled();
+  });
+
+  it('lets go of an expired order when the app comes back to the foreground', async () => {
+    const { store, deps, runner } = setup();
+    runner.start();
+    runner.addOrder(newOrder(57));
+    await flush();
+    deps.now = () => NOW + 20 * 60 * 1000;
+    runner.resume();
+    expect(store.getState().ordersInProgress.orders).toEqual([]);
+  });
+
   it('scenario 1: confirmed after accept, paid once, basket B untouched', async () => {
     const { store, deps, runner, fire } = setup();
     runner.start();

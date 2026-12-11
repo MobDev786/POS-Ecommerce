@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -26,6 +26,9 @@ import {
   type OrdersFilter,
 } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
+import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { localWaitingOrders, orderKey } from '../../ordersInProgress/orderRules';
+import { useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -61,9 +64,22 @@ export function OrderHistoryScreen() {
 
   useOrdersFeed(Boolean(session), refetch);
 
+  // Orders placed on this phone and still with the restaurant, shown at once
+  // even before the server's list has them; they leave after 15 minutes.
+  const inProgress = useAppSelector(selectOrdersInProgress);
+  const now = useNow();
+  const waiting = useMemo(
+    () => localWaitingOrders(inProgress, (query.data ?? []).map(order => order.key), now),
+    [inProgress, query.data, now],
+  );
+  const local = useMemo(() => new Set(waiting.map(order => order.key)), [waiting]);
+
   const openOrder = useCallback(
-    (order: CustomerOrder) => navigation.navigate('OrderDetail', { orderKey: order.key }),
-    [navigation],
+    (order: CustomerOrder) =>
+      local.has(order.key)
+        ? navigation.navigate('WaitingForRestaurant', { keys: [orderKey(order.siteHash, order.orderId)] })
+        : navigation.navigate('OrderDetail', { orderKey: order.key }),
+    [navigation, local],
   );
   const trackOrder = useCallback(
     (order: CustomerOrder) => navigation.navigate('OrderTracking', { orderId: order.key as OrderId }),
@@ -111,55 +127,58 @@ export function OrderHistoryScreen() {
   return (
     <Screen edges={['top']}>
       <QueryBoundary {...query} skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
-        {orders => (
-          <FlatList
-            data={orders.filter(order => matchesFilter(order, filter))}
-            renderItem={renderOrder}
-            keyExtractor={order => order.key}
-            contentContainerStyle={[styles.content, styles.grow, { paddingBottom: clearance + spacing.xxl }]}
-            ItemSeparatorComponent={Separator}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={query.isFetching} onRefresh={() => {
-                  refetch();
-                }}
-                tintColor={colors.accent} />
-            }
-            ListHeaderComponent={
-              <View>
-                {header}
-                {orders.length > 0 ? (
-                  <View style={styles.filters}>
-                    <SegmentedControl
-                      options={ORDERS_FILTERS}
-                      value={filter}
-                      getLabel={filterLabel}
-                      onChange={setFilter}
-                      accessibilityLabel={t('app.orders.filterLabel')}
+        {listed => {
+          const orders = [...waiting, ...listed];
+          return (
+            <FlatList
+              data={orders.filter(order => matchesFilter(order, filter))}
+              renderItem={renderOrder}
+              keyExtractor={order => order.key}
+              contentContainerStyle={[styles.content, styles.grow, { paddingBottom: clearance + spacing.xxl }]}
+              ItemSeparatorComponent={Separator}
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                <RefreshControl refreshing={query.isFetching} onRefresh={() => {
+                    refetch();
+                  }}
+                  tintColor={colors.accent} />
+              }
+              ListHeaderComponent={
+                <View>
+                  {header}
+                  {orders.length > 0 ? (
+                    <View style={styles.filters}>
+                      <SegmentedControl
+                        options={ORDERS_FILTERS}
+                        value={filter}
+                        getLabel={filterLabel}
+                        onChange={setFilter}
+                        accessibilityLabel={t('app.orders.filterLabel')}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              }
+              ListEmptyComponent={
+                orders.length === 0 ? (
+                  <View style={styles.noOrders}>
+                    <EmptyState
+                      icon="bag"
+                      title={t('orders.empty.label')}
+                      body={t('orders.empty.message')}
+                      actionLabel={t('orders.empty.action')}
+                      onAction={() => navigation.navigate('Main', { screen: 'HomeTab' })}
                     />
                   </View>
-                ) : null}
-              </View>
-            }
-            ListEmptyComponent={
-              orders.length === 0 ? (
-                <View style={styles.noOrders}>
-                  <EmptyState
-                    icon="bag"
-                    title={t('orders.empty.label')}
-                    body={t('orders.empty.message')}
-                    actionLabel={t('orders.empty.action')}
-                    onAction={() => navigation.navigate('Main', { screen: 'HomeTab' })}
-                  />
-                </View>
-              ) : (
-                <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
-                  {t('app.orders.noMatch')}
-                </AppText>
-              )
-            }
-          />
-        )}
+                ) : (
+                  <AppText variant="body" color="textMuted" align="center" style={styles.empty}>
+                    {t('app.orders.noMatch')}
+                  </AppText>
+                )
+              }
+            />
+          );
+        }}
       </QueryBoundary>
     </Screen>
   );

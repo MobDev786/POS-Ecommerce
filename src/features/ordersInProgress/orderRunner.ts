@@ -85,6 +85,16 @@ export function createOrderRunner(deps: RunnerDeps) {
       message: IN_PROGRESS.toast.rejectedMessage(names(order).store),
     });
 
+  /** Drops what is too old to keep, unanswered orders past 15 minutes among them; what is left. */
+  function prune(): OrderInProgress[] {
+    const orders = deps.getOrders();
+    const kept = pruneOrders(orders, deps.now());
+    if (kept.length !== orders.length) {
+      deps.dispatch(ordersReplaced(kept));
+    }
+    return kept;
+  }
+
   /** Connected only while something can still be answered. */
   function sync() {
     const wanted = placing > 0 || deps.getOrders().some(isOpen);
@@ -219,11 +229,7 @@ export function createOrderRunner(deps: RunnerDeps) {
         offReconnect();
         offClosed();
       };
-      const orders = deps.getOrders();
-      const kept = pruneOrders(orders, deps.now());
-      if (kept.length !== orders.length) {
-        deps.dispatch(ordersReplaced(kept));
-      }
+      const kept = prune();
       // Answered before the app closed, but not finished.
       kept.filter(order => nextAction(order)).forEach(order => processOrder(order.key));
       sync();
@@ -287,6 +293,7 @@ export function createOrderRunner(deps: RunnerDeps) {
 
     /** Back in the foreground: connect if the hub is down, and look for missed answers. */
     resume() {
+      prune();
       if (connected) {
         catchUp();
       } else {
@@ -297,6 +304,12 @@ export function createOrderRunner(deps: RunnerDeps) {
 
     catchUp,
     sync,
+
+    /** Quietly lets go of orders the restaurant hasn't answered in 15 minutes, then listens only if still needed. */
+    expire() {
+      prune();
+      sync();
+    },
     /** For tests and the hook: the hub's parsed event. */
     onEvent,
   };

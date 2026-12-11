@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -44,6 +44,17 @@ export function WaitingForRestaurantScreen() {
     () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'OrdersTab' } }] }),
     [navigation],
   );
+
+  // The orders it shows can leave on their own (unanswered for 15 minutes,
+  // or dismissed): then there is nothing to wait for here.
+  const hadOrders = useRef(false);
+  useEffect(() => {
+    if (orders.length > 0) {
+      hadOrders.current = true;
+    } else if (hadOrders.current) {
+      myOrders();
+    }
+  }, [orders.length, myOrders]);
 
   return (
     <TrackingView

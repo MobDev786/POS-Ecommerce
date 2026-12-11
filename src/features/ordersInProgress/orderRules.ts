@@ -2,6 +2,8 @@ import type { BasketLine } from '../basket/basketSlice';
 import { normaliseSiteHash, STATUS_ACCEPTED, STATUS_REJECTED, type HubEvent } from '../checkout/hubEvents';
 import type { MerchantId } from '../../types';
 import type { Money } from '../../utils/format';
+import type { CustomerOrder } from '../orders/customerOrder';
+import { STATUS_WAITING } from '../orders/orderProgress';
 import { IN_PROGRESS } from './copy';
 
 /**
@@ -62,6 +64,12 @@ export type OrderInProgress = {
 export const OPEN_TTL_MS = 6 * 60 * 60 * 1000;
 export const FINISHED_TTL_MS = 12 * 60 * 60 * 1000;
 export const SLOW_AFTER_MS = 10 * 60 * 1000;
+/**
+ * The server rejects an order the restaurant hasn't accepted 15 minutes after
+ * it was placed, so the phone lets go of it then too: quietly, no toast and
+ * no call (there is no cancel endpoint), it simply leaves the list.
+ */
+export const ACCEPT_WINDOW_MS = 15 * 60 * 1000;
 /** Sales log statuses that mean the order will never be accepted. */
 const LOG_REJECTED = new Set([11, 13, 14, 15]);
 
@@ -69,6 +77,25 @@ export const orderKey = (siteHash: string, orderId: number) => `${normaliseSiteH
 
 export const isOpen = (order: Pick<OrderInProgress, 'status'>) =>
   order.status === 'pending' || order.status === 'finalizing' || order.status === 'attention';
+
+/** Still with the restaurant: placed, not answered, nothing paid. */
+const unanswered = (order: OrderInProgress) =>
+  order.status === 'pending' &&
+  !order.paymentDone &&
+  order.statusId !== STATUS_ACCEPTED &&
+  order.statusId !== STATUS_REJECTED;
+
+const placedAt = (order: OrderInProgress) => Number(order.createdAt || order.updatedAt || 0);
+
+/** Placed 15 minutes ago and still unanswered: the server has rejected it by now. */
+export const waitExpired = (order: OrderInProgress, now: number) =>
+  unanswered(order) && now - placedAt(order) >= ACCEPT_WINDOW_MS;
+
+/** Milliseconds until the next unanswered order reaches 15 minutes; null if none waits. */
+export function expiresIn(orders: readonly OrderInProgress[], now: number): number | null {
+  const waits = orders.filter(unanswered).map(order => Math.max(placedAt(order) + ACCEPT_WINDOW_MS - now, 0));
+  return waits.length > 0 ? Math.min(...waits) : null;
+}
 
 /** The hub broadcasts to everyone: an event is ours only if it names one of our orders. */
 export function findOrder(orders: readonly OrderInProgress[], event: HubEvent): OrderInProgress | null {
@@ -117,6 +144,9 @@ export function pruneOrders(orders: readonly OrderInProgress[], now: number): Or
   return orders.filter(order => {
     if (order.paymentDone && !order.statusDone) {
       return true;
+    }
+    if (waitExpired(order, now)) {
+      return false;
     }
     const age = now - Number(order.updatedAt || order.createdAt || 0);
     return age <= (isOpen(order) ? OPEN_TTL_MS : FINISHED_TTL_MS);
@@ -183,6 +213,54 @@ export function scenarioOf(orders: readonly Pick<OrderInProgress, 'status'>[]): 
   return orders.some(order => order.status === 'finalizing' || order.status === 'confirmed')
     ? 'completing'
     : 'waiting';
+}
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** The phone's time as the sales log writes sellDate: "2026-12-11T10:05:00", no zone. */
+function localStamp(ms: number): string {
+  const date = new Date(ms);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+    date.getMinutes(),
+  )}:${pad(date.getSeconds())}`;
+}
+
+/**
+ * My orders' rows for orders still with the restaurant that the server's
+ * list doesn't have yet, newest first, so a customer sees what they just
+ * placed straight away. `listed` is the server list's keys (siteHash#orderId).
+ */
+export function localWaitingOrders(
+  orders: readonly OrderInProgress[],
+  listed: readonly string[],
+  now: number,
+): CustomerOrder[] {
+  const known = new Set(listed.map(key => key.replace(/ /g, '+')));
+  return orders
+    .filter(order => unanswered(order) && !waitExpired(order, now))
+    .filter(order => !known.has(orderDetailKey(order).replace(/ /g, '+')))
+    .sort((a, b) => placedAt(b) - placedAt(a))
+    .map(order => ({
+      key: orderDetailKey(order),
+      orderId: order.orderId,
+      salesOrderID: order.salesOrderID,
+      siteHash: order.siteHash,
+      receiptCode: order.receiptCode || String(order.orderId),
+      placedAt: localStamp(placedAt(order)),
+      statusId: STATUS_WAITING,
+      statusName: IN_PROGRESS.stage[stage(order, now).id === 'slow' ? 'slow' : 'pending'],
+      address: order.address || undefined,
+      // Euros here, cents in My orders.
+      deliveryFee: Math.round(order.deliveryFee * 100),
+      total: Math.round(order.total * 100),
+      items: order.items.map(item => ({
+        id: item.key,
+        name: item.name,
+        quantity: item.qty,
+        price: item.amount,
+        discount: 0,
+      })),
+    }));
 }
 
 /** "sent just now / N min ago / N hours ago". */
