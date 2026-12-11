@@ -131,11 +131,6 @@ export function OrdersInProgressList({
           <Icon name="chevronDown" size={13} color={expanded ? colors.accentSurface : colors.textMuted} />
         </View>
       </Pressable>
-      {!expanded && waiting > 0 ? (
-        <AppText variant="caption" color="textMuted" numberOfLines={1} style={styles.hint}>
-          {IN_PROGRESS.stage.pending}
-        </AppText>
-      ) : null}
     </View>
   );
 
@@ -178,7 +173,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   pillText: { fontSize: 11.5, lineHeight: 15, letterSpacing: 0.7, textTransform: 'uppercase' },
   chevronFlip: { transform: [{ rotate: '180deg' }] },
-  hint: { flexShrink: 1 },
   dotBox: { width: 8, height: 8 },
   dot: { position: 'absolute', width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.danger },
   dotRing: { backgroundColor: colors.danger },
