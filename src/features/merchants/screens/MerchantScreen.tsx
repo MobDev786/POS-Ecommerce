@@ -16,6 +16,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { HorizontalList, QueryBoundary, Screen } from '../../../components/layout';
 import {
   AppText,
+  EmptyState,
   Icon,
   SearchBar,
   SectionHeader,
@@ -385,6 +386,18 @@ export function MerchantScreen() {
                     />
                   </View>
                 );
+              case 'empty':
+                // Nothing to order yet: say so, rather than leave a blank page.
+                return (
+                  <EmptyState
+                    icon={isMarket ? 'bag' : 'store'}
+                    title={isMarket ? t('headings.market.noProducts') : t('headings.restaurant.noItems')}
+                    body={isMarket ? t('market.noProductsMessage') : t('restaurantPage.thisStoreEmpty')}
+                    actionLabel={navigation.canGoBack() ? t('reservationPage.goBack') : undefined}
+                    onAction={navigation.canGoBack() ? navigation.goBack : undefined}
+                    style={styles.emptyMenu}
+                  />
+                );
               case 'title':
                 return (
                   <AppText variant="h2" style={styles.sectionTitle}>
@@ -415,7 +428,7 @@ export function MerchantScreen() {
                   data={menu.rows}
                   renderItem={renderRow}
                   keyExtractor={row => row.key}
-                  stickyHeaderIndices={[menu.tabsIndex]}
+                  stickyHeaderIndices={menu.tabsIndex >= 0 ? [menu.tabsIndex] : undefined}
                   contentContainerStyle={styles.content}
                   showsVerticalScrollIndicator={false}
                   initialNumToRender={8}
@@ -585,6 +598,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   menuRow: { marginBottom: spacing.md },
+  emptyMenu: { paddingTop: spacing.xl },
   gridFiller: { flex: 1 },
 
   header: { paddingHorizontal: SCREEN_GUTTER, paddingBottom: spacing.lg, gap: spacing.md },

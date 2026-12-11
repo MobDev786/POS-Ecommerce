@@ -3,11 +3,13 @@ import type { MenuSection, Product, SectionId } from '../../types';
 /**
  * The merchant screen as one continuous list: the header, the section tabs
  * (pinned while scrolling), then every section's title and products in turn,
- * so the end of one section runs straight into the next.
+ * so the end of one section runs straight into the next. A store with nothing
+ * to order gets one 'empty' row under the header instead, and no tabs.
  */
 export type MenuRow =
   | { kind: 'header'; key: 'header' }
   | { kind: 'tabs'; key: 'tabs' }
+  | { kind: 'empty'; key: 'empty' }
   | { kind: 'title'; key: string; sectionId: SectionId; name: string }
   | { kind: 'items'; key: string; sectionId: SectionId; products: readonly Product[] };
 
@@ -37,6 +39,9 @@ export function buildMenuRows(
     }
   }
 
+  if (rows.length === 2) {
+    return { rows: [rows[0], { kind: 'empty', key: 'empty' }], tabsIndex: -1, titleIndex };
+  }
   return { rows, tabsIndex: 1, titleIndex };
 }
 

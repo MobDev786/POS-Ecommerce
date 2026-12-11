@@ -10,6 +10,13 @@ const section = (id: string, ...ids: string[]): MenuSection => ({
 const SECTIONS = [section('burgers', 'b1', 'b2', 'b3'), section('pizza', 'p1'), section('empty')];
 
 describe('buildMenuRows', () => {
+  it('shows an empty menu in place of the tabs when no section has products', () => {
+    const empty = buildMenuRows([section('empty'), section('also-empty')], 1);
+    expect(empty.rows.map(row => row.key)).toEqual(['header', 'empty']);
+    expect(empty.tabsIndex).toBe(-1);
+    expect(buildMenuRows([], 2).rows.map(row => row.key)).toEqual(['header', 'empty']);
+  });
+
   it('runs every section one after another under the header and the tabs', () => {
     const { rows } = buildMenuRows(SECTIONS, 1);
     expect(rows.map(row => row.key)).toEqual([
