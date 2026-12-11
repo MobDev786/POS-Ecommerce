@@ -324,5 +324,9 @@
   "phone": {
     "countryTitle": "国家/地区代码",
     "countryLabel": "国家/地区代码：{{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "还没有收藏",
+    "emptyBody": "点按商店或品牌上的爱心，即可保存在这里。"
   }
 }

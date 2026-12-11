@@ -32,6 +32,7 @@ import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
 import type { EssentialTile } from '../homeContent';
 import { useAddressBook } from '../../addresses/addressBook';
+import { useFavourites } from '../../favourites/useFavourites';
 import { deliverToText } from '../../addresses/addressLabels';
 import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 import { t } from '../../../i18n/setup';
@@ -141,6 +142,8 @@ export function HomeScreen() {
   const openSearch = useCallback(() => navigation.navigate('Search'), [navigation]);
   const [addressesOpen, setAddressesOpen] = useState(false);
   const { defaultAddress } = useAddressBook();
+  const { isFavourite, toggle } = useFavourites();
+  const toggleStore = useCallback((merchant: Merchant) => toggle({ type: 'store', merchant }), [toggle]);
   const deliverTo = deliverToText(defaultAddress, feed?.deliverTo ?? '—');
   const openAddressPicker = useCallback(() => setAddressesOpen(true), []);
   const closeAddressPicker = useCallback(() => setAddressesOpen(false), []);
@@ -167,8 +170,15 @@ export function HomeScreen() {
   );
 
   const renderMerchantRow = useCallback<ListRenderItem<Merchant>>(
-    ({ item }) => <MerchantCard merchant={item} onPress={openMerchant} onToggleFavourite={() => {}} />,
-    [openMerchant],
+    ({ item }) => (
+      <MerchantCard
+        merchant={item}
+        onPress={openMerchant}
+        isFavourite={isFavourite('store', item.id)}
+        onToggleFavourite={toggleStore}
+      />
+    ),
+    [openMerchant, isFavourite, toggleStore],
   );
 
   /** The four restaurant rows differ only in their heading and their data. */

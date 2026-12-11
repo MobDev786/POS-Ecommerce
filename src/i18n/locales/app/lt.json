@@ -354,5 +354,9 @@
   "phone": {
     "countryTitle": "Šalies kodas",
     "countryLabel": "Šalies kodas: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Mėgstamiausių dar nėra",
+    "emptyBody": "Bakstelėkite parduotuvės ar prekės ženklo širdelę, kad išsaugotumėte čia."
   }
 }

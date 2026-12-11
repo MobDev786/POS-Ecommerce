@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Երկրի կոդ",
     "countryLabel": "Երկրի կոդ՝ {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Դեռ ընտրյալներ չկան",
+    "emptyBody": "Հպեք խանութի կամ բրենդի սրտիկին՝ այն այստեղ պահելու համար:"
   }
 }

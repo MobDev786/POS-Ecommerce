@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "የአገር ኮድ",
     "countryLabel": "የአገር ኮድ፦ {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "እስካሁን ተወዳጆች የሉም",
+    "emptyBody": "እዚህ ለማስቀመጥ በመደብር ወይም በብራንድ ላይ ያለውን ልብ ይንኩ።"
   }
 }

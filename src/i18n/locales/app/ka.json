@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "ქვეყნის კოდი",
     "countryLabel": "ქვეყნის კოდი: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "რჩეულები ჯერ არ გაქვთ",
+    "emptyBody": "შეეხეთ მაღაზიის ან ბრენდის გულს, რომ აქ შეინახოთ."
   }
 }

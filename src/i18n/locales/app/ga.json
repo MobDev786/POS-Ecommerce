@@ -364,5 +364,9 @@
   "phone": {
     "countryTitle": "Cód tíre",
     "countryLabel": "Cód tíre: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Níl aon cheanáin agat fós",
+    "emptyBody": "Tapáil an croí ar shiopa nó ar bhranda chun é a choinneáil anseo."
   }
 }

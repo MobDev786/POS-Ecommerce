@@ -17,6 +17,7 @@ import type { Merchant, MerchantKind } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantsQuery } from '../api/merchantsApi';
 import { MerchantCard } from '../../home/components/MerchantCard';
+import { useFavourites } from '../../favourites/useFavourites';
 import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -72,14 +73,22 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
     (merchant: Merchant) => navigation.navigate('Merchant', { merchantId: merchant.id }),
     [navigation],
   );
+  const { isFavourite, toggle } = useFavourites();
+  const toggleStore = useCallback((merchant: Merchant) => toggle({ type: 'store', merchant }), [toggle]);
 
   const renderMerchant = useCallback<ListRenderItem<Merchant>>(
     ({ item }) => (
       <View style={styles.rowGutter}>
-        <MerchantCard merchant={item} layout="wide" onPress={openMerchant} />
+        <MerchantCard
+          merchant={item}
+          layout="wide"
+          onPress={openMerchant}
+          isFavourite={isFavourite('store', item.id)}
+          onToggleFavourite={toggleStore}
+        />
       </View>
     ),
-    [openMerchant],
+    [openMerchant, isFavourite, toggleStore],
   );
 
   return (

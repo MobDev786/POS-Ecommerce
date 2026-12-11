@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "کد کشور",
     "countryLabel": "کد کشور: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "هنوز موردی در علاقه‌مندی‌ها نیست",
+    "emptyBody": "روی قلبِ یک فروشگاه یا برند بزنید تا اینجا نگه داشته شود."
   }
 }

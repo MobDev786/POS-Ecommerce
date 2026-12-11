@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "দেশের কোড",
     "countryLabel": "দেশের কোড: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "এখনও কোনো প্রিয় নেই",
+    "emptyBody": "এখানে রাখতে কোনো দোকান বা ব্র্যান্ডের হার্টে ট্যাপ করুন।"
   }
 }

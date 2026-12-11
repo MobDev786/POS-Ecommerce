@@ -364,5 +364,9 @@
   "phone": {
     "countryTitle": "Kodiċi tal-pajjiż",
     "countryLabel": "Kodiċi tal-pajjiż: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Għad m’għandek l-ebda favorit",
+    "emptyBody": "Agħfas il-qalb fuq ħanut jew marka biex iżżommhom hawn."
   }
 }

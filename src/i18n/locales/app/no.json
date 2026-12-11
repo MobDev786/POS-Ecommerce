@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Landskode",
     "countryLabel": "Landskode: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Ingen favoritter ennå",
+    "emptyBody": "Trykk på hjertet ved en butikk eller et merke for å lagre det her."
   }
 }

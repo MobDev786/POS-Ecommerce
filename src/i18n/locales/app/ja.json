@@ -324,5 +324,9 @@
   "phone": {
     "countryTitle": "国番号",
     "countryLabel": "国番号: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "お気に入りはまだありません",
+    "emptyBody": "店舗やブランドのハートをタップすると、ここに保存されます。"
   }
 }

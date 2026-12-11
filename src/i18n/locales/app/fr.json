@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Indicatif du pays",
     "countryLabel": "Indicatif du pays : {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Pas encore de favoris",
+    "emptyBody": "Touchez le cœur d’un magasin ou d’une marque pour le garder ici."
   }
 }

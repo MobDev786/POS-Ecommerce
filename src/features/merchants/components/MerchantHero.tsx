@@ -9,6 +9,7 @@ import { formatPrice } from '../../../utils';
 import type { MerchantDetail } from '../../../types';
 import { t } from '../../../i18n/setup';
 import { openingText } from '../openingText';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 
 export type MerchantHeroProps = {
   detail: MerchantDetail;
@@ -69,7 +70,7 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
                 onPress={onSearch}
               />
             ) : null}
-            <IconButton name="heart" accessibilityLabel={t('market.saveFavourite')} onPress={() => {}} />
+            <FavouriteButton entry={{ type: 'store', merchant }} />
           </View>
         </View>
 

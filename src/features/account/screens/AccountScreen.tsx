@@ -15,6 +15,7 @@ import { waitingCount } from '../../orders/orderProgress';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SettingsRow } from '../components/SettingsRow';
 import { languageInfo } from '../../../i18n/languages';
+import { useFavourites } from '../../favourites/useFavourites';
 import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -50,6 +51,8 @@ export function AccountScreen() {
   const goToAddresses = useCallback(() => setAddressesOpen(true), []);
   const closeAddresses = useCallback(() => setAddressesOpen(false), []);
   const goToLanguage = useCallback(() => navigation.navigate('Language'), [navigation]);
+  const goToFavourites = useCallback(() => navigation.navigate('Favourites'), [navigation]);
+  const { favourites } = useFavourites();
   const { t, i18n } = useTranslation();
   const notYet = useCallback(() => {}, []);
 
@@ -109,7 +112,12 @@ export function AccountScreen() {
 
         <Group title={t('app.account.preferences')}>
           <SettingsRow icon="bell" label={t('app.account.notifications')} value={t('app.account.on')} onPress={notYet} />
-          <SettingsRow icon="heart" label={t('app.account.favourites')} onPress={notYet} />
+          <SettingsRow
+            icon="heart"
+            label={t('app.account.favourites')}
+            value={favourites.length ? String(favourites.length) : undefined}
+            onPress={goToFavourites}
+          />
           <SettingsRow
             icon="globe"
             label={t('nav.language')}

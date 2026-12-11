@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "देश कोड",
     "countryLabel": "देश कोड: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "अभी कोई पसंदीदा नहीं",
+    "emptyBody": "किसी स्टोर या ब्रांड को यहाँ रखने के लिए उसके दिल पर टैप करें।"
   }
 }

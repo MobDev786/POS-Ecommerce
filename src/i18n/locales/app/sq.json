@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Kodi i shtetit",
     "countryLabel": "Kodi i shtetit: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Ende pa të preferuara",
+    "emptyBody": "Prekni zemrën te një dyqan ose markë për ta ruajtur këtu."
   }
 }

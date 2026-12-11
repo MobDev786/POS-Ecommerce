@@ -354,5 +354,9 @@
   "phone": {
     "countryTitle": "Předvolba země",
     "countryLabel": "Předvolba země: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Zatím žádné oblíbené",
+    "emptyBody": "Klepněte na srdce u obchodu nebo značky a uložte si je sem."
   }
 }

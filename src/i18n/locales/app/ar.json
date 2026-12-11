@@ -374,5 +374,9 @@
   "phone": {
     "countryTitle": "رمز الدولة",
     "countryLabel": "رمز الدولة: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "لا توجد مفضلات بعد",
+    "emptyBody": "اضغط على القلب في متجر أو علامة تجارية لحفظه هنا."
   }
 }

@@ -344,5 +344,9 @@
   "phone": {
     "countryTitle": "קידומת מדינה",
     "countryLabel": "קידומת מדינה: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "אין עדיין מועדפים",
+    "emptyBody": "הקישו על הלב בחנות או במותג כדי לשמור אותם כאן."
   }
 }

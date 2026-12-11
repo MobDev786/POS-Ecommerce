@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Landcode",
     "countryLabel": "Landcode: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Nog geen favorieten",
+    "emptyBody": "Tik op het hartje bij een winkel of merk om het hier te bewaren."
   }
 }

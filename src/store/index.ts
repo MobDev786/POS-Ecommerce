@@ -15,6 +15,7 @@ import { apiSlice } from '../services/api';
 import { addressesReducer } from '../features/addresses/addressesSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
+import { favouritesReducer } from '../features/favourites/favouritesSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
 import { ordersInProgressReducer } from '../features/ordersInProgress/ordersInProgressSlice';
 import { migrateRoot } from './migrations';
@@ -25,6 +26,7 @@ const rootReducer = combineReducers({
   auth: authReducer,
   addresses: addressesReducer,
   basket: basketReducer,
+  favourites: favouritesReducer,
   ordersInProgress: ordersInProgressReducer,
   // Persisted on its own so the table and waiter-call cooldowns survive a restart; a pending link
   // is for this launch only. The root whitelist below leaves it alone.
@@ -48,7 +50,7 @@ const persistedReducer = persistReducer(
     version: 2,
     storage: AsyncStorage,
     // A checkout saved before orders in progress is carried over by migrateRoot.
-    whitelist: ['basket', 'auth', 'addresses', 'ordersInProgress'],
+    whitelist: ['basket', 'auth', 'addresses', 'favourites', 'ordersInProgress'],
     // v2: basket lines gain their store; an old checkout becomes orders in
     // progress. Idempotent, so it runs on every load.
     migrate: state => Promise.resolve(migrateRoot(state as never)),

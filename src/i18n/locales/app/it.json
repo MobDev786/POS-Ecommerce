@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Prefisso internazionale",
     "countryLabel": "Prefisso internazionale: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Nessun preferito per ora",
+    "emptyBody": "Tocca il cuore di un negozio o di un marchio per salvarlo qui."
   }
 }

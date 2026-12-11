@@ -354,5 +354,9 @@
   "phone": {
     "countryTitle": "Код країни",
     "countryLabel": "Код країни: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Ще немає обраного",
+    "emptyBody": "Торкніться сердечка біля магазину чи бренду, щоб зберегти його тут."
   }
 }

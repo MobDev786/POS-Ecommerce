@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Landsnúmer",
     "countryLabel": "Landsnúmer: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Engin eftirlæti enn",
+    "emptyBody": "Ýttu á hjartað við verslun eða vörumerki til að geyma það hér."
   }
 }

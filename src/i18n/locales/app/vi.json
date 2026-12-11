@@ -324,5 +324,9 @@
   "phone": {
     "countryTitle": "Mã quốc gia",
     "countryLabel": "Mã quốc gia: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Chưa có mục yêu thích",
+    "emptyBody": "Nhấn vào trái tim ở cửa hàng hoặc thương hiệu để lưu tại đây."
   }
 }

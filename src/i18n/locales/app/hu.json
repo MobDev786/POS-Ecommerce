@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Országkód",
     "countryLabel": "Országkód: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Még nincsenek kedvencek",
+    "emptyBody": "Koppints egy üzlet vagy márka szívére, hogy ide mentsd."
   }
 }

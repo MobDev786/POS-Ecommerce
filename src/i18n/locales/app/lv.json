@@ -344,5 +344,9 @@
   "phone": {
     "countryTitle": "Valsts kods",
     "countryLabel": "Valsts kods: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Izlases vēl nav",
+    "emptyBody": "Pieskarieties veikala vai zīmola sirsniņai, lai to saglabātu šeit."
   }
 }

@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Ülke kodu",
     "countryLabel": "Ülke kodu: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Henüz favori yok",
+    "emptyBody": "Burada saklamak için bir mağazanın veya markanın kalbine dokunun."
   }
 }

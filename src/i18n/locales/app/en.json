@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Country code",
     "countryLabel": "Country code: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "No favourites yet",
+    "emptyBody": "Tap the heart on a store or brand to keep it here."
   }
 }

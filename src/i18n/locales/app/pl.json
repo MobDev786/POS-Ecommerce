@@ -354,5 +354,9 @@
   "phone": {
     "countryTitle": "Kierunkowy kraju",
     "countryLabel": "Kierunkowy kraju: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Nie masz jeszcze ulubionych",
+    "emptyBody": "Stuknij serce przy sklepie lub marce, aby zapisać je tutaj."
   }
 }

@@ -93,6 +93,7 @@ export type RootStackParamList = {
 
   // Account
   Language: undefined;
+  Favourites: undefined;
   /** Without an id, a new address. */
   AddressForm: { id?: string };
   /** A delivery order in flight (see features/checkout). */

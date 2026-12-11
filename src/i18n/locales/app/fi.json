@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Maatunnus",
     "countryLabel": "Maatunnus: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Ei vielä suosikkeja",
+    "emptyBody": "Napauta kaupan tai brändin sydäntä, niin se tallentuu tänne."
   }
 }

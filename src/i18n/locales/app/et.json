@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Riigikood",
     "countryLabel": "Riigikood: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Lemmikuid veel pole",
+    "emptyBody": "Puudutage poe või brändi juures südant, et see siia salvestada."
   }
 }

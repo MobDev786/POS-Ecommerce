@@ -27,6 +27,7 @@ import { ProductScreen } from '../features/merchants/screens/ProductScreen';
 import { SearchScreen } from '../features/search/screens/SearchScreen';
 import { LanguageScreen } from '../features/account/screens/LanguageScreen';
 import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
+import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
 import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
 import { ToastHost } from '../components/ui/ToastHost';
@@ -176,6 +177,7 @@ function AppStack() {
         component={LanguageScreen}
         options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
       />
+      <Stack.Screen name="Favourites" component={FavouritesScreen} />
       <Stack.Screen
         name="AddressForm"
         component={AddressFormScreen}

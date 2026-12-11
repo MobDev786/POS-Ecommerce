@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Prefijo del país",
     "countryLabel": "Prefijo del país: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Aún no tienes favoritos",
+    "emptyBody": "Toca el corazón de una tienda o marca para guardarla aquí."
   }
 }

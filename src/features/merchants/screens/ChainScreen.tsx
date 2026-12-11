@@ -19,6 +19,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useGetChainQuery } from '../api/merchantsApi';
 import { LocationRow } from '../components/LocationRow';
 import { t } from '../../../i18n/setup';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -96,11 +97,7 @@ export function ChainScreen() {
                         accessibilityLabel={t('reservationPage.goBack')}
                         onPress={navigation.goBack}
                       />
-                      <IconButton
-                        name="heart"
-                        accessibilityLabel={t('market.saveFavourite')}
-                        onPress={() => {}}
-                      />
+                      <FavouriteButton entry={{ type: 'chain', chain: detail.chain }} />
                     </View>
 
                     <View style={styles.heroCopy}>

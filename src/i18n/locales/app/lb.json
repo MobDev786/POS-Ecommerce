@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Landesvirwiel",
     "countryLabel": "Landesvirwiel: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Nach keng Favoritten",
+    "emptyBody": "Tippt op d’Häerz bei engem Geschäft oder enger Mark, fir et hei ze späicheren."
   }
 }

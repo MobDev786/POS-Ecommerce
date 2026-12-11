@@ -344,5 +344,9 @@
   "phone": {
     "countryTitle": "Prefixul țării",
     "countryLabel": "Prefixul țării: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Încă nu ai favorite",
+    "emptyBody": "Atinge inima unui magazin sau a unui brand ca să-l păstrezi aici."
   }
 }

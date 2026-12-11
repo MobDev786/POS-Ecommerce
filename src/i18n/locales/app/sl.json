@@ -354,5 +354,9 @@
   "phone": {
     "countryTitle": "Klicna koda države",
     "countryLabel": "Klicna koda države: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Še ni priljubljenih",
+    "emptyBody": "Tapnite srce pri trgovini ali blagovni znamki, da jo shranite sem."
   }
 }

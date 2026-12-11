@@ -324,5 +324,9 @@
   "phone": {
     "countryTitle": "Kod negara",
     "countryLabel": "Kod negara: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Belum ada kegemaran",
+    "emptyBody": "Ketik hati pada kedai atau jenama untuk menyimpannya di sini."
   }
 }

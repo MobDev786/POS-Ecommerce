@@ -334,5 +334,9 @@
   "phone": {
     "countryTitle": "Ländervorwahl",
     "countryLabel": "Ländervorwahl: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Noch keine Favoriten",
+    "emptyBody": "Tippe auf das Herz bei einem Geschäft oder einer Marke, um sie hier zu speichern."
   }
 }

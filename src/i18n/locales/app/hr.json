@@ -344,5 +344,9 @@
   "phone": {
     "countryTitle": "Pozivni broj države",
     "countryLabel": "Pozivni broj države: {{country}}"
+  },
+  "favourites": {
+    "emptyTitle": "Još nema favorita",
+    "emptyBody": "Dodirnite srce na trgovini ili brendu da ga spremite ovdje."
   }
 }
