@@ -83,7 +83,6 @@ function OptionGroupBlockBase({
               onPress={() => handlePress(option)}
               style={({ pressed }) => [
                 styles.option,
-                isSelected && styles.optionSelected,
                 isLocked && styles.optionLocked,
                 pressed && styles.pressed,
               ]}>
@@ -141,7 +140,6 @@ const styles = StyleSheet.create({
     borderColor: colors.surfaceMuted,
     backgroundColor: colors.surfaceMuted,
   },
-  optionSelected: { backgroundColor: colors.accentSurface, borderColor: colors.accent },
   optionLocked: { opacity: 0.45 },
   optionName: { flex: 1 },
 
