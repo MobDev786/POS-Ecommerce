@@ -1,54 +1,66 @@
-import React, { memo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Chip } from '../../../components/ui';
 import { spacing } from '../../../theme';
-import type { RecipeIngredient } from '../../../types';
+import type { ProductOption, RecipeIngredient } from '../../../types';
 import { t } from '../../../i18n/setup';
+import { removalGroup } from '../recipeRemoval';
+import { OptionGroupBlock } from './OptionGroupBlock';
 
 export type RecipeIngredientsProps = {
+  productName: string;
   ingredients: readonly RecipeIngredient[];
   removedIds: readonly string[];
   onToggle: (ingredient: RecipeIngredient) => void;
 };
 
 /**
- * Every ingredient as a chip, as on the web storefront. Optional ones can be
- * tapped out ("No onions") and back in; required ones are shown, not tappable.
+ * As on the web storefront: every ingredient as a chip, to read, then the ones
+ * that may be left out as an optional "Remove from …" block of checkboxes. A
+ * ticked ingredient's chip fades, so the change shows in both places.
  */
-function RecipeIngredientsBase({ ingredients, removedIds, onToggle }: RecipeIngredientsProps) {
-  const canRemoveAny = ingredients.some(ingredient => !ingredient.isRequired);
+function RecipeIngredientsBase({ productName, ingredients, removedIds, onToggle }: RecipeIngredientsProps) {
+  const group = useMemo(
+    () => removalGroup(ingredients, t('app.stores.removeFrom', { name: productName })),
+    [ingredients, productName],
+  );
+
+  const handleToggle = useCallback(
+    (_group: unknown, option: ProductOption) => {
+      const ingredient = ingredients.find(candidate => candidate.id === String(option.id));
+      if (ingredient) {
+        onToggle(ingredient);
+      }
+    },
+    [ingredients, onToggle],
+  );
 
   return (
-    <View style={styles.block}>
-      <View style={styles.header}>
+    <>
+      <View style={styles.block}>
         <AppText variant="h3">{t('item.ingredients')}</AppText>
-        {canRemoveAny ? (
-          <AppText variant="caption" color="textMuted">
-            {t('app.stores.tapIngredient')}
-          </AppText>
-        ) : null}
+        <View style={styles.chips}>
+          {ingredients.map(ingredient => (
+            <Chip key={ingredient.id} label={ingredient.name} disabled={removedIds.includes(ingredient.id)} />
+          ))}
+        </View>
       </View>
 
-      <View style={styles.chips}>
-        {ingredients.map(ingredient => {
-          const isRemoved = removedIds.includes(ingredient.id);
-          return (
-            <Chip
-              key={ingredient.id}
-              label={isRemoved ? t('app.stores.without', { ingredient: ingredient.name.toLowerCase() }) : ingredient.name}
-              selected={isRemoved}
-              onPress={ingredient.isRequired ? undefined : () => onToggle(ingredient)}
-            />
-          );
-        })}
-      </View>
-    </View>
+      {group ? (
+        <OptionGroupBlock
+          group={group}
+          subtitle={t('app.stores.leaveOutHint')}
+          selectedIds={group.options.filter(option => removedIds.includes(String(option.id))).map(option => option.id)}
+          onToggle={handleToggle}
+          checkboxes
+        />
+      ) : null}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   block: { gap: spacing.sm },
-  header: { gap: spacing.xxs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });
 

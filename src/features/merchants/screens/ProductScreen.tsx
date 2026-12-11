@@ -211,6 +211,7 @@ export function ProductScreen() {
                     ) : null}
                     {recipe.ingredients.length > 0 ? (
                       <RecipeIngredients
+                        productName={product.name}
                         ingredients={recipe.ingredients}
                         removedIds={recipeSelection.removedIds}
                         onToggle={recipeSelection.toggleRemoved}

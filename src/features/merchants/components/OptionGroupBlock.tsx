@@ -12,6 +12,8 @@ export type OptionGroupBlockProps = {
   onToggle: (group: ProductOptionGroup, option: ProductOption) => void;
   /** Replaces the "Choose …" line, e.g. for a recipe's optional extras. */
   subtitle?: string;
+  /** Checkboxes even when only one can be ticked, so a lone choice can be unticked. */
+  checkboxes?: boolean;
 };
 
 /**
@@ -24,8 +26,9 @@ function OptionGroupBlockBase({
   selectedIds,
   onToggle,
   subtitle: subtitleOverride,
+  checkboxes = false,
 }: OptionGroupBlockProps) {
-  const isSingle = group.maxSelections === 1;
+  const isSingle = !checkboxes && group.maxSelections === 1;
   const isRequired = group.minSelections > 0;
   const atLimit = selectedIds.length >= group.maxSelections;
 
@@ -114,8 +117,8 @@ function OptionGroupBlockBase({
 
 const styles = StyleSheet.create({
   block: { gap: spacing.sm },
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  headerCopy: { gap: spacing.xxs },
+  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
+  headerCopy: { flex: 1, gap: spacing.xxs },
   requiredBadge: { backgroundColor: colors.primary },
 
   option: {
