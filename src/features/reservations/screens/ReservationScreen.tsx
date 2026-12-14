@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { FormScrollView, KeyboardAvoider, Screen, ScreenHeader } from '../../../components/layout';
@@ -108,6 +109,7 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
   const footerInset = useFooterInset();
+  const insets = useSafeAreaInsets();
   const token = useAccessToken();
   const user = useAppSelector(selectUser);
   const answer = useAppSelector(selectReservationAnswer);
@@ -283,9 +285,15 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
     tableState = 'held';
   }
 
+  const hasFooter = showDetails && tableState !== 'none';
+
   return (
     <KeyboardAvoider>
-      <FormScrollView scrollRef={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <FormScrollView
+        scrollRef={scrollRef}
+        // With no Reserve footer yet, the times are the last thing: keep them above the system navigation bar.
+        contentContainerStyle={[styles.content, !hasFooter && { paddingBottom: spacing.huge + insets.bottom }]}
+        showsVerticalScrollIndicator={false}>
         {waitingHere.length > 0 ? (
           <View style={styles.block}>
             {waitingHere.map(waiting => (
@@ -461,7 +469,7 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
         ) : null}
       </FormScrollView>
 
-      {showDetails && tableState !== 'none' ? (
+      {hasFooter ? (
         <View style={[styles.footer, { paddingBottom: footerInset }]}>
           <Button label={t('reservationPage.reserveAt', { name: setup.restaurantName })} loading={submitting} disabled={!reservable} onPress={reserve} />
         </View>
