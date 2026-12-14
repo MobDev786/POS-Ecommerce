@@ -28,6 +28,7 @@
     "linkNotFound": "Reštauráciu z tohto odkazu sme nenašli. Možno je starý alebo zle napísaný.",
     "orderSentTitle": "Objednávka odoslaná k stolu {{table}}",
     "orderSentMessage": "{{restaurant}} má vašu objednávku a prinesie ju k stolu.",
+    "stepServed": "Prinesené k stolu",
     "orderReference": "Objednávka {{reference}}",
     "sendFailed": "Objednávku sa nepodarilo odoslať. Skúste to znova.",
     "notNear": "Na objednanie k tomuto stolu musíte byť v {{restaurant}}.",

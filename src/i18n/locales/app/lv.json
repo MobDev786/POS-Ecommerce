@@ -27,6 +27,7 @@
     "linkNotFound": "Mēs neatradām restorānu šai saitei. Tā var būt veca vai nepareizi ierakstīta.",
     "orderSentTitle": "Pasūtījums nosūtīts uz galdu {{table}}",
     "orderSentMessage": "{{restaurant}} ir saņēmis tavu pasūtījumu un atnesīs to pie tava galda.",
+    "stepServed": "Tiek atnests pie jūsu galda",
     "orderReference": "Pasūtījums {{reference}}",
     "sendFailed": "Neizdevās nosūtīt pasūtījumu. Mēģini vēlreiz.",
     "notNear": "Lai pasūtītu šim galdam, tev jābūt {{restaurant}}.",

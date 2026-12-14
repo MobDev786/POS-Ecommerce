@@ -30,6 +30,7 @@
     "linkNotFound": "لم نعثر على المطعم الخاص بهذا الرابط. ربما يكون قديمًا أو مكتوبًا بشكل خاطئ.",
     "orderSentTitle": "أُرسل الطلب إلى الطاولة {{table}}",
     "orderSentMessage": "استلم {{restaurant}} طلبك وسيحضره إلى طاولتك.",
+    "stepServed": "يُقدَّم إلى طاولتك",
     "orderReference": "الطلب {{reference}}",
     "sendFailed": "تعذّر إرسال الطلب. حاول مرة أخرى.",
     "notNear": "يجب أن تكون في {{restaurant}} لتطلب إلى هذه الطاولة.",

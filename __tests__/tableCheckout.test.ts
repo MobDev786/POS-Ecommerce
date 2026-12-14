@@ -1,4 +1,5 @@
 import {
+  tableOrderSteps,
   isTableBasket,
   isTableMenu,
   basketSwitchPrompt,
@@ -91,5 +92,15 @@ describe('tableOrderDoneState', () => {
       index: 0,
       routes: [{ name: 'Main', params: { screen: 'OrdersTab', params: { filter: 'All' } } }],
     });
+  });
+});
+
+describe('tableOrderSteps', () => {
+  it('marks the order sent, the restaurant preparing it, the table next', () => {
+    expect(tableOrderSteps({ sent: 'Order sent', preparing: 'Being prepared', served: 'Brought to your table' })).toEqual([
+      { key: 'sent', label: 'Order sent', state: 'done', icon: 'check' },
+      { key: 'preparing', label: 'Being prepared', state: 'current', icon: 'store' },
+      { key: 'served', label: 'Brought to your table', state: 'todo', icon: 'bag' },
+    ]);
   });
 });

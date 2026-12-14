@@ -27,6 +27,7 @@
     "linkNotFound": "לא מצאנו את המסעדה של הקישור הזה. ייתכן שהוא ישן או שהוקלד בטעות.",
     "orderSentTitle": "ההזמנה נשלחה לשולחן {{table}}",
     "orderSentMessage": "{{restaurant}} קיבלה את ההזמנה שלך ותביא אותה לשולחן.",
+    "stepServed": "מוגש לשולחן שלך",
     "orderReference": "הזמנה {{reference}}",
     "sendFailed": "לא הצלחנו לשלוח את ההזמנה. נסה שוב.",
     "notNear": "צריך להיות ב-{{restaurant}} כדי להזמין לשולחן הזה.",

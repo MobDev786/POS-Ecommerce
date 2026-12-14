@@ -28,6 +28,7 @@
     "linkNotFound": "Neradome šios nuorodos restorano. Nuoroda gali būti sena arba neteisingai įvesta.",
     "orderSentTitle": "Užsakymas išsiųstas prie staliuko {{table}}",
     "orderSentMessage": "{{restaurant}} gavo jūsų užsakymą ir atneš jį prie jūsų staliuko.",
+    "stepServed": "Atnešama prie jūsų stalo",
     "orderReference": "Užsakymas {{reference}}",
     "sendFailed": "Nepavyko išsiųsti užsakymo. Bandykite dar kartą.",
     "notNear": "Norėdami užsisakyti prie šio staliuko, turite būti {{restaurant}}.",

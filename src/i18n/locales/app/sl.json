@@ -28,6 +28,7 @@
     "linkNotFound": "Restavracije s te povezave nismo našli. Morda je stara ali napačno vpisana.",
     "orderSentTitle": "Naročilo poslano na mizo {{table}}",
     "orderSentMessage": "{{restaurant}} je prejel vaše naročilo in ga bo prinesel k vaši mizi.",
+    "stepServed": "Prineseno k vaši mizi",
     "orderReference": "Naročilo {{reference}}",
     "sendFailed": "Naročila nismo mogli poslati. Poskusite znova.",
     "notNear": "Za naročilo za to mizo morate biti v {{restaurant}}.",

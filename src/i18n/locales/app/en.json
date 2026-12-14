@@ -26,6 +26,7 @@
     "linkNotFound": "We couldn't find the restaurant for this link. It may be old or mistyped.",
     "orderSentTitle": "Order sent to table {{table}}",
     "orderSentMessage": "{{restaurant}} has your order and will bring it to your table.",
+    "stepServed": "Brought to your table",
     "orderReference": "Order {{reference}}",
     "sendFailed": "We couldn't send your order. Please try again.",
     "notNear": "You need to be at {{restaurant}} to order to this table.",

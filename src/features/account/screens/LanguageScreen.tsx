@@ -88,7 +88,7 @@ export function LanguageScreen() {
   }
 
   return (
-    <Screen edges={['top']}>
+    <Screen edges={['top', 'bottom']}>
       <ScreenHeader title={t('nav.chooseLanguage')} />
       <SearchBar
         placeholder={t('nav.searchLanguage')}

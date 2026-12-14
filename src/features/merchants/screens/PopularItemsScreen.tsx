@@ -59,7 +59,7 @@ export function PopularItemsScreen() {
   );
 
   return (
-    <Screen edges={['top']}>
+    <Screen edges={['top', 'bottom']}>
       <QueryBoundary {...query} skeleton={<PopularSkeleton onBack={navigation.goBack} />}>
         {detail => (
           <FlatList

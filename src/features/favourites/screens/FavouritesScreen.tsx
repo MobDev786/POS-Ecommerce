@@ -50,7 +50,7 @@ export function FavouritesScreen() {
   );
 
   return (
-    <Screen edges={['top']} background="background">
+    <Screen edges={['top', 'bottom']} background="background">
       <ScreenHeader title={t('app.account.favourites')} />
       {favourites.length === 0 ? (
         <EmptyState

@@ -26,6 +26,7 @@
     "linkNotFound": "Bu bağlantının restoranını bulamadık. Eski veya hatalı yazılmış olabilir.",
     "orderSentTitle": "Sipariş masa {{table}} için gönderildi",
     "orderSentMessage": "{{restaurant}} siparişini aldı ve masana getirecek.",
+    "stepServed": "Masanıza getirilir",
     "orderReference": "Sipariş {{reference}}",
     "sendFailed": "Sipariş gönderilemedi. Tekrar dene.",
     "notNear": "Bu masaya sipariş vermek için {{restaurant}} içinde olman gerekiyor.",

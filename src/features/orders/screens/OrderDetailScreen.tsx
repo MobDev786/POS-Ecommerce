@@ -38,7 +38,7 @@ export function OrderDetailScreen() {
   const view = orderDetailView({ found: Boolean(order), loaded });
   if (view === 'loading') {
     return (
-      <Screen edges={['top']}>
+      <Screen edges={['top', 'bottom']}>
         <ScreenHeader title={t('tracking.order')} bordered />
         <OrderDetailSkeleton />
       </Screen>
@@ -46,7 +46,7 @@ export function OrderDetailScreen() {
   }
   if (!order) {
     return (
-      <Screen edges={['top']}>
+      <Screen edges={['top', 'bottom']}>
         <ScreenHeader title={t('tracking.order')} bordered />
         <View style={styles.content}>
           <AppText variant="body" color="textMuted">
@@ -62,7 +62,7 @@ export function OrderDetailScreen() {
   const discount = orderDiscount(order);
 
   return (
-    <Screen edges={['top']}>
+    <Screen edges={['top', 'bottom']}>
       <ScreenHeader title={t('orders.orderNo', { code: order.receiptCode })} subtitle={placedOnLabel(order.placedAt)} bordered />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

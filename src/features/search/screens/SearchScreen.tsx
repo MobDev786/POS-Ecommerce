@@ -55,7 +55,7 @@ export function SearchScreen() {
   const hasResults = (data?.stores.length ?? 0) > 0;
 
   return (
-    <Screen edges={['top']}>
+    <Screen edges={['top', 'bottom']}>
       <View style={styles.header}>
         <IconButton
           name="arrowLeft"

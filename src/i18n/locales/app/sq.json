@@ -26,6 +26,7 @@
     "linkNotFound": "Nuk e gjetëm restorantin për këtë lidhje. Mund të jetë e vjetër ose e shkruar gabim.",
     "orderSentTitle": "Porosia u dërgua te tavolina {{table}}",
     "orderSentMessage": "{{restaurant}} e mori porosinë tënde dhe do ta sjellë në tavolinë.",
+    "stepServed": "Sillet në tavolinën tuaj",
     "orderReference": "Porosia {{reference}}",
     "sendFailed": "Porosia nuk u dërgua dot. Provo përsëri.",
     "notNear": "Duhet të jesh te {{restaurant}} për të porositur në këtë tavolinë.",

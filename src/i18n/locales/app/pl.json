@@ -28,6 +28,7 @@
     "linkNotFound": "Nie znaleźliśmy restauracji z tego linku. Może jest stary albo błędnie wpisany.",
     "orderSentTitle": "Zamówienie wysłane do stolika {{table}}",
     "orderSentMessage": "{{restaurant}} otrzymała Twoje zamówienie i przyniesie je do stolika.",
+    "stepServed": "Podane do stolika",
     "orderReference": "Zamówienie {{reference}}",
     "sendFailed": "Nie udało się wysłać zamówienia. Spróbuj ponownie.",
     "notNear": "Musisz być w {{restaurant}}, aby zamówić do tego stolika.",

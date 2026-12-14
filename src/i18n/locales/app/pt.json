@@ -26,6 +26,7 @@
     "linkNotFound": "Não encontramos o restaurante deste link. Ele pode estar antigo ou digitado errado.",
     "orderSentTitle": "Pedido enviado para a mesa {{table}}",
     "orderSentMessage": "{{restaurant}} recebeu seu pedido e vai levá-lo à sua mesa.",
+    "stepServed": "Servido na sua mesa",
     "orderReference": "Pedido {{reference}}",
     "sendFailed": "Não conseguimos enviar seu pedido. Tente novamente.",
     "notNear": "Você precisa estar em {{restaurant}} para pedir para esta mesa.",

@@ -26,6 +26,7 @@
     "linkNotFound": "Nem találtuk a linkhez tartozó éttermet. Lehet, hogy régi vagy elgépelt.",
     "orderSentTitle": "Rendelés elküldve a(z) {{table}}. asztalhoz",
     "orderSentMessage": "A(z) {{restaurant}} megkapta a rendelésedet, és kihozza az asztalodhoz.",
+    "stepServed": "Az asztalához visszük",
     "orderReference": "Rendelés: {{reference}}",
     "sendFailed": "Nem sikerült elküldeni a rendelést. Próbáld újra.",
     "notNear": "Ehhez az asztalhoz csak akkor rendelhetsz, ha itt vagy: {{restaurant}}.",

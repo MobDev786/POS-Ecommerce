@@ -26,6 +26,7 @@
     "linkNotFound": "Mir hunn de Restaurant fir dëse Link net fonnt. E kéint al oder falsch geschriwwe sinn.",
     "orderSentTitle": "Bestellung un den Dësch {{table}} geschéckt",
     "orderSentMessage": "{{restaurant}} huet Är Bestellung kritt a bréngt se un Ären Dësch.",
+    "stepServed": "Un Ären Dësch bruecht",
     "orderReference": "Bestellung {{reference}}",
     "sendFailed": "D'Bestellung konnt net geschéckt ginn. Probéiert nach eng Kéier.",
     "notNear": "Dir musst bei {{restaurant}} sinn, fir un dësen Dësch ze bestellen.",

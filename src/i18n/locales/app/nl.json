@@ -26,6 +26,7 @@
     "linkNotFound": "We konden het restaurant van deze link niet vinden. Misschien is hij oud of verkeerd getypt.",
     "orderSentTitle": "Bestelling verstuurd naar tafel {{table}}",
     "orderSentMessage": "{{restaurant}} heeft je bestelling en brengt die naar je tafel.",
+    "stepServed": "Naar je tafel gebracht",
     "orderReference": "Bestelling {{reference}}",
     "sendFailed": "We konden je bestelling niet versturen. Probeer het opnieuw.",
     "notNear": "Je moet bij {{restaurant}} zijn om aan deze tafel te bestellen.",

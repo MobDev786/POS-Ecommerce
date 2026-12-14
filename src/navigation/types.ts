@@ -60,7 +60,14 @@ export type RootStackParamList = {
   // Dine-in
   /** Resolves the pending table link; error states live here too. */
   TableLink: undefined;
-  TableOrderSent: { tableId: number; restaurantName: string; reference: string };
+  TableOrderSent: {
+    tableId: number;
+    restaurantName: string;
+    reference: string;
+    /** Units ordered, and the total sent in cents (absent when unknown). */
+    itemCount: number;
+    total?: number;
+  };
   PopularItems: { merchantId: MerchantId };
   Product: { merchantId: MerchantId; productId: ProductId };
 

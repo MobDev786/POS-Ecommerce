@@ -26,6 +26,7 @@
     "linkNotFound": "የዚህን አገናኝ ምግብ ቤት ማግኘት አልቻልንም። የቆየ ወይም በስህተት የተጻፈ ሊሆን ይችላል።",
     "orderSentTitle": "ትዕዛዙ ወደ ጠረጴዛ {{table}} ተልኳል",
     "orderSentMessage": "{{restaurant}} ትዕዛዝዎን ተቀብሏል፤ ወደ ጠረጴዛዎ ያመጣዋል።",
+    "stepServed": "ወደ ጠረጴዛዎ ይመጣል",
     "orderReference": "ትዕዛዝ {{reference}}",
     "sendFailed": "ትዕዛዙን መላክ አልተቻለም። እንደገና ይሞክሩ።",
     "notNear": "ወደዚህ ጠረጴዛ ለማዘዝ በ{{restaurant}} ውስጥ መሆን አለብዎት።",

@@ -4,6 +4,7 @@ import type { ResolvedRestaurant } from '../../../services/remote/mappers/dineIn
 import type { BasketLine } from '../../basket/basketSlice';
 import type { TableSession } from '../dineInSlice';
 import type { TableLink } from '../tableLink';
+import type { Money } from '../../../utils/format';
 
 export type WaiterAlertRequest = Pick<TableSession, 'siteHash' | 'tableId' | 'floorId' | 'outletId'>;
 
@@ -14,8 +15,11 @@ export type SendTableOrderRequest = {
   discounts?: PromotionMap;
 };
 
-/** What the restaurant called the order, when it says (may be empty). */
-export type TableOrderResult = { reference: string };
+/**
+ * What the restaurant called the order, when it says (may be empty), and the
+ * total that was sent, in cents.
+ */
+export type TableOrderResult = { reference: string; total?: Money };
 
 /**
  * Dine-in endpoints. Like every feature api, these name app-level resources;

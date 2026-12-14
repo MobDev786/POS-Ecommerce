@@ -1,5 +1,18 @@
 import type { MerchantId } from '../../types';
+import type { ProgressStep } from '../orders/orderProgress';
 import type { TableSession } from './dineInSlice';
+
+/**
+ * A sent table order's steps. SelfCheckout gives no live status, so it stays
+ * where sending leaves it: with the restaurant, to be brought to the table.
+ */
+export function tableOrderSteps(labels: { sent: string; preparing: string; served: string }): ProgressStep[] {
+  return [
+    { key: 'sent', label: labels.sent, state: 'done', icon: 'check' },
+    { key: 'preparing', label: labels.preparing, state: 'current', icon: 'store' },
+    { key: 'served', label: labels.served, state: 'todo', icon: 'bag' },
+  ];
+}
 
 /** Done after a table order: My orders on All, with nothing to go back to. */
 export function tableOrderDoneState() {

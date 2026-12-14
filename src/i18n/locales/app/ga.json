@@ -29,6 +29,7 @@
     "linkNotFound": "Níor aimsíomar an bhialann don nasc seo. D'fhéadfadh sé a bheith sean nó mílitrithe.",
     "orderSentTitle": "Ordú seolta chuig bord {{table}}",
     "orderSentMessage": "Fuair {{restaurant}} d'ordú agus tabharfaidh siad chuig do bhord é.",
+    "stepServed": "Tugtha chuig do bhord",
     "orderReference": "Ordú {{reference}}",
     "sendFailed": "Níorbh fhéidir an t-ordú a sheoladh. Bain triail eile as.",
     "notNear": "Caithfidh tú a bheith in {{restaurant}} chun ordú chuig an mbord seo.",

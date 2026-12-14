@@ -202,7 +202,7 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   'dine-in/waiter-alert': () => ok({ sent: true }),
 
-  'dine-in/self-checkout': () => ok({ reference: 'T-1042' }),
+  'dine-in/self-checkout': () => ok({ reference: '#1042' }),
 
   // Mock stores run no promotions.
   'promotions/list': () => ok([]),

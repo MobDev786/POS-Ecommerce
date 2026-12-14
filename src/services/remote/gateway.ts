@@ -596,9 +596,10 @@ const handlers: Record<string, Handler> = {
       throw new RemoteError(404, t('app.errors.placeGone'));
     }
     const body = buildTableSalePayload(lines, table.outletId, catalogueTaxes(store), discounts);
+    const total = Math.round(body.AmountToPay * 100);
     if (!env.liveOrders) {
       // Built as it would be sent, so a payload error still shows in dev.
-      return { reference: 'DEV-TABLE' } satisfies TableOrderResult;
+      return { reference: 'DEV-TABLE', total } satisfies TableOrderResult;
     }
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.dineIn.selfCheckout,
@@ -607,7 +608,7 @@ const handlers: Record<string, Handler> = {
       token: context.token,
     });
     // SelfCheckout answers {"success":true,"transitOrderId":29}.
-    return { reference: tableOrderReference(assertTableOrderAccepted(envelope)) } satisfies TableOrderResult;
+    return { reference: tableOrderReference(assertTableOrderAccepted(envelope)), total } satisfies TableOrderResult;
   },
 
   'auth/sign-in': async request => {

@@ -154,14 +154,14 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
 
   if (categoryId !== undefined) {
     return (
-      <Screen edges={['top']}>
+      <Screen edges={['top', 'bottom']}>
         <CategoryVenueList categoryId={categoryId} eyebrow={copy.eyebrow} title={title} />
       </Screen>
     );
   }
 
   return (
-    <Screen edges={['top']}>
+    <Screen edges={isTab ? ['top'] : ['top', 'bottom']}>
       <QueryBoundary {...query} skeleton={<ListSkeleton header={renderHeader(null)} />}>
         {merchants => {
           const visible = merchants.filter(merchant => {

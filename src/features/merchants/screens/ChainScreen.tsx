@@ -63,7 +63,7 @@ export function ChainScreen() {
   );
 
   return (
-    <Screen edges={['top']} background="background">
+    <Screen edges={['top', 'bottom']} background="background">
       <QueryBoundary {...query} skeleton={<ChainSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.brandFailed')}>
         {detail => {
           // Filtering here rather than in the list keeps the row component

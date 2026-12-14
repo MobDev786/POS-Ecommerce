@@ -26,6 +26,7 @@
     "linkNotFound": "Vi fant ikke restauranten for denne lenken. Den kan være gammel eller feilskrevet.",
     "orderSentTitle": "Bestillingen er sendt til bord {{table}}",
     "orderSentMessage": "{{restaurant}} har fått bestillingen din og bringer den til bordet ditt.",
+    "stepServed": "Bringes til bordet ditt",
     "orderReference": "Bestilling {{reference}}",
     "sendFailed": "Vi kunne ikke sende bestillingen din. Prøv igjen.",
     "notNear": "Du må være hos {{restaurant}} for å bestille til dette bordet.",

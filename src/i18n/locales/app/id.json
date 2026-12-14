@@ -25,6 +25,7 @@
     "linkNotFound": "Kami tidak menemukan restoran untuk tautan ini. Mungkin tautannya lama atau salah ketik.",
     "orderSentTitle": "Pesanan dikirim ke meja {{table}}",
     "orderSentMessage": "{{restaurant}} sudah menerima pesananmu dan akan mengantarnya ke mejamu.",
+    "stepServed": "Diantar ke meja Anda",
     "orderReference": "Pesanan {{reference}}",
     "sendFailed": "Pesanan tidak dapat dikirim. Coba lagi.",
     "notNear": "Kamu harus berada di {{restaurant}} untuk memesan ke meja ini.",

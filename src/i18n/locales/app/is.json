@@ -26,6 +26,7 @@
     "linkNotFound": "Við fundum ekki veitingastaðinn fyrir þennan tengil. Hann gæti verið gamall eða rangt sleginn inn.",
     "orderSentTitle": "Pöntun send á borð {{table}}",
     "orderSentMessage": "{{restaurant}} hefur fengið pöntunina þína og kemur með hana á borðið.",
+    "stepServed": "Borið á borðið þitt",
     "orderReference": "Pöntun {{reference}}",
     "sendFailed": "Ekki tókst að senda pöntunina. Reyndu aftur.",
     "notNear": "Þú þarft að vera á {{restaurant}} til að panta á þetta borð.",

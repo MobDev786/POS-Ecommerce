@@ -27,6 +27,7 @@
     "linkNotFound": "Nu am găsit restaurantul pentru acest link. Poate fi vechi sau scris greșit.",
     "orderSentTitle": "Comandă trimisă la masa {{table}}",
     "orderSentMessage": "{{restaurant}} a primit comanda ta și o va aduce la masă.",
+    "stepServed": "Adus la masa dvs.",
     "orderReference": "Comanda {{reference}}",
     "sendFailed": "Comanda nu a putut fi trimisă. Încearcă din nou.",
     "notNear": "Trebuie să fii la {{restaurant}} pentru a comanda la această masă.",

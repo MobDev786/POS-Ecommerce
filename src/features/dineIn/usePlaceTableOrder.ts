@@ -70,13 +70,15 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       return;
     }
     try {
-      const { reference } = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
+      const { reference, total } = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
       dispatch(basketCleared());
       dispatch(tableEnded());
       navigation.replace('TableOrderSent', {
         tableId: table.tableId,
         restaurantName: table.restaurantName,
         reference,
+        itemCount: lines.reduce((count, line) => count + line.quantity, 0),
+        total,
       });
     } catch (e) {
       setError(
