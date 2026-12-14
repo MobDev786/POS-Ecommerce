@@ -69,6 +69,7 @@ import {
   tableQuery,
   waiterAlertQuery,
 } from './mappers/sale';
+import { buildTableSalePayload, catalogueTaxes, tableOrderReference } from './mappers/tableSale';
 import {
   assertSellOk,
   helperBody,
@@ -589,20 +590,24 @@ const handlers: Record<string, Handler> = {
 
   'dine-in/self-checkout': async (request, context) => {
     const { table, lines, discounts } = request.body as SendTableOrderRequest;
+    // Each line's tax, read fresh from the outlet's catalogue as the web does.
+    const store = (await fetchFullCatalogue(table.merchantId, context))?.[0];
+    if (!store) {
+      throw new RemoteError(404, t('app.errors.placeGone'));
+    }
+    const body = buildTableSalePayload(lines, table.outletId, catalogueTaxes(store), discounts);
     if (!env.liveOrders) {
       // Built as it would be sent, so a payload error still shows in dev.
-      buildSalePayload(lines, table.outletId);
       return { reference: 'DEV-TABLE' } satisfies TableOrderResult;
     }
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.dineIn.selfCheckout,
       suffix: tableQuery(table),
-      body: buildSalePayload(lines, table.outletId, undefined, discounts),
+      body,
       token: context.token,
     });
-    const data = assertTableOrderAccepted(envelope);
-    const reference = data.receiptCode ?? data.salesOrderId ?? data.salesOrderID ?? '';
-    return { reference: String(reference) } satisfies TableOrderResult;
+    // SelfCheckout answers {"success":true,"transitOrderId":29}.
+    return { reference: tableOrderReference(assertTableOrderAccepted(envelope)) } satisfies TableOrderResult;
   },
 
   'auth/sign-in': async request => {

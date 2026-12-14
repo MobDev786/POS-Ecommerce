@@ -63,6 +63,15 @@ export type ProductDto = {
   isActiveOnSale?: boolean;
   tags?: ProductTagDto[];
   categoryID?: number | string;
+  /** The product's tax, as the POS keeps it; retailPrice is net of it. */
+  taxID?: string;
+  taxName?: string;
+  taxPercent?: number | string;
+  isTaxInclusive?: boolean;
+  priceInclTax?: number | string;
+  /** A product's sizes ("Regular", "Large"), each a product of its own. */
+  variants?: ProductDto[];
+  variantName?: string;
 };
 
 export type ProductCategoryDto = {
@@ -72,6 +81,8 @@ export type ProductCategoryDto = {
 };
 
 export type StoreWithProductsDto = StoreDto & {
+  /** The same catalogue, uncategorised; variants hang under their product. */
+  products?: ProductDto[];
   /** The store's own record, with its position (latitude / longitude). */
   storeInfo?: OutletDto;
   productsByCategory?: ProductCategoryDto[];
