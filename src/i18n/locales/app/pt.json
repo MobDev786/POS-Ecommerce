@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Não conseguimos carregar isto",
     "checkConnection": "Verifique sua conexão e tente novamente.",
+    "serverProblem": "Algo correu mal do nosso lado. Tente novamente daqui a pouco.",
     "nextUp": "Esta tela chega em breve.",
     "openUntil": "Aberto até {{time}}",
     "resetTitle": "Redefinir sua senha",

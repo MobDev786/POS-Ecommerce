@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Vi kunne ikke indlæse dette",
     "checkConnection": "Tjek din forbindelse, og prøv igen.",
+    "serverProblem": "Der gik noget galt hos os. Prøv igen om lidt.",
     "nextUp": "Denne skærm kommer snart.",
     "openUntil": "Åben til {{time}}",
     "resetTitle": "Nulstil din adgangskode",

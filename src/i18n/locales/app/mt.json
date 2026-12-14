@@ -155,6 +155,7 @@
   "common": {
     "couldNotLoad": "Ma stajniex intellgħu dan",
     "checkConnection": "Iċċekkja l-konnessjoni u erġa' pprova.",
+    "serverProblem": "Ħarġet problema min-naħa tagħna. Erġa’ pprova fi ftit ħin.",
     "nextUp": "Dan l-iskrin ġej dalwaqt.",
     "openUntil": "Miftuħ sal-{{time}}",
     "resetTitle": "Erġa' ssettja l-password",

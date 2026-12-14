@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Non siamo riusciti a caricare",
     "checkConnection": "Controlla la connessione e riprova.",
+    "serverProblem": "Si è verificato un problema da parte nostra. Riprova tra un momento.",
     "nextUp": "Questa schermata arriverà presto.",
     "openUntil": "Aperto fino alle {{time}}",
     "resetTitle": "Reimposta la password",

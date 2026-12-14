@@ -20,6 +20,7 @@ import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/componen
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 
 import { useGetHomeFeedQuery } from '../api/homeApi';
+import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
 import { CategoryRail } from '../components/CategoryRail';
 import { HomeHeader } from '../components/HomeHeader';
 import { HeroCarousel } from '../components/HeroCarousel';
@@ -69,7 +70,7 @@ export function HomeScreen() {
 
   const [selectedSlug, setSelectedSlug] = useState<string>();
 
-  const { data: feed, isLoading, isFetching, isError, refetch } = useGetHomeFeedQuery();
+  const { data: feed, isLoading, isFetching, isError, error, refetch } = useGetHomeFeedQuery();
 
   /** refetch() resolves to a query result; callers only need a void handler. */
   const handleRefresh = useCallback(() => {
@@ -347,7 +348,7 @@ export function HomeScreen() {
             {t('app.home.feedFailed')}
           </AppText>
           <AppText variant="body" color="textMuted" align="center">
-            {t('app.common.checkConnection')}
+            {t(loadErrorHintKey(error))}
           </AppText>
           <Button label={t('restaurantPage.tryAgain')} fullWidth={false} onPress={handleRefresh} />
         </View>

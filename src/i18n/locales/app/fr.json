@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Chargement impossible",
     "checkConnection": "Vérifiez votre connexion et réessayez.",
+    "serverProblem": "Un problème est survenu de notre côté. Veuillez réessayer dans un instant.",
     "nextUp": "Cet écran arrive bientôt.",
     "openUntil": "Ouvert jusqu'à {{time}}",
     "resetTitle": "Réinitialiser votre mot de passe",

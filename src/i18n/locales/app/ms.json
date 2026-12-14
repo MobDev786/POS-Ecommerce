@@ -135,6 +135,7 @@
   "common": {
     "couldNotLoad": "Tidak dapat dimuatkan",
     "checkConnection": "Semak sambungan anda dan cuba lagi.",
+    "serverProblem": "Sesuatu tidak kena di pihak kami. Sila cuba lagi sebentar lagi.",
     "nextUp": "Skrin ini akan datang tidak lama lagi.",
     "openUntil": "Dibuka hingga {{time}}",
     "resetTitle": "Tetapkan semula kata laluan",

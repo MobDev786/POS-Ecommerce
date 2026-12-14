@@ -145,6 +145,7 @@
   "common": {
     "couldNotLoad": "Nu s-a putut încărca",
     "checkConnection": "Verifică conexiunea și încearcă din nou.",
+    "serverProblem": "A apărut o problemă din partea noastră. Încercați din nou peste câteva momente.",
     "nextUp": "Acest ecran vine în curând.",
     "openUntil": "Deschis până la {{time}}",
     "resetTitle": "Resetează parola",

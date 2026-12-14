@@ -135,6 +135,7 @@
   "common": {
     "couldNotLoad": "Tidak dapat dimuat",
     "checkConnection": "Periksa koneksimu dan coba lagi.",
+    "serverProblem": "Terjadi masalah di pihak kami. Silakan coba lagi sebentar lagi.",
     "nextUp": "Layar ini segera hadir.",
     "openUntil": "Buka sampai {{time}}",
     "resetTitle": "Atur ulang kata sandi",

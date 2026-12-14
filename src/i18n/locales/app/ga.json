@@ -155,6 +155,7 @@
   "common": {
     "couldNotLoad": "Níorbh fhéidir é seo a lódáil",
     "checkConnection": "Seiceáil do cheangal agus bain triail eile as.",
+    "serverProblem": "Chuaigh rud éigin mícheart ar ár dtaobh. Bain triail eile as i gceann tamaill.",
     "nextUp": "Tá an scáileán seo ag teacht go luath.",
     "openUntil": "Ar oscailt go {{time}}",
     "resetTitle": "Athshocraigh do phasfhocal",

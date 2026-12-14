@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Laadimine ebaõnnestus",
     "checkConnection": "Kontrolli ühendust ja proovi uuesti.",
+    "serverProblem": "Meie poolel läks midagi valesti. Proovi hetke pärast uuesti.",
     "nextUp": "See vaade tuleb peagi.",
     "openUntil": "Avatud kuni {{time}}",
     "resetTitle": "Lähtesta parool",

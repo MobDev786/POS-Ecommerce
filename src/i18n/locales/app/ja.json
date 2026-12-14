@@ -135,6 +135,7 @@
   "common": {
     "couldNotLoad": "読み込めませんでした",
     "checkConnection": "接続を確認して、もう一度お試しください。",
+    "serverProblem": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。",
     "nextUp": "この画面は近日公開予定です。",
     "openUntil": "{{time}} まで営業",
     "resetTitle": "パスワードをリセット",

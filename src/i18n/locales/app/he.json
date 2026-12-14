@@ -145,6 +145,7 @@
   "common": {
     "couldNotLoad": "לא הצלחנו לטעון",
     "checkConnection": "יש לבדוק את החיבור ולנסות שוב.",
+    "serverProblem": "משהו השתבש אצלנו. נסו שוב בעוד רגע.",
     "nextUp": "המסך הזה יגיע בקרוב.",
     "openUntil": "פתוח עד {{time}}",
     "resetTitle": "איפוס סיסמה",

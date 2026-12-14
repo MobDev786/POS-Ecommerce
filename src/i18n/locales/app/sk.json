@@ -150,6 +150,7 @@
   "common": {
     "couldNotLoad": "Nepodarilo sa načítať",
     "checkConnection": "Skontrolujte pripojenie a skúste to znova.",
+    "serverProblem": "Na našej strane sa niečo pokazilo. Skúste to znova o chvíľu.",
     "nextUp": "Táto obrazovka bude čoskoro.",
     "openUntil": "Otvorené do {{time}}",
     "resetTitle": "Obnoviť heslo",

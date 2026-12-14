@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Ekki tókst að hlaða þessu",
     "checkConnection": "Athugaðu tenginguna og reyndu aftur.",
+    "serverProblem": "Eitthvað fór úrskeiðis hjá okkur. Reyndu aftur eftir smástund.",
     "nextUp": "Þessi skjár kemur bráðum.",
     "openUntil": "Opið til {{time}}",
     "resetTitle": "Endurstilla lykilorð",

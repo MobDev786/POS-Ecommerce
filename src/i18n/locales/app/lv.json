@@ -145,6 +145,7 @@
   "common": {
     "couldNotLoad": "Neizdevās ielādēt",
     "checkConnection": "Pārbaudi savienojumu un mēģini vēlreiz.",
+    "serverProblem": "Mūsu pusē radās kļūda. Lūdzu, mēģiniet vēlreiz pēc brīža.",
     "nextUp": "Šis ekrāns drīz būs pieejams.",
     "openUntil": "Atvērts līdz {{time}}",
     "resetTitle": "Atiestatīt paroli",

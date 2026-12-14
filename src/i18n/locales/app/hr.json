@@ -145,6 +145,7 @@
   "common": {
     "couldNotLoad": "Nismo mogli učitati",
     "checkConnection": "Provjerite vezu i pokušajte ponovno.",
+    "serverProblem": "Nešto je pošlo po zlu s naše strane. Pokušajte ponovno za trenutak.",
     "nextUp": "Ovaj zaslon stiže uskoro.",
     "openUntil": "Otvoreno do {{time}}",
     "resetTitle": "Ponovno postavite lozinku",

@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Nuk u ngarkua dot",
     "checkConnection": "Kontrollo lidhjen dhe provo përsëri.",
+    "serverProblem": "Diçka shkoi keq nga ana jonë. Ju lutemi provoni përsëri pas pak.",
     "nextUp": "Ky ekran vjen së shpejti.",
     "openUntil": "Hapur deri në {{time}}",
     "resetTitle": "Rivendos fjalëkalimin",

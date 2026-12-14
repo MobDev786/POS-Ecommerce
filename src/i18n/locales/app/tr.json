@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Yüklenemedi",
     "checkConnection": "Bağlantını kontrol edip tekrar dene.",
+    "serverProblem": "Bizim tarafımızda bir sorun oluştu. Lütfen birazdan tekrar deneyin.",
     "nextUp": "Bu ekran yakında geliyor.",
     "openUntil": "{{time}} saatine kadar açık",
     "resetTitle": "Şifreni sıfırla",

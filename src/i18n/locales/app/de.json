@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Das konnten wir nicht laden",
     "checkConnection": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "serverProblem": "Bei uns ist etwas schiefgelaufen. Bitte versuchen Sie es in Kürze erneut.",
     "nextUp": "Dieser Bildschirm kommt als Nächstes.",
     "openUntil": "Geöffnet bis {{time}}",
     "resetTitle": "Passwort zurücksetzen",

@@ -4,6 +4,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary, Screen } from '../../../components/layout';
+import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
 import {
   AppText,
   Badge,
@@ -169,7 +170,7 @@ export function OrderHistoryScreen() {
                       <View style={styles.failedCopy}>
                         <AppText variant="bodyStrong">{t('orders.loadErrorTitle')}</AppText>
                         <AppText variant="caption" color="textMuted">
-                          {t('app.common.checkConnection')}
+                          {t(loadErrorHintKey(query.error))}
                         </AppText>
                       </View>
                       <Button

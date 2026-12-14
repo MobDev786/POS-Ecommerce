@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "መጫን አልተቻለም",
     "checkConnection": "ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+    "serverProblem": "በእኛ በኩል ችግር ተፈጥሯል። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
     "nextUp": "ይህ ገጽ በቅርቡ ይመጣል።",
     "openUntil": "እስከ {{time}} ክፍት",
     "resetTitle": "የይለፍ ቃል ዳግም አስጀምር",

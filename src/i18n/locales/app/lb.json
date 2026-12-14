@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Konnt net geluede ginn",
     "checkConnection": "Préift Är Verbindung a probéiert nach eng Kéier.",
+    "serverProblem": "Bei eis ass eppes schifgaangen. Probéiert w.e.g. an engem Moment nach eng Kéier.",
     "nextUp": "Dësen Ecran kënnt geschwënn.",
     "openUntil": "Op bis {{time}}",
     "resetTitle": "Passwuert zrécksetzen",

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Button } from '../ui';
 import { spacing } from '../../theme';
 import { t } from '../../i18n/setup';
+import { loadErrorHintKey } from '../../services/api/loadErrorHint';
 
 export type QueryBoundaryProps<TData> = {
   /**
@@ -13,6 +14,8 @@ export type QueryBoundaryProps<TData> = {
   data?: TData;
   isLoading: boolean;
   isError: boolean;
+  /** The query's error: says whether to blame the connection or the server. */
+  error?: unknown;
   refetch: () => unknown;
   /** Shown while loading — a skeleton shaped like the real content. */
   skeleton?: ReactNode;
@@ -32,6 +35,7 @@ export function QueryBoundary<TData>({
   data,
   isLoading,
   isError,
+  error,
   refetch,
   skeleton,
   errorTitle,
@@ -48,7 +52,7 @@ export function QueryBoundary<TData>({
           {errorTitle ?? t('app.common.couldNotLoad')}
         </AppText>
         <AppText variant="body" color="textMuted" align="center">
-          {t('app.common.checkConnection')}
+          {t(loadErrorHintKey(error))}
         </AppText>
         <Button label={t('restaurantPage.tryAgain')} fullWidth={false} onPress={refetch} />
       </View>

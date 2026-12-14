@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Det gick inte att ladda",
     "checkConnection": "Kontrollera anslutningen och försök igen.",
+    "serverProblem": "Något gick fel hos oss. Försök igen om en stund.",
     "nextUp": "Den här skärmen kommer snart.",
     "openUntil": "Öppet till {{time}}",
     "resetTitle": "Återställ lösenordet",

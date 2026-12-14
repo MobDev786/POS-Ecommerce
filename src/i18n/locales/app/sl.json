@@ -150,6 +150,7 @@
   "common": {
     "couldNotLoad": "Nalaganje ni uspelo",
     "checkConnection": "Preverite povezavo in poskusite znova.",
+    "serverProblem": "Na naši strani je prišlo do napake. Poskusite znova čez trenutek.",
     "nextUp": "Ta zaslon prihaja kmalu.",
     "openUntil": "Odprto do {{time}}",
     "resetTitle": "Ponastavite geslo",

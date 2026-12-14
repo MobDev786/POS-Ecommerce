@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "We couldn't load this",
     "checkConnection": "Check your connection and try again.",
+    "serverProblem": "Something went wrong on our side. Please try again in a moment.",
     "nextUp": "This screen is next up.",
     "openUntil": "Open until {{time}}",
     "resetTitle": "Reset your password",

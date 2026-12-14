@@ -150,6 +150,7 @@
   "common": {
     "couldNotLoad": "Nie udało się wczytać",
     "checkConnection": "Sprawdź połączenie i spróbuj ponownie.",
+    "serverProblem": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę.",
     "nextUp": "Ten ekran pojawi się wkrótce.",
     "openUntil": "Otwarte do {{time}}",
     "resetTitle": "Zresetuj hasło",

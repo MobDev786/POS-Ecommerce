@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Lataaminen epäonnistui",
     "checkConnection": "Tarkista yhteys ja yritä uudelleen.",
+    "serverProblem": "Jokin meni vikaan meidän päässämme. Yritä hetken kuluttua uudelleen.",
     "nextUp": "Tämä näkymä tulee pian.",
     "openUntil": "Avoinna klo {{time}} asti",
     "resetTitle": "Nollaa salasana",

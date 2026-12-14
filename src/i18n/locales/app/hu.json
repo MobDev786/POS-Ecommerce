@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "Nem sikerült betölteni",
     "checkConnection": "Ellenőrizd a kapcsolatot, és próbáld újra.",
+    "serverProblem": "Hiba történt a mi oldalunkon. Kérjük, próbálja újra egy kis idő múlva.",
     "nextUp": "Ez a képernyő hamarosan érkezik.",
     "openUntil": "Nyitva {{time}}-ig",
     "resetTitle": "Jelszó visszaállítása",

@@ -135,6 +135,7 @@
   "common": {
     "couldNotLoad": "无法加载",
     "checkConnection": "请检查网络连接后重试。",
+    "serverProblem": "我们这边出了点问题，请稍后再试。",
     "nextUp": "此页面即将推出。",
     "openUntil": "营业至 {{time}}",
     "resetTitle": "重置密码",

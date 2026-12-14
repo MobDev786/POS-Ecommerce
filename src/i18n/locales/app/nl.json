@@ -140,6 +140,7 @@
   "common": {
     "couldNotLoad": "We konden dit niet laden",
     "checkConnection": "Controleer je verbinding en probeer het opnieuw.",
+    "serverProblem": "Er ging iets mis aan onze kant. Probeer het zo meteen opnieuw.",
     "nextUp": "Dit scherm komt binnenkort.",
     "openUntil": "Open tot {{time}}",
     "resetTitle": "Wachtwoord opnieuw instellen",

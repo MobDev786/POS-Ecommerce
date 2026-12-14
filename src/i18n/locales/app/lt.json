@@ -150,6 +150,7 @@
   "common": {
     "couldNotLoad": "Nepavyko įkelti",
     "checkConnection": "Patikrinkite ryšį ir bandykite dar kartą.",
+    "serverProblem": "Mūsų pusėje įvyko klaida. Bandykite dar kartą po akimirkos.",
     "nextUp": "Šis ekranas netrukus pasirodys.",
     "openUntil": "Dirba iki {{time}}",
     "resetTitle": "Atkurti slaptažodį",

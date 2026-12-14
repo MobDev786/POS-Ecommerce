@@ -135,6 +135,7 @@
   "common": {
     "couldNotLoad": "Không tải được",
     "checkConnection": "Kiểm tra kết nối và thử lại.",
+    "serverProblem": "Đã xảy ra sự cố từ phía chúng tôi. Vui lòng thử lại sau giây lát.",
     "nextUp": "Màn hình này sắp ra mắt.",
     "openUntil": "Mở cửa đến {{time}}",
     "resetTitle": "Đặt lại mật khẩu",
