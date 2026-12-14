@@ -18,7 +18,7 @@ import {
   scenarioOf,
   sentAgo,
   showsOrderList,
-  showsListDespiteError,
+  ordersFailureView,
   opensTracking,
   orderIdentity,
   stage,
@@ -419,17 +419,18 @@ describe('showsOrderList', () => {
   });
 });
 
-describe('showsListDespiteError', () => {
-  it('keeps My orders on screen when the list fails but an order is still waiting on this phone', () => {
-    expect(showsListDespiteError(true, 1)).toBe(true);
+describe('ordersFailureView', () => {
+  it('shows the failure as a notice above orders still waiting on this phone', () => {
+    expect(ordersFailureView(true, 1)).toBe('notice');
   });
 
-  it('shows the error screen when the list fails and nothing is waiting', () => {
-    expect(showsListDespiteError(true, 0)).toBe(false);
+  it('shows the failure in place of the list, inside the page, when nothing is listed', () => {
+    expect(ordersFailureView(true, 0)).toBe('panel');
   });
 
-  it('has nothing to work around when the list loaded', () => {
-    expect(showsListDespiteError(false, 2)).toBe(false);
+  it('shows no failure when the list loaded', () => {
+    expect(ordersFailureView(false, 2)).toBe('none');
+    expect(ordersFailureView(false, 0)).toBe('none');
   });
 });
 

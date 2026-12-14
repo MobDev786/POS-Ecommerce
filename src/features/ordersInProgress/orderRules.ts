@@ -235,11 +235,15 @@ export function opensTracking(order: OrderInProgress): boolean {
 }
 
 /**
- * My orders stays on screen when the server's list fails while an order placed
- * on this phone is still waiting, so that order is not hidden behind the error.
+ * How My orders shows a failed list. The page itself (heading, filters) always
+ * stays: a notice above orders still waiting on this phone, so they are not
+ * hidden behind the error, or a panel with Try again where the list would be.
  */
-export function showsListDespiteError(isError: boolean, waiting: number): boolean {
-  return isError && waiting > 0;
+export function ordersFailureView(isError: boolean, listed: number): 'none' | 'notice' | 'panel' {
+  if (!isError) {
+    return 'none';
+  }
+  return listed > 0 ? 'notice' : 'panel';
 }
 
 /**

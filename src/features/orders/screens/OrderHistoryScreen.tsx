@@ -39,7 +39,7 @@ import {
 } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
-import { localWaitingOrders, orderKey, showsListDespiteError } from '../../ordersInProgress/orderRules';
+import { localWaitingOrders, orderKey, ordersFailureView } from '../../ordersInProgress/orderRules';
 import { useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { t } from '../../../i18n/setup';
 
@@ -85,9 +85,9 @@ export function OrderHistoryScreen() {
     [inProgress, query.data, now],
   );
   const local = useMemo(() => new Set(waiting.map(order => order.key)), [waiting]);
-  // The server's list failed: an order still waiting here stays in view, with
-  // the failure as a notice above it; it leaves when answered or after 15 minutes.
-  const listFailed = showsListDespiteError(query.isError, waiting.length);
+  // The server's list failed: the page stays, with the failure as a notice
+  // above orders still waiting here, or as a panel where the list would be.
+  const failure = ordersFailureView(query.isError, waiting.length);
 
   const openOrder = useCallback(
     (order: CustomerOrder) =>
@@ -143,8 +143,8 @@ export function OrderHistoryScreen() {
     <Screen edges={['top']}>
       <QueryBoundary
         {...query}
-        data={listFailed ? query.data ?? [] : query.data}
-        isError={query.isError && !listFailed}
+        data={query.isError ? query.data ?? [] : query.data}
+        isError={false}
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
           const orders = [...waiting, ...listed];
@@ -165,7 +165,7 @@ export function OrderHistoryScreen() {
               ListHeaderComponent={
                 <View>
                   {header}
-                  {listFailed ? (
+                  {failure === 'notice' ? (
                     <View style={styles.failed} accessibilityRole="alert">
                       <View style={styles.failedCopy}>
                         <AppText variant="bodyStrong">{t('orders.loadErrorTitle')}</AppText>
@@ -185,7 +185,7 @@ export function OrderHistoryScreen() {
                       />
                     </View>
                   ) : null}
-                  {orders.length > 0 ? (
+                  {orders.length > 0 || failure === 'panel' ? (
                     <View style={styles.filters}>
                       <SegmentedControl
                         options={ORDERS_FILTERS}
@@ -199,7 +199,19 @@ export function OrderHistoryScreen() {
                 </View>
               }
               ListEmptyComponent={
-                orders.length === 0 ? (
+                failure === 'panel' ? (
+                  <View style={styles.noOrders} accessibilityRole="alert">
+                    <EmptyState
+                      icon="bag"
+                      title={t('orders.loadErrorTitle')}
+                      body={t(loadErrorHintKey(query.error))}
+                      actionLabel={t('restaurantPage.tryAgain')}
+                      onAction={() => {
+                        refetch();
+                      }}
+                    />
+                  </View>
+                ) : orders.length === 0 ? (
                   <View style={styles.noOrders}>
                     <EmptyState
                       icon="bag"
