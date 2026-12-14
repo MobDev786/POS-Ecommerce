@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Kutsu uudelleen",
+    "tapToCallAgain": "Napauta kutsuaksesi uudelleen",
+    "callAgainHint": "Eikö tarjoilijaa vielä näy? Napauta kutsuaksesi uudelleen",
     "onTheWayBar": "Tulossa · {{seconds}} s",
     "failed": "Ravintolaan ei saatu yhteyttä."
   },

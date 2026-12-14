@@ -41,6 +41,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} dtk",
+    "callAgain": "Panggil lagi",
+    "tapToCallAgain": "Ketuk untuk memanggil lagi",
+    "callAgainHint": "Pelayan belum datang? Ketuk untuk memanggil lagi",
     "onTheWayBar": "Sedang menuju · {{seconds}} dtk",
     "failed": "Tidak dapat menghubungi restoran."
   },

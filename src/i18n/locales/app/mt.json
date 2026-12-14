@@ -45,6 +45,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Erġa’ sejjaħ",
+    "tapToCallAgain": "Agħfas biex terġa’ ssejjaħ",
+    "callAgainHint": "Il-wejter għadu ma ġiex? Agħfas biex terġa’ ssejjaħ",
     "onTheWayBar": "Fi triqtu · {{seconds}} s",
     "failed": "Ma stajniex nikkuntattjaw lir-ristorant."
   },

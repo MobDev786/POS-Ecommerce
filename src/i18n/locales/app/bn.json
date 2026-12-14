@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} সেকেন্ড",
+    "callAgain": "আবার ডাকুন",
+    "tapToCallAgain": "আবার ডাকতে ট্যাপ করুন",
+    "callAgainHint": "এখনও ওয়েটার আসেনি? আবার ডাকতে ট্যাপ করুন",
     "onTheWayBar": "আসছে · {{seconds}} সেকেন্ড",
     "failed": "রেস্তোরাঁর সাথে যোগাযোগ করা যায়নি।"
   },

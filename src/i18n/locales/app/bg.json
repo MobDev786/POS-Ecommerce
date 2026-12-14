@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} с",
+    "callAgain": "Повикай отново",
+    "tapToCallAgain": "Докоснете, за да повикате отново",
+    "callAgainHint": "Още няма сервитьор? Докоснете, за да повикате отново",
     "onTheWayBar": "Идва · {{seconds}} с",
     "failed": "Не успяхме да се свържем с ресторанта."
   },

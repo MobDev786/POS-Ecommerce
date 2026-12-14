@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} sek.",
+    "callAgain": "Kalla aftur",
+    "tapToCallAgain": "Ýttu til að kalla aftur",
+    "callAgainHint": "Enginn þjónn kominn enn? Ýttu til að kalla aftur",
     "onTheWayBar": "Á leiðinni · {{seconds}} sek.",
     "failed": "Ekki náðist í veitingastaðinn."
   },

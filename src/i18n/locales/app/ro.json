@@ -43,6 +43,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Cheamă din nou",
+    "tapToCallAgain": "Atingeți pentru a chema din nou",
+    "callAgainHint": "Ospătarul nu a venit încă? Atingeți pentru a chema din nou",
     "onTheWayBar": "Pe drum · {{seconds}} s",
     "failed": "Nu am putut contacta restaurantul."
   },

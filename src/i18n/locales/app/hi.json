@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} सेकंड",
+    "callAgain": "फिर से बुलाएँ",
+    "tapToCallAgain": "फिर से बुलाने के लिए टैप करें",
+    "callAgainHint": "वेटर अभी तक नहीं आया? फिर से बुलाने के लिए टैप करें",
     "onTheWayBar": "रास्ते में · {{seconds}} सेकंड",
     "failed": "रेस्टोरेंट से संपर्क नहीं हो सका।"
   },

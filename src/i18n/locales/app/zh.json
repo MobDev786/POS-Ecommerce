@@ -41,6 +41,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} 秒",
+    "callAgain": "再次呼叫",
+    "tapToCallAgain": "点按再次呼叫",
+    "callAgainHint": "服务员还没来？点按再次呼叫",
     "onTheWayBar": "正在赶来 · {{seconds}} 秒",
     "failed": "无法联系到餐厅。"
   },

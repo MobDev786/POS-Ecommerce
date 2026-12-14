@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { t } from '../../i18n/setup';
 import { useCallWaiterMutation } from './api/dineInApi';
 import { selectWaiterUntil, tableKey, waiterCalled, type TableSession } from './dineInSlice';
-import { WAITER_COOLDOWN_MS, waiterSecondsLeft } from './waiterCooldown';
+import { WAITER_COOLDOWN_MS, waiterCallLapsed, waiterSecondsLeft } from './waiterCooldown';
 
 /**
  * Calls a waiter to the table, then holds the button for WAITER_COOLDOWN_MS
@@ -65,6 +65,8 @@ export function useWaiterCall(table: TableSession | null) {
     isCalling: isLoading,
     /** True from a successful call until the cooldown ends. */
     isOnTheWay: secondsLeft > 0,
+    /** A call's timer ran out and no waiter came yet: ask to call again. */
+    hasLapsedCall: waiterCallLapsed(until, now),
     secondsLeft,
     totalSeconds: WAITER_COOLDOWN_MS / 1000,
     error: errorMessage,

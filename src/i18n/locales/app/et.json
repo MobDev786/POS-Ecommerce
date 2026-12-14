@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Kutsu uuesti",
+    "tapToCallAgain": "Puuduta, et uuesti kutsuda",
+    "callAgainHint": "Kelnerit pole veel? Puuduta, et uuesti kutsuda",
     "onTheWayBar": "Teel · {{seconds}} s",
     "failed": "Restoraniga ei saadud ühendust."
   },

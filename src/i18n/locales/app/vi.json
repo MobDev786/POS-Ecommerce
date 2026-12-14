@@ -41,6 +41,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} giây",
+    "callAgain": "Gọi lại",
+    "tapToCallAgain": "Chạm để gọi lại",
+    "callAgainHint": "Phục vụ chưa đến? Chạm để gọi lại",
     "onTheWayBar": "Đang đến · {{seconds}} giây",
     "failed": "Không liên hệ được với nhà hàng."
   },

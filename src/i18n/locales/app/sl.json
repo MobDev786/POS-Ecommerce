@@ -44,6 +44,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Pokliči znova",
+    "tapToCallAgain": "Tapnite za ponovni klic",
+    "callAgainHint": "Natakarja še ni? Tapnite za ponovni klic",
     "onTheWayBar": "Na poti · {{seconds}} s",
     "failed": "Restavracija ni dosegljiva."
   },

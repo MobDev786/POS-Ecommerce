@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} sek.",
+    "callAgain": "Thirr përsëri",
+    "tapToCallAgain": "Prek për të thirrur përsëri",
+    "callAgainHint": "Kamarieri nuk ka ardhur ende? Prek për të thirrur përsëri",
     "onTheWayBar": "Po vjen · {{seconds}} sek.",
     "failed": "Nuk u arrit kontakti me restorantin."
   },

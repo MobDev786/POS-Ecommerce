@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} ሰ",
+    "callAgain": "እንደገና ይደውሉ",
+    "tapToCallAgain": "እንደገና ለመደወል ይንኩ",
+    "callAgainHint": "አስተናጋጅ ገና አልመጣም? እንደገና ለመደወል ይንኩ",
     "onTheWayBar": "በመንገድ ላይ · {{seconds}} ሰ",
     "failed": "ምግብ ቤቱን ማግኘት አልተቻለም።"
   },

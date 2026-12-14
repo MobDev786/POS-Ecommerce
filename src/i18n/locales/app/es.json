@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Llamar de nuevo",
+    "tapToCallAgain": "Toca para llamar de nuevo",
+    "callAgainHint": "¿Aún no llega el camarero? Toca para llamar de nuevo",
     "onTheWayBar": "En camino · {{seconds}} s",
     "failed": "No se pudo contactar con el restaurante."
   },

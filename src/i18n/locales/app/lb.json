@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} Sek.",
+    "callAgain": "Nach eng Kéier ruffen",
+    "tapToCallAgain": "Tippt, fir nach eng Kéier ze ruffen",
+    "callAgainHint": "Nach keen Kelner do? Tippt, fir nach eng Kéier ze ruffen",
     "onTheWayBar": "Ënnerwee · {{seconds}} Sek.",
     "failed": "De Restaurant konnt net erreecht ginn."
   },

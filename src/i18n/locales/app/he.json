@@ -43,6 +43,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} שנ׳",
+    "callAgain": "קריאה נוספת",
+    "tapToCallAgain": "הקישו כדי לקרוא שוב",
+    "callAgainHint": "המלצר עדיין לא הגיע? הקישו כדי לקרוא שוב",
     "onTheWayBar": "בדרך · {{seconds}} שנ׳",
     "failed": "לא הצלחנו ליצור קשר עם המסעדה."
   },

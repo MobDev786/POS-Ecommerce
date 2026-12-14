@@ -6,14 +6,14 @@
 
 import type { Proximity } from './proximity';
 
-export type CallCoinState = 'preparing' | 'idle' | 'sending' | 'sent' | 'error';
+export type CallCoinState = 'preparing' | 'idle' | 'sending' | 'sent' | 'again' | 'error';
 
 export type CoinTone = 'copper' | 'navy' | 'green' | 'ember';
 
 export type CoinIcon = 'spinner' | 'bell' | 'tick' | 'retry' | 'cutlery';
 
-/** An i18n key under callWaiter.* */
-export type WelcomeKey = `callWaiter.${string}`;
+/** An i18n key under callWaiter.* (shared with the web) or app.callWaiter.* */
+export type WelcomeKey = `callWaiter.${string}` | `app.callWaiter.${string}`;
 
 export type CallCoinView = {
   tone: CoinTone;
@@ -37,6 +37,8 @@ export type CallCoinInput = {
   isCalling: boolean;
   /** A call went through and its cooldown is running. */
   isOnTheWay: boolean;
+  /** An earlier call's timer ran out, so the diner is asked to call again. */
+  hasLapsedCall: boolean;
   error: string | null;
 };
 
@@ -45,6 +47,7 @@ export function callCoinState({
   isLocating,
   isCalling,
   isOnTheWay,
+  hasLapsedCall,
   error,
 }: CallCoinInput): CallCoinState {
   if (isOnTheWay) {
@@ -56,7 +59,10 @@ export function callCoinState({
   if (!ready) {
     return 'preparing';
   }
-  return error ? 'error' : 'idle';
+  if (error) {
+    return 'error';
+  }
+  return hasLapsedCall ? 'again' : 'idle';
 }
 
 export const CALL_COIN: Record<CallCoinState, CallCoinView> = {
@@ -99,6 +105,16 @@ export const CALL_COIN: Record<CallCoinState, CallCoinView> = {
     hint: 'callWaiter.onTheWayHint',
     halo: false,
     disabled: true,
+  },
+  again: {
+    tone: 'copper',
+    ring: 'app.callWaiter.tapToCallAgain',
+    icon: 'bell',
+    caption: 'table',
+    title: 'app.callWaiter.callAgain',
+    hint: 'app.callWaiter.callAgainHint',
+    halo: true,
+    disabled: false,
   },
   error: {
     tone: 'ember',

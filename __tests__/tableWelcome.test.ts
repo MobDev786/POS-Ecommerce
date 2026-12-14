@@ -1,4 +1,5 @@
 import en from '../src/i18n/locales/en.json';
+import appEn from '../src/i18n/locales/app/en.json';
 import {
   arrivalSheet,
   CALL_COIN,
@@ -16,6 +17,7 @@ const idle: CallCoinInput = {
   isLocating: false,
   isCalling: false,
   isOnTheWay: false,
+  hasLapsedCall: false,
   error: null,
 };
 
@@ -37,6 +39,14 @@ describe('callCoinState', () => {
     expect(callCoinState({ ...idle, isOnTheWay: true, error: 'x' })).toBe('sent');
   });
 
+  it('asks to call again once an earlier call has run its timer', () => {
+    expect(callCoinState({ ...idle, hasLapsedCall: true })).toBe('again');
+  });
+
+  it('prefers an error over the call-again prompt', () => {
+    expect(callCoinState({ ...idle, hasLapsedCall: true, error: 'x' })).toBe('error');
+  });
+
   it('shows an error until the next try', () => {
     expect(callCoinState({ ...idle, error: 'Could not reach the restaurant.' })).toBe('error');
   });
@@ -47,6 +57,21 @@ describe('callCoinState', () => {
 });
 
 describe('CALL_COIN', () => {
+  it('invites a second call, with the halo, when the first has lapsed', () => {
+    expect(CALL_COIN.again).toMatchObject({
+      tone: 'copper',
+      ring: 'app.callWaiter.tapToCallAgain',
+      icon: 'bell',
+      caption: 'table',
+      title: 'app.callWaiter.callAgain',
+      hint: 'app.callWaiter.callAgainHint',
+      halo: true,
+      disabled: false,
+    });
+    expect(menuCoinHalo('again')).toBe(false);
+    expect(welcomeFocus('again')).toBe('call');
+  });
+
   it('matches the brief for each state', () => {
     expect(CALL_COIN.preparing).toMatchObject({
       tone: 'copper',
@@ -97,7 +122,10 @@ describe('CALL_COIN', () => {
   });
 
   it('only names keys the English locale has', () => {
-    const keys = new Set(Object.keys(en.callWaiter).map(key => `callWaiter.${key}`));
+    const keys = new Set([
+      ...Object.keys(en.callWaiter).map(key => `callWaiter.${key}`),
+      ...Object.keys(appEn.callWaiter).map(key => `app.callWaiter.${key}`),
+    ]);
     for (const view of Object.values(CALL_COIN)) {
       expect(keys).toContain(view.ring);
       expect(keys).toContain(view.title);

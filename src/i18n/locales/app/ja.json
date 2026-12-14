@@ -41,6 +41,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} 秒",
+    "callAgain": "もう一度呼ぶ",
+    "tapToCallAgain": "タップしてもう一度呼ぶ",
+    "callAgainHint": "まだスタッフが来ませんか？タップしてもう一度呼んでください",
     "onTheWayBar": "向かっています · {{seconds}} 秒",
     "failed": "レストランに連絡できませんでした。"
   },

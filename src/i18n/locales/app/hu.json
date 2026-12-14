@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} mp",
+    "callAgain": "Újrahívás",
+    "tapToCallAgain": "Koppintson az újrahíváshoz",
+    "callAgainHint": "Még nem jött a pincér? Koppintson az újrahíváshoz",
     "onTheWayBar": "Úton van · {{seconds}} mp",
     "failed": "Nem sikerült elérni az éttermet."
   },

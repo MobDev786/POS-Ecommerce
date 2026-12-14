@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} ثانیه",
+    "callAgain": "دوباره صدا بزنید",
+    "tapToCallAgain": "برای صدا زدن دوباره ضربه بزنید",
+    "callAgainHint": "هنوز گارسون نیامده؟ برای صدا زدن دوباره ضربه بزنید",
     "onTheWayBar": "در راه · {{seconds}} ثانیه",
     "failed": "ارتباط با رستوران برقرار نشد."
   },

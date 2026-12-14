@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Erneut rufen",
+    "tapToCallAgain": "Tippen Sie, um erneut zu rufen",
+    "callAgainHint": "Noch keine Bedienung da? Tippen Sie, um erneut zu rufen",
     "onTheWayBar": "Unterwegs · {{seconds}} s",
     "failed": "Das Restaurant ist nicht erreichbar."
   },

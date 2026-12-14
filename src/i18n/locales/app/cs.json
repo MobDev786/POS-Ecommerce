@@ -44,6 +44,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Zavolat znovu",
+    "tapToCallAgain": "Klepnutím zavoláte znovu",
+    "callAgainHint": "Číšník ještě nepřišel? Klepnutím zavolejte znovu",
     "onTheWayBar": "Na cestě · {{seconds}} s",
     "failed": "Restauraci se nepodařilo kontaktovat."
   },

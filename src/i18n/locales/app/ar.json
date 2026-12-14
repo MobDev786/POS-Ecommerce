@@ -46,6 +46,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} ث",
+    "callAgain": "اتصل مرة أخرى",
+    "tapToCallAgain": "اضغط للاتصال مرة أخرى",
+    "callAgainHint": "لم يصل النادل بعد؟ اضغط للاتصال مرة أخرى",
     "onTheWayBar": "في الطريق · {{seconds}} ث",
     "failed": "تعذّر الوصول إلى المطعم."
   },

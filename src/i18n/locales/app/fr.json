@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Rappeler",
+    "tapToCallAgain": "Touchez pour rappeler",
+    "callAgainHint": "Pas encore de serveur ? Touchez pour rappeler",
     "onTheWayBar": "En route · {{seconds}} s",
     "failed": "Impossible de joindre le restaurant."
   },

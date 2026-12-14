@@ -41,6 +41,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} วิ",
+    "callAgain": "เรียกอีกครั้ง",
+    "tapToCallAgain": "แตะเพื่อเรียกอีกครั้ง",
+    "callAgainHint": "พนักงานยังไม่มาใช่ไหม แตะเพื่อเรียกอีกครั้ง",
     "onTheWayBar": "กำลังมา · {{seconds}} วิ",
     "failed": "ติดต่อร้านไม่ได้"
   },

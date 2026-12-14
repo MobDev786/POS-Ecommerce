@@ -44,6 +44,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Kviesti dar kartą",
+    "tapToCallAgain": "Bakstelėkite, kad pakviestumėte dar kartą",
+    "callAgainHint": "Padavėjas dar neatėjo? Bakstelėkite, kad pakviestumėte dar kartą",
     "onTheWayBar": "Jau eina · {{seconds}} s",
     "failed": "Nepavyko susisiekti su restoranu."
   },

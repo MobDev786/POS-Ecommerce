@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Opnieuw roepen",
+    "tapToCallAgain": "Tik om opnieuw te roepen",
+    "callAgainHint": "Nog geen ober? Tik om opnieuw te roepen",
     "onTheWayBar": "Onderweg · {{seconds}} s",
     "failed": "Het restaurant is niet bereikbaar."
   },

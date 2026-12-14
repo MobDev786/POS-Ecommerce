@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Ropa igen",
+    "tapToCallAgain": "Tryck för att ropa igen",
+    "callAgainHint": "Ingen servitör än? Tryck för att ropa igen",
     "onTheWayBar": "På väg · {{seconds}} s",
     "failed": "Det gick inte att nå restaurangen."
   },

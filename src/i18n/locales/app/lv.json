@@ -43,6 +43,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Saukt vēlreiz",
+    "tapToCallAgain": "Pieskarieties, lai sauktu vēlreiz",
+    "callAgainHint": "Viesmīlis vēl nav atnācis? Pieskarieties, lai sauktu vēlreiz",
     "onTheWayBar": "Ceļā · {{seconds}} s",
     "failed": "Neizdevās sazināties ar restorānu."
   },

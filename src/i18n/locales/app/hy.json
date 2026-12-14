@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} վ",
+    "callAgain": "Կանչել նորից",
+    "tapToCallAgain": "Հպեք՝ նորից կանչելու համար",
+    "callAgainHint": "Մատուցողը դեռ չի՞ եկել։ Հպեք՝ նորից կանչելու համար",
     "onTheWayBar": "Ճանապարհին է · {{seconds}} վ",
     "failed": "Չհաջողվեց կապվել ռեստորանի հետ։"
   },

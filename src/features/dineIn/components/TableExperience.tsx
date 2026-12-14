@@ -146,6 +146,7 @@ function ActiveTable({
     isLocating,
     isCalling: waiter.isCalling,
     isOnTheWay: waiter.isOnTheWay,
+    hasLapsedCall: waiter.hasLapsedCall,
     error: waiter.error,
   });
 
@@ -162,7 +163,9 @@ function ActiveTable({
         waiterLabel={
           waiter.isOnTheWay
             ? t('app.callWaiter.onTheWayBar', { seconds: waiter.secondsLeft })
-            : t('callWaiter.button')
+            : waiter.hasLapsedCall
+              ? t('app.callWaiter.callAgain')
+              : t('callWaiter.button')
         }
         waiterDisabled={waiter.isOnTheWay || waiter.isCalling || isLocating}
         onOpenChoices={openChoices}

@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Kald igen",
+    "tapToCallAgain": "Tryk for at kalde igen",
+    "callAgainHint": "Ingen tjener endnu? Tryk for at kalde igen",
     "onTheWayBar": "På vej · {{seconds}} s",
     "failed": "Restauranten kunne ikke kontaktes."
   },

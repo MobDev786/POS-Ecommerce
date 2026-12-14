@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}}s",
+    "callAgain": "Call again",
+    "tapToCallAgain": "Tap to call again",
+    "callAgainHint": "No waiter yet? Tap to call again",
     "onTheWayBar": "On the way · {{seconds}}s",
     "failed": "Could not reach the restaurant."
   },

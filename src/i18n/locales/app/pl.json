@@ -44,6 +44,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Wezwij ponownie",
+    "tapToCallAgain": "Dotknij, aby wezwać ponownie",
+    "callAgainHint": "Kelner jeszcze nie przyszedł? Dotknij, aby wezwać ponownie",
     "onTheWayBar": "Już idzie · {{seconds}} s",
     "failed": "Nie udało się połączyć z restauracją."
   },

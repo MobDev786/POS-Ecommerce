@@ -44,6 +44,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} с",
+    "callAgain": "Позвать снова",
+    "tapToCallAgain": "Нажмите, чтобы позвать снова",
+    "callAgainHint": "Официант ещё не подошёл? Нажмите, чтобы позвать снова",
     "onTheWayBar": "Уже идёт · {{seconds}} с",
     "failed": "Не удалось связаться с рестораном."
   },

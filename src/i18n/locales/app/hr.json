@@ -43,6 +43,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Pozovi ponovno",
+    "tapToCallAgain": "Dodirnite za ponovni poziv",
+    "callAgainHint": "Konobar još nije stigao? Dodirnite za ponovni poziv",
     "onTheWayBar": "Stiže · {{seconds}} s",
     "failed": "Restoran nije dostupan."
   },

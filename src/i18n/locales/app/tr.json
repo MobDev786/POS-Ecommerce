@@ -42,6 +42,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} sn",
+    "callAgain": "Tekrar çağır",
+    "tapToCallAgain": "Tekrar çağırmak için dokunun",
+    "callAgainHint": "Garson henüz gelmedi mi? Tekrar çağırmak için dokunun",
     "onTheWayBar": "Geliyor · {{seconds}} sn",
     "failed": "Restorana ulaşılamadı."
   },

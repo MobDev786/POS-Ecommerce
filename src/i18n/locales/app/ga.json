@@ -45,6 +45,9 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callAgain": "Glaoigh arís",
+    "tapToCallAgain": "Tapáil chun glaoch arís",
+    "callAgainHint": "Gan freastalaí fós? Tapáil chun glaoch arís",
     "onTheWayBar": "Ar an mbealach · {{seconds}} s",
     "failed": "Níorbh fhéidir teagmháil a dhéanamh leis an mbialann."
   },
