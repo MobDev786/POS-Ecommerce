@@ -84,19 +84,19 @@ export function BasketScreen() {
     return (
       <Screen edges={['top']}>
         <ScreenHeader title={t('headings.checkout.basket')} />
-        {hasOrdersInProgress ? (
-          // Orders placed from this basket wait here, even once it is empty.
-          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-            <OrdersInProgressList />
-          </ScrollView>
-        ) : null}
-        <EmptyState
-          icon="bag"
-          title={t('headings.checkout.empty')}
-          body={t('checkout.basketEmptyMessage')}
-          actionLabel={t('orders.empty.action')}
-          onAction={navigation.goBack}
-        />
+        {/* Orders placed from this basket wait above, even once it is empty;
+            the message takes the space left, centred in it (all of it when
+            no order is shown). */}
+        <ScrollView contentContainerStyle={[styles.content, styles.grow]} showsVerticalScrollIndicator={false}>
+          {hasOrdersInProgress ? <OrdersInProgressList /> : null}
+          <EmptyState
+            icon="bag"
+            title={t('headings.checkout.empty')}
+            body={t('checkout.basketEmptyMessage')}
+            actionLabel={t('orders.empty.action')}
+            onAction={navigation.goBack}
+          />
+        </ScrollView>
       </Screen>
     );
   }
@@ -368,6 +368,7 @@ function LinePrice({ amount, promotion }: { amount: Money; promotion?: LinePromo
 
 const styles = StyleSheet.create({
   content: { padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.lg },
+  grow: { flexGrow: 1 },
 
   progress: {
     flexDirection: 'row',
