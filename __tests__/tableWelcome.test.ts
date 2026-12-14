@@ -8,10 +8,9 @@ import {
   menuCoinHalo,
   ringLine,
   ringRepeat,
-  waiterCardState,
+  waiterChip,
   welcomeFocus,
   type CallCoinInput,
-  type WaiterCardInput,
 } from '../src/features/dineIn/tableWelcome';
 
 const idle: CallCoinInput = {
@@ -209,37 +208,23 @@ describe('arrivalSheet (location is checked before the table options)', () => {
   });
 });
 
-describe('waiterCardState', () => {
-  const quiet: WaiterCardInput = {
-    isOnTheWay: false,
-    hasLapsedCall: false,
-    isCalling: false,
-    error: null,
-    dismissed: false,
-  };
+describe('waiterChip', () => {
+  const quiet = { isOnTheWay: false, hasLapsedCall: false, isCalling: false };
 
-  it('stays hidden until a call has gone through', () => {
-    expect(waiterCardState(quiet)).toBe('hidden');
-    // A first call's sending and its error belong to the options sheet.
-    expect(waiterCardState({ ...quiet, isCalling: true })).toBe('hidden');
-    expect(waiterCardState({ ...quiet, error: 'x' })).toBe('hidden');
+  it('offers a call before any', () => {
+    expect(waiterChip(quiet)).toBe('idle');
   });
 
-  it('counts down while the waiter is on the way, even if dismissed before', () => {
-    expect(waiterCardState({ ...quiet, isOnTheWay: true })).toBe('onTheWay');
-    expect(waiterCardState({ ...quiet, isOnTheWay: true, dismissed: true })).toBe('onTheWay');
+  it('shows the call being sent', () => {
+    expect(waiterChip({ ...quiet, isCalling: true })).toBe('calling');
+  });
+
+  it('counts down while the waiter is on the way, whatever else is true', () => {
+    expect(waiterChip({ isOnTheWay: true, hasLapsedCall: true, isCalling: true })).toBe('onTheWay');
   });
 
   it('asks to call again once the timer has run out', () => {
-    expect(waiterCardState({ ...quiet, hasLapsedCall: true })).toBe('again');
-  });
-
-  it('shows the second call being sent, then its error', () => {
-    expect(waiterCardState({ ...quiet, hasLapsedCall: true, isCalling: true })).toBe('calling');
-    expect(waiterCardState({ ...quiet, hasLapsedCall: true, error: 'x' })).toBe('error');
-  });
-
-  it('goes away when dismissed after the timer', () => {
-    expect(waiterCardState({ ...quiet, hasLapsedCall: true, dismissed: true })).toBe('hidden');
+    expect(waiterChip({ ...quiet, hasLapsedCall: true })).toBe('again');
+    expect(waiterChip({ ...quiet, hasLapsedCall: true, isCalling: true })).toBe('calling');
   });
 });

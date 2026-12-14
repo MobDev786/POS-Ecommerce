@@ -70,8 +70,6 @@ export function useWaiterCall(table: TableSession | null) {
     hasLapsedCall: waiterCallLapsed(until, now),
     secondsLeft,
     totalSeconds: WAITER_COOLDOWN_MS / 1000,
-    /** When the last call's timer ends (epoch ms); 0 with no call. */
-    until,
     error: errorMessage,
   };
 }

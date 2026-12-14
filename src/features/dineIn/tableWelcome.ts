@@ -178,40 +178,27 @@ export function arrivalSheet({
   return result ? 'welcome' : 'checking';
 }
 
-export type WaiterCardState = 'hidden' | 'onTheWay' | 'again' | 'calling' | 'error';
-
-export type WaiterCardInput = {
-  /** A call went through and its timer is running. */
-  isOnTheWay: boolean;
-  /** A call's timer ran out lately, with no waiter yet. */
-  hasLapsedCall: boolean;
-  /** Re-checking the location or sending a call. */
-  isCalling: boolean;
-  error: string | null;
-  /** Closed by the diner since the last call's timer ran out. */
-  dismissed: boolean;
-};
+export type WaiterChip = 'idle' | 'calling' | 'onTheWay' | 'again';
 
 /**
- * The floating card over the menu once a waiter is called: it counts down
- * while the waiter comes, then offers another call. Before any call has gone
- * through it stays hidden: the first call, and its error, are the sheet's.
+ * The waiter button in the table bar, which keeps the call's time once the
+ * options close: a countdown while the waiter comes, then "Call again".
  */
-export function waiterCardState({
+export function waiterChip({
   isOnTheWay,
   hasLapsedCall,
   isCalling,
-  error,
-  dismissed,
-}: WaiterCardInput): WaiterCardState {
+}: {
+  isOnTheWay: boolean;
+  hasLapsedCall: boolean;
+  /** Re-checking the location or sending a call. */
+  isCalling: boolean;
+}): WaiterChip {
   if (isOnTheWay) {
     return 'onTheWay';
-  }
-  if (!hasLapsedCall || dismissed) {
-    return 'hidden';
   }
   if (isCalling) {
     return 'calling';
   }
-  return error ? 'error' : 'again';
+  return hasLapsedCall ? 'again' : 'idle';
 }

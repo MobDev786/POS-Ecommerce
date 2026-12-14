@@ -1,14 +1,15 @@
 import React, { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { t } from '../../../i18n/setup';
+import type { WaiterChip } from '../tableWelcome';
 
 export type TableBarProps = {
   tableId: number;
-  waiterLabel: string;
-  waiterDisabled: boolean;
+  /** Where the waiter call stands, and its countdown. */
+  waiter: { chip: WaiterChip; secondsLeft: number; totalSeconds: number };
   onOpenChoices: () => void;
   onCallWaiter: () => void;
   onLeave: () => void;
@@ -17,12 +18,12 @@ export type TableBarProps = {
 /**
  * A strip on the restaurant screen while the customer is at a table: which
  * table, a waiter shortcut (shown whenever there is a table, as on the web),
- * and a way to leave the table.
+ * and a way to leave the table. Once a waiter is called the shortcut keeps
+ * the time, so nothing covers the menu: a draining countdown, then Call again.
  */
 function TableBarBase({
   tableId,
-  waiterLabel,
-  waiterDisabled,
+  waiter,
   onOpenChoices,
   onCallWaiter,
   onLeave,
@@ -38,15 +39,7 @@ function TableBarBase({
         <AppText variant="bodyStrong">{t('callWaiter.table', { table: tableId })}</AppText>
       </Pressable>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: waiterDisabled }}
-        disabled={waiterDisabled}
-        onPress={onCallWaiter}
-        style={({ pressed }) => [styles.chip, (pressed || waiterDisabled) && styles.dim]}>
-        <Icon name="bell" size={15} color={colors.text} />
-        <AppText variant="captionStrong">{waiterLabel}</AppText>
-      </Pressable>
+      <WaiterButton waiter={waiter} onPress={onCallWaiter} />
 
       <Pressable
         accessibilityRole="button"
@@ -85,8 +78,59 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.pill,
     backgroundColor: colors.background,
+    overflow: 'hidden',
+  },
+  /** The time left, as a band draining from right to left behind the label. */
+  drain: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: colors.success,
+    opacity: 0.16,
   },
   dim: { opacity: 0.6 },
 });
+
+const CHIP_LOOK: Record<WaiterChip, { surface: string; ink: string; tone: 'text' | 'success' | 'accent' }> = {
+  idle: { surface: colors.background, ink: colors.text, tone: 'text' },
+  calling: { surface: colors.background, ink: colors.text, tone: 'text' },
+  onTheWay: { surface: colors.successSurface, ink: colors.success, tone: 'success' },
+  again: { surface: colors.accentSurface, ink: colors.accentPressed, tone: 'accent' },
+};
+
+function WaiterButton({ waiter, onPress }: { waiter: TableBarProps['waiter']; onPress: () => void }) {
+  const { chip, secondsLeft, totalSeconds } = waiter;
+  const look = CHIP_LOOK[chip];
+  const busy = chip === 'calling' || chip === 'onTheWay';
+  const label = {
+    idle: t('callWaiter.button'),
+    calling: t('callWaiter.sending'),
+    onTheWay: t('app.callWaiter.onTheWayBar', { seconds: secondsLeft }),
+    again: t('app.callWaiter.callAgain'),
+  }[chip];
+  const left = totalSeconds > 0 ? Math.min(1, secondsLeft / totalSeconds) : 0;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={chip === 'onTheWay' ? `${t('callWaiter.onTheWay')}. ${label}` : label}
+      accessibilityState={{ disabled: busy }}
+      accessibilityLiveRegion="polite"
+      disabled={busy}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, { backgroundColor: look.surface }, pressed && styles.dim]}>
+      {chip === 'onTheWay' ? <View style={[styles.drain, { width: `${Math.round(left * 100)}%` }]} /> : null}
+      {chip === 'calling' ? (
+        <ActivityIndicator size="small" color={colors.accent} />
+      ) : (
+        <Icon name={chip === 'onTheWay' ? 'check' : 'bell'} size={15} color={look.ink} />
+      )}
+      <AppText variant="captionStrong" color={look.tone}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
 
 export const TableBar = memo(TableBarBase);

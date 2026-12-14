@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-native';
 
 import { LocatingOverlay } from '../../../components/ui';
@@ -18,9 +18,8 @@ import { tableCoordinates } from '../proximity';
 import { t } from '../../../i18n/setup';
 import { useProximityCheck } from '../useProximityCheck';
 import { useWaiterCall } from '../useWaiterCall';
-import { arrivalSheet, callCoinState } from '../tableWelcome';
+import { arrivalSheet, callCoinState, waiterChip } from '../tableWelcome';
 import { seatKey, shouldShowWelcome, welcomeShown } from '../welcomeSeen';
-import { TableWaiterContext, type TableWaiter } from '../tableWaiterContext';
 import { ProximityGate } from './ProximityGate';
 import { TableBar } from './TableBar';
 import { TableWelcomeSheet } from './TableWelcomeSheet';
@@ -29,8 +28,6 @@ export type TableExperienceProps = {
   detail: MerchantDetail;
   /** Set when a table link just landed on this restaurant. */
   arrival?: TableArrival;
-  /** The restaurant screen itself, given the table's waiter call. */
-  children?: ReactNode;
 };
 
 /**
@@ -38,7 +35,7 @@ export type TableExperienceProps = {
  * once the store's siteHash is known, then renders the table bar, the
  * table welcome and the location gate.
  */
-export function TableExperience({ detail, arrival, children }: TableExperienceProps) {
+export function TableExperience({ detail, arrival }: TableExperienceProps) {
   const dispatch = useAppDispatch();
   const table = useAppSelector(state => selectActiveTable(state));
   const basket = useAppSelector(selectBasket);
@@ -85,25 +82,19 @@ export function TableExperience({ detail, arrival, children }: TableExperiencePr
   }, [arrival, detail, basket, dispatch]);
 
   if (!table || table.merchantId !== detail.merchant.id) {
-    return <>{children}</>;
+    return null;
   }
-  return (
-    <ActiveTable table={table} askOnArrival={Boolean(arrival)} notice={notice}>
-      {children}
-    </ActiveTable>
-  );
+  return <ActiveTable table={table} askOnArrival={Boolean(arrival)} notice={notice} />;
 }
 
 function ActiveTable({
   table,
   askOnArrival,
   notice,
-  children,
 }: {
   table: TableSession;
   askOnArrival: boolean;
   notice: string | null;
-  children?: ReactNode;
 }) {
   const dispatch = useAppDispatch();
   const proximity = useProximityCheck(table.coordinates);
@@ -143,7 +134,7 @@ function ActiveTable({
       // Same tick as the call's own loading state, so the coin never flickers idle.
       const sent = waiter.call();
       setIsLocating(false);
-      // Called: the options step aside and the floating card keeps the time.
+      // Called: the options step aside; the table bar keeps the time.
       if (await sent) {
         setChoiceOpen(false);
       }
@@ -168,38 +159,23 @@ function ActiveTable({
   const closeChoices = useCallback(() => setChoiceOpen(false), []);
   const leave = useCallback(() => dispatch(tableEnded()), [dispatch]);
 
-  const shared = useMemo<TableWaiter>(
-    () => ({
-      secondsLeft: waiter.secondsLeft,
-      totalSeconds: waiter.totalSeconds,
-      isOnTheWay: waiter.isOnTheWay,
-      hasLapsedCall: waiter.hasLapsedCall,
-      isCalling: isLocating || waiter.isCalling,
-      error: waiter.error,
-      until: waiter.until,
-      call: callWaiter,
-    }),
-    [waiter.secondsLeft, waiter.totalSeconds, waiter.isOnTheWay, waiter.hasLapsedCall, waiter.isCalling, waiter.error, waiter.until, isLocating, callWaiter],
-  );
-
   return (
-    <TableWaiterContext.Provider value={shared}>
+    <>
       <TableBar
         tableId={table.tableId}
-        waiterLabel={
-          waiter.isOnTheWay
-            ? t('app.callWaiter.onTheWayBar', { seconds: waiter.secondsLeft })
-            : waiter.hasLapsedCall
-              ? t('app.callWaiter.callAgain')
-              : t('callWaiter.button')
-        }
-        waiterDisabled={waiter.isOnTheWay || waiter.isCalling || isLocating}
+        waiter={{
+          chip: waiterChip({
+            isOnTheWay: waiter.isOnTheWay,
+            hasLapsedCall: waiter.hasLapsedCall,
+            isCalling: waiter.isCalling || isLocating,
+          }),
+          secondsLeft: waiter.secondsLeft,
+          totalSeconds: waiter.totalSeconds,
+        }}
         onOpenChoices={openChoices}
         onCallWaiter={callWaiter}
         onLeave={leave}
       />
-
-      {children}
 
       {/* Until the location check is back: no options yet, just the check. */}
       <Modal visible={sheet === 'checking'} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent>
@@ -241,6 +217,6 @@ function ActiveTable({
           setChoiceOpen(false);
         }}
       />
-    </TableWaiterContext.Provider>
+    </>
   );
 }

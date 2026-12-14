@@ -46,7 +46,6 @@ import type { MerchantDetail, Product, SectionId } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
 import { TableExperience } from '../../dineIn/components/TableExperience';
-import { TableWaiterCard } from '../../dineIn/components/TableWaiterCard';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
 import { isTableMenu } from '../../dineIn/tableCheckout';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
@@ -425,7 +424,9 @@ export function MerchantScreen() {
           };
 
           return (
-            <TableExperience detail={detail} arrival={params.tableArrival}>
+            <>
+              <TableExperience detail={detail} arrival={params.tableArrival} />
+
               <RowTopsContext.Provider value={titleTops.current}>
                 <FlatList
                   ref={listRef}
@@ -447,7 +448,7 @@ export function MerchantScreen() {
                 />
               </RowTopsContext.Provider>
 
-              <BasketBar onPress={openBasket} accessory={<TableWaiterCard />} />
+              <BasketBar onPress={openBasket} />
 
               <DeliveryTimeSheet
                 visible={whenOpen}
@@ -459,7 +460,7 @@ export function MerchantScreen() {
                 onChange={slot => dispatch(deliverySlotChosen(slot))}
                 onClose={() => setWhenOpen(false)}
               />
-            </TableExperience>
+            </>
           );
         }}
       </QueryBoundary>
