@@ -13,6 +13,11 @@ import {
   type DineInState,
   type TableSession,
 } from '../src/features/dineIn/dineInSlice';
+import {
+  WAITER_COOLDOWN_MS,
+  waiterCallLapsed,
+  waiterSecondsLeft,
+} from '../src/features/dineIn/waiterCooldown';
 import type { MerchantId } from '../src/types';
 
 const STARTED = 1_800_000_000_000;
@@ -110,5 +115,21 @@ describe('waiter call cooldown, per table', () => {
       waiterCalled({ key: tableKey(tableA), until: until + 120_000, now: until + 60_000 }),
     );
     expect(Object.keys(state.waiterCalls)).toEqual([tableKey(tableA)]);
+  });
+
+  it('starts a fresh 30 seconds when the diner calls again after the timer ran out', () => {
+    const key = tableKey(tableA);
+    const firstEnd = STARTED + WAITER_COOLDOWN_MS;
+    const later = firstEnd + 5_000;
+    const state = root(
+      run(
+        waiterCalled({ key, until: firstEnd, now: STARTED }),
+        waiterCalled({ key, until: later + WAITER_COOLDOWN_MS, now: later }),
+      ),
+    );
+    const savedUntil = selectWaiterUntil(state, key);
+    expect(waiterSecondsLeft(savedUntil, later)).toBe(30);
+    expect(waiterCallLapsed(savedUntil, later)).toBe(false);
+    expect(waiterCallLapsed(savedUntil, later + WAITER_COOLDOWN_MS)).toBe(true);
   });
 });
