@@ -1,15 +1,23 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { AppText, Icon } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
 import { t } from '../../../i18n/setup';
 import type { WaiterChip } from '../tableWelcome';
+import { waiterDrain } from '../waiterCooldown';
 
 export type TableBarProps = {
   tableId: number;
   /** Where the waiter call stands, and its countdown. */
-  waiter: { chip: WaiterChip; secondsLeft: number; totalSeconds: number };
+  waiter: { chip: WaiterChip; secondsLeft: number; totalSeconds: number; endsAt: number };
   onOpenChoices: () => void;
   onCallWaiter: () => void;
   onLeave: () => void;
@@ -84,8 +92,10 @@ const styles = StyleSheet.create({
   drain: {
     position: 'absolute',
     left: 0,
+    right: 0,
     top: 0,
     bottom: 0,
+    transformOrigin: 'left',
     backgroundColor: colors.success,
     opacity: 0.16,
   },
@@ -100,7 +110,7 @@ const CHIP_LOOK: Record<WaiterChip, { surface: string; ink: string; tone: 'text'
 };
 
 function WaiterButton({ waiter, onPress }: { waiter: TableBarProps['waiter']; onPress: () => void }) {
-  const { chip, secondsLeft, totalSeconds } = waiter;
+  const { chip, secondsLeft, totalSeconds, endsAt } = waiter;
   const look = CHIP_LOOK[chip];
   const busy = chip === 'calling' || chip === 'onTheWay';
   const label = {
@@ -109,7 +119,6 @@ function WaiterButton({ waiter, onPress }: { waiter: TableBarProps['waiter']; on
     onTheWay: t('app.callWaiter.onTheWayBar', { seconds: secondsLeft }),
     again: t('app.callWaiter.callAgain'),
   }[chip];
-  const left = totalSeconds > 0 ? Math.min(1, secondsLeft / totalSeconds) : 0;
 
   return (
     <Pressable
@@ -120,7 +129,7 @@ function WaiterButton({ waiter, onPress }: { waiter: TableBarProps['waiter']; on
       disabled={busy}
       onPress={onPress}
       style={({ pressed }) => [styles.chip, { backgroundColor: look.surface }, pressed && styles.dim]}>
-      {chip === 'onTheWay' ? <View style={[styles.drain, { width: `${Math.round(left * 100)}%` }]} /> : null}
+      {chip === 'onTheWay' ? <DrainBand endsAt={endsAt} totalMs={totalSeconds * 1000} /> : null}
       {chip === 'calling' ? (
         <ActivityIndicator size="small" color={colors.accent} />
       ) : (
@@ -131,6 +140,25 @@ function WaiterButton({ waiter, onPress }: { waiter: TableBarProps['waiter']; on
       </AppText>
     </Pressable>
   );
+}
+
+/**
+ * The time left, gliding to empty on the UI thread from the exact end time,
+ * rather than stepping with the once-a-second label.
+ */
+function DrainBand({ endsAt, totalMs }: { endsAt: number; totalMs: number }) {
+  const fill = useSharedValue(waiterDrain(endsAt, Date.now(), totalMs).from);
+
+  useEffect(() => {
+    const { from, msLeft } = waiterDrain(endsAt, Date.now(), totalMs);
+    fill.value = from;
+    fill.value = withTiming(0, { duration: msLeft, easing: Easing.linear });
+    return () => cancelAnimation(fill);
+  }, [endsAt, totalMs, fill]);
+
+  const band = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
+
+  return <Animated.View pointerEvents="none" style={[styles.drain, band]} />;
 }
 
 export const TableBar = memo(TableBarBase);

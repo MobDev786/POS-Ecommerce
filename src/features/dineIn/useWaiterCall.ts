@@ -69,6 +69,8 @@ export function useWaiterCall(table: TableSession | null) {
     /** A call's timer ran out and no waiter came yet: ask to call again. */
     hasLapsedCall: waiterCallLapsed(until, now),
     secondsLeft,
+    /** When the current call's timer ends (ms); 0 before any call. */
+    endsAt: until,
     totalSeconds: WAITER_COOLDOWN_MS / 1000,
     error: errorMessage,
   };

@@ -2,6 +2,7 @@ import {
   WAITER_COOLDOWN_MS,
   WAITER_RECALL_WINDOW_MS,
   waiterCallLapsed,
+  waiterDrain,
   waiterSecondsLeft,
 } from '../src/features/dineIn/waiterCooldown';
 
@@ -39,5 +40,26 @@ describe('waiterCallLapsed', () => {
 
   it('forgets a call from an earlier visit', () => {
     expect(waiterCallLapsed(until, until + WAITER_RECALL_WINDOW_MS)).toBe(false);
+  });
+});
+
+describe('waiterDrain', () => {
+  const sentAt = 1_800_000_000_000;
+  const until = sentAt + WAITER_COOLDOWN_MS;
+
+  it('starts full with the whole 30 seconds to drain', () => {
+    expect(waiterDrain(until, sentAt)).toEqual({ from: 1, msLeft: 30_000 });
+  });
+
+  it('picks up part way, to the millisecond', () => {
+    expect(waiterDrain(until, sentAt + 12_500)).toEqual({ from: 17_500 / 30_000, msLeft: 17_500 });
+  });
+
+  it('is empty once the time is up', () => {
+    expect(waiterDrain(until, until + 1_000)).toEqual({ from: 0, msLeft: 0 });
+  });
+
+  it('never starts more than full when the clock moved back', () => {
+    expect(waiterDrain(until, sentAt - 5_000)).toEqual({ from: 1, msLeft: 30_000 });
   });
 });

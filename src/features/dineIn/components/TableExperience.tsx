@@ -171,6 +171,7 @@ function ActiveTable({
           }),
           secondsLeft: waiter.secondsLeft,
           totalSeconds: waiter.totalSeconds,
+          endsAt: waiter.endsAt,
         }}
         onOpenChoices={openChoices}
         onCallWaiter={callWaiter}
