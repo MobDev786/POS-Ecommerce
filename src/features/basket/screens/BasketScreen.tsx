@@ -43,6 +43,7 @@ import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersIn
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 import { t } from '../../../i18n/setup';
+import { features } from '../../../config/features';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -216,8 +217,11 @@ export function BasketScreen() {
                 label={t('app.checkout.when')}
                 value={scheduledFor ? `${scheduledFor.label} · ${scheduledFor.detail}` : t('app.checkout.standard')}
                 onChange={() => setWhenOpen(true)}
+                last={!features.payments}
               />
-              <DetailRow icon="card" label={t('orders.payment')} value="Visa •••• 4421" onChange={() => {}} last />
+              {features.payments ? (
+                <DetailRow icon="card" label={t('orders.payment')} value="Visa •••• 4421" onChange={() => {}} last />
+              ) : null}
             </View>
 
           </>

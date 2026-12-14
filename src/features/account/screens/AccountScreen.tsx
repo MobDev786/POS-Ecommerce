@@ -17,6 +17,7 @@ import { SettingsRow } from '../components/SettingsRow';
 import { languageInfo } from '../../../i18n/languages';
 import { useFavourites } from '../../favourites/useFavourites';
 import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
+import { features } from '../../../config/features';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -106,7 +107,9 @@ export function AccountScreen() {
             onPress={goToOrders}
           />
           <SettingsRow icon="pin" label={t('app.account.addresses')} onPress={goToAddresses} />
-          <SettingsRow icon="card" label={t('app.account.payment')} value="Visa ···· 4421" onPress={notYet} />
+          {features.payments ? (
+            <SettingsRow icon="card" label={t('app.account.payment')} value="Visa ···· 4421" onPress={notYet} />
+          ) : null}
           <SettingsRow icon="gift" label={t('app.account.promoCodes')} last onPress={notYet} />
         </Group>
 
