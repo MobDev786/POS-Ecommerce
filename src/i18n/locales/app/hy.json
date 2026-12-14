@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} վ",
+    "callTheWaiter": "Կանչել մատուցողին",
     "callAgain": "Կանչել նորից",
     "tapToCallAgain": "Հպեք՝ նորից կանչելու համար",
     "callAgainHint": "Մատուցողը դեռ չի՞ եկել։ Հպեք՝ նորից կանչելու համար",

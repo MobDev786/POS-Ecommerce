@@ -46,6 +46,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Sejjaħ lill-wejter",
     "callAgain": "Erġa’ sejjaħ",
     "tapToCallAgain": "Agħfas biex terġa’ ssejjaħ",
     "callAgainHint": "Il-wejter għadu ma ġiex? Agħfas biex terġa’ ssejjaħ",

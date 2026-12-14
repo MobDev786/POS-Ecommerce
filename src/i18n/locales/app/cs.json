@@ -45,6 +45,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Zavolat číšníka",
     "callAgain": "Zavolat znovu",
     "tapToCallAgain": "Klepnutím zavoláte znovu",
     "callAgainHint": "Číšník ještě nepřišel? Klepnutím zavolejte znovu",

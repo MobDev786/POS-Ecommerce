@@ -42,6 +42,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} 秒",
+    "callTheWaiter": "呼叫服务员",
     "callAgain": "再次呼叫",
     "tapToCallAgain": "点按再次呼叫",
     "callAgainHint": "服务员还没来？点按再次呼叫",

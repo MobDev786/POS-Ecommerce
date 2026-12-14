@@ -45,6 +45,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Pokliči natakarja",
     "callAgain": "Pokliči znova",
     "tapToCallAgain": "Tapnite za ponovni klic",
     "callAgainHint": "Natakarja še ni? Tapnite za ponovni klic",

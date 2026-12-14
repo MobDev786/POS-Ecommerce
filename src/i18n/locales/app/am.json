@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} ሰ",
+    "callTheWaiter": "አስተናጋጁን ይጥሩ",
     "callAgain": "እንደገና ይደውሉ",
     "tapToCallAgain": "እንደገና ለመደወል ይንኩ",
     "callAgainHint": "አስተናጋጅ ገና አልመጣም? እንደገና ለመደወል ይንኩ",

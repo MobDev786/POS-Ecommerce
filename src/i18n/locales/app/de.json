@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Kellner rufen",
     "callAgain": "Erneut rufen",
     "tapToCallAgain": "Tippen Sie, um erneut zu rufen",
     "callAgainHint": "Noch keine Bedienung da? Tippen Sie, um erneut zu rufen",

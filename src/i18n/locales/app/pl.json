@@ -45,6 +45,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Wezwij kelnera",
     "callAgain": "Wezwij ponownie",
     "tapToCallAgain": "Dotknij, aby wezwać ponownie",
     "callAgainHint": "Kelner jeszcze nie przyszedł? Dotknij, aby wezwać ponownie",

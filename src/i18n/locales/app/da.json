@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Kald på tjeneren",
     "callAgain": "Kald igen",
     "tapToCallAgain": "Tryk for at kalde igen",
     "callAgainHint": "Ingen tjener endnu? Tryk for at kalde igen",

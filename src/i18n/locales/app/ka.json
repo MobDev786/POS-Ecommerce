@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} წმ",
+    "callTheWaiter": "ოფიციანტის გამოძახება",
     "callAgain": "ხელახლა გამოძახება",
     "tapToCallAgain": "შეეხეთ ხელახლა გამოსაძახებლად",
     "callAgainHint": "მიმტანი ჯერ არ მოსულა? შეეხეთ ხელახლა გამოსაძახებლად",

@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} sek.",
+    "callTheWaiter": "Kalla á þjóninn",
     "callAgain": "Kalla aftur",
     "tapToCallAgain": "Ýttu til að kalla aftur",
     "callAgainHint": "Enginn þjónn kominn enn? Ýttu til að kalla aftur",

@@ -114,7 +114,7 @@ function WaiterButton({ waiter, onPress }: { waiter: TableBarProps['waiter']; on
   const look = CHIP_LOOK[chip];
   const busy = chip === 'calling' || chip === 'onTheWay';
   const label = {
-    idle: t('callWaiter.button'),
+    idle: t('app.callWaiter.callTheWaiter'),
     calling: t('callWaiter.sending'),
     onTheWay: t('app.callWaiter.onTheWayBar', { seconds: secondsLeft }),
     again: t('app.callWaiter.callAgain'),

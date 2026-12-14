@@ -42,6 +42,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} dtk",
+    "callTheWaiter": "Panggil pelayan",
     "callAgain": "Panggil lagi",
     "tapToCallAgain": "Ketuk untuk memanggil lagi",
     "callAgainHint": "Pelayan belum datang? Ketuk untuk memanggil lagi",

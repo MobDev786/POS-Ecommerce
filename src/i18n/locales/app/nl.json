@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "De ober roepen",
     "callAgain": "Opnieuw roepen",
     "tapToCallAgain": "Tik om opnieuw te roepen",
     "callAgainHint": "Nog geen ober? Tik om opnieuw te roepen",

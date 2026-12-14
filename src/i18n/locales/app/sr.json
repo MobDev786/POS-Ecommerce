@@ -44,6 +44,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} с",
+    "callTheWaiter": "Позови конобара",
     "callAgain": "Позови поново",
     "tapToCallAgain": "Додирните да позовете поново",
     "callAgainHint": "Конобар још није дошао? Додирните да позовете поново",

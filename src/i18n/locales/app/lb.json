@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} Sek.",
+    "callTheWaiter": "De Kelner ruffen",
     "callAgain": "Nach eng Kéier ruffen",
     "tapToCallAgain": "Tippt, fir nach eng Kéier ze ruffen",
     "callAgainHint": "Nach keen Kelner do? Tippt, fir nach eng Kéier ze ruffen",

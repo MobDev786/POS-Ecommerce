@@ -42,6 +42,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} 秒",
+    "callTheWaiter": "店員を呼ぶ",
     "callAgain": "もう一度呼ぶ",
     "tapToCallAgain": "タップしてもう一度呼ぶ",
     "callAgainHint": "まだスタッフが来ませんか？タップしてもう一度呼んでください",

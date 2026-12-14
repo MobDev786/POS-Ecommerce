@@ -45,6 +45,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Kviesti padavėją",
     "callAgain": "Kviesti dar kartą",
     "tapToCallAgain": "Bakstelėkite, kad pakviestumėte dar kartą",
     "callAgainHint": "Padavėjas dar neatėjo? Bakstelėkite, kad pakviestumėte dar kartą",

@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Llamar al camarero",
     "callAgain": "Llamar de nuevo",
     "tapToCallAgain": "Toca para llamar de nuevo",
     "callAgainHint": "¿Aún no llega el camarero? Toca para llamar de nuevo",

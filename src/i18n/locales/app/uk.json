@@ -45,6 +45,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} с",
+    "callTheWaiter": "Покликати офіціанта",
     "callAgain": "Покликати знову",
     "tapToCallAgain": "Торкніться, щоб покликати знову",
     "callAgainHint": "Офіціант ще не підійшов? Торкніться, щоб покликати знову",

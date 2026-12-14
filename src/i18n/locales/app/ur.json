@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} سیکنڈ",
+    "callTheWaiter": "ویٹر کو بلائیں",
     "callAgain": "دوبارہ بلائیں",
     "tapToCallAgain": "دوبارہ بلانے کے لیے ٹیپ کریں",
     "callAgainHint": "ویٹر ابھی تک نہیں آیا؟ دوبارہ بلانے کے لیے ٹیپ کریں",

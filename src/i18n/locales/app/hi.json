@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} सेकंड",
+    "callTheWaiter": "वेटर को बुलाएँ",
     "callAgain": "फिर से बुलाएँ",
     "tapToCallAgain": "फिर से बुलाने के लिए टैप करें",
     "callAgainHint": "वेटर अभी तक नहीं आया? फिर से बुलाने के लिए टैप करें",

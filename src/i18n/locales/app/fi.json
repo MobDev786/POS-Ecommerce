@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Kutsu tarjoilija",
     "callAgain": "Kutsu uudelleen",
     "tapToCallAgain": "Napauta kutsuaksesi uudelleen",
     "callAgainHint": "Eikö tarjoilijaa vielä näy? Napauta kutsuaksesi uudelleen",

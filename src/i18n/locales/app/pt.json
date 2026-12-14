@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Chamar o empregado",
     "callAgain": "Chamar novamente",
     "tapToCallAgain": "Toque para chamar novamente",
     "callAgainHint": "O empregado ainda não chegou? Toque para chamar novamente",

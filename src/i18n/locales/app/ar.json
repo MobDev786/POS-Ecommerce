@@ -47,6 +47,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} ث",
+    "callTheWaiter": "نادِ النادل",
     "callAgain": "اتصل مرة أخرى",
     "tapToCallAgain": "اضغط للاتصال مرة أخرى",
     "callAgainHint": "لم يصل النادل بعد؟ اضغط للاتصال مرة أخرى",

@@ -44,6 +44,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} שנ׳",
+    "callTheWaiter": "קריאה למלצר",
     "callAgain": "קריאה נוספת",
     "tapToCallAgain": "הקישו כדי לקרוא שוב",
     "callAgainHint": "המלצר עדיין לא הגיע? הקישו כדי לקרוא שוב",

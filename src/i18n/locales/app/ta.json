@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} வி",
+    "callTheWaiter": "பணியாளரை அழைக்கவும்",
     "callAgain": "மீண்டும் அழைக்கவும்",
     "tapToCallAgain": "மீண்டும் அழைக்கத் தட்டவும்",
     "callAgainHint": "பணியாளர் இன்னும் வரவில்லையா? மீண்டும் அழைக்கத் தட்டவும்",

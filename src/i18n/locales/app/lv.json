@@ -44,6 +44,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Saukt viesmīli",
     "callAgain": "Saukt vēlreiz",
     "tapToCallAgain": "Pieskarieties, lai sauktu vēlreiz",
     "callAgainHint": "Viesmīlis vēl nav atnācis? Pieskarieties, lai sauktu vēlreiz",

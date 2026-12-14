@@ -42,6 +42,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} giây",
+    "callTheWaiter": "Gọi phục vụ",
     "callAgain": "Gọi lại",
     "tapToCallAgain": "Chạm để gọi lại",
     "callAgainHint": "Phục vụ chưa đến? Chạm để gọi lại",

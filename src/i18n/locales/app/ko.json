@@ -42,6 +42,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}}초",
+    "callTheWaiter": "직원 호출",
     "callAgain": "다시 호출",
     "tapToCallAgain": "탭하여 다시 호출",
     "callAgainHint": "아직 직원이 오지 않았나요? 탭하여 다시 호출하세요",

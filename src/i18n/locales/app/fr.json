@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Appeler le serveur",
     "callAgain": "Rappeler",
     "tapToCallAgain": "Touchez pour rappeler",
     "callAgainHint": "Pas encore de serveur ? Touchez pour rappeler",

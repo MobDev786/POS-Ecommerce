@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} с",
+    "callTheWaiter": "Повикај го келнерот",
     "callAgain": "Повикај повторно",
     "tapToCallAgain": "Допрете за повторно повикување",
     "callAgainHint": "Келнерот уште не дошол? Допрете за повторно повикување",

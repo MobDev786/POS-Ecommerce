@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} s",
+    "callTheWaiter": "Ropa på servitören",
     "callAgain": "Ropa igen",
     "tapToCallAgain": "Tryck för att ropa igen",
     "callAgainHint": "Ingen servitör än? Tryck för att ropa igen",

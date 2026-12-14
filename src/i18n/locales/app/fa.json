@@ -43,6 +43,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} ثانیه",
+    "callTheWaiter": "پیشخدمت را صدا بزنید",
     "callAgain": "دوباره صدا بزنید",
     "tapToCallAgain": "برای صدا زدن دوباره ضربه بزنید",
     "callAgainHint": "هنوز گارسون نیامده؟ برای صدا زدن دوباره ضربه بزنید",

@@ -42,6 +42,7 @@
   },
   "callWaiter": {
     "seconds": "{{seconds}} วิ",
+    "callTheWaiter": "เรียกพนักงาน",
     "callAgain": "เรียกอีกครั้ง",
     "tapToCallAgain": "แตะเพื่อเรียกอีกครั้ง",
     "callAgainHint": "พนักงานยังไม่มาใช่ไหม แตะเพื่อเรียกอีกครั้ง",
