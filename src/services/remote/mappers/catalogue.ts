@@ -43,6 +43,7 @@ export function mapProduct(
     isPopular,
     stock: Number(product.totalInventoryCount ?? 0) || 0,
     categoryId: category != null && category !== '' ? stripIdSuffix(category) : undefined,
+    tags: (product.tags ?? []).map(tag => text(tag.tagName)).filter(Boolean),
   };
 }
 

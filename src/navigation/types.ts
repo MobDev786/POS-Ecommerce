@@ -49,7 +49,8 @@ export type RootStackParamList = {
   Search: undefined;
   Chains: undefined;
   Chain: { chainId: ChainId };
-  MerchantList: { kind: MerchantKind; categoryId?: CategoryId };
+  /** `title` names the category tapped ("Café & Food Truck"); without it the list's own title shows. */
+  MerchantList: { kind: MerchantKind; categoryId?: CategoryId; title?: string };
   /**
    * `tableArrival` is set when a table link landed here: the screen starts
    * the table session (once siteHash is known) and asks waiter or self checkout.

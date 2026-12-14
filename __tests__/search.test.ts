@@ -182,6 +182,13 @@ describe('buildSearchEntries', () => {
     expect(entries[0].products.map(p => p.name)).toEqual(['Ice Cream']);
   });
 
+  it("carries each item's tag names, trimmed, without blanks", async () => {
+    const tagged = catalogue(7, '10:00', '23:00');
+    tagged.productsByCategory![0].products![0].tags = [{ tagName: ' Desserts ' }, { tagName: '' }, {}];
+    const entries = await buildSearchEntries([STORE], async () => tagged);
+    expect(entries[0].products[0].tags).toEqual(['Desserts']);
+  });
+
   it('skips an outlet whose catalogue fails, keeping the rest', async () => {
     const entries = await buildSearchEntries([STORE], async (_id, outletID) => {
       if (outletID === 8) {

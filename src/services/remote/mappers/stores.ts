@@ -48,6 +48,18 @@ const DEFAULTS = {
 export const kindForBusinessType = (businessTypeID: number | undefined): MerchantKind =>
   RESTAURANT_BUSINESS_TYPES.includes(Number(businessTypeID)) ? 'restaurant' : 'market';
 
+/**
+ * The business types a category page asks for. As on the web, Restaurant and
+ * Café & Food Truck are one food category: either page lists both. Any other
+ * category is its own; none (or a bad id) means every type.
+ */
+export function categoryBusinessTypes(businessTypeID: number | undefined): readonly number[] {
+  if (businessTypeID === undefined || !Number.isInteger(businessTypeID) || businessTypeID <= 0) {
+    return [];
+  }
+  return RESTAURANT_BUSINESS_TYPES.includes(businessTypeID) ? RESTAURANT_BUSINESS_TYPES : [businessTypeID];
+}
+
 const isOpenOutlet = (outlet: OutletDto) => outlet.isActive !== false && outlet.isDelete !== true;
 
 /**

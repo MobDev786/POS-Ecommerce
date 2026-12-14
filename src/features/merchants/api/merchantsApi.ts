@@ -24,6 +24,24 @@ export type SearchStoreHit = { merchant: Merchant; products: readonly Product[] 
 
 export type SearchResults = { stores: readonly SearchStoreHit[] };
 
+/** One row of a category page: an active outlet of a store (outlet 0 for a store without any). */
+export type CategoryVenue = {
+  merchant: Merchant;
+  storeRequestID: number;
+  storeName: string;
+  outletName: string;
+  /** The store has at most one active outlet: an empty answer is asked again for outlet 0. */
+  soleOutlet: boolean;
+};
+
+export type VenueItemsArg = { merchantId: MerchantId; soleOutlet: boolean };
+
+/** A venue's first items, and its hours read from its catalogue when that loaded. */
+export type VenueItems = {
+  hours?: Pick<Merchant, 'isOpen' | 'closesAt' | 'opensAt' | 'opensToday'>;
+  products: readonly Product[];
+};
+
 export const merchantsApi = apiSlice.injectEndpoints({
   endpoints: builder => ({
     getMerchants: builder.query<
@@ -32,6 +50,17 @@ export const merchantsApi = apiSlice.injectEndpoints({
     >({
       query: params => ({ url: 'merchants', params }),
       providesTags: ['Merchant'],
+    }),
+
+    /** A category page's venues (GetAllStoresWithOutlets); items load per venue. */
+    getCategoryVenues: builder.query<readonly CategoryVenue[], CategoryId | undefined>({
+      query: categoryId => ({ url: 'category-venues', params: { categoryId } }),
+      providesTags: ['Merchant'],
+    }),
+
+    /** One venue's first items. Never fails: a failed load is an empty list. */
+    getVenueItems: builder.query<VenueItems, VenueItemsArg>({
+      query: params => ({ url: 'venue-items', params }),
     }),
 
     getMerchant: builder.query<MerchantDetail, MerchantId>({
@@ -64,6 +93,7 @@ export const merchantsApi = apiSlice.injectEndpoints({
 
 export const {
   useGetMerchantsQuery,
+  useGetCategoryVenuesQuery,
   useGetMerchantQuery,
   useGetChainsQuery,
   useGetChainQuery,

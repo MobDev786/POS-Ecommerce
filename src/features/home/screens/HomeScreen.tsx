@@ -30,7 +30,7 @@ import { DishCategories } from '../components/DishCategories';
 import { FinalCta } from '../components/FinalCta';
 import { BrandCard, BRAND_CARD_WIDTH } from '../components/BrandCard';
 import { MerchantCard, MERCHANT_CARD_WIDTH } from '../components/MerchantCard';
-import type { EssentialTile } from '../homeContent';
+import { essentialName, type EssentialTile } from '../homeContent';
 import { useAddressBook } from '../../addresses/addressBook';
 import { useFavourites } from '../../favourites/useFavourites';
 import { deliverToText } from '../../addresses/addressLabels';
@@ -96,7 +96,11 @@ export function HomeScreen() {
   const openCategory = useCallback(
     (category: Category) => {
       setSelectedSlug(category.slug);
-      navigation.navigate('MerchantList', { kind: category.kind, categoryId: category.id });
+      navigation.navigate('MerchantList', {
+        kind: category.kind,
+        categoryId: category.id,
+        title: category.name,
+      });
     },
     [navigation],
   );
@@ -107,6 +111,7 @@ export function HomeScreen() {
       navigation.navigate('MerchantList', {
         kind: 'market',
         categoryId: String(tile.businessTypeID) as CategoryId,
+        title: essentialName(tile),
       }),
     [navigation],
   );

@@ -22,6 +22,10 @@ export type SearchStoreCardProps = {
   term: string;
   onOpenStore: (merchant: Merchant) => void;
   onOpenProduct: (product: Product) => void;
+  /** Items shown greyed out and not tappable, such as a sold-out shop item. */
+  isItemUnavailable?: (product: Product) => boolean;
+  /** Shows each item's first tag on its photo, as a category page does. */
+  showTags?: boolean;
 };
 
 /**
@@ -30,7 +34,14 @@ export type SearchStoreCardProps = {
  * A closed store is shown faded with when it opens; its items still open,
  * and the product screen says why they cannot be added.
  */
-function SearchStoreCardBase({ hit, term, onOpenStore, onOpenProduct }: SearchStoreCardProps) {
+function SearchStoreCardBase({
+  hit,
+  term,
+  onOpenStore,
+  onOpenProduct,
+  isItemUnavailable,
+  showTags = false,
+}: SearchStoreCardProps) {
   const { merchant, products } = hit;
   const closed = !merchant.isOpen;
 
@@ -79,17 +90,23 @@ function SearchStoreCardBase({ hit, term, onOpenStore, onOpenProduct }: SearchSt
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.dishes}>
-          {products.map(product => (
+          {products.map(product => {
+            const unavailable = isItemUnavailable?.(product) ?? false;
+            const faded = closed || unavailable;
+            const tag = showTags ? product.tags?.[0]?.trim() : undefined;
+            return (
             <Pressable
               key={product.id}
               accessibilityRole="button"
               accessibilityLabel={t('app.stores.itemLabel', { name: product.name, price: formatPrice(product.price) })}
+              accessibilityState={{ disabled: unavailable }}
+              disabled={unavailable}
               onPress={() => onOpenProduct(product)}
               style={({ pressed }) => [styles.dish, pressed && styles.pressed]}>
               <View style={styles.dishMedia}>
                 <AppImage
                   source={{ uri: product.imageUrl }}
-                  style={closed ? [styles.dishImage, styles.faded] : styles.dishImage}
+                  style={faded ? [styles.dishImage, styles.faded] : styles.dishImage}
                 />
                 <GradientScrim from="bottom" intensity={0.7} style={styles.dishScrim} />
                 <AppText variant="captionStrong" color="textInverse" style={styles.dishPrice}>
@@ -97,17 +114,23 @@ function SearchStoreCardBase({ hit, term, onOpenStore, onOpenProduct }: SearchSt
                 </AppText>
                 {closed ? (
                   <Badge label={t('restaurantPage.closed')} tone="danger" style={styles.dishClosed} />
-                ) : (
+                ) : unavailable ? (
+                  <Badge label={t('restaurantPage.outOfStock')} tone="neutral" style={styles.dishClosed} />
+                ) : tag ? (
+                  <Badge label={tag} tone="solid" style={styles.dishClosed} />
+                ) : null}
+                {faded ? null : (
                   <View style={styles.dishPlus}>
                     <Icon name="plus" size={14} color={colors.textInverse} />
                   </View>
                 )}
               </View>
-              <AppText variant="caption" numberOfLines={2} color={closed ? 'textMuted' : 'text'}>
+              <AppText variant="caption" numberOfLines={2} color={faded ? 'textMuted' : 'text'}>
                 <Highlighted value={product.name} term={term} />
               </AppText>
             </Pressable>
-          ))}
+            );
+          })}
         </ScrollView>
       ) : null}
     </View>

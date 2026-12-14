@@ -21,6 +21,7 @@ import type { Merchant, MerchantKind } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantsQuery } from '../api/merchantsApi';
 import { MerchantCard } from '../../home/components/MerchantCard';
+import { CategoryVenueList } from '../components/CategoryVenueList';
 import { useFavourites } from '../../favourites/useFavourites';
 import { t } from '../../../i18n/setup';
 
@@ -70,8 +71,11 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
   // pushed onto the stack it needs the reverse of both.
   const isTab = kindProp !== undefined;
   const kind = kindProp ?? route.params?.kind ?? 'restaurant';
-  const query = useGetMerchantsQuery({ kind, categoryId: route.params?.categoryId });
+  // A category tapped on Home opens the web's category page instead.
+  const categoryId = isTab ? undefined : route.params?.categoryId;
+  const query = useGetMerchantsQuery({ kind, categoryId }, { skip: categoryId !== undefined });
   const copy = copyFor(kind);
+  const title = (isTab ? undefined : route.params?.title) ?? copy.title;
 
   const openMerchant = useCallback(
     (merchant: Merchant) => navigation.navigate('Merchant', { merchantId: merchant.id }),
@@ -113,7 +117,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
         {copy.eyebrow}
       </AppText>
       <AppText variant="h1" style={styles.title}>
-        {copy.title}
+        {title}
       </AppText>
       <AppText variant="body" color="textMuted">
         {copy.subtitle}
@@ -147,6 +151,14 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
       )}
     </View>
   );
+
+  if (categoryId !== undefined) {
+    return (
+      <Screen edges={['top']}>
+        <CategoryVenueList categoryId={categoryId} eyebrow={copy.eyebrow} title={title} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen edges={['top']}>

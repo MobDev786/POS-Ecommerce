@@ -70,6 +70,23 @@ export const mockHandlers: Record<string, MockHandler> = {
     );
   },
 
+  /** Every listed place as a category venue, as the live category page reads them. */
+  'category-venues': () =>
+    ok(
+      ALL_LISTED_MERCHANTS.map(merchant => ({
+        merchant,
+        storeRequestID: 0,
+        storeName: merchant.name,
+        outletName: '',
+        soleOutlet: true,
+      })),
+    ),
+
+  'venue-items': ({ params }) => {
+    const merchantId = (params as { merchantId?: string } | undefined)?.merchantId;
+    return ok({ products: ALL_PRODUCTS.filter(product => product.merchantId === merchantId).slice(0, 12) });
+  },
+
   chains: () => ok(MOCK_CHAINS),
 
   /** Backs the search screen: one request, both kinds of result. */

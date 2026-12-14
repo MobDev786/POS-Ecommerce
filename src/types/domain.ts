@@ -94,6 +94,8 @@ export type Product = {
   stock?: number;
   /** The catalogue category, bare id; promotions can target it. */
   categoryId?: string;
+  /** The item's tag names ("Beverages", "Pizza"); a category page browses by them. */
+  tags?: readonly string[];
 };
 
 /* ------------------------------ recipes -------------------------------- */

@@ -17,6 +17,7 @@ import type {
   MerchantKind,
   ProductId,
 } from '../../types';
+import type { CategoryVenue, VenueItems } from '../../features/merchants/api/merchantsApi';
 import type { ApiRequest } from '../api/baseQuery';
 import type {
   BusinessTypeDto,
@@ -49,9 +50,11 @@ import { REMOTE } from './endpoints';
 import { RemoteError, remoteRequest, unwrap } from './httpClient';
 import { mapLoginToSession } from './mappers/auth';
 import { mapProduct, mapStoreToMerchantDetail, mergeCataloguePages } from './mappers/catalogue';
+import { categoryVenues, retriesMainOutlet, venueProducts } from './mappers/categoryPage';
 import {
   decodeMerchantId,
   decodeProductId,
+  encodeMerchantId,
   encodeProductId,
   stripIdSuffix,
   suffixId,
@@ -76,6 +79,7 @@ import {
   chainIdFor,
   mapStoresToChains,
   mapStoresToMerchants,
+  categoryBusinessTypes,
   kindForBusinessType,
   mapStoreToChainDetail,
 } from './mappers/stores';
@@ -100,6 +104,9 @@ export type GatewayContext = {
 type Handler = (request: ApiRequest, context: GatewayContext) => Promise<unknown>;
 
 const PRODUCT_PAGE_SIZE = 100;
+
+/** Items read per place on a category page: the web's carousel size. */
+const CATEGORY_ITEMS_PER_PLACE = 12;
 
 /** A ceiling on catalogue paging, so a backend that never says "done" cannot loop forever. */
 const MAX_PRODUCT_PAGES = 20;
@@ -148,6 +155,7 @@ async function fetchStoreCatalogue(
   merchantId: MerchantId,
   page: number,
   context: GatewayContext,
+  productPageSize = PRODUCT_PAGE_SIZE,
 ): Promise<StoresWithProductsDto['stores']> {
   const { businessTypeID, storeRequestID, outletID } = decodeMerchantId(merchantId);
 
@@ -160,7 +168,7 @@ async function fetchStoreCatalogue(
       currentPageNo: 1,
       pageSize: 20,
       productPageNo: page,
-      productPageSize: PRODUCT_PAGE_SIZE,
+      productPageSize,
     },
     token: context.token,
   });
@@ -251,6 +259,44 @@ const handlers: Record<string, Handler> = {
     return !hasCategory && kind
       ? merchants.filter(merchant => merchant.kind === kind)
       : merchants;
+  },
+
+  /**
+   * A category page, as the web shows it: its venues first, then each venue's
+   * first items on their own ('venue-items'). The items' tags make the page's
+   * "Browse by category" row; there is no API for sub-categories.
+   */
+  'category-venues': async (request, context) => {
+    const stores = await fetchStores(categoryBusinessTypes(Number(param(request, 'categoryId'))), context);
+    return categoryVenues(stores) satisfies CategoryVenue[];
+  },
+
+  /** One venue's first items. A failure is an empty list: one venue never fails the page. */
+  'venue-items': async (request, context): Promise<VenueItems> => {
+    const merchantId = param(request, 'merchantId') as MerchantId;
+    const soleOutlet = param(request, 'soleOutlet') === 'true';
+    const { businessTypeID, storeRequestID, outletID } = decodeMerchantId(merchantId);
+    const read = async (id: MerchantId) =>
+      (await fetchStoreCatalogue(id, 1, context, CATEGORY_ITEMS_PER_PLACE))?.[0];
+
+    try {
+      let store = await read(merchantId);
+      let products = store ? venueProducts(store, merchantId) : [];
+      if (retriesMainOutlet(products.length, { soleOutlet, outletID })) {
+        const main = await read(encodeMerchantId({ businessTypeID, storeRequestID, outletID: 0 }) as MerchantId);
+        if (main) {
+          store = main;
+          products = venueProducts(main, merchantId);
+        }
+      }
+      if (!store) {
+        return { products };
+      }
+      const { isOpen, closesAt, opensAt, opensToday } = mapStoreToMerchantDetail(store, merchantId, outletID).merchant;
+      return { hours: { isOpen, closesAt, opensAt, opensToday }, products };
+    } catch {
+      return { products: [] };
+    }
   },
 
   chains: async (_request, context) => {
