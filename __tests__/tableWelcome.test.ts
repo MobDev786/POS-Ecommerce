@@ -8,8 +8,10 @@ import {
   menuCoinHalo,
   ringLine,
   ringRepeat,
+  waiterCardState,
   welcomeFocus,
   type CallCoinInput,
+  type WaiterCardInput,
 } from '../src/features/dineIn/tableWelcome';
 
 const idle: CallCoinInput = {
@@ -204,5 +206,40 @@ describe('arrivalSheet (location is checked before the table options)', () => {
   it('shows nothing when nothing is asked for', () => {
     expect(arrivalSheet({ choiceOpen: false, gateOpen: false, result: near })).toBe('none');
     expect(arrivalSheet({ choiceOpen: false, gateOpen: false, result: null })).toBe('none');
+  });
+});
+
+describe('waiterCardState', () => {
+  const quiet: WaiterCardInput = {
+    isOnTheWay: false,
+    hasLapsedCall: false,
+    isCalling: false,
+    error: null,
+    dismissed: false,
+  };
+
+  it('stays hidden until a call has gone through', () => {
+    expect(waiterCardState(quiet)).toBe('hidden');
+    // A first call's sending and its error belong to the options sheet.
+    expect(waiterCardState({ ...quiet, isCalling: true })).toBe('hidden');
+    expect(waiterCardState({ ...quiet, error: 'x' })).toBe('hidden');
+  });
+
+  it('counts down while the waiter is on the way, even if dismissed before', () => {
+    expect(waiterCardState({ ...quiet, isOnTheWay: true })).toBe('onTheWay');
+    expect(waiterCardState({ ...quiet, isOnTheWay: true, dismissed: true })).toBe('onTheWay');
+  });
+
+  it('asks to call again once the timer has run out', () => {
+    expect(waiterCardState({ ...quiet, hasLapsedCall: true })).toBe('again');
+  });
+
+  it('shows the second call being sent, then its error', () => {
+    expect(waiterCardState({ ...quiet, hasLapsedCall: true, isCalling: true })).toBe('calling');
+    expect(waiterCardState({ ...quiet, hasLapsedCall: true, error: 'x' })).toBe('error');
+  });
+
+  it('goes away when dismissed after the timer', () => {
+    expect(waiterCardState({ ...quiet, hasLapsedCall: true, dismissed: true })).toBe('hidden');
   });
 });

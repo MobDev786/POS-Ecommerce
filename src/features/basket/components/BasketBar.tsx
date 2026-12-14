@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Icon } from '../../../components/ui';
@@ -19,6 +19,8 @@ export type BasketBarProps = {
    * a stack screen needs on its own.
    */
   bottomOffset?: number;
+  /** Floats above the bar, in its stack: the table's waiter card. Shown even with an empty basket. */
+  accessory?: ReactNode;
 };
 
 /**
@@ -26,7 +28,7 @@ export type BasketBarProps = {
  * selector rather than taking props, so screens can drop it in anywhere and
  * it re-renders only when the totals actually change.
  */
-function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
+function BasketBarBase({ onPress, bottomOffset, accessory }: BasketBarProps) {
   const insets = useSafeAreaInsets();
   const summary = useAppSelector(selectBasketSummary);
   const { itemCount, isEmpty } = summary;
@@ -40,7 +42,11 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
   const bottom = bottomOffset ?? Math.max(insets.bottom, spacing.sm) + spacing.md;
 
   if (isEmpty && !inProgress) {
-    return null;
+    return accessory ? (
+      <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
+        {accessory}
+      </View>
+    ) : null;
   }
 
   // Orders already placed wait in the basket, even when nothing new is in it.
@@ -60,6 +66,7 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
   if (isEmpty) {
     return (
       <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
+        {accessory}
         {pill}
       </View>
     );
@@ -67,6 +74,7 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
 
   return (
     <View style={[styles.wrapper, { bottom }]} pointerEvents="box-none">
+      {accessory}
       {pill}
       <Pressable
         accessibilityRole="button"
