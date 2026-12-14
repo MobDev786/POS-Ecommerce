@@ -32,8 +32,9 @@ describe('orders/history', () => {
 
   it('serves the sample orders from the mock, newest first', () => {
     const found = resolveMockHandler({ url: 'orders/history', method: 'GET' } as never)!;
-    const { data } = found.handler(found.request) as { data: { statusId: number }[] };
-    expect(data.map(order => order.statusId)).toEqual([12, 3, 6, 11]);
+    const { data } = found.handler(found.request) as { data: { orders: { statusId: number }[]; hasMore: boolean } };
+    expect(data.orders.map(order => order.statusId)).toEqual([12, 3, 6, 11]);
+    expect(data.hasMore).toBe(false);
   });
 
   it('asks for a sign-in instead of calling the backend without one', async () => {

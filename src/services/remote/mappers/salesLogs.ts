@@ -1,4 +1,9 @@
-import type { CustomerOrder, CustomerOrderItem } from '../../../features/orders/customerOrder';
+import {
+  ORDERS_PAGE_SIZE,
+  type CustomerOrder,
+  type CustomerOrderItem,
+  type CustomerOrderPage,
+} from '../../../features/orders/customerOrder';
 import { isSuccessCode, unwrap, type RemoteEnvelope } from '../httpClient';
 import { text, toMoney } from './common';
 import { idNumber } from './orderCalls';
@@ -91,4 +96,28 @@ export function ordersFromEnvelope(envelope: RemoteEnvelope<unknown>): CustomerO
     return [];
   }
   return mapSalesLogs(unwrap(envelope, t('app.errors.ordersFailed')));
+}
+
+/** GetSalesLogs' body for one page of My orders. */
+export const salesLogsBody = (page: number, pageSize = ORDERS_PAGE_SIZE) => ({
+  OutletID: SALES_LOGS_OUTLET,
+  CurrentPageNo: page,
+  PageSize: pageSize,
+});
+
+type PagingDto = { totalRecords?: number; currentPageNo?: number; hasMore?: boolean };
+
+/**
+ * One page of My orders. An answer without paging fields (the backend before
+ * paging) is the whole list, so nothing follows it.
+ */
+export function orderPageFromEnvelope(envelope: RemoteEnvelope<unknown>, page: number): CustomerOrderPage {
+  const orders = ordersFromEnvelope(envelope);
+  const paging = (envelope.data ?? null) as PagingDto | null;
+  return {
+    orders,
+    page: Number(paging?.currentPageNo) || page,
+    hasMore: paging?.hasMore === true,
+    totalRecords: Number(paging?.totalRecords) || orders.length,
+  };
 }

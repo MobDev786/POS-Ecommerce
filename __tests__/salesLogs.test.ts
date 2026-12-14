@@ -1,5 +1,12 @@
-import { orderDiscount, sameOrderKey } from '../src/features/orders/customerOrder';
-import { mapSalesLogs, ordersFromEnvelope } from '../src/services/remote/mappers/salesLogs';
+import { ORDERS_PAGE_SIZE, orderDiscount, sameOrderKey } from '../src/features/orders/customerOrder';
+import { appendOrderPage, historyHasMore, nextOlderPage, withOlderOrders } from '../src/features/orders/orderPages';
+import {
+  mapSalesLogs,
+  orderPageFromEnvelope,
+  ordersFromEnvelope,
+  SALES_LOGS_OUTLET,
+  salesLogsBody,
+} from '../src/services/remote/mappers/salesLogs';
 import { ORDER_232, ORDER_268, ORDER_279, track } from '../src/services/mock/salesLogsSample';
 
 
@@ -97,5 +104,74 @@ describe('sameOrderKey', () => {
   it('tells different orders apart', () => {
     expect(sameOrderKey('ya4q+KIO#255', 'ya4q+KIO#256')).toBe(false);
     expect(sameOrderKey('ya4q+KIO#255', 'other#255')).toBe(false);
+  });
+});
+
+describe('paged sales logs', () => {
+  const page = (orders: unknown[], extra: Record<string, unknown>) => ({
+    msgCode: 'GENERAL_SUCCESS',
+    data: { tracks: orders, ...extra },
+  });
+
+  it('asks for one page of the given size', () => {
+    expect(salesLogsBody(3)).toEqual({ OutletID: SALES_LOGS_OUTLET, CurrentPageNo: 3, PageSize: ORDERS_PAGE_SIZE });
+  });
+
+  it('reads the orders and whether more pages follow', () => {
+    const read = orderPageFromEnvelope(
+      page([ORDER_279], { totalRecords: 25, currentPageNo: 2, pageSize: 10, totalPages: 3, hasMore: true }),
+      2,
+    );
+    expect(read).toMatchObject({ page: 2, hasMore: true, totalRecords: 25 });
+    expect(read.orders).toHaveLength(1);
+  });
+
+  it('reads an empty account as one empty last page', () => {
+    expect(orderPageFromEnvelope({ msgCode: 'GENERAL_SUCCESS', data: null }, 1)).toEqual({
+      orders: [],
+      page: 1,
+      hasMore: false,
+      totalRecords: 0,
+    });
+  });
+
+  it('treats an answer without paging fields as the whole list', () => {
+    expect(orderPageFromEnvelope(page([ORDER_279], {}), 1)).toMatchObject({ hasMore: false, totalRecords: 1 });
+  });
+
+  it('adds a later page to the older orders, without repeating one already shown', () => {
+    const [first] = orderPageFromEnvelope(page([ORDER_279], {}), 1).orders;
+    const second = { ...first, key: 'other#1', orderId: 1 };
+    const pageTwo = { orders: [first], page: 2, hasMore: true, totalRecords: 30 };
+    const pageThree = { orders: [first, second], page: 3, hasMore: false, totalRecords: 30 };
+    expect(appendOrderPage(pageTwo, pageThree)).toEqual({ orders: [first, second], page: 3, hasMore: false, totalRecords: 30 });
+  });
+
+  it('starts the older orders again from page 2', () => {
+    const [first] = orderPageFromEnvelope(page([ORDER_279], {}), 1).orders;
+    const old = { orders: [first], page: 4, hasMore: true, totalRecords: 50 };
+    const restart = { orders: [], page: 2, hasMore: true, totalRecords: 50 };
+    expect(appendOrderPage(old, restart)).toEqual(restart);
+  });
+
+  it('expects more after a full first page, and trusts the server after that', () => {
+    expect(historyHasMore(ORDERS_PAGE_SIZE, undefined)).toBe(true);
+    expect(historyHasMore(ORDERS_PAGE_SIZE - 1, undefined)).toBe(false);
+    expect(historyHasMore(ORDERS_PAGE_SIZE, { orders: [], page: 2, hasMore: false, totalRecords: 10 })).toBe(false);
+  });
+
+  it('asks for page 2 first, then the page after the last one loaded', () => {
+    expect(nextOlderPage(undefined)).toBe(2);
+    expect(nextOlderPage({ orders: [], page: 3, hasMore: true, totalRecords: 40 })).toBe(4);
+  });
+
+  it('lists the first page, then older orders not already on it', () => {
+    const [first] = orderPageFromEnvelope(page([ORDER_279], {}), 1).orders;
+    const second = { ...first, key: 'other#1', orderId: 1 };
+    expect(withOlderOrders([first], undefined)).toEqual([first]);
+    expect(withOlderOrders([first], { orders: [first, second], page: 2, hasMore: false, totalRecords: 11 })).toEqual([
+      first,
+      second,
+    ]);
   });
 });

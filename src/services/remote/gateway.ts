@@ -80,7 +80,7 @@ import {
   saveDeliveryBody,
   statusBody,
 } from './mappers/orderCalls';
-import { ordersFromEnvelope, SALES_LOGS_OUTLET } from './mappers/salesLogs';
+import { orderPageFromEnvelope, salesLogsBody } from './mappers/salesLogs';
 import {
   buildHomeFeed,
   chainIdFor,
@@ -477,16 +477,18 @@ const handlers: Record<string, Handler> = {
    * My orders: the signed-in customer's orders, as the web reads them. A read,
    * so it is live in every build.
    */
-  'orders/history': async (_request, context) => {
+  /** One page of My orders (params.page, 1-based; the first by default). */
+  'orders/history': async (request, context) => {
     if (!context.token) {
       throw new RemoteError(401, t('app.errors.signInForOrders'));
     }
+    const page = Math.max(1, Math.floor(Number(param(request, 'page'))) || 1);
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.sales.logs,
-      body: { OutletID: SALES_LOGS_OUTLET },
+      body: salesLogsBody(page),
       token: context.token,
     });
-    return ordersFromEnvelope(envelope);
+    return orderPageFromEnvelope(envelope, page);
   },
 
   /*

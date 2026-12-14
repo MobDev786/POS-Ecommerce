@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -25,7 +25,8 @@ import type { OrderId } from '../../../types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
 import { STATUS_ACCEPTED, STATUS_REJECTED } from '../../checkout/hubEvents';
-import { useGetCustomerOrdersQuery } from '../api/ordersApi';
+import { useGetCustomerOrdersQuery, useGetOlderCustomerOrdersQuery } from '../api/ordersApi';
+import { historyHasMore, nextOlderPage, withOlderOrders } from '../orderPages';
 import type { CustomerOrder } from '../customerOrder';
 import {
   matchesFilter,
@@ -72,7 +73,27 @@ export function OrderHistoryScreen() {
   }, [asked]);
 
   const query = useGetCustomerOrdersQuery(undefined, { skip: !session });
-  const { refetch } = query;
+  const { refetch: refetchFirst } = query;
+
+  // Older orders, a page at a time as the list reaches its end (0: none asked for yet).
+  const [olderPage, setOlderPage] = useState(0);
+  const olderQuery = useGetOlderCustomerOrdersQuery(olderPage, { skip: !session || olderPage < 2 });
+  const older = olderPage >= 2 ? olderQuery.data : undefined;
+  const hasMore = historyHasMore(query.data?.length ?? 0, older);
+  const loadingMore = olderPage >= 2 && olderQuery.isFetching;
+  const moreFailed = olderPage >= 2 && olderQuery.isError && !olderQuery.isFetching;
+  const loadMore = useCallback(() => {
+    if (!hasMore || loadingMore || moreFailed || !query.isSuccess) {
+      return;
+    }
+    setOlderPage(nextOlderPage(older));
+  }, [hasMore, loadingMore, moreFailed, query.isSuccess, older]);
+  const retryMore = olderQuery.refetch;
+  // A refresh starts again from the first page.
+  const refetch = useCallback(() => {
+    setOlderPage(0);
+    return refetchFirst();
+  }, [refetchFirst]);
 
   useOrdersFeed(Boolean(session), refetch);
 
@@ -143,7 +164,7 @@ export function OrderHistoryScreen() {
     <Screen edges={['top']}>
       <QueryBoundary
         {...query}
-        data={query.isError ? query.data ?? [] : query.data}
+        data={query.isError ? query.data ?? [] : query.data && withOlderOrders(query.data, older)}
         isError={false}
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
@@ -156,6 +177,25 @@ export function OrderHistoryScreen() {
               contentContainerStyle={[styles.content, styles.grow, { paddingBottom: clearance + spacing.xxl }]}
               ItemSeparatorComponent={Separator}
               showsVerticalScrollIndicator={false}
+              onEndReached={loadMore}
+              onEndReachedThreshold={0.5}
+              ListFooterComponent={
+                loadingMore ? (
+                  <ActivityIndicator color={colors.accent} style={styles.more} />
+                ) : moreFailed ? (
+                  <View style={styles.more}>
+                    <Button
+                      label={t('restaurantPage.tryAgain')}
+                      size="sm"
+                      variant="secondary"
+                      fullWidth={false}
+                      onPress={() => {
+                        retryMore();
+                      }}
+                    />
+                  </View>
+                ) : undefined
+              }
               refreshControl={
                 <RefreshControl refreshing={query.isFetching} onRefresh={() => {
                     refetch();
@@ -302,6 +342,7 @@ function HistorySkeleton({ header }: { header: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  more: { alignItems: 'center', paddingVertical: spacing.lg },
   content: { paddingHorizontal: SCREEN_GUTTER },
   signedOut: { flex: 1 },
   signedOutBody: { flex: 1, justifyContent: 'center' },

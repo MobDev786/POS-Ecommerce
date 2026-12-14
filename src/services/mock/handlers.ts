@@ -23,6 +23,7 @@ import {
 import { MOCK_ORDERS } from './orders';
 import { SALES_LOGS_SAMPLE } from './salesLogsSample';
 import { mapSalesLogs } from '../remote/mappers/salesLogs';
+import type { CustomerOrderPage } from '../../features/orders/customerOrder';
 import { searchCatalogue } from '../remote/mappers/search';
 
 /** Same shape RTK Query expects back from a base query. */
@@ -137,7 +138,10 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   orders: () => ok(allOrders()),
 
-  'orders/history': () => ok(mapSalesLogs(SALES_LOGS_SAMPLE)),
+  'orders/history': () => {
+    const orders = mapSalesLogs(SALES_LOGS_SAMPLE);
+    return ok({ orders, page: 1, hasMore: false, totalRecords: orders.length } satisfies CustomerOrderPage);
+  },
 
   'orders/:id': ({ params }) => {
     const id = (params as { id: string }).id;

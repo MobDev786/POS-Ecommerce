@@ -50,3 +50,16 @@ export const orderDiscount = (order: CustomerOrder): Money =>
  * spaces where it had plus signs (decoded from a URL), so those are equal.
  */
 export const sameOrderKey = (a: string, b: string) => a.replace(/ /g, '+') === b.replace(/ /g, '+');
+
+/** How many orders My orders asks GetSalesLogs for at a time. */
+export const ORDERS_PAGE_SIZE = 10;
+
+/** One page of My orders, as GetSalesLogs pages them. */
+export type CustomerOrderPage = {
+  orders: CustomerOrder[];
+  /** 1-based. */
+  page: number;
+  /** The server says another page follows. */
+  hasMore: boolean;
+  totalRecords: number;
+};
