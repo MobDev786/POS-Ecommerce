@@ -109,6 +109,16 @@ describe('waiter call cooldown, per table', () => {
     expect(selectWaiterUntil(state, tableKey(tableA))).toBe(until);
   });
 
+  it('starts a fresh landing at "Call the waiter" once the last call ran out', () => {
+    const state = root(
+      run(
+        waiterCalled({ key: tableKey(tableA), until, now: STARTED }),
+        tableStarted({ ...tableA, startedAt: until + 5_000 }),
+      ),
+    );
+    expect(selectWaiterUntil(state, tableKey(tableA))).toBe(0);
+  });
+
   it('drops cooldowns that are over when another call is saved', () => {
     const state = run(
       waiterCalled({ key: tableKey(tableB), until, now: STARTED }),

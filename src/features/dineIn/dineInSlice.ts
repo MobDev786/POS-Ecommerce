@@ -68,8 +68,21 @@ const dineInSlice = createSlice({
     linkHandled: state => {
       state.pendingLink = null;
     },
+    /**
+     * A table link landed. A waiter countdown still running is kept (opening
+     * the link again must not skip it), but one that already ran out is
+     * dropped, so a fresh landing offers "Call the waiter", not "Call again".
+     */
     tableStarted: (state, action: PayloadAction<TableSession>) => {
       state.table = action.payload;
+      const now = action.payload.startedAt;
+      const kept: Record<string, number> = {};
+      for (const [key, until] of Object.entries(state.waiterCalls ?? {})) {
+        if (until > now) {
+          kept[key] = until;
+        }
+      }
+      state.waiterCalls = kept;
     },
     tableEnded: state => {
       state.table = null;
