@@ -321,6 +321,8 @@
     "stepReserved": "Meja dipesan",
     "stepSent": "Permintaan terkirim",
     "waitingBody": "Biarkan layar ini terbuka. Layar akan diperbarui begitu restoran menjawab.",
+    "waitingCard": "Menunggu konfirmasi",
+    "bookAnother": "Pesan meja lain",
     "waitingTitle": "Menunggu konfirmasi dari {{restaurant}}"
   },
   "errors": {

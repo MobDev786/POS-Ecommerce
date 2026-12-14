@@ -331,6 +331,8 @@
     "stepReserved": "میز رزرو شد",
     "stepSent": "درخواست ارسال شد",
     "waitingBody": "این صفحه را باز نگه دارید. به‌محض پاسخ رستوران به‌روز می‌شود.",
+    "waitingCard": "در انتظار تأیید",
+    "bookAnother": "رزرو میز دیگر",
     "waitingTitle": "در انتظار تأیید {{restaurant}}"
   },
   "errors": {

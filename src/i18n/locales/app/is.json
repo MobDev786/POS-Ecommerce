@@ -331,6 +331,8 @@
     "stepReserved": "Borð frátekið",
     "stepSent": "Beiðni send",
     "waitingBody": "Hafðu þennan skjá opinn. Hann uppfærist um leið og veitingastaðurinn svarar.",
+    "waitingCard": "Bíður staðfestingar",
+    "bookAnother": "Bóka annað borð",
     "waitingTitle": "Bíð eftir staðfestingu frá {{restaurant}}"
   },
   "errors": {

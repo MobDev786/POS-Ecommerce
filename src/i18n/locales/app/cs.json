@@ -351,6 +351,8 @@
     "stepReserved": "Stůl rezervován",
     "stepSent": "Žádost odeslána",
     "waitingBody": "Nechte tuto obrazovku otevřenou. Aktualizuje se, jakmile restaurace odpoví.",
+    "waitingCard": "Čeká na potvrzení",
+    "bookAnother": "Rezervovat další stůl",
     "waitingTitle": "Čekáme na potvrzení od {{restaurant}}"
   },
   "errors": {

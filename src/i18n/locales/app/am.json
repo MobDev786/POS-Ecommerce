@@ -331,6 +331,8 @@
     "stepReserved": "ጠረጴዛ ተይዟል",
     "stepSent": "ጥያቄ ተልኳል",
     "waitingBody": "ይህን ገጽ ክፍት ያድርጉት። ምግብ ቤቱ ሲመልስ ወዲያውኑ ይዘመናል።",
+    "waitingCard": "ማረጋገጫ በመጠበቅ ላይ",
+    "bookAnother": "ሌላ ጠረጴዛ ይያዙ",
     "waitingTitle": "{{restaurant}} እስኪያረጋግጥ በመጠበቅ ላይ"
   },
   "errors": {

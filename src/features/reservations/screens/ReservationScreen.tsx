@@ -30,7 +30,13 @@ import {
   type DetailsError,
   type ReservationField,
 } from '../reservationRules';
-import { answerSeen, reservationSent, selectPendingReservation, selectReservationAnswer } from '../reservationsSlice';
+import {
+  answerSeen,
+  reservationSent,
+  selectReservationAnswer,
+  selectWaitingReservations,
+  type PendingReservation,
+} from '../reservationsSlice';
 import { answerFeedback } from '../reservationWatch';
 import { useAccessToken, useHold, useReservationSetup, useWeekBookings, type ReservationSetup } from '../useReservationBooking';
 
@@ -58,15 +64,6 @@ export function ReservationScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'Reservation'>>();
   const { state, reload } = useReservationSetup(params.merchantId);
   const goHome = useCallback(() => navigation.navigate('Main', { screen: 'HomeTab' }), [navigation]);
-
-  // A request already waiting at this restaurant: show that wait, not a new booking.
-  const pending = useAppSelector(selectPendingReservation);
-  const waitingHere = pending?.merchantId === params.merchantId;
-  useEffect(() => {
-    if (waitingHere) {
-      navigation.navigate('ReservationPending');
-    }
-  }, [waitingHere, navigation]);
 
   return (
     <Screen edges={['top']}>
@@ -114,6 +111,9 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
   const token = useAccessToken();
   const user = useAppSelector(selectUser);
   const answer = useAppSelector(selectReservationAnswer);
+  // Requests already waiting here stay in view; the form below books another.
+  const allWaiting = useAppSelector(selectWaitingReservations);
+  const waitingHere = useMemo(() => allWaiting.filter(waiting => waiting.merchantId === merchantId), [allWaiting, merchantId]);
 
   const today = new Date();
   const todayIso = isoDate(today);
@@ -262,7 +262,7 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
         return;
       case 'pending':
         dispatch(reservationSent(outcome.pending));
-        navigation.navigate('ReservationPending');
+        navigation.navigate('ReservationPending', { id: outcome.pending.id });
     }
   }, [table, time, submitting, setup, token, merchantId, values, account, hideContactInputs, date, guests, occasion, navigation, dispatch]);
 
@@ -286,6 +286,20 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
   return (
     <KeyboardAvoider>
       <FormScrollView scrollRef={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {waitingHere.length > 0 ? (
+          <View style={styles.block}>
+            {waitingHere.map(waiting => (
+              <WaitingCard
+                key={waiting.id}
+                reservation={waiting}
+                onPress={() => navigation.navigate('ReservationPending', { id: waiting.id })}
+              />
+            ))}
+            <AppText variant="h2" style={styles.another}>
+              {t('app.reservations.bookAnother')}
+            </AppText>
+          </View>
+        ) : null}
         <View style={styles.party}>
           <View style={styles.partyIcon}>
             <Icon name="user" size={18} color={colors.accentPressed} />
@@ -609,8 +623,45 @@ function SummaryItem({ icon, label }: { icon: 'calendar' | 'clock' | 'user'; lab
   );
 }
 
+/** A request already with the restaurant: when, how many, and a way to its tracking screen. */
+function WaitingCard({ reservation, onPress }: { reservation: PendingReservation; onPress: () => void }) {
+  const when = `${formatReservationDate(reservation.date)} · ${reservation.time}`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('app.reservations.waitingCard')}. ${when}. ${t('app.reservations.guestCount', { count: reservation.guests })}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.waiting, pressed && styles.pressed]}>
+      <View style={styles.waitingIcon}>
+        <Icon name="calendar" size={18} color={colors.accentPressed} />
+      </View>
+      <View style={styles.flex}>
+        <AppText variant="captionStrong" color="accent">
+          {t('app.reservations.waitingCard')}
+        </AppText>
+        <AppText variant="bodyStrong">{when}</AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('app.reservations.guestCount', { count: reservation.guests })} · {t('app.reservations.request')} #{reservation.id}
+        </AppText>
+      </View>
+      <Icon name="chevronRight" size={18} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  waiting: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, ...surfaces.card },
+  waitingIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.7 },
+  another: { marginTop: spacing.sm },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, padding: SCREEN_GUTTER },
   content: { padding: SCREEN_GUTTER, paddingBottom: spacing.huge, gap: spacing.xl },
   block: { gap: spacing.md },

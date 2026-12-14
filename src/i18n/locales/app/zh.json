@@ -321,6 +321,8 @@
     "stepReserved": "餐桌已预订",
     "stepSent": "申请已发送",
     "waitingBody": "请保持此页面打开。餐厅一回复就会更新。",
+    "waitingCard": "等待确认",
+    "bookAnother": "再预订一张桌子",
     "waitingTitle": "正在等待{{restaurant}}确认"
   },
   "errors": {

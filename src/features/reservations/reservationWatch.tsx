@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { formatReservationDate } from '../../utils';
 import { checkPendingReservation, startPendingWatch } from './pendingWatch';
 import type { ReservationAnswer } from './reservationRules';
-import { pendingDropped, reservationAnswered, selectPendingReservation, type PendingReservation } from './reservationsSlice';
+import { pendingDropped, reservationAnswered, selectWaitingReservations, type PendingReservation } from './reservationsSlice';
 import { useAccessToken } from './useReservationBooking';
 
 /** A short buzz for good news, a double one for bad (the web plays a sound). */
@@ -97,25 +97,32 @@ const isStale = (pending: PendingReservation, now: number) => {
 };
 
 /**
- * Mounted at the root. A reservation saved as waiting is checked when the app
- * starts and whenever it returns to the foreground, so an answer that came
+ * Mounted at the root. Every reservation saved as waiting is checked when the
+ * app starts and whenever it returns to the foreground, so an answer that came
  * while the app was closed still arrives.
  */
 export function ReservationCatchUp() {
-  const pending = useAppSelector(selectPendingReservation);
+  const waiting = useAppSelector(selectWaitingReservations);
+  return (
+    <>
+      {waiting.map(pending => (
+        <PendingCatchUp key={pending.id} pending={pending} />
+      ))}
+    </>
+  );
+}
+
+function PendingCatchUp({ pending }: { pending: PendingReservation }) {
   const token = useAccessToken();
   const dispatch = useAppDispatch();
   const answer = useAnswerReservation();
   const answerRef = useRef(answer);
   answerRef.current = answer;
-  const id = pending?.id;
+  const id = pending.id;
 
   useEffect(() => {
-    if (!pending) {
-      return;
-    }
     if (isStale(pending, Date.now())) {
-      dispatch(pendingDropped());
+      dispatch(pendingDropped(pending.id));
       return;
     }
     const check = async () => {

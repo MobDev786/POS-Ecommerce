@@ -16,7 +16,7 @@ import { addressesReducer } from '../features/addresses/addressesSlice';
 import { authReducer } from '../features/auth/authSlice';
 import { basketReducer } from '../features/basket/basketSlice';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
-import { reservationsReducer } from '../features/reservations/reservationsSlice';
+import { migrateReservations, reservationsReducer } from '../features/reservations/reservationsSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
 import { ordersInProgressReducer } from '../features/ordersInProgress/ordersInProgressSlice';
 import { migrateRoot } from './migrations';
@@ -34,7 +34,14 @@ const rootReducer = combineReducers({
   // A reservation waiting for the restaurant survives a restart, so reopening
   // the app catches up on the answer; the answer itself is for this launch.
   reservations: persistReducer(
-    { key: 'buzztill-reservations', storage: AsyncStorage, whitelist: ['pending'] },
+    {
+      key: 'buzztill-reservations',
+      storage: AsyncStorage,
+      whitelist: ['waiting'],
+      // The version that kept a single `pending` request: it joins the list.
+      version: 1,
+      migrate: state => Promise.resolve(migrateReservations(state as never)),
+    },
     reservationsReducer,
   ),
   dineIn: persistReducer(

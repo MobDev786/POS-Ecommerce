@@ -321,6 +321,8 @@
     "stepReserved": "Đã giữ bàn",
     "stepSent": "Đã gửi yêu cầu",
     "waitingBody": "Hãy để màn hình này mở. Màn hình sẽ cập nhật ngay khi nhà hàng phản hồi.",
+    "waitingCard": "Đang chờ xác nhận",
+    "bookAnother": "Đặt thêm bàn khác",
     "waitingTitle": "Đang chờ {{restaurant}} xác nhận"
   },
   "errors": {

@@ -361,6 +361,8 @@
     "stepReserved": "Mejda riservata",
     "stepSent": "Talba mibgħuta",
     "waitingBody": "Żomm dan l-iskrin miftuħ. Jinbidel hekk kif ir-ristorant iwieġeb.",
+    "waitingCard": "Qed tistenna l-konferma",
+    "bookAnother": "Ibbukkja mejda oħra",
     "waitingTitle": "Qed nistennew lil {{restaurant}} jikkonferma"
   },
   "errors": {

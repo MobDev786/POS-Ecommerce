@@ -331,6 +331,8 @@
     "stepReserved": "Dësch reservéiert",
     "stepSent": "Ufro geschéckt",
     "waitingBody": "Loosst dësen Ecran op. En aktualiséiert sech, soubal de Restaurant äntwert.",
+    "waitingCard": "Waart op Bestätegung",
+    "bookAnother": "En aneren Dësch reservéieren",
     "waitingTitle": "Waarde bis {{restaurant}} bestätegt"
   },
   "errors": {

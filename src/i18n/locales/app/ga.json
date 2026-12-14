@@ -361,6 +361,8 @@
     "stepReserved": "Bord curtha in áirithe",
     "stepSent": "Iarratas seolta",
     "waitingBody": "Coinnigh an scáileán seo oscailte. Nuashonrófar é chomh luath is a fhreagraíonn an bhialann.",
+    "waitingCard": "Ag fanacht le deimhniú",
+    "bookAnother": "Cuir bord eile in áirithe",
     "waitingTitle": "Ag fanacht ar {{restaurant}} le deimhniú"
   },
   "errors": {

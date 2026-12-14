@@ -351,6 +351,8 @@
     "stepReserved": "Staliukas rezervuotas",
     "stepSent": "Užklausa išsiųsta",
     "waitingBody": "Laikykite šį ekraną atidarytą. Jis atsinaujins, kai tik restoranas atsakys.",
+    "waitingCard": "Laukiama patvirtinimo",
+    "bookAnother": "Rezervuoti kitą staliuką",
     "waitingTitle": "Laukiame {{restaurant}} patvirtinimo"
   },
   "errors": {

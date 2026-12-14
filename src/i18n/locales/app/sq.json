@@ -331,6 +331,8 @@
     "stepReserved": "Tavolina u rezervua",
     "stepSent": "Kërkesa u dërgua",
     "waitingBody": "Mbajeni këtë ekran të hapur. Përditësohet sapo të përgjigjet restoranti.",
+    "waitingCard": "Në pritje të konfirmimit",
+    "bookAnother": "Rezervo një tryezë tjetër",
     "waitingTitle": "Në pritje të konfirmimit nga {{restaurant}}"
   },
   "errors": {

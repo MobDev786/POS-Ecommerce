@@ -331,6 +331,8 @@
     "stepReserved": "Table reserved",
     "stepSent": "Request sent",
     "waitingBody": "Keep this screen open. It updates the moment the restaurant responds.",
+    "waitingCard": "Waiting for confirmation",
+    "bookAnother": "Book another table",
     "waitingTitle": "Waiting for {{restaurant}} to confirm"
   },
   "errors": {

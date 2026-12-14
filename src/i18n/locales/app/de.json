@@ -331,6 +331,8 @@
     "stepReserved": "Tisch reserviert",
     "stepSent": "Anfrage gesendet",
     "waitingBody": "Lassen Sie diesen Bildschirm geöffnet. Er aktualisiert sich, sobald das Restaurant antwortet.",
+    "waitingCard": "Wartet auf Bestätigung",
+    "bookAnother": "Weiteren Tisch reservieren",
     "waitingTitle": "Warten auf die Bestätigung von {{restaurant}}"
   },
   "errors": {

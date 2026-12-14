@@ -331,6 +331,8 @@
     "stepReserved": "Laud broneeritud",
     "stepSent": "Taotlus saadetud",
     "waitingBody": "Hoia see ekraan avatuna. See uueneb kohe, kui restoran vastab.",
+    "waitingCard": "Ootab kinnitust",
+    "bookAnother": "Broneeri veel üks laud",
     "waitingTitle": "Ootame {{restaurant}} kinnitust"
   },
   "errors": {

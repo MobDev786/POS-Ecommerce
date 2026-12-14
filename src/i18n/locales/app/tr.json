@@ -331,6 +331,8 @@
     "stepReserved": "Masa ayrıldı",
     "stepSent": "Talep gönderildi",
     "waitingBody": "Bu ekranı açık tutun. Restoran yanıt verdiği anda güncellenir.",
+    "waitingCard": "Onay bekleniyor",
+    "bookAnother": "Başka bir masa ayırt",
     "waitingTitle": "{{restaurant}} onayı bekleniyor"
   },
   "errors": {

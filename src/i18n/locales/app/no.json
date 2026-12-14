@@ -331,6 +331,8 @@
     "stepReserved": "Bord reservert",
     "stepSent": "Forespørsel sendt",
     "waitingBody": "Hold denne skjermen åpen. Den oppdateres så snart restauranten svarer.",
+    "waitingCard": "Venter på bekreftelse",
+    "bookAnother": "Bestill et bord til",
     "waitingTitle": "Venter på at {{restaurant}} bekrefter"
   },
   "errors": {

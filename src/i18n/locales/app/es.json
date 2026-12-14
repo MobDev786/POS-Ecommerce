@@ -331,6 +331,8 @@
     "stepReserved": "Mesa reservada",
     "stepSent": "Solicitud enviada",
     "waitingBody": "Mantén esta pantalla abierta. Se actualizará en cuanto responda el restaurante.",
+    "waitingCard": "Pendiente de confirmación",
+    "bookAnother": "Reservar otra mesa",
     "waitingTitle": "Esperando a que {{restaurant}} confirme"
   },
   "errors": {

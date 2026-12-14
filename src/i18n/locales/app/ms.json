@@ -321,6 +321,8 @@
     "stepReserved": "Meja ditempah",
     "stepSent": "Permintaan dihantar",
     "waitingBody": "Biarkan skrin ini terbuka. Ia dikemas kini sebaik sahaja restoran menjawab.",
+    "waitingCard": "Menunggu pengesahan",
+    "bookAnother": "Tempah meja lain",
     "waitingTitle": "Menunggu pengesahan daripada {{restaurant}}"
   },
   "errors": {

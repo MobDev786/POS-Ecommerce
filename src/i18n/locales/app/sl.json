@@ -351,6 +351,8 @@
     "stepReserved": "Miza rezervirana",
     "stepSent": "Zahteva poslana",
     "waitingBody": "Ta zaslon pustite odprt. Posodobil se bo takoj, ko restavracija odgovori.",
+    "waitingCard": "Čaka na potrditev",
+    "bookAnother": "Rezerviraj še eno mizo",
     "waitingTitle": "Čakamo, da {{restaurant}} potrdi"
   },
   "errors": {

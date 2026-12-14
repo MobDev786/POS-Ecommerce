@@ -321,6 +321,8 @@
     "stepReserved": "テーブル予約完了",
     "stepSent": "リクエスト送信済み",
     "waitingBody": "この画面を開いたままにしてください。レストランが返答するとすぐに更新されます。",
+    "waitingCard": "確認待ち",
+    "bookAnother": "別のテーブルを予約",
     "waitingTitle": "{{restaurant}}の確認を待っています"
   },
   "errors": {

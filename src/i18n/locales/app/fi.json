@@ -331,6 +331,8 @@
     "stepReserved": "Pöytä varattu",
     "stepSent": "Pyyntö lähetetty",
     "waitingBody": "Pidä tämä näkymä auki. Se päivittyy heti, kun ravintola vastaa.",
+    "waitingCard": "Odottaa vahvistusta",
+    "bookAnother": "Varaa toinen pöytä",
     "waitingTitle": "Odotetaan vahvistusta: {{restaurant}}"
   },
   "errors": {

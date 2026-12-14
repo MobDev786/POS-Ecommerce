@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { BackHandler } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { t } from '../../../i18n/setup';
@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { formatReservationDate } from '../../../utils';
 import { TrackingLink, TrackingSummary, TrackingView } from '../../orders/components/TrackingView';
 import { reservationSteps } from '../bookingFlow';
-import { answerSeen, selectPendingReservation, selectReservationAnswer, type PendingReservation } from '../reservationsSlice';
+import { answerSeen, selectReservationAnswer, selectWaitingReservation, type PendingReservation } from '../reservationsSlice';
 import { usePendingWatch } from '../reservationWatch';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -35,7 +35,8 @@ const tableNames = (tables: readonly unknown[]): string[] =>
 export function ReservationPendingScreen() {
   const navigation = useNavigation<Navigation>();
   const dispatch = useAppDispatch();
-  const pending = useAppSelector(selectPendingReservation);
+  const { params } = useRoute<RouteProp<RootStackParamList, 'ReservationPending'>>();
+  const pending = useAppSelector(state => selectWaitingReservation(state, params.id));
   const answer = useAppSelector(selectReservationAnswer);
 
   // The reservation this screen is about, kept once the wait itself is cleared.

@@ -331,6 +331,8 @@
     "stepReserved": "Asztal lefoglalva",
     "stepSent": "Kérés elküldve",
     "waitingBody": "Tartsd nyitva ezt a képernyőt. Amint az étterem válaszol, frissül.",
+    "waitingCard": "Megerősítésre vár",
+    "bookAnother": "Újabb asztal foglalása",
     "waitingTitle": "Várakozás {{restaurant}} visszaigazolására"
   },
   "errors": {

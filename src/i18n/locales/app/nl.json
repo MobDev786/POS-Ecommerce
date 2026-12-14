@@ -331,6 +331,8 @@
     "stepReserved": "Tafel gereserveerd",
     "stepSent": "Aanvraag verstuurd",
     "waitingBody": "Houd dit scherm open. Het wordt bijgewerkt zodra het restaurant reageert.",
+    "waitingCard": "Wacht op bevestiging",
+    "bookAnother": "Nog een tafel reserveren",
     "waitingTitle": "Wachten tot {{restaurant}} bevestigt"
   },
   "errors": {

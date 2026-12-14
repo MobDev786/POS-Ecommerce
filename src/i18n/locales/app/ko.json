@@ -321,6 +321,8 @@
     "stepReserved": "테이블 예약 완료",
     "stepSent": "요청 전송됨",
     "waitingBody": "이 화면을 열어 두세요. 레스토랑이 응답하면 바로 업데이트돼요.",
+    "waitingCard": "확인 대기 중",
+    "bookAnother": "다른 테이블 예약",
     "waitingTitle": "{{restaurant}}의 확정을 기다리는 중"
   },
   "errors": {

@@ -15,9 +15,13 @@ import { startPendingWatch } from '../src/features/reservations/pendingWatch';
 import { RESERVATION_HUB_URL, RESERVATION_TRACKING_HUB_URL } from '../src/features/reservations/reservationHubs';
 import { formFieldsFor, type ReservationSchedule } from '../src/features/reservations/reservationRules';
 import {
+  migrateReservations,
+  pendingDropped,
   reservationAnswered,
   reservationSent,
   reservationsReducer,
+  selectWaitingAt,
+  selectWaitingReservation,
   type PendingReservation,
 } from '../src/features/reservations/reservationsSlice';
 
@@ -164,10 +168,48 @@ describe('waiting for the restaurant', () => {
 });
 
 describe('the saved pending reservation', () => {
+  const second: PendingReservation = { ...pending, id: '42', time: '8:00 PM' };
+  const elsewhere: PendingReservation = { ...pending, id: '77', merchantId: '20.999.1' as MerchantId };
+  const root = (state: ReturnType<typeof reservationsReducer>) => ({ reservations: state });
+
+  it('keeps every request still waiting, so another can be booked at the same restaurant', () => {
+    let state = reservationsReducer(undefined, reservationSent(pending));
+    state = reservationsReducer(state, reservationSent(second));
+    state = reservationsReducer(state, reservationSent(elsewhere));
+    expect(state.waiting.map(r => r.id)).toEqual(['41', '42', '77']);
+    expect(selectWaitingAt(root(state), pending.merchantId).map(r => r.id)).toEqual(['41', '42']);
+    expect(selectWaitingReservation(root(state), '42')?.time).toBe('8:00 PM');
+  });
+
+  it('does not list the same request twice when it is sent again', () => {
+    let state = reservationsReducer(undefined, reservationSent(pending));
+    state = reservationsReducer(state, reservationSent({ ...pending, guests: 4 }));
+    expect(state.waiting).toHaveLength(1);
+    expect(state.waiting[0].guests).toBe(4);
+  });
+
+  it('clears only the request that was answered or dropped', () => {
+    let state = reservationsReducer(undefined, reservationSent(pending));
+    state = reservationsReducer(state, reservationSent(second));
+    state = reservationsReducer(state, reservationAnswered({ id: '42', answer: { status: 'confirmed', reason: '', tables: [] } }));
+    expect(state.waiting.map(r => r.id)).toEqual(['41']);
+    expect(state.answer).toMatchObject({ reservation: { id: '42' } });
+    state = reservationsReducer(state, pendingDropped('41'));
+    expect(state.waiting).toEqual([]);
+  });
+
+  it('carries over a request saved by the version that kept only one', () => {
+    expect(migrateReservations({ pending, _persist: { version: -1, rehydrated: false } } as never)).toMatchObject({
+      waiting: [pending],
+    });
+    expect(migrateReservations({ pending: null } as never)).toMatchObject({ waiting: [] });
+    expect(migrateReservations(undefined)).toBeUndefined();
+  });
+
   it('lands an answer once and clears the wait', () => {
     let state = reservationsReducer(undefined, reservationSent(pending));
     state = reservationsReducer(state, reservationAnswered({ id: '41', answer: { status: 'confirmed', reason: '', tables: [] } }));
-    expect(state.pending).toBeNull();
+    expect(state.waiting).toEqual([]);
     expect(state.answer).toMatchObject({ status: 'confirmed', reservation: { id: '41' } });
 
     const again = reservationsReducer(

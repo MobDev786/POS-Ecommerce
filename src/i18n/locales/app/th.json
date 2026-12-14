@@ -321,6 +321,8 @@
     "stepReserved": "จองโต๊ะแล้ว",
     "stepSent": "ส่งคำขอแล้ว",
     "waitingBody": "เปิดหน้าจอนี้ไว้ หน้าจอจะอัปเดตทันทีที่ร้านอาหารตอบกลับ",
+    "waitingCard": "รอการยืนยัน",
+    "bookAnother": "จองโต๊ะเพิ่ม",
     "waitingTitle": "กำลังรอ {{restaurant}} ยืนยัน"
   },
   "errors": {

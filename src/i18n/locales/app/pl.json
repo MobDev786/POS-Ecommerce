@@ -351,6 +351,8 @@
     "stepReserved": "Stolik zarezerwowany",
     "stepSent": "Prośba wysłana",
     "waitingBody": "Nie zamykaj tego ekranu. Zaktualizuje się, gdy tylko restauracja odpowie.",
+    "waitingCard": "Oczekuje na potwierdzenie",
+    "bookAnother": "Zarezerwuj kolejny stolik",
     "waitingTitle": "Czekamy na potwierdzenie od {{restaurant}}"
   },
   "errors": {

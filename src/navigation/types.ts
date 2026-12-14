@@ -83,7 +83,8 @@ export type RootStackParamList = {
   /** Party size, date, time and details on one screen, as on the web. */
   Reservation: { merchantId: MerchantId };
   /** The reservation saved as waiting for the restaurant. */
-  ReservationPending: undefined;
+  /** The request to track, by id: several can wait at once. */
+  ReservationPending: { id: string };
   ReservationConfirmed: { result: ReservationResult };
 
   // Account

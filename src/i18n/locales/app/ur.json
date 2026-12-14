@@ -331,6 +331,8 @@
     "stepReserved": "میز محفوظ",
     "stepSent": "درخواست بھیج دی گئی",
     "waitingBody": "یہ اسکرین کھلی رکھیں۔ ریسٹورنٹ کے جواب دیتے ہی یہ اپ ڈیٹ ہو جائے گی۔",
+    "waitingCard": "تصدیق کا انتظار ہے",
+    "bookAnother": "ایک اور میز بک کریں",
     "waitingTitle": "{{restaurant}} کی تصدیق کا انتظار"
   },
   "errors": {

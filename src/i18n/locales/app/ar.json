@@ -371,6 +371,8 @@
     "stepReserved": "تم حجز الطاولة",
     "stepSent": "تم إرسال الطلب",
     "waitingBody": "أبقِ هذه الشاشة مفتوحة. ستتحدث فور رد المطعم.",
+    "waitingCard": "بانتظار التأكيد",
+    "bookAnother": "احجز طاولة أخرى",
     "waitingTitle": "بانتظار تأكيد {{restaurant}}"
   },
   "errors": {

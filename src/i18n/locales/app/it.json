@@ -331,6 +331,8 @@
     "stepReserved": "Tavolo prenotato",
     "stepSent": "Richiesta inviata",
     "waitingBody": "Tieni aperta questa schermata. Si aggiorna appena il ristorante risponde.",
+    "waitingCard": "In attesa di conferma",
+    "bookAnother": "Prenota un altro tavolo",
     "waitingTitle": "In attesa della conferma di {{restaurant}}"
   },
   "errors": {
