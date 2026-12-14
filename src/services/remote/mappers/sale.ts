@@ -296,6 +296,37 @@ export function tableQuery(
   return `?${parts.join('&')}`;
 }
 
+/** WaiterCall/WaiterAlert's query: the table's, plus its outlet. */
+export function waiterAlertQuery(
+  table: { siteHash: string; tableId: number; floorId: number | null; outletId: number },
+  uuid: () => string = randomUuidV4,
+): string {
+  return `${tableQuery(table, uuid)}&outletid=${encodeURIComponent(suffixId(table.outletId, uuid))}`;
+}
+
+type WaiterCallReply = {
+  success?: boolean;
+  waiterCallId?: number | null;
+  message?: string;
+  msgCode?: string;
+  msgDescription?: string;
+};
+
+/**
+ * WaiterAlert answers {"success":true,"waiterCallId":15}. A call counts only
+ * with an id: an unknown table also says success, but with waiterCallId null.
+ */
+export function assertWaiterCallAccepted(reply: unknown): number {
+  const response = (reply ?? {}) as WaiterCallReply;
+  if (response.msgCode && response.msgCode !== 'GENERAL_SUCCESS') {
+    throw new RemoteError(400, response.msgDescription?.trim() || t('app.callWaiter.failed'));
+  }
+  if (response.success === false || typeof response.waiterCallId !== 'number') {
+    throw new RemoteError(400, response.message?.trim() || t('app.callWaiter.failed'));
+  }
+  return response.waiterCallId;
+}
+
 
 type TableOrderEnvelope = {
   msgCode?: string;

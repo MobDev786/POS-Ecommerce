@@ -5,7 +5,7 @@ import type { BasketLine } from '../../basket/basketSlice';
 import type { TableSession } from '../dineInSlice';
 import type { TableLink } from '../tableLink';
 
-export type WaiterAlertRequest = Pick<TableSession, 'siteHash' | 'tableId' | 'floorId'>;
+export type WaiterAlertRequest = Pick<TableSession, 'siteHash' | 'tableId' | 'floorId' | 'outletId'>;
 
 export type SendTableOrderRequest = {
   table: TableSession;

@@ -46,6 +46,7 @@ export function useWaiterCall(table: TableSession | null) {
         siteHash: table.siteHash,
         tableId: table.tableId,
         floorId: table.floorId,
+        outletId: table.outletId,
       }).unwrap();
       const sentAt = Date.now();
       setNow(sentAt);

@@ -62,7 +62,13 @@ import {
 } from './mappers/common';
 import { mapRecipe } from './mappers/recipe';
 import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
-import { assertTableOrderAccepted, buildSalePayload, tableQuery } from './mappers/sale';
+import {
+  assertTableOrderAccepted,
+  assertWaiterCallAccepted,
+  buildSalePayload,
+  tableQuery,
+  waiterAlertQuery,
+} from './mappers/sale';
 import {
   assertSellOk,
   helperBody,
@@ -405,12 +411,10 @@ const handlers: Record<string, Handler> = {
     const table = request.body as WaiterAlertRequest;
     const envelope = await remoteRequest<unknown>({
       endpoint: REMOTE.dineIn.waiterAlert,
-      suffix: tableQuery(table),
+      suffix: waiterAlertQuery(table),
       token: context.token,
     });
-    if (envelope.msgCode && envelope.msgCode !== 'GENERAL_SUCCESS') {
-      throw new RemoteError(400, envelope.msgDescription?.trim() || t('app.callWaiter.failed'));
-    }
+    assertWaiterCallAccepted(envelope);
     return { sent: true };
   },
 

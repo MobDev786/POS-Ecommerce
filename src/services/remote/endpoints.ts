@@ -41,7 +41,7 @@ export const REMOTE = {
     recipe: { path: '/Storefront/GetRecipeByProductID', version: 'v1' },
   },
   dineIn: {
-    waiterAlert: { path: '/Sell/WaiterAlert', version: 'v1' },
+    waiterAlert: { path: '/WaiterCall/WaiterAlert', version: 'v1' },
     selfCheckout: { path: '/Sell/SelfCheckout', version: 'v1' },
   },
   sales: {

@@ -1,7 +1,9 @@
 import {
   assertTableOrderAccepted,
+  assertWaiterCallAccepted,
   buildSalePayload,
   tableQuery,
+  waiterAlertQuery,
 } from '../src/services/remote/mappers/sale';
 import type { BasketLine } from '../src/features/basket/basketSlice';
 import { lineKey } from '../src/features/basket/recipeLines';
@@ -207,5 +209,43 @@ describe('buildSalePayload with discounts', () => {
   it('takes the discount off the order total', () => {
     expect(sale).toMatchObject({ TotalDiscount: 2.5, SalesOrderDiscountPrice: 2.5, TotalSavings: 2.5, AmountToPay: 3.5, TotalPrice: 3.5, Balance: 3.5 });
     expect(water).toBeDefined();
+  });
+});
+
+describe('waiterAlertQuery', () => {
+  it('sends the table, floor and outlet, suffixed and encoded, as the API takes them', () => {
+    expect(
+      waiterAlertQuery({ siteHash: 'D5FaTazsmwM^', tableId: 39, floorId: 20, outletId: 1 }, FIXED_UUID),
+    ).toBe(
+      `?sitehash=D5FaTazsmwM%5E&tableid=39%26%26_${SUFFIX}&floorid=20%26%26_${SUFFIX}&outletid=1%26%26_${SUFFIX}`,
+    );
+  });
+
+  it('leaves the floor out when there is none', () => {
+    expect(waiterAlertQuery({ siteHash: 'h', tableId: 39, floorId: null, outletId: 1 }, FIXED_UUID)).toBe(
+      `?sitehash=h&tableid=39%26%26_${SUFFIX}&outletid=1%26%26_${SUFFIX}`,
+    );
+  });
+});
+
+describe('assertWaiterCallAccepted', () => {
+  it('returns the call id when the restaurant took the call', () => {
+    expect(assertWaiterCallAccepted({ success: true, waiterCallId: 15 })).toBe(15);
+  });
+
+  it('refuses a call the server answered without an id (no call was made)', () => {
+    expect(() => assertWaiterCallAccepted({ success: true, waiterCallId: null })).toThrow();
+  });
+
+  it('refuses success: false, with the server message when there is one', () => {
+    expect(() => assertWaiterCallAccepted({ success: false, message: 'Table not found' })).toThrow(
+      'Table not found',
+    );
+  });
+
+  it('refuses an error envelope', () => {
+    expect(() =>
+      assertWaiterCallAccepted({ msgCode: 'GENERAL_ERROR', msgDescription: 'Error Occured' }),
+    ).toThrow('Error Occured');
   });
 });
