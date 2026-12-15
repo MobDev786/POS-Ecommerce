@@ -1,7 +1,8 @@
 import type { HubConnection } from '@microsoft/signalr';
 
 import { HUB_RETRY_DELAYS_MS } from '../src/services/hubRetry';
-import { ordersFeed } from '../src/services/ordersFeed';
+import { ORDER_PLACED_SETTLE_MS, ordersFeed } from '../src/services/ordersFeed';
+import { createSharedHub } from '../src/services/sharedHub';
 
 class FakeHub {
   handlers = new Map<string, (payload: unknown) => void>();
@@ -29,22 +30,26 @@ class FakeHub {
 
 const flush = () => Promise.resolve().then(() => undefined);
 
-function feed() {
+function feed(knownStores: string[] = []) {
   const hubs: FakeHub[] = [];
+  const connect = (url: string) => {
+    const hub = new FakeHub(url);
+    hubs.push(hub);
+    return hub as unknown as HubConnection;
+  };
   const calls = { placed: 0, tracking: 0, reload: 0 };
   const stop = ordersFeed.start(
     {
+      knownStores: () => knownStores,
       onPlaced: () => (calls.placed += 1),
       onTracking: () => (calls.tracking += 1),
       onReconnected: () => (calls.reload += 1),
     },
-    url => {
-      const hub = new FakeHub(url);
-      hubs.push(hub);
-      return hub as unknown as HubConnection;
-    },
+    { connect, tracking: createSharedHub('https://example.test/hubs/orders', connect) },
   );
-  return { hubs, calls, stop };
+  // hubs[0]: orders API (OrderPlaced); hubs[1]: main API (OrderTrackingUpdated)
+  const placed = (payload: unknown) => hubs[0].handlers.get('OrderPlaced')?.(payload);
+  return { hubs, calls, stop, placed };
 }
 
 beforeEach(() => jest.useFakeTimers());
@@ -79,5 +84,55 @@ describe('ordersFeed', () => {
     await flush();
     stop();
     expect(hubs.every(hub => hub.stopped)).toBe(true);
+  });
+
+  describe('OrderPlaced (sent to everyone, for every store)', () => {
+    it('reloads for an order at a store the customer has ordered from', async () => {
+      const { calls, placed } = feed(['abc+def']);
+      await flush();
+      placed({ salesOrderId: 7, siteHash: 'abc def' });
+      jest.advanceTimersByTime(ORDER_PLACED_SETTLE_MS);
+      expect(calls.placed).toBe(1);
+    });
+
+    it('ignores an order at a store the customer has never ordered from', async () => {
+      const { calls, placed } = feed(['abc+def']);
+      await flush();
+      placed({ salesOrderId: 7, siteHash: 'other' });
+      jest.advanceTimersByTime(ORDER_PLACED_SETTLE_MS);
+      expect(calls.placed).toBe(0);
+    });
+
+    it('reloads when the event names no store, or the customer has no orders yet, as the web does', async () => {
+      const named = feed([]);
+      const unnamed = feed(['abc']);
+      await flush();
+      named.placed({ salesOrderId: 7, siteHash: 'other' });
+      unnamed.placed({ salesOrderId: 8 });
+      jest.advanceTimersByTime(ORDER_PLACED_SETTLE_MS);
+      expect(named.calls.placed).toBe(1);
+      expect(unnamed.calls.placed).toBe(1);
+    });
+
+    it('reloads once for a burst of orders', async () => {
+      const { calls, placed } = feed(['abc']);
+      await flush();
+      placed({ siteHash: 'abc' });
+      jest.advanceTimersByTime(ORDER_PLACED_SETTLE_MS - 1);
+      placed({ siteHash: 'abc' });
+      placed({ siteHash: 'abc' });
+      expect(calls.placed).toBe(0);
+      jest.advanceTimersByTime(ORDER_PLACED_SETTLE_MS);
+      expect(calls.placed).toBe(1);
+    });
+
+    it('does not reload after the feed was stopped', async () => {
+      const { calls, placed, stop } = feed(['abc']);
+      await flush();
+      placed({ siteHash: 'abc' });
+      stop();
+      jest.advanceTimersByTime(ORDER_PLACED_SETTLE_MS);
+      expect(calls.placed).toBe(0);
+    });
   });
 });

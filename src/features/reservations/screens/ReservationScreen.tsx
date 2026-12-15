@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -38,6 +38,7 @@ import {
   selectWaitingReservations,
   type PendingReservation,
 } from '../reservationsSlice';
+import { watchBookings } from '../reservationHubs';
 import { answerFeedback } from '../reservationWatch';
 import { useAccessToken, useHold, useReservationSetup, useWeekBookings, type ReservationSetup } from '../useReservationBooking';
 
@@ -155,7 +156,16 @@ function Booking({ setup, merchantId }: { setup: ReservationSetup; merchantId: M
 
   const isClosed = useCallback((iso: string) => !isDateOpen(setup.timings, iso), [setup.timings]);
   const slots = useMemo(() => slotsForDate(setup.timings, date, new Date()), [setup.timings, date]);
-  const bookings = useWeekBookings(setup, date, retry);
+  // Someone booking here meanwhile: ask for the week's bookings again, quietly.
+  const [bookedElsewhere, setBookedElsewhere] = useState(0);
+  const siteHash = setup.siteHash;
+  useFocusEffect(
+    useCallback(
+      () => watchBookings({ siteHash, onChanged: () => setBookedElsewhere(value => value + 1) }),
+      [siteHash],
+    ),
+  );
+  const bookings = useWeekBookings(setup, date, retry, bookedElsewhere);
   const current = bookings.bookings !== null && bookings.week === weekRange(date).startDate && !bookings.loading;
   const busyAt = useCallback(
     (slot: string) => busyTables(current ? bookings.bookings ?? [] : [], date, slot),

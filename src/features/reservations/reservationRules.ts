@@ -614,6 +614,16 @@ export type ReservationAnswer = { status: 'confirmed' | 'rejected'; reason: stri
 const sameSite = (a: unknown, b: string) => String(a ?? '').replace(/ /g, '+') === b.replace(/ /g, '+');
 
 /**
+ * ReservationPlaced is sent to everyone: someone booked at this restaurant
+ * when it names its siteHash (as the web checks). One that names none is not
+ * taken as ours.
+ */
+export function isPlacedHere(payload: unknown, siteHash: string): boolean {
+  const site = pick(payload, 'siteHash', 'SiteHash');
+  return Boolean(site) && sameSite(site, siteHash);
+}
+
+/**
  * A hub event about our reservation: hub A's ReservationStatus or hub B's
  * ReservationStatusUpdated. statusId 2 confirms and 3 rejects; anything else,
  * or an event for another restaurant or reservation, is null.

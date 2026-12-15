@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { suffixId } from '../../services/remote/mappers/common';
 import { decodeMerchantId } from '../../services/remote/mappers/common';
@@ -150,11 +150,18 @@ export type WeekBookings = {
  * The week's bookings around the chosen date. Asked again when the week
  * changes (not each day inside it) and on every retry; a late answer for a
  * week no longer shown is dropped.
+ *
+ * A change of `refresh` (someone just booked here) asks again quietly: what
+ * is shown stays, with no loading state, until the answer replaces it, and a
+ * failed quiet ask changes nothing.
  */
-export function useWeekBookings(setup: ReservationSetup | null, date: string, retry: number): WeekBookings {
+export function useWeekBookings(setup: ReservationSetup | null, date: string, retry: number, refresh = 0): WeekBookings {
   const token = useAccessToken();
   const { startDate, endDate } = weekRange(date);
   const [state, setState] = useState<WeekBookings>({ week: null, bookings: null, error: null, loading: false });
+  // What the last ask was for, and whether it had answered: only a refresh of
+  // an answered ask for the same week is quiet.
+  const last = useRef<{ key: string; answered: boolean } | null>(null);
 
   const siteHash = setup?.siteHash;
   const outletId = setup?.storeOutletId;
@@ -165,29 +172,40 @@ export function useWeekBookings(setup: ReservationSetup | null, date: string, re
     if (!siteHash || !outletId || !scheduleType || !scheduleId) {
       return;
     }
+    const key = [siteHash, outletId, scheduleId, scheduleType, startDate, endDate, retry, token].join('|');
+    const quiet = last.current?.key === key && last.current.answered;
+    const ask = { key, answered: false };
+    last.current = ask;
     let cancelled = false;
-    setState(current => ({ ...current, loading: true, error: null }));
+    if (!quiet) {
+      setState(current => ({ ...current, loading: true, error: null }));
+    }
     fetchBookings(siteHash, { reservationScheduleId: scheduleId, outletId, startDate, endDate, scheduleType }, token)
       .then(response => {
         if (cancelled) {
           return;
         }
+        ask.answered = true;
         const read = readAvailability(response);
-        setState(
-          'bookings' in read
-            ? { week: startDate, bookings: read.bookings, error: null, loading: false }
-            : { week: null, bookings: null, error: read.error, loading: false },
-        );
+        if ('bookings' in read) {
+          setState({ week: startDate, bookings: read.bookings, error: null, loading: false });
+        } else if (!quiet) {
+          setState({ week: null, bookings: null, error: read.error, loading: false });
+        }
       })
       .catch(() => {
-        if (!cancelled) {
+        if (cancelled) {
+          return;
+        }
+        ask.answered = true;
+        if (!quiet) {
           setState({ week: null, bookings: null, error: '', loading: false });
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [siteHash, outletId, scheduleId, scheduleType, startDate, endDate, retry, token]);
+  }, [siteHash, outletId, scheduleId, scheduleType, startDate, endDate, retry, token, refresh]);
 
   return state;
 }
