@@ -43,6 +43,10 @@ export function useOrdersFeed(enabled: boolean, refetch: () => unknown) {
             refetch();
           }
         },
+        // Back after a drop: what happened meanwhile was not replayed.
+        onReconnected: () => {
+          refetch();
+        },
       });
       return () => {
         appState.remove();

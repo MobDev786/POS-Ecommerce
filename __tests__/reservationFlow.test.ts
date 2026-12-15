@@ -13,6 +13,7 @@ import {
 } from '../src/features/reservations/bookingFlow';
 import { startPendingWatch } from '../src/features/reservations/pendingWatch';
 import { RESERVATION_HUB_URL, RESERVATION_TRACKING_HUB_URL } from '../src/features/reservations/reservationHubs';
+import { HUB_RETRY_DELAYS_MS } from '../src/services/hubRetry';
 import { formFieldsFor, type ReservationSchedule } from '../src/features/reservations/reservationRules';
 import {
   migrateReservations,
@@ -74,6 +75,10 @@ const pending: PendingReservation = {
   scheduleType: 'floorplan',
 };
 
+/** Every watch a test starts, stopped after it so no retry timer outlives the test. */
+const running: { stop: () => void }[] = [];
+afterEach(() => running.splice(0).forEach(session => session.stop()));
+
 function watch(options: { start?: Record<string, 'ok' | 'fail'>; bookings?: unknown } = {}) {
   const hubs: Record<string, FakeHub> = {};
   const answers: unknown[] = [];
@@ -91,6 +96,7 @@ function watch(options: { start?: Record<string, 'ok' | 'fail'>; bookings?: unkn
     },
     fetch,
   });
+  running.push(session);
   return {
     session,
     answers,
@@ -155,6 +161,37 @@ describe('waiting for the restaurant', () => {
     const both = watch({ start: { [RESERVATION_HUB_URL]: 'fail', [RESERVATION_TRACKING_HUB_URL]: 'fail' } });
     await flush();
     expect(both.live[both.live.length - 1]).toBe(false);
+  });
+
+  it('reports live updates working again once a failed hub reconnects', async () => {
+    const run = watch();
+    await flush();
+    run.a().closed?.();
+    run.b().closed?.();
+    expect(run.live[run.live.length - 1]).toBe(false);
+    run.a().reconnected?.();
+    expect(run.live[run.live.length - 1]).toBe(true);
+  });
+
+  it('starts a hub again after automatic reconnect gave up, and catches up through the tracking hub', async () => {
+    // Only the retry delay is faked; flush() still needs setImmediate.
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+    try {
+      const run = watch();
+      await flush();
+      run.fetch.mockClear();
+      run.a().closed?.();
+      run.b().closed?.();
+      expect(run.live[run.live.length - 1]).toBe(false);
+      jest.advanceTimersByTime(HUB_RETRY_DELAYS_MS[0]);
+      await flush();
+      await flush();
+      expect(run.live[run.live.length - 1]).toBe(true);
+      expect(run.fetch).toHaveBeenCalledTimes(1);
+      run.session.stop();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('disconnects both hubs when stopped, and ignores anything after', async () => {

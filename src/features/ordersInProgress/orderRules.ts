@@ -99,11 +99,14 @@ export function expiresIn(orders: readonly OrderInProgress[], now: number): numb
 
 /** The hub broadcasts to everyone: an event is ours only if it names one of our orders. */
 export function findOrder(orders: readonly OrderInProgress[], event: HubEvent): OrderInProgress | null {
+  // An order id is only unique within its store: an event that names no store is not ours.
+  const { siteHash } = event;
+  if (!siteHash) {
+    return null;
+  }
   return (
     orders.find(
-      order =>
-        order.orderId === event.orderId &&
-        (!event.siteHash || normaliseSiteHash(order.siteHash) === normaliseSiteHash(event.siteHash)),
+      order => order.orderId === event.orderId && normaliseSiteHash(order.siteHash) === normaliseSiteHash(siteHash),
     ) ?? null
   );
 }

@@ -30,14 +30,18 @@ export function parseOrderAccepted(raw: unknown): HubEvent | null {
   return { orderId, statusId, siteHash: siteHash ? normaliseSiteHash(String(siteHash)) : null };
 }
 
-/** Index of the order the event is for, or -1. */
+/**
+ * Index of the order the event is for, or -1. The hubs broadcast to every
+ * client and an order id is only unique within its store, so an event that
+ * names no store is not taken as ours.
+ */
 export function matchEvent(
   orders: readonly { siteHash: string; orderId?: number }[],
   event: HubEvent,
 ): number {
-  return orders.findIndex(
-    order =>
-      order.orderId === event.orderId &&
-      (!event.siteHash || normaliseSiteHash(order.siteHash) === event.siteHash),
-  );
+  const { siteHash } = event;
+  if (!siteHash) {
+    return -1;
+  }
+  return orders.findIndex(order => order.orderId === event.orderId && normaliseSiteHash(order.siteHash) === siteHash);
 }

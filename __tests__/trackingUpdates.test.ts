@@ -80,10 +80,10 @@ describe('applyTrackingUpdate', () => {
     expect(list).toEqual(orders());
   });
 
-  it('matches on the id alone when the event has no siteHash', () => {
+  it('ignores an update that names no store', () => {
     const list = orders();
     applyTrackingUpdate(list, update({ siteHash: null }));
-    expect(list[0].statusName).toBe('Ready');
+    expect(list).toEqual(orders());
   });
 });
 

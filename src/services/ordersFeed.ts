@@ -2,6 +2,7 @@ import { HttpTransportType, HubConnectionBuilder, type HubConnection } from '@mi
 
 import { env } from '../config/env';
 import { parseTrackingUpdated, type TrackingUpdate } from '../features/orders/trackingUpdates';
+import { keepConnected } from './hubRetry';
 
 /**
  * My orders' live updates, from the same two hubs the web listens to:
@@ -18,26 +19,26 @@ const TRACKING_HUB_URL = env.api.trackingHubUrl;
 type Handlers = {
   onPlaced: () => void;
   onTracking: (update: TrackingUpdate) => void;
+  /**
+   * A hub came back after a drop (automatic reconnect, or a restart after it
+   * gave up). The hubs do not replay what was missed: reload My orders.
+   */
+  onReconnected: () => void;
 };
+
+/** What builds a connection; tests pass a fake. */
+export type FeedConnectionFactory = (url: string) => HubConnection;
 
 // The hubs offer Server-Sent Events and long polling, no WebSockets, and
 // React Native has no EventSource: long polling is the one that works.
-const build = (url: string) =>
+const build: FeedConnectionFactory = url =>
   new HubConnectionBuilder().withUrl(url, { transport: HttpTransportType.LongPolling }).withAutomaticReconnect().build();
 
-const startQuietly = (connection: HubConnection) =>
-  connection.start().catch(error => {
-    // Without the hub the list still loads; it just doesn't update live.
-    if (__DEV__) {
-      console.warn('[ordersFeed] could not connect', String(error));
-    }
-  });
-
 export const ordersFeed = {
-  /** Connects both hubs; returns the function that disconnects them. */
-  start(handlers: Handlers): () => void {
-    const placed = build(PLACED_HUB_URL);
-    const tracking = build(TRACKING_HUB_URL);
+  /** Connects both hubs and keeps them up; returns the function that disconnects them. */
+  start(handlers: Handlers, connect: FeedConnectionFactory = build): () => void {
+    const placed = connect(PLACED_HUB_URL);
+    const tracking = connect(TRACKING_HUB_URL);
 
     placed.on('OrderPlaced', () => handlers.onPlaced());
     tracking.on('OrderTrackingUpdated', raw => {
@@ -47,12 +48,17 @@ export const ordersFeed = {
       }
     });
 
-    startQuietly(placed);
-    startQuietly(tracking);
+    // The first connect needs no reload (the list is loading anyway); any later one does.
+    const keep = (connection: HubConnection) =>
+      keepConnected(connection, {
+        onConnected: first => {
+          if (!first) {
+            handlers.onReconnected();
+          }
+        },
+      });
+    const kept = [keep(placed), keep(tracking)];
 
-    return () => {
-      placed.stop().catch(() => undefined);
-      tracking.stop().catch(() => undefined);
-    };
+    return () => kept.forEach(hub => hub.stop());
   },
 };

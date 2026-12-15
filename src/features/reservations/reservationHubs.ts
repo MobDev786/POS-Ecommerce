@@ -1,6 +1,7 @@
 import { HttpTransportType, HubConnectionBuilder, type HubConnection } from '@microsoft/signalr';
 
 import { env } from '../../config/env';
+import { keepConnected } from '../../services/hubRetry';
 import { readHubStatus, type ReservationAnswer } from './reservationRules';
 
 /**
@@ -72,31 +73,23 @@ export function watchReservation(handlers: WatchHandlers, build: ConnectionFacto
   listen('reservations', 'ReservationStatus');
   listen('tracking', 'ReservationStatusUpdated');
 
-  hubs.tracking.onreconnected(() => {
-    setFailed('tracking', false);
-    handlers.onConnected();
-  });
-  (Object.keys(hubs) as HubName[]).forEach(hub => {
-    hubs[hub].onclose(() => setFailed(hub, true));
-    hubs[hub]
-      .start()
-      .then(() => {
+  // Both hubs are kept up: a failed start is retried, and a hub is started
+  // again once automatic reconnect gives up. Each (re)connect marks it live;
+  // the tracking hub's also catches up on answers missed meanwhile.
+  const kept = (Object.keys(hubs) as HubName[]).map(hub =>
+    keepConnected(hubs[hub], {
+      onConnected: () => {
         setFailed(hub, false);
         if (hub === 'tracking' && !stopped) {
           handlers.onConnected();
         }
-      })
-      .catch(error => {
-        if (__DEV__) {
-          console.warn(`[reservationHubs] ${hub} could not connect`, String(error));
-        }
-        setFailed(hub, true);
-      });
-  });
+      },
+      onDown: () => setFailed(hub, true),
+    }),
+  );
 
   return () => {
     stopped = true;
-    hubs.reservations.stop().catch(() => undefined);
-    hubs.tracking.stop().catch(() => undefined);
+    kept.forEach(hub => hub.stop());
   };
 }

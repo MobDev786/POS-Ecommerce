@@ -38,8 +38,8 @@ describe('matchEvent', () => {
     expect(matchEvent(orders, event(6, 456, 'other'))).toBe(-1);
   });
 
-  it('matches by id alone when the event has no siteHash', () => {
-    expect(matchEvent(orders, event(6, 456, null))).toBe(0);
+  it('ignores an event that names no store: an order id is only unique within one', () => {
+    expect(matchEvent(orders, event(6, 456, null))).toBe(-1);
   });
 });
 

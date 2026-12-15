@@ -77,8 +77,8 @@ describe('findOrder', () => {
     expect(findOrder([b], { orderId: 57, statusId: 6, siteHash: 'hash+A' })).toBeNull();
   });
 
-  it('matches when the event has no siteHash', () => {
-    expect(findOrder([a], { orderId: 57, statusId: 6, siteHash: null })).toBe(a);
+  it('ignores an event that names no store: an order id is only unique within one', () => {
+    expect(findOrder([a], { orderId: 57, statusId: 6, siteHash: null })).toBeNull();
   });
 
   it('ignores an order that is not ours', () => {
