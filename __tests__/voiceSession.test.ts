@@ -24,8 +24,9 @@ class FakeSource implements SpeechSource {
 }
 
 const flush = () => new Promise<void>(resolve => setImmediate(() => resolve()));
+const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-function setup() {
+function setup(holdMs = 0) {
   let state: VoiceOrderState = { ...initialVoiceOrder, phase: 'idle' };
   const levels: number[] = [];
   const source = new FakeSource();
@@ -38,6 +39,7 @@ function setup() {
       state = voiceOrderReducer(state, action);
     },
     onLevel: level => levels.push(level),
+    holdMs,
   });
   return { source, session, levels, state: () => state };
 }
@@ -65,40 +67,65 @@ describe('createVoiceSession', () => {
     expect(source.hints).toEqual(['Chicken burger', 'Large fries']);
   });
 
-  it('keeps what was said, to show above the order', async () => {
-    const { source, session, state } = setup();
+  it('shows the complete words where it listened, then the order', async () => {
+    const { source, session, state } = setup(40);
+    session.listen();
+    source.listener!.onText('Two chicken', false);
+    source.listener!.onText('Two chicken burgers', true);
+    await flush();
+    expect(state().phase).toBe('listening');
+    expect(state().transcript).toBe('Two chicken burgers');
+    expect(state().heard.map(item => item.name)).toEqual(['Chicken burger']);
+    await wait(60);
+    expect(state().phase).toBe('review');
+  });
+
+  it('cancel while the words show drops the order', async () => {
+    const { source, session, state } = setup(40);
     session.listen();
     source.listener!.onText('Two chicken burgers', true);
     await flush();
-    expect(state().said).toEqual(['Two chicken burgers']);
+    session.cancel();
+    await wait(60);
+    expect(state().phase).toBe('idle');
+    expect(state().items).toEqual([]);
+  });
+
+  it('nothing on the menu: says so at once', async () => {
+    const { source, session, state } = setup(40);
+    session.listen();
+    source.listener!.onText('hello there', true);
+    await flush();
+    expect(state().phase).toBe('missed');
   });
 
   it('takes the guess that fits the menu when the best one does not', async () => {
-    const { source, session, state } = setup();
+    const { source, session, state } = setup(40);
     session.listen();
     source.listener!.onText('two chicken burgers and one large price', true, [
       'two chicken burgers and one large fries',
       'two chicken burgers and one large prize',
     ]);
     await flush();
+    expect(state().transcript).toBe('two chicken burgers and one large fries');
+    await wait(60);
     expect(state().items.map(item => item.name)).toEqual(['Chicken burger', 'Large fries']);
-    expect(state().said).toEqual(['two chicken burgers and one large fries']);
   });
 
   it('between guesses that find the same items, takes the one with more menu words', async () => {
-    const { source, session, state } = setup();
+    const { source, session, state } = setup(40);
     session.listen();
     source.listener!.onText('one chicken burger price', true, ['one chicken burger fries']);
     await flush();
-    expect(state().said).toEqual(['one chicken burger fries']);
+    expect(state().transcript).toBe('one chicken burger fries');
   });
 
   it('keeps the best guess when the others fit no better', async () => {
-    const { source, session, state } = setup();
+    const { source, session, state } = setup(40);
     session.listen();
     source.listener!.onText('Two chicken burgers', true, ['Two chicken burger']);
     await flush();
-    expect(state().said).toEqual(['Two chicken burgers']);
+    expect(state().transcript).toBe('Two chicken burgers');
   });
 
   it('Done stops listening and keeps what was heard', async () => {

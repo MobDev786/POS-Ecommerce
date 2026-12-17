@@ -152,33 +152,3 @@ describe('voiceOrderReducer', () => {
     expect(voiceOrderReducer(initialVoiceOrder, { type: 'finished', items: [burger] })).toBe(initialVoiceOrder);
   });
 });
-
-describe('what was said', () => {
-  const listening = (state: VoiceOrderState) => run(state, { type: 'listen' });
-
-  it('is kept with the order it made', () => {
-    const state = run(
-      { ...initialVoiceOrder, phase: 'idle' },
-      { type: 'listen' },
-      { type: 'finished', items: [burger], text: 'Two chicken burgers' },
-    );
-    expect(state.said).toEqual(['Two chicken burgers']);
-  });
-
-  it('Add more adds to it; a new order starts it again', () => {
-    const first = run(
-      { ...initialVoiceOrder, phase: 'idle' },
-      { type: 'listen' },
-      { type: 'finished', items: [burger], text: 'Two chicken burgers' },
-    );
-    const more = run(listening(first), { type: 'finished', items: [lemonade], text: 'and two mint lemonades' });
-    expect(more.said).toEqual(['Two chicken burgers', 'and two mint lemonades']);
-
-    const fresh = run(more, { type: 'remove', key: 'burger' }, { type: 'remove', key: 'lemonade' }, { type: 'listen' }, {
-      type: 'finished',
-      items: [fries],
-      text: 'one large fries',
-    });
-    expect(fresh.said).toEqual(['one large fries']);
-  });
-});

@@ -47,6 +47,9 @@ import { createVoiceSession } from '../voiceSession';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
+/** The complete words stay in the panel this long before the order card rises. */
+const HOLD_WORDS_MS = 1200;
+
 const ROOM = require('../../../assets/images/voice/room.webp');
 
 /** The design's waiter scale and place for each half of the story. */
@@ -86,7 +89,7 @@ export function VoiceOrderScreen() {
   const draftKey = voiceDraftKey(context);
   const [state, dispatch] = useReducer(voiceOrderReducer, readVoiceDraft(draftKey), resumeVoiceOrder);
   const { phase } = state;
-  useEffect(() => saveVoiceDraft(draftKey, { items: state.items, said: state.said }), [draftKey, state.items, state.said]);
+  useEffect(() => saveVoiceDraft(draftKey, state.items), [draftKey, state.items]);
   const level = useSharedValue(0);
 
   // The restaurant's menu, already loaded by its screen: what was said is read against it.
@@ -109,6 +112,7 @@ export function VoiceOrderScreen() {
         parser: { parse: text => parserRef.current.parse(text) },
         locale: () => listenLocale(i18n.language),
         hints: () => namesRef.current,
+        holdMs: HOLD_WORDS_MS,
         dispatch,
         onLevel: value => {
           level.value = withTiming(value, { duration: 90 });
@@ -352,7 +356,6 @@ export function VoiceOrderScreen() {
       {phase === 'review' ? (
         <ReviewSheet
           items={state.items}
-          said={state.said}
           u={u}
           bottomInset={insets.bottom}
           reduceMotion={reduceMotion}

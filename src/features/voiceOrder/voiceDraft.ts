@@ -5,20 +5,17 @@ import type { VoiceItem, VoiceOrderContext } from './voiceOrderTypes';
  * the menu, say) so it is still there when it opens again. In memory only:
  * nothing is stored on the phone. Added to the cart, it is cleared.
  */
-export type VoiceDraft = { items: VoiceItem[]; said: string[] };
-
-const EMPTY: VoiceDraft = { items: [], said: [] };
-const drafts = new Map<string, VoiceDraft>();
+const drafts = new Map<string, VoiceItem[]>();
 
 /** One draft per restaurant, and per table when ordering at one. */
 export const voiceDraftKey = (context: VoiceOrderContext): string =>
   context.type === 'dineIn' ? `dineIn:${context.restaurantId}:${context.tableId}` : `delivery:${context.restaurantId}`;
 
-export const readVoiceDraft = (key: string): VoiceDraft => drafts.get(key) ?? EMPTY;
+export const readVoiceDraft = (key: string): VoiceItem[] => drafts.get(key) ?? [];
 
-export function saveVoiceDraft(key: string, { items, said }: VoiceDraft): void {
+export function saveVoiceDraft(key: string, items: readonly VoiceItem[]): void {
   if (items.length > 0) {
-    drafts.set(key, { items: [...items], said: [...said] });
+    drafts.set(key, [...items]);
   } else {
     drafts.delete(key);
   }

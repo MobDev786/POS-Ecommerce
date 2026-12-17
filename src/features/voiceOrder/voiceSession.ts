@@ -11,6 +11,8 @@ export type VoiceSessionDeps = {
   dispatch: (action: VoiceOrderAction) => void;
   /** Loudness for the wave, 0 to 1; 0 when listening ends. */
   onLevel: (level: number) => void;
+  /** How long the complete words stay where they were heard before the order shows. */
+  holdMs?: number;
 };
 
 export type VoiceSession = {
@@ -53,8 +55,15 @@ async function bestGuess(parser: OrderParser, guesses: readonly string[], menuWo
   return { text: guesses[best], items: parsed[best] };
 }
 
-export function createVoiceSession({ source, parser, locale, hints, dispatch, onLevel }: VoiceSessionDeps): VoiceSession {
+export function createVoiceSession({ source, parser, locale, hints, dispatch, onLevel, holdMs = 0 }: VoiceSessionDeps): VoiceSession {
   let listen = 0;
+  let hold: ReturnType<typeof setTimeout> | null = null;
+  const stopHold = () => {
+    if (hold) {
+      clearTimeout(hold);
+      hold = null;
+    }
+  };
   let ended = true;
   let disposed = false;
 
@@ -68,6 +77,7 @@ export function createVoiceSession({ source, parser, locale, hints, dispatch, on
       if (disposed) {
         return;
       }
+      stopHold();
       const id = ++listen;
       ended = false;
       dispatch({ type: 'listen' });
@@ -90,7 +100,19 @@ export function createVoiceSession({ source, parser, locale, hints, dispatch, on
                   return;
                 }
                 if (final) {
-                  dispatch({ type: 'finished', items, text: heard });
+                  // The complete words first, where they were heard; then the order.
+                  dispatch({ type: 'heard', text: heard, items });
+                  const finish = () => {
+                    hold = null;
+                    if (current()) {
+                      dispatch({ type: 'finished', items });
+                    }
+                  };
+                  if (items.length > 0 && holdMs > 0) {
+                    hold = setTimeout(finish, holdMs);
+                  } else {
+                    finish();
+                  }
                 } else if (!ended) {
                   dispatch({ type: 'heard', text: heard, items });
                 }
@@ -125,6 +147,7 @@ export function createVoiceSession({ source, parser, locale, hints, dispatch, on
       }
     },
     cancel() {
+      stopHold();
       listen++;
       if (!ended) {
         source.abort();
@@ -134,6 +157,7 @@ export function createVoiceSession({ source, parser, locale, hints, dispatch, on
     },
     dispose() {
       disposed = true;
+      stopHold();
       if (!ended) {
         source.abort();
         ended = true;
