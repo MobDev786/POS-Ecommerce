@@ -399,6 +399,7 @@
     "micOff": "Non ti sento",
     "deniedHint": "Consenti il microfono nelle impostazioni del telefono per ordinare a voce.",
     "unavailableHint": "L'ordine vocale non è disponibile su questo telefono. Puoi ordinare dal menu.",
-    "openSettings": "Apri impostazioni"
+    "openSettings": "Apri impostazioni",
+    "notAdded": "Non disponibile al momento, quindi non aggiunto: {{items}}."
   }
 }

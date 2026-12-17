@@ -399,6 +399,7 @@
     "micOff": "Nem hallom önt",
     "deniedHint": "Engedélyezze a mikrofont a telefon beállításaiban a hangalapú rendeléshez.",
     "unavailableHint": "A hangalapú rendelés nem érhető el ezen a telefonon. Rendelhet a menüből is.",
-    "openSettings": "Beállítások megnyitása"
+    "openSettings": "Beállítások megnyitása",
+    "notAdded": "Jelenleg nem elérhető, ezért nem került hozzáadásra: {{items}}."
   }
 }

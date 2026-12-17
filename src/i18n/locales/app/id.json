@@ -389,6 +389,7 @@
     "micOff": "Saya tidak bisa mendengar Anda",
     "deniedHint": "Izinkan mikrofon di pengaturan ponsel untuk memesan dengan suara.",
     "unavailableHint": "Pesan dengan suara tidak tersedia di ponsel ini. Anda bisa memesan dari menu.",
-    "openSettings": "Buka pengaturan"
+    "openSettings": "Buka pengaturan",
+    "notAdded": "Sedang tidak tersedia, jadi tidak ditambahkan: {{items}}."
   }
 }

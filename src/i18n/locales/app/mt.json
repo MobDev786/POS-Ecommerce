@@ -429,6 +429,7 @@
     "micOff": "Ma nistax nismgħek",
     "deniedHint": "Ħalli l-mikrofonu fis-settings tal-mowbajl biex tordna bil-vuċi.",
     "unavailableHint": "L-ordni bil-vuċi mhux disponibbli fuq dan il-mowbajl. Tista' tordna mill-menu minflok.",
-    "openSettings": "Iftaħ is-settings"
+    "openSettings": "Iftaħ is-settings",
+    "notAdded": "Mhux disponibbli bħalissa, għalhekk ma żdidniex: {{items}}."
   }
 }

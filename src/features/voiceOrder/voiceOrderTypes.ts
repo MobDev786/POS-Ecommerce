@@ -11,11 +11,13 @@ export type VoiceItem = {
   /** Same key, same line: "Add more" adds to its quantity. */
   key: string;
   name: string;
-  /** What they said about it ("No salt"); shown under the name. */
+  /** What they said about it ("No salt"), as they said it; shown under the name and sent to the kitchen. */
   note?: string;
+  /** What they asked to leave out, normalised ("salt"); matched against the recipe's ingredients. */
+  removals?: string[];
   unitPrice: Money;
   quantity: number;
-  /** The menu product; set once Phase 3 matches against the real menu. */
+  /** The menu product it was matched to. */
   productId?: ProductId;
 };
 

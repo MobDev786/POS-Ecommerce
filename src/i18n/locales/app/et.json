@@ -399,6 +399,7 @@
     "micOff": "Ma ei kuule sind",
     "deniedHint": "Häälega tellimiseks luba mikrofon telefoni seadetes.",
     "unavailableHint": "Häälega tellimine pole selles telefonis saadaval. Saad tellida menüüst.",
-    "openSettings": "Ava seaded"
+    "openSettings": "Ava seaded",
+    "notAdded": "Praegu pole saadaval, seega ei lisatud: {{items}}."
   }
 }

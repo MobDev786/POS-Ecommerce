@@ -419,6 +419,7 @@
     "micOff": "Neslyším vás",
     "deniedHint": "Povolte mikrofon v nastavení telefonu, abyste mohli objednávat hlasem.",
     "unavailableHint": "Objednávání hlasem není na tomto telefonu dostupné. Můžete objednat z menu.",
-    "openSettings": "Otevřít nastavení"
+    "openSettings": "Otevřít nastavení",
+    "notAdded": "Momentálně není k dispozici, proto nebylo přidáno: {{items}}."
   }
 }

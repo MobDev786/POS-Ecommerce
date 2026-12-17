@@ -399,6 +399,7 @@
     "micOff": "Ich kann Sie nicht hören",
     "deniedHint": "Erlauben Sie das Mikrofon in den Einstellungen Ihres Telefons, um per Sprache zu bestellen.",
     "unavailableHint": "Bestellen per Sprache ist auf diesem Telefon nicht verfügbar. Sie können stattdessen über die Speisekarte bestellen.",
-    "openSettings": "Einstellungen öffnen"
+    "openSettings": "Einstellungen öffnen",
+    "notAdded": "Derzeit nicht verfügbar und daher nicht hinzugefügt: {{items}}."
   }
 }

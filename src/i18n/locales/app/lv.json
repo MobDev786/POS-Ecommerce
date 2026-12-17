@@ -409,6 +409,7 @@
     "micOff": "Es jūs nedzirdu",
     "deniedHint": "Atļaujiet mikrofonu tālruņa iestatījumos, lai pasūtītu ar balsi.",
     "unavailableHint": "Pasūtīšana ar balsi šajā tālrunī nav pieejama. Varat pasūtīt no ēdienkartes.",
-    "openSettings": "Atvērt iestatījumus"
+    "openSettings": "Atvērt iestatījumus",
+    "notAdded": "Pašlaik nav pieejams, tāpēc netika pievienots: {{items}}."
   }
 }

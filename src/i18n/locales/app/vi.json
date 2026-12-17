@@ -389,6 +389,7 @@
     "micOff": "Tôi không nghe thấy bạn",
     "deniedHint": "Hãy cho phép micrô trong cài đặt điện thoại để gọi món bằng giọng nói.",
     "unavailableHint": "Gọi món bằng giọng nói không khả dụng trên điện thoại này. Bạn có thể gọi món từ thực đơn.",
-    "openSettings": "Mở cài đặt"
+    "openSettings": "Mở cài đặt",
+    "notAdded": "Hiện không có sẵn nên chưa được thêm: {{items}}."
   }
 }

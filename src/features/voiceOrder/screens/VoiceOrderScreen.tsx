@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { AccessibilityInfo, Image, Linking, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -25,6 +25,8 @@ import { VoiceWave } from '../components/VoiceWave';
 import { RIG_SIZE, WaiterRig, type WaiterPose } from '../components/WaiterRig';
 import { DESIGN_WIDTH, useStageUnit, voiceColors } from '../components/voiceStyle';
 import { listenLocale } from '../speechLocale';
+import { useGetMerchantQuery } from '../../merchants/api/merchantsApi';
+import { useVoiceAddToCart } from '../useVoiceAddToCart';
 import { createOrderParser, createSpeechSource } from '../voiceDeps';
 import { initialVoiceOrder, voiceOrderReducer, type VoicePhase } from '../voiceOrderReducer';
 import { createVoiceSession } from '../voiceSession';
@@ -70,18 +72,27 @@ export function VoiceOrderScreen() {
   const { phase } = state;
   const level = useSharedValue(0);
 
+  // The restaurant's menu, already loaded by its screen: what was said is read against it.
+  const { data: detail } = useGetMerchantQuery(context.restaurantId);
+  const parser = useMemo(
+    () => createOrderParser(detail ? [...detail.popular, ...detail.sections.flatMap(section => section.products)] : []),
+    [detail],
+  );
+  const parserRef = useRef(parser);
+  parserRef.current = parser;
+
   const session = useMemo(
     () =>
       createVoiceSession({
         source: createSpeechSource(),
-        parser: createOrderParser(context.restaurantId),
+        parser: { parse: text => parserRef.current.parse(text) },
         locale: () => listenLocale(i18n.language),
         dispatch,
         onLevel: value => {
           level.value = withTiming(value, { duration: 90 });
         },
       }),
-    [context.restaurantId, level],
+    [level],
   );
   useEffect(() => () => session.dispose(), [session]);
 
@@ -89,6 +100,7 @@ export function VoiceOrderScreen() {
   // The mic refused or no speech recognition on the phone: say so, not "it's noisy".
   const micOff = phase === 'missed' && (state.problem === 'denied' || state.problem === 'unavailable');
   const bubble = t(micOff ? 'app.voiceOrder.micOff' : BUBBLE[phase]);
+  const askSettings = phase === 'missed' && state.problem === 'denied';
   const missedHint =
     state.problem === 'denied'
       ? 'app.voiceOrder.deniedHint'
@@ -106,8 +118,9 @@ export function VoiceOrderScreen() {
     session.dispose();
     navigation.goBack();
   }, [navigation, session]);
-  // Phase 3 puts the order in the basket here, in place of what is there.
-  const addToCart = close;
+  // The order takes the basket's place, then the menu shows it in the basket bar.
+  const cart = useVoiceAddToCart(detail, close);
+  const addToCart = useCallback(() => cart.addToCart(state.items), [cart, state.items]);
 
   // The waiter stands back while waiting, and steps up to the table once listening.
   const standing = phase === 'arriving' || phase === 'idle';
@@ -250,8 +263,9 @@ export function VoiceOrderScreen() {
               <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t(missedHint)}</AppText>
             )}
           </View>
-          <View style={[styles.center, { marginVertical: 12 * u, minHeight: 40 * u }]}>
-            {phase === 'missed' && state.problem === 'denied' ? (
+          {/* The mic's pulsing ring reaches about 22u past it: keep the settings button clear of it. */}
+          <View style={[styles.center, { marginTop: 12 * u, marginBottom: (askSettings ? 28 : 12) * u, minHeight: 40 * u }]}>
+            {askSettings ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => Linking.openSettings()}
@@ -299,6 +313,7 @@ export function VoiceOrderScreen() {
           onQuantity={(key, delta) => dispatch({ type: 'quantity', key, delta })}
           onAddMore={session.listen}
           onAddToCart={addToCart}
+          busy={cart.busy}
         />
       ) : null}
     </View>

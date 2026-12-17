@@ -399,6 +399,7 @@
     "micOff": "Jag hör dig inte",
     "deniedHint": "Tillåt mikrofonen i telefonens inställningar för att beställa med rösten.",
     "unavailableHint": "Beställning med rösten är inte tillgänglig på den här telefonen. Du kan beställa från menyn i stället.",
-    "openSettings": "Öppna inställningar"
+    "openSettings": "Öppna inställningar",
+    "notAdded": "Inte tillgängligt just nu, så det lades inte till: {{items}}."
   }
 }

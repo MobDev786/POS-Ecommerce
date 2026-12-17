@@ -399,6 +399,7 @@
     "micOff": "Ik kan je niet horen",
     "deniedHint": "Sta de microfoon toe in de instellingen van je telefoon om met je stem te bestellen.",
     "unavailableHint": "Bestellen met je stem is niet beschikbaar op deze telefoon. Je kunt via het menu bestellen.",
-    "openSettings": "Instellingen openen"
+    "openSettings": "Instellingen openen",
+    "notAdded": "Nu niet beschikbaar, dus niet toegevoegd: {{items}}."
   }
 }

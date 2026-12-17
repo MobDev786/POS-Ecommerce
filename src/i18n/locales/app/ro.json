@@ -409,6 +409,7 @@
     "micOff": "Nu te aud",
     "deniedHint": "Permite microfonul în setările telefonului pentru a comanda vocal.",
     "unavailableHint": "Comanda vocală nu este disponibilă pe acest telefon. Poți comanda din meniu.",
-    "openSettings": "Deschide setările"
+    "openSettings": "Deschide setările",
+    "notAdded": "Momentan indisponibil, așa că nu a fost adăugat: {{items}}."
   }
 }

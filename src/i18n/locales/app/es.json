@@ -399,6 +399,7 @@
     "micOff": "No te oigo",
     "deniedHint": "Permite el micrófono en los ajustes del teléfono para pedir por voz.",
     "unavailableHint": "Pedir por voz no está disponible en este teléfono. Puedes pedir desde el menú.",
-    "openSettings": "Abrir ajustes"
+    "openSettings": "Abrir ajustes",
+    "notAdded": "No disponible ahora mismo, así que no se ha añadido: {{items}}."
   }
 }

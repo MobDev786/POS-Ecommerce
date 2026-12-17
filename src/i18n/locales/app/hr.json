@@ -409,6 +409,7 @@
     "micOff": "Ne čujem vas",
     "deniedHint": "Dopustite mikrofon u postavkama telefona kako biste naručivali glasom.",
     "unavailableHint": "Naručivanje glasom nije dostupno na ovom telefonu. Možete naručiti iz jelovnika.",
-    "openSettings": "Otvori postavke"
+    "openSettings": "Otvori postavke",
+    "notAdded": "Trenutno nije dostupno pa nije dodano: {{items}}."
   }
 }

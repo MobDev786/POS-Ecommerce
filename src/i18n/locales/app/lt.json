@@ -419,6 +419,7 @@
     "micOff": "Jūsų negirdžiu",
     "deniedHint": "Leiskite mikrofoną telefono nustatymuose, kad galėtumėte užsisakyti balsu.",
     "unavailableHint": "Užsakymas balsu šiame telefone nepasiekiamas. Galite užsisakyti iš meniu.",
-    "openSettings": "Atidaryti nustatymus"
+    "openSettings": "Atidaryti nustatymus",
+    "notAdded": "Šiuo metu nėra, todėl nepridėta: {{items}}."
   }
 }

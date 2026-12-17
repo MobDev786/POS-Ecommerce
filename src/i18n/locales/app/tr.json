@@ -399,6 +399,7 @@
     "micOff": "Sizi duyamıyorum",
     "deniedHint": "Sesle sipariş vermek için telefon ayarlarında mikrofona izin verin.",
     "unavailableHint": "Sesle sipariş bu telefonda kullanılamıyor. Bunun yerine menüden sipariş verebilirsiniz.",
-    "openSettings": "Ayarları aç"
+    "openSettings": "Ayarları aç",
+    "notAdded": "Şu anda mevcut değil, bu yüzden eklenmedi: {{items}}."
   }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { AppText, Icon } from '../../../components/ui';
@@ -19,6 +19,8 @@ type Props = {
   onQuantity: (key: string, delta: number) => void;
   onAddMore: () => void;
   onAddToCart: () => void;
+  /** Adding to the basket (loading recipes): the button waits. */
+  busy?: boolean;
 };
 
 const ease = Easing.out(Easing.cubic);
@@ -88,7 +90,7 @@ function Row({ item, index, u, reduceMotion, onQuantity }: { item: VoiceItem; in
 }
 
 /** The waiter reads the order back: change quantities, add more, or add it to the cart. */
-export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, onAddMore, onAddToCart }: Props) {
+export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, onAddMore, onAddToCart, busy = false }: Props) {
   const rise = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) {
@@ -128,11 +130,16 @@ export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, o
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: empty }}
-          disabled={empty}
+          accessibilityLabel={t('app.voiceOrder.addToCart')}
+          accessibilityState={{ disabled: empty || busy, busy }}
+          disabled={empty || busy}
           onPress={onAddToCart}
           style={({ pressed }) => [styles.cart, { height: 56 * u, borderRadius: 16 * u }, (pressed || empty) && styles.dim]}>
-          <AppText style={[styles.cartText, { fontSize: 16 * u }]}>{t('app.voiceOrder.addToCart')}</AppText>
+          {busy ? (
+            <ActivityIndicator color={voiceColors.white} />
+          ) : (
+            <AppText style={[styles.cartText, { fontSize: 16 * u }]}>{t('app.voiceOrder.addToCart')}</AppText>
+          )}
         </Pressable>
       </View>
     </Animated.View>

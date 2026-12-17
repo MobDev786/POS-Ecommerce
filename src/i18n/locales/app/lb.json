@@ -399,6 +399,7 @@
     "micOff": "Ech héieren dech net",
     "deniedHint": "Erlaab de Mikro an den Astellunge vum Telefon, fir mat der Stëmm ze bestellen.",
     "unavailableHint": "Bestelle mat der Stëmm ass op dësem Telefon net disponibel. Du kanns iwwert d'Menü bestellen.",
-    "openSettings": "Astellungen opmaachen"
+    "openSettings": "Astellungen opmaachen",
+    "notAdded": "Elo net disponibel, dofir net derbäigesat: {{items}}."
   }
 }

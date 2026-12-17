@@ -399,6 +399,7 @@
     "micOff": "Je ne vous entends pas",
     "deniedHint": "Autorisez le micro dans les réglages de votre téléphone pour commander à la voix.",
     "unavailableHint": "La commande vocale n'est pas disponible sur ce téléphone. Vous pouvez commander depuis le menu.",
-    "openSettings": "Ouvrir les réglages"
+    "openSettings": "Ouvrir les réglages",
+    "notAdded": "Indisponible pour le moment, donc non ajouté : {{items}}."
   }
 }

@@ -429,6 +429,7 @@
     "micOff": "Ní chloisim thú",
     "deniedHint": "Ceadaigh an micreafón i socruithe do ghutháin chun ordú le do ghuth.",
     "unavailableHint": "Níl ordú le guth ar fáil ar an bhfón seo. Is féidir leat ordú ón mbiachlár ina ionad.",
-    "openSettings": "Oscail socruithe"
+    "openSettings": "Oscail socruithe",
+    "notAdded": "Níl sé ar fáil faoi láthair, mar sin níor cuireadh leis: {{items}}."
   }
 }

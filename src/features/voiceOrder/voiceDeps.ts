@@ -1,11 +1,11 @@
-import { mockOrderParser } from './mockSpeech';
+import type { Product } from '../../types';
+import { createMenuParser } from './menuMatcher';
 import { createNativeSpeechSource } from './nativeSpeech';
 import type { OrderParser, SpeechSource } from './voiceOrderTypes';
 
 /**
  * The one place the screen gets its ears and its menu reader: the phone's
- * speech recognition (English or Maltese) and, until Phase 3 matches the real
- * menu, the sample-menu parser.
+ * speech recognition (English or Maltese) and the restaurant's own menu.
  */
 export const createSpeechSource = (): SpeechSource => createNativeSpeechSource();
-export const createOrderParser = (_restaurantId: string): OrderParser => mockOrderParser;
+export const createOrderParser = (menu: readonly Product[]): OrderParser => createMenuParser(menu);

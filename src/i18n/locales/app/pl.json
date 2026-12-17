@@ -419,6 +419,7 @@
     "micOff": "Nie słyszę cię",
     "deniedHint": "Zezwól na mikrofon w ustawieniach telefonu, aby zamawiać głosem.",
     "unavailableHint": "Zamawianie głosem nie jest dostępne na tym telefonie. Możesz zamówić z menu.",
-    "openSettings": "Otwórz ustawienia"
+    "openSettings": "Otwórz ustawienia",
+    "notAdded": "Obecnie niedostępne, więc nie dodano: {{items}}."
   }
 }

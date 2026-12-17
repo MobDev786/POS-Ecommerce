@@ -399,6 +399,7 @@
     "micOff": "Não consigo ouvir-te",
     "deniedHint": "Permite o microfone nas definições do telemóvel para encomendar por voz.",
     "unavailableHint": "Encomendar por voz não está disponível neste telemóvel. Podes encomendar pelo menu.",
-    "openSettings": "Abrir definições"
+    "openSettings": "Abrir definições",
+    "notAdded": "Indisponível neste momento, por isso não foi adicionado: {{items}}."
   }
 }
