@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import { AccessibilityInfo, Image, Linking, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, AppState, Image, Linking, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated, {
@@ -24,6 +24,7 @@ import { SpeechBubble } from '../components/SpeechBubble';
 import { VoiceWave } from '../components/VoiceWave';
 import { RIG_SIZE, WaiterRig, type WaiterPose } from '../components/WaiterRig';
 import { DESIGN_WIDTH, useStageUnit, voiceColors } from '../components/voiceStyle';
+import { micAllowed } from '../nativeSpeech';
 import { listenLocale } from '../speechLocale';
 import { useGetMerchantQuery } from '../../merchants/api/merchantsApi';
 import { useVoiceAddToCart } from '../useVoiceAddToCart';
@@ -101,6 +102,18 @@ export function VoiceOrderScreen() {
   const micOff = phase === 'missed' && (state.problem === 'denied' || state.problem === 'unavailable');
   const bubble = t(micOff ? 'app.voiceOrder.micOff' : BUBBLE[phase]);
   const askSettings = phase === 'missed' && state.problem === 'denied';
+  // Back from the phone's settings with the mic allowed: carry on listening.
+  useEffect(() => {
+    if (!askSettings) {
+      return;
+    }
+    const subscription = AppState.addEventListener('change', next => {
+      if (next === 'active') {
+        micAllowed().then(allowed => allowed && session.listen());
+      }
+    });
+    return () => subscription.remove();
+  }, [askSettings, session]);
   const missedHint =
     state.problem === 'denied'
       ? 'app.voiceOrder.deniedHint'
@@ -263,8 +276,7 @@ export function VoiceOrderScreen() {
               <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t(missedHint)}</AppText>
             )}
           </View>
-          {/* The mic's pulsing ring reaches about 22u past it: keep the settings button clear of it. */}
-          <View style={[styles.center, { marginTop: 12 * u, marginBottom: (askSettings ? 28 : 12) * u, minHeight: 40 * u }]}>
+          <View style={[styles.center, { marginVertical: 12 * u, minHeight: 40 * u }]}>
             {askSettings ? (
               <Pressable
                 accessibilityRole="button"
@@ -284,7 +296,8 @@ export function VoiceOrderScreen() {
               style={({ pressed }) => [styles.round, styles.cancel, { width: 56 * u, height: 56 * u, borderRadius: 28 * u }, pressed && styles.dim]}>
               <Icon name="close" size={18 * u} color={voiceColors.white} />
             </Pressable>
-            {phase === 'missed' ? (
+            {/* Mic refused: Open settings is the way on; listening starts again on the way back. */}
+            {askSettings ? null : phase === 'missed' ? (
               <MicButton radius={36 * u} label={t('app.voiceOrder.tryAgain')} ringing reduceMotion={reduceMotion} onPress={session.listen} />
             ) : (
               <MicButton radius={36 * u} label={t('app.voiceOrder.listening')} ringing reduceMotion={reduceMotion} disabled />
@@ -297,7 +310,7 @@ export function VoiceOrderScreen() {
                 style={({ pressed }) => [styles.round, styles.done, { width: 56 * u, height: 56 * u, borderRadius: 28 * u }, pressed && styles.dim]}>
                 <Icon name="check" size={20 * u} color={voiceColors.navy} />
               </Pressable>
-            ) : (
+            ) : askSettings ? null : (
               <View style={{ width: 56 * u }} />
             )}
           </View>

@@ -132,6 +132,13 @@ const askMic = async (): Promise<boolean> =>
   Platform.OS !== 'android' ||
   (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO)) === PermissionsAndroid.RESULTS.GRANTED;
 
+/**
+ * Whether the mic is allowed now, without asking. Android checks; on iOS the
+ * module finds out when it starts (and says denied), so it counts as allowed.
+ */
+export const micAllowed = async (): Promise<boolean> =>
+  Platform.OS !== 'android' || PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+
 export function createNativeSpeechSource(): SpeechSource {
   const module = NativeModules.VoiceRecognizer as NativeVoiceModule | undefined;
   return new NativeSpeechSource({
