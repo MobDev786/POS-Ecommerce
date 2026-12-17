@@ -10,6 +10,7 @@ import {
   StatusBar,
   StyleSheet,
   View,
+  useWindowDimensions,
   type ScrollViewInstance,
 } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -55,6 +56,8 @@ const ROOM = require('../../../assets/images/voice/room.webp');
 
 /** The design's waiter scale and place for each half of the story. */
 const SEATED = { s: 0.9, y: 132 };
+/** The order card's top never comes above here (design points): just under his bow tie, so his face stays in view. */
+const CARD_TOP = 320;
 const STANDING = { s: 0.95, y: 167 };
 const rigLeft = (s: number) => 195 - 215 * s;
 
@@ -83,6 +86,7 @@ export function VoiceOrderScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'VoiceOrder'>>();
   const { context } = params;
   const insets = useSafeAreaInsets();
+  const { height: screenHeight } = useWindowDimensions();
   const u = useStageUnit();
   const reduceMotion = useReducedMotion();
 
@@ -368,6 +372,7 @@ export function VoiceOrderScreen() {
           items={state.items}
           u={u}
           bottomInset={insets.bottom}
+          maxHeight={screenHeight - CARD_TOP * u}
           reduceMotion={reduceMotion}
           onQuantity={(key, delta) => dispatch({ type: 'quantity', key, delta })}
           onRemove={key => dispatch({ type: 'remove', key })}

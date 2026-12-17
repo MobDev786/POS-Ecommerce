@@ -27,6 +27,8 @@ type Props = {
   /** "Did you mean…?" after the last listen, and adding one of them. */
   suggestions?: readonly VoiceItem[];
   onPick?: (key: string) => void;
+  /** The tallest the card may grow; past it the items and suggestions scroll inside it. */
+  maxHeight?: number;
 };
 
 const ease = Easing.out(Easing.cubic);
@@ -130,6 +132,7 @@ export function ReviewSheet({
   busy = false,
   suggestions = [],
   onPick,
+  maxHeight,
 }: Props) {
   const rise = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
@@ -145,20 +148,20 @@ export function ReviewSheet({
     <Animated.View
       style={[
         styles.sheet,
-        { borderTopLeftRadius: 36 * u, borderTopRightRadius: 36 * u, paddingBottom: bottomInset + 16 * u, paddingTop: 18 * u },
+        { borderTopLeftRadius: 36 * u, borderTopRightRadius: 36 * u, paddingBottom: bottomInset + 16 * u, paddingTop: 18 * u, maxHeight },
         sheetStyle,
       ]}>
-      <ScrollView style={{ maxHeight: 56 * u * 4.5 }} bounces={false} showsVerticalScrollIndicator={false}>
+      {/* The part that gives way when the card would cover him: it scrolls instead. */}
+      <ScrollView style={styles.list} bounces={false}>
         {items.map((item, i) => (
           <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} onRemove={onRemove} />
         ))}
+        {suggestions.length > 0 && onPick ? (
+          <View style={{ marginTop: 10 * u }}>
+            <SuggestionChips items={suggestions} u={u} onPick={onPick} />
+          </View>
+        ) : null}
       </ScrollView>
-
-      {suggestions.length > 0 && onPick ? (
-        <View style={{ marginTop: 10 * u }}>
-          <SuggestionChips items={suggestions} u={u} onPick={onPick} />
-        </View>
-      ) : null}
 
       <View style={[styles.totalRow, { marginTop: 12 * u, marginBottom: 14 * u }]}>
         <AppText style={[styles.total, { fontSize: 18 * u }]}>{t('app.voiceOrder.total')}</AppText>
@@ -201,6 +204,7 @@ const styles = StyleSheet.create({
     backgroundColor: voiceColors.white,
     paddingHorizontal: 24,
   },
+  list: { flexGrow: 0, flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowText: { flex: 1, paddingRight: 8 },
   remove: { alignItems: 'center', justifyContent: 'center' },
