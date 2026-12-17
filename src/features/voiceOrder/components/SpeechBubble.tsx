@@ -38,9 +38,10 @@ export function SpeechBubble({ text, size, u, reduceMotion }: Props) {
         style={[
           styles.bubble,
           {
-            borderRadius: 20 * u,
-            paddingHorizontal: (large ? 22 : 18) * u,
-            minHeight: (large ? 62 : 44) * u,
+            borderRadius: (large ? 18 : 16) * u,
+            paddingHorizontal: (large ? 16 : 14) * u,
+            paddingVertical: 6 * u,
+            minHeight: (large ? 50 : 36) * u,
           },
         ]}>
         <AppText style={[styles.text, { fontSize, lineHeight: fontSize * 1.25 }]} numberOfLines={2}>

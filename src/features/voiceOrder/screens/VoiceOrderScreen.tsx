@@ -242,7 +242,8 @@ export function VoiceOrderScreen() {
         />
       </Animated.View>
 
-      <View style={[styles.bubble, { top: (standing ? 112 : 104) * u }]} pointerEvents="none">
+      {/* The tail stays on his head: the bubble's top is its height lower than the head. */}
+      <View style={[styles.bubble, { top: (standing ? 124 : 112) * u }]} pointerEvents="none">
         {phase === 'arriving' ? (
           <Animated.View style={introStyle}>
             <SpeechBubble text={bubble} size="large" u={u} reduceMotion={reduceMotion} />
