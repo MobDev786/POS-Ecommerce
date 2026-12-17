@@ -197,6 +197,18 @@ describe('did you mean', () => {
     expect(state.adding).toBe(false);
   });
 
+  it('does not offer a dish on the order under another id or spacing', () => {
+    const lambOrdered = { ...lamb, productId: 'p-lamb' } as VoiceItem;
+    const lambElsewhere = { ...lamb, key: 'p-lamb-2', productId: 'p-lamb-2', name: 'Lamb  burger fries' } as VoiceItem;
+    const state = run(
+      listening,
+      { type: 'finished', items: [lambOrdered] },
+      { type: 'listen' },
+      { type: 'finished', items: [], suggestions: [lambElsewhere, cheese] },
+    );
+    expect(state.suggestions).toEqual([cheese]);
+  });
+
   it('dismisses one without touching the order', () => {
     const offered = voiceOrderReducer(listening, { type: 'finished', items: [burger], suggestions: [lamb, cheese] });
     const state = voiceOrderReducer(offered, { type: 'dismiss', key: 'lamb' });

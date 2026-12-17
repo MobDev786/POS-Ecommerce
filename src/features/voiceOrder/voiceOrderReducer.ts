@@ -86,9 +86,18 @@ export const orderTotal = (items: readonly VoiceItem[]): Money =>
 
 const quiet = { transcript: '', heard: [] as VoiceItem[], suggestions: [] as VoiceItem[] };
 
+/** A dish by its name, as the menu can list the same one again under another id. */
+const dishName = (name: string) => name.toLowerCase().replace(/\s+/g, ' ').trim();
+
 /** "Did you mean…?" leaves out what is already on the order. */
 const notOrdered = (suggestions: readonly VoiceItem[] = [], items: readonly VoiceItem[]) =>
-  suggestions.filter(offer => !items.some(item => item.productId !== undefined && item.productId === offer.productId));
+  suggestions.filter(
+    offer =>
+      !items.some(
+        item =>
+          (item.productId !== undefined && item.productId === offer.productId) || dishName(item.name) === dishName(offer.name),
+      ),
+  );
 
 /** The reviewed order after a change: an item at 0 leaves it, and with nothing left he asks again. */
 function withItems(state: VoiceOrderState, items: VoiceItem[]): VoiceOrderState {

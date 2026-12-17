@@ -354,13 +354,15 @@ export function suggestItems(text: string, products: readonly Product[], limit =
   if (spoken.length === 0) {
     return [];
   }
-  const taken = new Set(heard.map(item => item.product.id));
+  // By name too: the menu can list the same dish again under another id, as in Lunch and Dinner.
+  const dish = (product: Product) => product.name.toLowerCase().replace(/\s+/g, ' ').trim();
+  const taken = new Set(heard.map(item => dish(item.product)));
   const offers: { product: Product; score: number; coverage: number }[] = [];
   for (const entry of menu) {
-    if (taken.has(entry.product.id) || entry.words.length === 0) {
+    if (taken.has(dish(entry.product)) || entry.words.length === 0) {
       continue;
     }
-    taken.add(entry.product.id);
+    taken.add(dish(entry.product));
     let score = 0;
     let found = 0;
     for (const word of spoken) {

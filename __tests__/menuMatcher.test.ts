@@ -186,6 +186,19 @@ describe('suggestItems', () => {
     expect(names('chicken burger fries and a burger')).toEqual(['Cheese Burger', 'Lamb Burger Fries']);
   });
 
+  it('offers a dish once, though the menu lists it under more than one id', () => {
+    // The same meal again under Lunch, with its own id.
+    const lunchChicken = product('l1', 'Chicken Burger Fries', 645);
+    const offered = suggestItems('a burger', [...meals, lunchChicken], 5).map(item => item.name);
+    expect(offered.filter(name => name === 'Chicken Burger Fries')).toHaveLength(1);
+  });
+
+  it('leaves out what was ordered, though it is listed again under another id', () => {
+    const lunchChicken = product('l1', 'Chicken Burger Fries', 645);
+    const offered = suggestItems('chicken burger fries and a burger', [...meals, lunchChicken]).map(item => item.name);
+    expect(offered).not.toContain('Chicken Burger Fries');
+  });
+
   it('offers nothing for words not like anything on the menu', () => {
     expect(names('a pepsi please')).toEqual([]);
     expect(names('I would like to order')).toEqual([]);
