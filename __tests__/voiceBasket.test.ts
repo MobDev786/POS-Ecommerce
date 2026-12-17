@@ -81,6 +81,29 @@ describe('buildVoiceBasket', () => {
     expect(lines[0].optionsSummary).toBe('Without bread');
   });
 
+  it('sends the kitchen only what names something in the recipe ("without price" is not)', () => {
+    const { lines } = build([voice(kebab, 1, ['price'], 'Without price')], [[kebab.id, KEBAB_RECIPE]]);
+    expect(lines[0].optionsSummary).toBeUndefined();
+  });
+
+  it('keeps the part of a note that names the recipe and drops the rest', () => {
+    const { lines } = build(
+      [voice(kebab, 1, ['bread', 'price'], 'Without bread, Without price')],
+      [[kebab.id, KEBAB_RECIPE]],
+    );
+    expect(lines[0].optionsSummary).toBe('Without bread');
+  });
+
+  it('does not repeat a removal the recipe already made', () => {
+    const { lines } = build([voice(kebab, 1, ['bread', 'onion'], 'No onion, Without bread')], [[kebab.id, KEBAB_RECIPE]]);
+    expect(lines[0].optionsSummary).toBe('No onions, Without bread');
+  });
+
+  it('keeps every note when the recipe lists no ingredients to check against', () => {
+    const { lines } = build([voice(kebab, 1, ['ice'], 'No ice')], [[kebab.id, { ...KEBAB_RECIPE, ingredients: [] }]]);
+    expect(lines[0].optionsSummary).toBe('No ice');
+  });
+
   it('leaves out an item whose recipe cannot be made, and says which', () => {
     const { lines, unavailable } = build(
       [voice(kebab, 1), voice(lemonade, 2)],

@@ -11,7 +11,12 @@ import type { OrderParser, VoiceItem } from './voiceOrderTypes';
  * Quantities come before the item (digits or words); "no X" / "without X" /
  * "mingħajr X" after it is a note. An item is the menu name that covers the
  * most of what was said; a single word that fits several items is skipped
- * rather than guessed.
+ * rather than guessed. An item said partway is finished by the words after
+ * it that sound like the rest of its name ("chicken burger with price" is
+ * Chicken Burger Fries).
+ *
+ * What fits nothing, or fits several items, is offered back as "Did you
+ * mean…?" (`suggestItems`).
  */
 
 const NUMBERS = new Map<string, number>(Object.entries({
@@ -32,6 +37,17 @@ const WITHOUT = new Set(['no', 'without', 'minus', 'minghajr', 'bla']);
 const JOINERS = new Set([',', 'and', 'u', 'plus', 'also', 'then']);
 /** Left out of a note ("no salt at all", "without the onions"). */
 const NOTE_FILLER = new Set(['the', 'any', 'a', 'at', 'all', 'il', 'l']);
+/** Between an item said partway and the rest of its name ("chicken burger with fries"). */
+const LINKS = new Set(['with', 'and', 'n', 'plus', 'bil', 'ma', 'u']);
+/** Said around an order, not part of it: never a reason to suggest an item. */
+const CHATTER = new Set([
+  'i', 'id', 'im', 'ill', 'would', 'like', 'want', 'wanna', 'please', 'can', 'could', 'may', 'have', 'get',
+  'got', 'give', 'me', 'us', 'we', 'my', 'some', 'for', 'to', 'of', 'the', 'with', 'order', 'just', 'also',
+  'it', 'that', 'this', 'those', 'these', 'oh', 'um', 'uh', 'erm', 'yes', 'yeah', 'ok', 'okay', 'thanks',
+  'thank', 'you', 'will', 'be', 'is', 'are', 'more', 'another', 'other', 'too', 'go', 'take', 'need', 'gonna',
+  // Maltese, without its accents.
+  'nixtieq', 'irrid', 'nista', 'jekk', 'joghgbok', 'grazzi', 'ta', 'xi', 'ghandi', 'ghandek', 'iva', 'ukoll',
+]);
 /** Not part of what identifies a menu item. */
 const NAME_FILLER = new Set(['the', 'a', 'of', 'with', 'and', 'x', '&']);
 const MEASURE = /^\d+([.,]\d+)?(ml|cl|l|g|gr|kg|cm|oz|pcs?|pc|inch)?$/;
@@ -92,6 +108,36 @@ export function sameWord(spoken: string, name: string): boolean {
   return a === b || (a.length >= 5 && b.length >= 5 && editDistanceAtMostOne(a, b));
 }
 
+/** Letters that sound alike share a digit; vowels only keep the sounds either side of them apart. */
+const SOUNDS: Record<string, string> = {
+  b: '1', f: '1', p: '1', v: '1',
+  c: '2', g: '2', j: '2', k: '2', q: '2', s: '2', x: '2', z: '2',
+  d: '3', t: '3', l: '4', m: '5', n: '5', r: '6',
+};
+
+/** The word's consonant sounds in order: "price" and "fries" are both 162. */
+function soundKey(word: string): string {
+  let key = '';
+  let last = '';
+  for (const letter of word.replace(/ph/g, 'f')) {
+    const sound = SOUNDS[letter] ?? '';
+    if (sound && sound !== last) {
+      key += sound;
+    }
+    last = sound;
+  }
+  return key;
+}
+
+/** Words the recogniser could mistake for each other ("price" for "fries"); not for short words. */
+export function soundsLike(a: string, b: string): boolean {
+  if (a.length < 4 || b.length < 4) {
+    return false;
+  }
+  const key = soundKey(a);
+  return key.length >= 3 && key === soundKey(b);
+}
+
 type MenuEntry = { product: Product; words: string[] };
 
 const menuEntry = (product: Product): MenuEntry => ({
@@ -101,10 +147,11 @@ const menuEntry = (product: Product): MenuEntry => ({
     .filter(word => word !== ',' && !NAME_FILLER.has(word) && !MEASURE.test(word)),
 });
 
-type Match = { entry: MenuEntry; length: number; coverage: number };
+/** `next`: the first word of the name not said. */
+type Match = { entry: MenuEntry; length: number; coverage: number; next: number };
 
 /** How many spoken words from `start` run through this item's name, in order. */
-function runLength(tokens: readonly Token[], start: number, entry: MenuEntry): number {
+function runLength(tokens: readonly Token[], start: number, entry: MenuEntry): { length: number; next: number } {
   let length = 0;
   let next = 0;
   while (start + length < tokens.length && next < entry.words.length) {
@@ -116,15 +163,15 @@ function runLength(tokens: readonly Token[], start: number, entry: MenuEntry): n
     next = at + 1;
     length++;
   }
-  return length;
+  return { length, next };
 }
 
 function bestMatch(tokens: readonly Token[], start: number, menu: readonly MenuEntry[]): Match | null {
   const matches = menu
     .filter(entry => entry.words.length > 0)
     .map(entry => {
-      const length = runLength(tokens, start, entry);
-      return { entry, length, coverage: length / entry.words.length };
+      const { length, next } = runLength(tokens, start, entry);
+      return { entry, length, next, coverage: length / entry.words.length };
     })
     .filter(match => match.length > 0)
     .sort((a, b) => b.length - a.length || b.coverage - a.coverage);
@@ -148,14 +195,41 @@ function bestMatch(tokens: readonly Token[], start: number, menu: readonly MenuE
   return pointsElsewhere ? null : best;
 }
 
-type Heard = { product: Product; quantity: number; removals: string[]; said: string[] };
+/**
+ * Where an item said partway ends: past the words after it that finish its
+ * name, straight on or after "with". After "without" only a word that merely
+ * sounds like the rest counts ("with fries" heard as "without price"); one
+ * that is the rest is meant ("without fries" is a note).
+ */
+function finishName(tokens: readonly Token[], at: number, match: Match): number {
+  const rest = match.entry.words.slice(match.next);
+  const link = tokens[at]?.word;
+  const misheard = link !== undefined && WITHOUT.has(link);
+  const start = link !== undefined && (LINKS.has(link) || misheard) ? at + 1 : at;
+  let k = 0;
+  while (k < rest.length && start + k < tokens.length) {
+    const spoken = tokens[start + k].word;
+    const fits = misheard
+      ? soundsLike(spoken, rest[k]) && !sameWord(spoken, rest[k])
+      : sameWord(spoken, rest[k]) || soundsLike(spoken, rest[k]);
+    if (!fits) {
+      break;
+    }
+    k++;
+  }
+  return k > 0 ? start + k : at;
+}
+
+type Heard = { product: Product; words: string[]; quantity: number; removals: string[]; said: string[] };
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-export function matchOrder(text: string, products: readonly Product[]): VoiceItem[] {
-  const menu = products.map(menuEntry);
+/** The items heard, and the runs of words that fit nothing (or several things). */
+function readOrder(text: string, menu: readonly MenuEntry[]): { heard: Heard[]; unclear: string[][] } {
   const tokens = tokenise(text);
   const heard: Heard[] = [];
+  const unclear: string[][] = [];
+  let run: string[] | null = null;
   let quantity: number | null = null;
   let current: Heard | null = null;
 
@@ -167,6 +241,7 @@ export function matchOrder(text: string, products: readonly Product[]): VoiceIte
     if (said !== undefined) {
       quantity = said;
       current = null;
+      run = null;
       i++;
       continue;
     }
@@ -174,12 +249,14 @@ export function matchOrder(text: string, products: readonly Product[]): VoiceIte
     if (JOINERS.has(word)) {
       quantity = null;
       current = null;
+      run = null;
       i++;
       continue;
     }
 
     if (WITHOUT.has(word) && current) {
       const note = current;
+      run = null;
       const starter = tokens[i].said;
       const words: Token[] = [];
       i++;
@@ -188,7 +265,8 @@ export function matchOrder(text: string, products: readonly Product[]): VoiceIte
         !JOINERS.has(tokens[i].word) &&
         !WITHOUT.has(tokens[i].word) &&
         (quantityOf(tokens[i].word) === undefined || NOTE_FILLER.has(tokens[i].word)) &&
-        !bestMatch(tokens, i, menu)
+        // A word of the item's own name is about it ("chicken burger fries without fries").
+        (!bestMatch(tokens, i, menu) || note.words.some(own => sameWord(tokens[i].word, own)))
       ) {
         if (!NOTE_FILLER.has(tokens[i].word)) {
           words.push(tokens[i]);
@@ -204,15 +282,31 @@ export function matchOrder(text: string, products: readonly Product[]): VoiceIte
 
     const match = bestMatch(tokens, i, menu);
     if (match) {
-      current = { product: match.entry.product, quantity: quantity ?? 1, removals: [], said: [] };
+      current = { product: match.entry.product, words: match.entry.words, quantity: quantity ?? 1, removals: [], said: [] };
       heard.push(current);
       quantity = null;
+      run = null;
       i += match.length;
+      if (match.coverage < 1) {
+        i = finishName(tokens, i, match);
+      }
       continue;
     }
 
+    if (word !== ',' && word.length >= 3 && !CHATTER.has(word)) {
+      if (!run) {
+        run = [];
+        unclear.push(run);
+      }
+      run.push(word);
+    }
     i++;
   }
+  return { heard, unclear };
+}
+
+export function matchOrder(text: string, products: readonly Product[]): VoiceItem[] {
+  const { heard } = readOrder(text, products.map(menuEntry));
 
   // The same item with the same notes is one line.
   const items: VoiceItem[] = [];
@@ -236,6 +330,58 @@ export function matchOrder(text: string, products: readonly Product[]): VoiceIte
   return items;
 }
 
+/** How close a spoken word is to a word of a name: the same, sounds the same, or its start ("lam" of "lamb"). */
+function likeness(spoken: string, name: string): number {
+  if (sameWord(spoken, name)) {
+    return 1;
+  }
+  if (soundsLike(spoken, name)) {
+    return 0.8;
+  }
+  return name.startsWith(spoken) || (name.length >= 4 && spoken.startsWith(name)) ? 0.6 : 0;
+}
+
+/**
+ * "Did you mean…?": the menu items closest to the words that matched
+ * nothing, or that fit several items ("a burger"), at most `limit`, closest
+ * first; then the one the words say most of, then menu order. Items already
+ * heard are not offered again. Each comes as one of it, ready to add.
+ */
+export function suggestItems(text: string, products: readonly Product[], limit = 3): VoiceItem[] {
+  const menu = products.map(menuEntry);
+  const { heard, unclear } = readOrder(text, menu);
+  const spoken = unclear.flat();
+  if (spoken.length === 0) {
+    return [];
+  }
+  const taken = new Set(heard.map(item => item.product.id));
+  const offers: { product: Product; score: number; coverage: number }[] = [];
+  for (const entry of menu) {
+    if (taken.has(entry.product.id) || entry.words.length === 0) {
+      continue;
+    }
+    taken.add(entry.product.id);
+    let score = 0;
+    let found = 0;
+    for (const word of spoken) {
+      const best = Math.max(...entry.words.map(name => likeness(word, name)));
+      if (best > 0) {
+        score += best;
+        found++;
+      }
+    }
+    if (score > 0) {
+      offers.push({ product: entry.product, score, coverage: Math.min(1, found / entry.words.length) });
+    }
+  }
+  // A stable sort: ties keep menu order.
+  return offers
+    .sort((a, b) => b.score - a.score || b.coverage - a.coverage)
+    .slice(0, limit)
+    .map(({ product }) => ({ key: product.id, productId: product.id, name: product.name, unitPrice: product.price, quantity: 1 }));
+}
+
 export const createMenuParser = (products: readonly Product[]): OrderParser => ({
   parse: text => matchOrder(text, products),
+  suggest: text => suggestItems(text, products),
 });

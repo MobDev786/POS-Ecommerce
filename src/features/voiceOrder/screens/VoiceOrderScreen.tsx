@@ -32,6 +32,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { MicButton } from '../components/MicButton';
 import { NoteChips } from '../components/NoteChips';
 import { ReviewSheet } from '../components/ReviewSheet';
+import { SuggestionChips } from '../components/SuggestionChips';
 import { SpeechBubble } from '../components/SpeechBubble';
 import { VoiceWave } from '../components/VoiceWave';
 import { RIG_SIZE, WaiterRig, type WaiterPose } from '../components/WaiterRig';
@@ -109,7 +110,10 @@ export function VoiceOrderScreen() {
     () =>
       createVoiceSession({
         source: createSpeechSource(),
-        parser: { parse: text => parserRef.current.parse(text) },
+        parser: {
+          parse: text => parserRef.current.parse(text),
+          suggest: text => parserRef.current.suggest?.(text) ?? [],
+        },
         locale: () => listenLocale(i18n.language),
         hints: () => namesRef.current,
         holdMs: HOLD_WORDS_MS,
@@ -152,6 +156,7 @@ export function VoiceOrderScreen() {
   }, [bubble]);
 
   const onArrived = useCallback(() => dispatch({ type: 'arrived' }), []);
+  const pick = useCallback((key: string) => dispatch({ type: 'pick', key }), []);
   const close = useCallback(() => {
     session.dispose();
     navigation.goBack();
@@ -310,6 +315,9 @@ export function VoiceOrderScreen() {
                   {state.transcript || t('app.voiceOrder.listeningHint')}
                 </AppText>
               </ScrollView>
+            ) : state.suggestions.length > 0 && !micOff ? (
+              // Nothing found, but close to something on the menu.
+              <SuggestionChips items={state.suggestions} u={u} onPick={pick} onNavy />
             ) : (
               <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t(missedHint)}</AppText>
             )}
@@ -363,6 +371,8 @@ export function VoiceOrderScreen() {
           reduceMotion={reduceMotion}
           onQuantity={(key, delta) => dispatch({ type: 'quantity', key, delta })}
           onRemove={key => dispatch({ type: 'remove', key })}
+          suggestions={state.suggestions}
+          onPick={pick}
           onAddMore={session.listen}
           onAddToCart={addToCart}
           busy={cart.busy}

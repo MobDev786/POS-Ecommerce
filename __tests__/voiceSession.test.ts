@@ -1,6 +1,6 @@
 import { createVoiceSession } from '../src/features/voiceOrder/voiceSession';
 import { initialVoiceOrder, voiceOrderReducer, type VoiceOrderState } from '../src/features/voiceOrder/voiceOrderReducer';
-import type { SpeechListener, SpeechSource } from '../src/features/voiceOrder/voiceOrderTypes';
+import type { OrderParser, SpeechListener, SpeechSource, VoiceItem } from '../src/features/voiceOrder/voiceOrderTypes';
 import { mockOrderParser } from '../src/features/voiceOrder/mockSpeech';
 
 /** A source the test speaks through. */
@@ -26,13 +26,13 @@ class FakeSource implements SpeechSource {
 const flush = () => new Promise<void>(resolve => setImmediate(() => resolve()));
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-function setup(holdMs = 0) {
+function setup(holdMs = 0, parser: OrderParser = mockOrderParser) {
   let state: VoiceOrderState = { ...initialVoiceOrder, phase: 'idle' };
   const levels: number[] = [];
   const source = new FakeSource();
   const session = createVoiceSession({
     source,
-    parser: mockOrderParser,
+    parser,
     locale: () => 'en-GB',
     hints: () => ['Chicken burger', 'Large fries'],
     dispatch: action => {
@@ -59,6 +59,51 @@ describe('createVoiceSession', () => {
     source.listener!.onText('Two chicken burgers, one large fries', true);
     await flush();
     expect(state().phase).toBe('review');
+  });
+
+  describe('did you mean', () => {
+    const lamb: VoiceItem = { key: 'lamb', name: 'Lamb burger fries', unitPrice: 695, quantity: 1 };
+    const asked: string[] = [];
+    const parser: OrderParser = {
+      parse: text => mockOrderParser.parse(text),
+      suggest: text => {
+        asked.push(text);
+        return text.includes('lam') ? [lamb] : [];
+      },
+    };
+    beforeEach(() => {
+      asked.length = 0;
+    });
+
+    it('offers what it might have been with the order, for the words it settled on', async () => {
+      const { source, session, state } = setup(0, parser);
+      session.listen();
+      source.listener!.onText('two chicken burgers and a lam burger', false);
+      await flush();
+      expect(asked).toEqual([]);
+      source.listener!.onText('two chicken burgers and a lam burger', true);
+      await flush();
+      expect(state().phase).toBe('review');
+      expect(state().suggestions).toEqual([lamb]);
+      expect(asked).toEqual(['two chicken burgers and a lam burger']);
+    });
+
+    it('with nothing on the menu, offers them at once', async () => {
+      const { source, session, state } = setup(40, parser);
+      session.listen();
+      source.listener!.onText('a lam sandwich', true);
+      await flush();
+      expect(state().phase).toBe('missed');
+      expect(state().suggestions).toEqual([lamb]);
+    });
+
+    it('a parser without suggestions offers none', async () => {
+      const { source, session, state } = setup();
+      session.listen();
+      source.listener!.onText('two chicken burgers', true);
+      await flush();
+      expect(state().suggestions).toEqual([]);
+    });
   });
 
   it('gives the source the menu names to listen for', () => {

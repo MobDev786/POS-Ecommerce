@@ -23,10 +23,29 @@ function ingredientFor(removal: string, ingredients: readonly RecipeIngredient[]
 }
 
 /**
+ * What of a spoken note the kitchen should read: the parts that name an
+ * ingredient the recipe could not take out (a required one, "without bread").
+ * A part that names nothing in the recipe was misheard ("without price") and
+ * is dropped. With no ingredients to check against, all of it goes.
+ */
+function kitchenNotes(note: string | undefined, ingredients: readonly RecipeIngredient[], removedIds: readonly string[]): string[] {
+  const parts = note ? note.split(', ') : [];
+  if (ingredients.length === 0) {
+    return parts;
+  }
+  return parts.filter(part => {
+    const said = words(part);
+    const named = ingredients.find(ingredient => words(ingredient.name).some(name => said.some(word => sameWord(word, name))));
+    return named !== undefined && !removedIds.includes(named.id);
+  });
+}
+
+/**
  * The voice order as basket lines, built from the menu as it is now (its
  * price, image and stock). A recipe item takes the removals that name one of
- * its optional ingredients, as the product screen would; anything else that
- * was said about an item goes to the kitchen as the line's note.
+ * its optional ingredients, as the product screen would; a plain item's note,
+ * and what a recipe item's note says that the recipe can't do, go to the
+ * kitchen as the line's note.
  */
 export function buildVoiceBasket(input: {
   items: readonly VoiceItem[];
@@ -67,20 +86,20 @@ export function buildVoiceBasket(input: {
     }
 
     const removals = item.removals ?? [];
-    const removed = removals.map(removal => ingredientFor(removal, recipe.ingredients));
+    const removedIds = removals.flatMap(removal => ingredientFor(removal, recipe.ingredients)?.id ?? []);
     const { line, extraLines } = buildRecipeAdd({
       product,
       merchantId: input.merchantId,
       siteHash: input.siteHash,
       outletId: input.outletId,
       recipe,
-      removedIds: removed.flatMap(ingredient => (ingredient ? [ingredient.id] : [])),
+      removedIds,
       extraIds: [],
       quantity: item.quantity,
     });
-    // Something said that the recipe can't do: the kitchen reads it instead.
-    if (item.note && removed.some(ingredient => !ingredient)) {
-      line.optionsSummary = [line.optionsSummary, item.note].filter(Boolean).join(', ');
+    const kitchen = kitchenNotes(item.note, recipe.ingredients, removedIds);
+    if (kitchen.length > 0) {
+      line.optionsSummary = [line.optionsSummary, ...kitchen].filter(Boolean).join(', ');
     }
     lines.push(line, ...extraLines);
   }

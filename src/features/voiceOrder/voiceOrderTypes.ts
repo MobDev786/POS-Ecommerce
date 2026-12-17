@@ -47,4 +47,6 @@ export interface SpeechSource {
 /** Turns what was said into menu items; may run on partial text too. */
 export interface OrderParser {
   parse(text: string): VoiceItem[] | Promise<VoiceItem[]>;
+  /** "Did you mean…?": menu items close to what was said that matched nothing, ready to add. */
+  suggest?(text: string): VoiceItem[] | Promise<VoiceItem[]>;
 }

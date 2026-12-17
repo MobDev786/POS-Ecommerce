@@ -9,6 +9,7 @@ import { formatPrice } from '../../../utils/format';
 import { orderTotal } from '../voiceOrderReducer';
 import type { VoiceItem } from '../voiceOrderTypes';
 import { MicGlyph } from './MicGlyph';
+import { SuggestionChips } from './SuggestionChips';
 import { voiceColors } from './voiceStyle';
 
 type Props = {
@@ -23,6 +24,9 @@ type Props = {
   onAddToCart: () => void;
   /** Adding to the basket (loading recipes): the button waits. */
   busy?: boolean;
+  /** "Did you mean…?" after the last listen, and adding one of them. */
+  suggestions?: readonly VoiceItem[];
+  onPick?: (key: string) => void;
 };
 
 const ease = Easing.out(Easing.cubic);
@@ -114,7 +118,19 @@ function Row({
 }
 
 /** The waiter reads the order back: change quantities, add more, or add it to the cart. */
-export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, onRemove, onAddMore, onAddToCart, busy = false }: Props) {
+export function ReviewSheet({
+  items,
+  u,
+  bottomInset,
+  reduceMotion,
+  onQuantity,
+  onRemove,
+  onAddMore,
+  onAddToCart,
+  busy = false,
+  suggestions = [],
+  onPick,
+}: Props) {
   const rise = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) {
@@ -137,6 +153,12 @@ export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, o
           <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} onRemove={onRemove} />
         ))}
       </ScrollView>
+
+      {suggestions.length > 0 && onPick ? (
+        <View style={{ marginTop: 10 * u }}>
+          <SuggestionChips items={suggestions} u={u} onPick={onPick} />
+        </View>
+      ) : null}
 
       <View style={[styles.totalRow, { marginTop: 12 * u, marginBottom: 14 * u }]}>
         <AppText style={[styles.total, { fontSize: 18 * u }]}>{t('app.voiceOrder.total')}</AppText>

@@ -152,3 +152,71 @@ describe('voiceOrderReducer', () => {
     expect(voiceOrderReducer(initialVoiceOrder, { type: 'finished', items: [burger] })).toBe(initialVoiceOrder);
   });
 });
+
+describe('did you mean', () => {
+  const lamb: VoiceItem = { key: 'lamb', name: 'Lamb burger fries', unitPrice: 695, quantity: 1 };
+  const cheese: VoiceItem = { key: 'cheese', name: 'Cheese burger', unitPrice: 700, quantity: 1 };
+  const listening = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' });
+
+  it('reads the order back with what else it might have been', () => {
+    const state = voiceOrderReducer(listening, { type: 'finished', items: [burger], suggestions: [lamb, cheese] });
+    expect(state.phase).toBe('review');
+    expect(state.suggestions).toEqual([lamb, cheese]);
+  });
+
+  it('with nothing found, misses it but still offers them', () => {
+    const state = voiceOrderReducer(listening, { type: 'finished', items: [], suggestions: [lamb] });
+    expect(state.phase).toBe('missed');
+    expect(state.problem).toBeNull();
+    expect(state.suggestions).toEqual([lamb]);
+  });
+
+  it('adds one picked on the review, and no longer offers it', () => {
+    const state = run(listening, { type: 'finished', items: [burger], suggestions: [lamb, cheese] }, { type: 'pick', key: 'lamb' });
+    expect(state.items).toEqual([burger, lamb]);
+    expect(state.suggestions).toEqual([cheese]);
+  });
+
+  it('a pick after a miss makes it the order', () => {
+    const state = run(listening, { type: 'finished', items: [], suggestions: [lamb, cheese] }, { type: 'pick', key: 'cheese' });
+    expect(state.phase).toBe('review');
+    expect(state.items).toEqual([cheese]);
+    expect(state.suggestions).toEqual([lamb]);
+  });
+
+  it('a pick after a missed Add more joins the order', () => {
+    const state = run(
+      listening,
+      { type: 'finished', items: [burger] },
+      { type: 'listen' },
+      { type: 'finished', items: [], suggestions: [lamb] },
+      { type: 'pick', key: 'lamb' },
+    );
+    expect(state.phase).toBe('review');
+    expect(state.items).toEqual([burger, lamb]);
+    expect(state.adding).toBe(false);
+  });
+
+  it('forgets them when listening again or cancelling', () => {
+    const offered = voiceOrderReducer(listening, { type: 'finished', items: [], suggestions: [lamb] });
+    expect(voiceOrderReducer(offered, { type: 'listen' }).suggestions).toEqual([]);
+    expect(voiceOrderReducer(offered, { type: 'cancel' }).suggestions).toEqual([]);
+  });
+
+  it('does not offer what is already on the order', () => {
+    const lambOrdered = { ...lamb, productId: 'p-lamb' } as VoiceItem;
+    const lambOffered = { ...lamb, key: 'p-lamb', productId: 'p-lamb' } as VoiceItem;
+    const state = run(
+      listening,
+      { type: 'finished', items: [lambOrdered] },
+      { type: 'listen' },
+      { type: 'finished', items: [], suggestions: [lambOffered, cheese] },
+    );
+    expect(state.suggestions).toEqual([cheese]);
+  });
+
+  it('ignores a pick that is not on offer', () => {
+    const state = voiceOrderReducer(listening, { type: 'finished', items: [burger], suggestions: [lamb] });
+    expect(voiceOrderReducer(state, { type: 'pick', key: 'cheese' })).toBe(state);
+  });
+});

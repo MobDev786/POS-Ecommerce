@@ -385,6 +385,7 @@
     "gotIt": "Selvä! Onko tämä oikein?",
     "missed": "Anteeksi, en saanut selvää",
     "missedHint": "Täällä on meluisaa. Pidä puhelinta vähän lähempänä ja yritä uudelleen.",
+    "didYouMean": "Tarkoititko…?",
     "tryAgain": "Yritä uudelleen",
     "cancel": "Peruuta",
     "done": "Valmis",

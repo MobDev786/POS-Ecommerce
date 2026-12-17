@@ -94,35 +94,42 @@ export function createVoiceSession({ source, parser, locale, hints, dispatch, on
               end();
             }
             const guesses = final ? [...new Set([text, ...(alternatives ?? [])])] : [text];
-            bestGuess(parser, guesses, menuWords).then(
-              ({ text: heard, items }: { text: string; items: VoiceItem[] }) => {
-                if (!current()) {
-                  return;
-                }
-                if (final) {
-                  // The complete words first, where they were heard; then the order.
-                  dispatch({ type: 'heard', text: heard, items });
-                  const finish = () => {
-                    hold = null;
-                    if (current()) {
-                      dispatch({ type: 'finished', items });
-                    }
-                  };
-                  if (items.length > 0 && holdMs > 0) {
-                    hold = setTimeout(finish, holdMs);
-                  } else {
-                    finish();
+            bestGuess(parser, guesses, menuWords)
+              // Once it has all been said: what else it could have been ("Did you mean…?").
+              .then(async ({ text: heard, items }) => ({
+                heard,
+                items,
+                suggestions: final && parser.suggest ? await parser.suggest(heard) : [],
+              }))
+              .then(
+                ({ heard, items, suggestions }: { heard: string; items: VoiceItem[]; suggestions: VoiceItem[] }) => {
+                  if (!current()) {
+                    return;
                   }
-                } else if (!ended) {
-                  dispatch({ type: 'heard', text: heard, items });
-                }
-              },
-              () => {
-                if (current() && final) {
-                  dispatch({ type: 'failed' });
-                }
-              },
-            );
+                  if (final) {
+                    // The complete words first, where they were heard; then the order.
+                    dispatch({ type: 'heard', text: heard, items });
+                    const finish = () => {
+                      hold = null;
+                      if (current()) {
+                        dispatch({ type: 'finished', items, suggestions });
+                      }
+                    };
+                    if (items.length > 0 && holdMs > 0) {
+                      hold = setTimeout(finish, holdMs);
+                    } else {
+                      finish();
+                    }
+                  } else if (!ended) {
+                    dispatch({ type: 'heard', text: heard, items });
+                  }
+                },
+                () => {
+                  if (current() && final) {
+                    dispatch({ type: 'failed' });
+                  }
+                },
+              );
           },
           onLevel(level) {
             if (current() && !ended) {

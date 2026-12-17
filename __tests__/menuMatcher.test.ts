@@ -1,4 +1,4 @@
-import { createMenuParser, matchOrder } from '../src/features/voiceOrder/menuMatcher';
+import { createMenuParser, matchOrder, soundsLike, suggestItems } from '../src/features/voiceOrder/menuMatcher';
 import type { MerchantId, Product, ProductId } from '../src/types';
 
 const product = (id: string, name: string, price: number): Product => ({
@@ -115,5 +115,97 @@ describe('matchOrder', () => {
     expect(createMenuParser(menu).parse('a kebab wrap')).toEqual([
       { key: 'p8', productId: 'p8', name: 'Kebab Wrap', unitPrice: 800, quantity: 1 },
     ]);
+  });
+});
+
+// A menu like the real one: the meals are named "<meat> Burger Fries".
+const chickenMeal = product('c1', 'Chicken Burger Fries', 645);
+const lambMeal = product('c2', 'Lamb Burger Fries', 695);
+const cheeseBurger = product('c3', 'Cheese Burger', 700);
+const plainFries = product('c4', 'Fries', 250);
+const meals = [chickenMeal, lambMeal, cheeseBurger, plainFries, cola];
+const meal = (text: string) =>
+  matchOrder(text, meals).map(item => [item.name, item.quantity, item.note ?? null] as const);
+
+describe('soundsLike', () => {
+  it('hears words that sound the same', () => {
+    expect(soundsLike('price', 'fries')).toBe(true);
+    expect(soundsLike('prize', 'fries')).toBe(true);
+  });
+
+  it('keeps words apart that do not', () => {
+    expect(soundsLike('salt', 'fries')).toBe(false);
+    expect(soundsLike('onion', 'fries')).toBe(false);
+  });
+
+  it('does not guess on short words', () => {
+    expect(soundsLike('fry', 'pry')).toBe(false);
+  });
+});
+
+describe('the rest of a name, said after it', () => {
+  it('finishes the item with a word that sounds like the rest ("with fries" heard as "without price")', () => {
+    expect(meal('chicken burger without price')).toEqual([['Chicken Burger Fries', 1, null]]);
+  });
+
+  it('after "with"', () => {
+    expect(meal('chicken burger with price')).toEqual([['Chicken Burger Fries', 1, null]]);
+    expect(meal('chicken burger with fries')).toEqual([['Chicken Burger Fries', 1, null]]);
+  });
+
+  it('straight after it', () => {
+    expect(meal('chicken burger price')).toEqual([['Chicken Burger Fries', 1, null]]);
+    expect(brief('one large price')).toEqual([['Large Fries', 1, null]]);
+  });
+
+  it('keeps a real "without" as a note', () => {
+    expect(meal('chicken burger without fries')).toEqual([['Chicken Burger Fries', 1, 'Without fries']]);
+  });
+
+  it('carries on with the next item', () => {
+    expect(meal('two chicken burger with fries and a coca cola')).toEqual([
+      ['Chicken Burger Fries', 2, null],
+      ['Coca Cola, 330ml', 1, null],
+    ]);
+  });
+});
+
+describe('suggestItems', () => {
+  const names = (text: string) => suggestItems(text, meals).map(item => item.name);
+
+  it('offers the items a word could mean, the one it says most of first', () => {
+    expect(names('a burger')).toEqual(['Cheese Burger', 'Chicken Burger Fries', 'Lamb Burger Fries']);
+  });
+
+  it('puts the closest first', () => {
+    expect(names('a lam burger')[0]).toBe('Lamb Burger Fries');
+    expect(names('some prize')[0]).toBe('Fries');
+  });
+
+  it('leaves out what was already ordered', () => {
+    expect(names('chicken burger fries and a burger')).toEqual(['Cheese Burger', 'Lamb Burger Fries']);
+  });
+
+  it('offers nothing for words not like anything on the menu', () => {
+    expect(names('a pepsi please')).toEqual([]);
+    expect(names('I would like to order')).toEqual([]);
+  });
+
+  it('offers nothing when everything was found', () => {
+    expect(names('a cheese burger')).toEqual([]);
+  });
+
+  it('gives each one as an item to add, one of it', () => {
+    expect(suggestItems('a lam burger', meals)[0]).toEqual({
+      key: 'c2',
+      productId: 'c2',
+      name: 'Lamb Burger Fries',
+      unitPrice: 695,
+      quantity: 1,
+    });
+  });
+
+  it('is offered by the menu parser too', () => {
+    expect(createMenuParser(meals).suggest?.('a burger')).toHaveLength(3);
   });
 });

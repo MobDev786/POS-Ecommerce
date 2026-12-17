@@ -385,6 +385,7 @@
     "gotIt": "Anladım! Doğru mu?",
     "missed": "Üzgünüm, anlayamadım",
     "missedHint": "Burası gürültülü. Telefonu biraz daha yakın tutup tekrar deneyin.",
+    "didYouMean": "Şunu mu demek istediniz…?",
     "tryAgain": "Tekrar dene",
     "cancel": "İptal",
     "done": "Bitti",

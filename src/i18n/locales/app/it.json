@@ -385,6 +385,7 @@
     "gotIt": "Ricevuto! È giusto?",
     "missed": "Scusa, non ho capito",
     "missedHint": "C'è rumore qui. Avvicina un po' il telefono e riprova.",
+    "didYouMean": "Intendevi…?",
     "tryAgain": "Riprova",
     "cancel": "Annulla",
     "done": "Fatto",
