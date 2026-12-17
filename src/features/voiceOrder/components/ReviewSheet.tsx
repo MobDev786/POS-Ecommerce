@@ -1,6 +1,14 @@
-import React, { useEffect } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppText, Icon } from '../../../components/ui';
 import { fontFamilies } from '../../../theme/typography';
@@ -9,6 +17,7 @@ import { formatPrice } from '../../../utils/format';
 import { orderTotal } from '../voiceOrderReducer';
 import type { VoiceItem } from '../voiceOrderTypes';
 import { MicGlyph } from './MicGlyph';
+import { scrollThumb } from './scrollThumb';
 import { SuggestionChips } from './SuggestionChips';
 import { voiceColors } from './voiceStyle';
 
@@ -119,6 +128,70 @@ function Row({
   );
 }
 
+/**
+ * The items, scrolling when the card has reached its tallest. Then an orange
+ * bar along the right edge shows where in the list you are, and the last
+ * line fades out while there is more below.
+ */
+function ItemList({ u, children }: { u: number; children: React.ReactNode }) {
+  const offset = useSharedValue(0);
+  const track = useSharedValue(0);
+  const content = useSharedValue(0);
+  const [sizes, setSizes] = useState({ track: 0, content: 0 });
+  const scrolls = scrollThumb(sizes.track, sizes.content, 0, 0) !== null;
+  const onScroll = useAnimatedScrollHandler(event => {
+    offset.value = event.contentOffset.y;
+  });
+  const thumbStyle = useAnimatedStyle(() => {
+    const thumb = scrollThumb(track.value, content.value, offset.value, 28 * u);
+    return thumb ? { height: thumb.size, transform: [{ translateY: thumb.at }] } : { height: 0 };
+  });
+  // Gone once the end of the list is in view.
+  const fadeStyle = useAnimatedStyle(() => ({
+    opacity: offset.value >= content.value - track.value - 2 ? withTiming(0) : withTiming(1),
+  }));
+
+  return (
+    <View style={styles.listBox}>
+      <Animated.ScrollView
+        style={styles.list}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+        onLayout={event => {
+          const height = event.nativeEvent.layout.height;
+          track.value = height;
+          setSizes(current => ({ ...current, track: height }));
+        }}
+        onContentSizeChange={(_, height) => {
+          content.value = height;
+          setSizes(current => ({ ...current, content: height }));
+        }}>
+        {children}
+      </Animated.ScrollView>
+      {scrolls ? (
+        <>
+          <Animated.View pointerEvents="none" style={[styles.fade, { height: 36 * u }, fadeStyle]}>
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id="more" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor={voiceColors.white} stopOpacity={0} />
+                  <Stop offset="1" stopColor={voiceColors.white} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill="url(#more)" />
+            </Svg>
+          </Animated.View>
+          <View pointerEvents="none" style={[styles.track, { width: 5 * u, borderRadius: 2.5 * u, right: -15 * u }]}>
+            <Animated.View style={[styles.thumb, { borderRadius: 2.5 * u }, thumbStyle]} />
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
 /** The waiter reads the order back: change quantities, add more, or add it to the cart. */
 export function ReviewSheet({
   items,
@@ -152,7 +225,7 @@ export function ReviewSheet({
         sheetStyle,
       ]}>
       {/* The part that gives way when the card would cover him: it scrolls instead. */}
-      <ScrollView style={styles.list} bounces={false}>
+      <ItemList u={u}>
         {items.map((item, i) => (
           <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} onRemove={onRemove} />
         ))}
@@ -161,7 +234,7 @@ export function ReviewSheet({
             <SuggestionChips items={suggestions} u={u} onPick={onPick} />
           </View>
         ) : null}
-      </ScrollView>
+      </ItemList>
 
       <View style={[styles.totalRow, { marginTop: 12 * u, marginBottom: 14 * u }]}>
         <AppText style={[styles.total, { fontSize: 18 * u }]}>{t('app.voiceOrder.total')}</AppText>
@@ -204,7 +277,11 @@ const styles = StyleSheet.create({
     backgroundColor: voiceColors.white,
     paddingHorizontal: 24,
   },
+  listBox: { flexShrink: 1 },
   list: { flexGrow: 0, flexShrink: 1 },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  track: { position: 'absolute', top: 0, bottom: 0, backgroundColor: voiceColors.peach, overflow: 'hidden' },
+  thumb: { backgroundColor: voiceColors.orange },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowText: { flex: 1, paddingRight: 8 },
   remove: { alignItems: 'center', justifyContent: 'center' },
