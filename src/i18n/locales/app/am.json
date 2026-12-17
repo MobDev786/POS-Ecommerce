@@ -386,6 +386,8 @@
     "missed": "ይቅርታ፣ አልሰማሁትም",
     "missedHint": "እዚህ ጫጫታ አለ። ስልኩን ትንሽ ያቅርቡና እንደገና ይሞክሩ።",
     "didYouMean": "ይህን ማለትዎ ነው…?",
+    "clearSuggestions": "ጥቆማዎችን አጽዳ",
+    "dismissOne": "{{item}} ጥቆማን ዝጋ",
     "tryAgain": "እንደገና ይሞክሩ",
     "cancel": "ሰርዝ",
     "done": "ተጠናቋል",

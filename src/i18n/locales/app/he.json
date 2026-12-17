@@ -396,6 +396,8 @@
     "missed": "סליחה, לא קלטתי",
     "missedHint": "רועש כאן. קרבו קצת את הטלפון ונסו שוב.",
     "didYouMean": "האם התכוונת ל…?",
+    "clearSuggestions": "ניקוי ההצעות",
+    "dismissOne": "הסתרת ההצעה {{item}}",
     "tryAgain": "נסו שוב",
     "cancel": "ביטול",
     "done": "סיום",

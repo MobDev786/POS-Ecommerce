@@ -386,6 +386,8 @@
     "missed": "Üzgünüm, anlayamadım",
     "missedHint": "Burası gürültülü. Telefonu biraz daha yakın tutup tekrar deneyin.",
     "didYouMean": "Şunu mu demek istediniz…?",
+    "clearSuggestions": "Önerileri temizle",
+    "dismissOne": "{{item}} önerisini kapat",
     "tryAgain": "Tekrar dene",
     "cancel": "İptal",
     "done": "Bitti",

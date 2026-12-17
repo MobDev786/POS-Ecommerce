@@ -197,6 +197,22 @@ describe('did you mean', () => {
     expect(state.adding).toBe(false);
   });
 
+  it('dismisses one without touching the order', () => {
+    const offered = voiceOrderReducer(listening, { type: 'finished', items: [burger], suggestions: [lamb, cheese] });
+    const state = voiceOrderReducer(offered, { type: 'dismiss', key: 'lamb' });
+    expect(state.suggestions).toEqual([cheese]);
+    expect(state.items).toEqual([burger]);
+    expect(state.phase).toBe('review');
+  });
+
+  it('clears them all, and a miss stays a miss', () => {
+    const offered = voiceOrderReducer(listening, { type: 'finished', items: [], suggestions: [lamb, cheese] });
+    const state = voiceOrderReducer(offered, { type: 'dismissAll' });
+    expect(state.suggestions).toEqual([]);
+    expect(state.phase).toBe('missed');
+    expect(state.items).toEqual([]);
+  });
+
   it('forgets them when listening again or cancelling', () => {
     const offered = voiceOrderReducer(listening, { type: 'finished', items: [], suggestions: [lamb] });
     expect(voiceOrderReducer(offered, { type: 'listen' }).suggestions).toEqual([]);

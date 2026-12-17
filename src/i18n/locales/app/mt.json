@@ -416,6 +416,8 @@
     "missed": "Skużani, ma fhimtx",
     "missedHint": "Hawn ħafna storbju. Qarreb ftit il-mowbajl u erġa' pprova.",
     "didYouMean": "Ridt tgħid…?",
+    "clearSuggestions": "Neħħi s-suġġerimenti",
+    "dismissOne": "Warrab is-suġġeriment {{item}}",
     "tryAgain": "Erġa' pprova",
     "cancel": "Ikkanċella",
     "done": "Lest",

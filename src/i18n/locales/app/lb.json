@@ -386,6 +386,8 @@
     "missed": "Pardon, dat hunn ech net verstanen",
     "missedHint": "Et ass haart hei. Haalt den Telefon e bësse méi no a probéiert nach eng Kéier.",
     "didYouMean": "Mengt Dir…?",
+    "clearSuggestions": "Virschléi läschen",
+    "dismissOne": "Virschlag {{item}} verstoppen",
     "tryAgain": "Nach eng Kéier",
     "cancel": "Ofbriechen",
     "done": "Fäerdeg",

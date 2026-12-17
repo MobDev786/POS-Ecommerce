@@ -386,6 +386,8 @@
     "missed": "Sorry, dat heb ik gemist",
     "missedHint": "Het is hier rumoerig. Houd je telefoon iets dichterbij en probeer het opnieuw.",
     "didYouMean": "Bedoelde je…?",
+    "clearSuggestions": "Suggesties wissen",
+    "dismissOne": "Suggestie {{item}} verbergen",
     "tryAgain": "Opnieuw proberen",
     "cancel": "Annuleren",
     "done": "Klaar",

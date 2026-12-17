@@ -376,6 +376,8 @@
     "missed": "抱歉，我没听清",
     "missedHint": "这里有点吵。请把手机拿近一点再试一次。",
     "didYouMean": "您是不是想要…？",
+    "clearSuggestions": "清除推荐",
+    "dismissOne": "关闭推荐：{{item}}",
     "tryAgain": "重试",
     "cancel": "取消",
     "done": "完成",

@@ -386,6 +386,8 @@
     "missed": "Elnézést, ezt nem értettem",
     "missedHint": "Zajos itt. Tartsa kicsit közelebb a telefont, és próbálja újra.",
     "didYouMean": "Erre gondolt…?",
+    "clearSuggestions": "Javaslatok törlése",
+    "dismissOne": "{{item}} javaslat elrejtése",
     "tryAgain": "Újra",
     "cancel": "Mégse",
     "done": "Kész",

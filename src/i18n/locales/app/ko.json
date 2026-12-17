@@ -376,6 +376,8 @@
     "missed": "죄송해요, 잘 못 들었어요",
     "missedHint": "주변이 시끄러워요. 휴대폰을 조금 더 가까이 대고 다시 시도해 주세요.",
     "didYouMean": "이것을 말씀하셨나요…?",
+    "clearSuggestions": "추천 지우기",
+    "dismissOne": "{{item}} 추천 닫기",
     "tryAgain": "다시 시도",
     "cancel": "취소",
     "done": "완료",

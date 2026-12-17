@@ -386,6 +386,8 @@
     "missed": "Desculpe, não percebi",
     "missedHint": "Há muito barulho aqui. Aproxime um pouco o telemóvel e tente novamente.",
     "didYouMean": "Queria dizer…?",
+    "clearSuggestions": "Limpar sugestões",
+    "dismissOne": "Dispensar {{item}}",
     "tryAgain": "Tentar novamente",
     "cancel": "Cancelar",
     "done": "Concluído",

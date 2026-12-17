@@ -396,6 +396,8 @@
     "missed": "Scuze, nu am înțeles",
     "missedHint": "Este zgomot aici. Țineți telefonul puțin mai aproape și încercați din nou.",
     "didYouMean": "Ați vrut să spuneți…?",
+    "clearSuggestions": "Șterge sugestiile",
+    "dismissOne": "Ascunde sugestia {{item}}",
     "tryAgain": "Încearcă din nou",
     "cancel": "Anulează",
     "done": "Gata",

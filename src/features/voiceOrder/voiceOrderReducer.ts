@@ -44,7 +44,10 @@ export type VoiceOrderAction =
   | { type: 'cancel' }
   | { type: 'quantity'; key: string; delta: number }
   | { type: 'remove'; key: string }
-  | { type: 'pick'; key: string };
+  | { type: 'pick'; key: string }
+  /** "Not that": one "Did you mean" suggestion goes, or all of them. */
+  | { type: 'dismiss'; key: string }
+  | { type: 'dismissAll' };
 
 export const MAX_QUANTITY = 20;
 
@@ -166,6 +169,12 @@ export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderActi
         suggestions: state.suggestions.filter(item => item !== picked),
       };
     }
+
+    case 'dismiss':
+      return { ...state, suggestions: state.suggestions.filter(item => item.key !== action.key) };
+
+    case 'dismissAll':
+      return { ...state, suggestions: [] };
 
     case 'remove':
       return state.phase === 'review'

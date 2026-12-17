@@ -376,6 +376,8 @@
     "missed": "Xin lỗi, tôi nghe không rõ",
     "missedHint": "Ở đây hơi ồn. Hãy đưa điện thoại lại gần hơn một chút và thử lại.",
     "didYouMean": "Có phải ý bạn là…?",
+    "clearSuggestions": "Xóa gợi ý",
+    "dismissOne": "Bỏ qua gợi ý {{item}}",
     "tryAgain": "Thử lại",
     "cancel": "Hủy",
     "done": "Xong",

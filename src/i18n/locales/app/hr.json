@@ -396,6 +396,8 @@
     "missed": "Oprostite, nisam razumio",
     "missedHint": "Ovdje je bučno. Približite malo telefon i pokušajte ponovno.",
     "didYouMean": "Jeste li mislili…?",
+    "clearSuggestions": "Očisti prijedloge",
+    "dismissOne": "Odbaci prijedlog {{item}}",
     "tryAgain": "Pokušaj ponovno",
     "cancel": "Odustani",
     "done": "Gotovo",

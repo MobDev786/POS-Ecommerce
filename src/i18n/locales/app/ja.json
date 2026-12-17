@@ -376,6 +376,8 @@
     "missed": "すみません、聞き取れませんでした",
     "missedHint": "周りが騒がしいようです。スマホを少し近づけて、もう一度お試しください。",
     "didYouMean": "もしかして…？",
+    "clearSuggestions": "候補をクリア",
+    "dismissOne": "{{item}}の候補を閉じる",
     "tryAgain": "もう一度",
     "cancel": "キャンセル",
     "done": "完了",

@@ -406,6 +406,8 @@
     "missed": "Przepraszam, nie dosłyszałem",
     "missedHint": "Jest tu głośno. Przybliż telefon i spróbuj ponownie.",
     "didYouMean": "Czy chodziło o…?",
+    "clearSuggestions": "Wyczyść sugestie",
+    "dismissOne": "Ukryj sugestię {{item}}",
     "tryAgain": "Spróbuj ponownie",
     "cancel": "Anuluj",
     "done": "Gotowe",

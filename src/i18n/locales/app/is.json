@@ -386,6 +386,8 @@
     "missed": "Fyrirgefðu, ég náði þessu ekki",
     "missedHint": "Það er hávaði hér. Haltu símanum aðeins nær og reyndu aftur.",
     "didYouMean": "Áttirðu við…?",
+    "clearSuggestions": "Hreinsa tillögur",
+    "dismissOne": "Fela tillöguna {{item}}",
     "tryAgain": "Reyna aftur",
     "cancel": "Hætta við",
     "done": "Lokið",

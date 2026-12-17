@@ -386,6 +386,8 @@
     "missed": "Scusa, non ho capito",
     "missedHint": "C'è rumore qui. Avvicina un po' il telefono e riprova.",
     "didYouMean": "Intendevi…?",
+    "clearSuggestions": "Cancella i suggerimenti",
+    "dismissOne": "Ignora {{item}}",
     "tryAgain": "Riprova",
     "cancel": "Annulla",
     "done": "Fatto",

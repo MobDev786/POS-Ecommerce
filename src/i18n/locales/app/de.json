@@ -386,6 +386,8 @@
     "missed": "Entschuldigung, das habe ich nicht verstanden",
     "missedHint": "Hier ist es laut. Halten Sie das Telefon etwas näher und versuchen Sie es erneut.",
     "didYouMean": "Meinten Sie…?",
+    "clearSuggestions": "Vorschläge löschen",
+    "dismissOne": "Vorschlag {{item}} ausblenden",
     "tryAgain": "Erneut versuchen",
     "cancel": "Abbrechen",
     "done": "Fertig",

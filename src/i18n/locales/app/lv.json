@@ -396,6 +396,8 @@
     "missed": "Atvainojiet, nesapratu",
     "missedHint": "Šeit ir trokšņaini. Turiet tālruni nedaudz tuvāk un mēģiniet vēlreiz.",
     "didYouMean": "Vai domājāt…?",
+    "clearSuggestions": "Notīrīt ieteikumus",
+    "dismissOne": "Paslēpt ieteikumu {{item}}",
     "tryAgain": "Mēģināt vēlreiz",
     "cancel": "Atcelt",
     "done": "Gatavs",

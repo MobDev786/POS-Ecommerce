@@ -376,6 +376,8 @@
     "missed": "Maaf, saya tidak menangkapnya",
     "missedHint": "Di sini bising. Dekatkan ponsel sedikit dan coba lagi.",
     "didYouMean": "Maksud Anda…?",
+    "clearSuggestions": "Hapus saran",
+    "dismissOne": "Abaikan {{item}}",
     "tryAgain": "Coba lagi",
     "cancel": "Batal",
     "done": "Selesai",

@@ -386,6 +386,8 @@
     "missed": "Undskyld, det fangede jeg ikke",
     "missedHint": "Her er larmende. Hold telefonen lidt tættere på, og prøv igen.",
     "didYouMean": "Mente du…?",
+    "clearSuggestions": "Ryd forslag",
+    "dismissOne": "Skjul forslaget {{item}}",
     "tryAgain": "Prøv igen",
     "cancel": "Annuller",
     "done": "Færdig",

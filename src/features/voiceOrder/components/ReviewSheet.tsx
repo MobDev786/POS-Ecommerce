@@ -33,9 +33,11 @@ type Props = {
   onAddToCart: () => void;
   /** Adding to the basket (loading recipes): the button waits. */
   busy?: boolean;
-  /** "Did you mean…?" after the last listen, and adding one of them. */
+  /** "Did you mean…?" after the last listen: add one, wave one away, or clear them. */
   suggestions?: readonly VoiceItem[];
   onPick?: (key: string) => void;
+  onDismiss?: (key: string) => void;
+  onClear?: () => void;
   /** The tallest the card may grow; past it the items and suggestions scroll inside it. */
   maxHeight?: number;
 };
@@ -205,6 +207,8 @@ export function ReviewSheet({
   busy = false,
   suggestions = [],
   onPick,
+  onDismiss,
+  onClear,
   maxHeight,
 }: Props) {
   const rise = useSharedValue(reduceMotion ? 1 : 0);
@@ -229,9 +233,9 @@ export function ReviewSheet({
         {items.map((item, i) => (
           <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} onRemove={onRemove} />
         ))}
-        {suggestions.length > 0 && onPick ? (
+        {suggestions.length > 0 && onPick && onDismiss && onClear ? (
           <View style={{ marginTop: 10 * u }}>
-            <SuggestionChips items={suggestions} u={u} onPick={onPick} />
+            <SuggestionChips items={suggestions} u={u} onPick={onPick} onDismiss={onDismiss} onClear={onClear} />
           </View>
         ) : null}
       </ItemList>

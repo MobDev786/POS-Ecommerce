@@ -406,6 +406,8 @@
     "missed": "Promiňte, nerozuměl jsem",
     "missedHint": "Je tu hluk. Přibližte telefon trochu blíž a zkuste to znovu.",
     "didYouMean": "Mysleli jste…?",
+    "clearSuggestions": "Vymazat návrhy",
+    "dismissOne": "Skrýt návrh {{item}}",
     "tryAgain": "Zkusit znovu",
     "cancel": "Zrušit",
     "done": "Hotovo",

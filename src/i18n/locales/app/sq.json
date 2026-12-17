@@ -386,6 +386,8 @@
     "missed": "Më falni, nuk e kuptova",
     "missedHint": "Ka zhurmë këtu. Afroni pak telefonin dhe provoni përsëri.",
     "didYouMean": "Mos keni parasysh…?",
+    "clearSuggestions": "Pastro sugjerimet",
+    "dismissOne": "Hiq sugjerimin {{item}}",
     "tryAgain": "Provo përsëri",
     "cancel": "Anulo",
     "done": "U krye",

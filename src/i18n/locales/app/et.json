@@ -386,6 +386,8 @@
     "missed": "Vabandust, ma ei saanud aru",
     "missedHint": "Siin on lärmakas. Hoia telefoni veidi lähemal ja proovi uuesti.",
     "didYouMean": "Kas mõtlesite…?",
+    "clearSuggestions": "Tühjenda soovitused",
+    "dismissOne": "Peida soovitus {{item}}",
     "tryAgain": "Proovi uuesti",
     "cancel": "Tühista",
     "done": "Valmis",

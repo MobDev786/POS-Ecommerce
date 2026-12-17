@@ -386,6 +386,8 @@
     "missed": "Anteeksi, en saanut selvää",
     "missedHint": "Täällä on meluisaa. Pidä puhelinta vähän lähempänä ja yritä uudelleen.",
     "didYouMean": "Tarkoititko…?",
+    "clearSuggestions": "Tyhjennä ehdotukset",
+    "dismissOne": "Piilota ehdotus {{item}}",
     "tryAgain": "Yritä uudelleen",
     "cancel": "Peruuta",
     "done": "Valmis",

@@ -416,6 +416,8 @@
     "missed": "Tá brón orm, níor chuala mé é sin",
     "missedHint": "Tá sé glórach anseo. Coinnigh an fón níos gaire agus bain triail eile as.",
     "didYouMean": "An raibh i gceist agat…?",
+    "clearSuggestions": "Glan na moltaí",
+    "dismissOne": "Diúltaigh do {{item}}",
     "tryAgain": "Bain triail eile as",
     "cancel": "Cealaigh",
     "done": "Déanta",

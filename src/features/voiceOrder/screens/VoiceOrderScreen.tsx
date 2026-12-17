@@ -161,6 +161,8 @@ export function VoiceOrderScreen() {
 
   const onArrived = useCallback(() => dispatch({ type: 'arrived' }), []);
   const pick = useCallback((key: string) => dispatch({ type: 'pick', key }), []);
+  const dismiss = useCallback((key: string) => dispatch({ type: 'dismiss', key }), []);
+  const clearSuggestions = useCallback(() => dispatch({ type: 'dismissAll' }), []);
   const close = useCallback(() => {
     session.dispose();
     navigation.goBack();
@@ -320,7 +322,14 @@ export function VoiceOrderScreen() {
               </ScrollView>
             ) : state.suggestions.length > 0 && !micOff ? (
               // Nothing found, but close to something on the menu.
-              <SuggestionChips items={state.suggestions} u={u} onPick={pick} onNavy />
+              <SuggestionChips
+                items={state.suggestions}
+                u={u}
+                onPick={pick}
+                onDismiss={dismiss}
+                onClear={clearSuggestions}
+                onNavy
+              />
             ) : (
               <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t(missedHint)}</AppText>
             )}
@@ -377,6 +386,8 @@ export function VoiceOrderScreen() {
           onRemove={key => dispatch({ type: 'remove', key })}
           suggestions={state.suggestions}
           onPick={pick}
+          onDismiss={dismiss}
+          onClear={clearSuggestions}
           onAddMore={session.listen}
           onAddToCart={addToCart}
           busy={cart.busy}
