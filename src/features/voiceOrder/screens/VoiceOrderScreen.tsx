@@ -192,6 +192,8 @@ export function VoiceOrderScreen() {
   const introStyle = useAnimatedStyle(() => ({ opacity: intro.value }));
 
   const atTable = phase === 'listening' || phase === 'missed';
+  // He is drawn only to the waist: the table hides the cut whenever he is seated.
+  const seated = atTable || phase === 'review';
   const transcriptRef = useRef<ScrollViewInstance>(null);
   const haloY = standing ? 360 : 320;
   const pillLabel = context.type === 'dineIn' ? context.tableLabel : context.restaurantName;
@@ -239,7 +241,7 @@ export function VoiceOrderScreen() {
         )}
       </View>
 
-      {atTable ? (
+      {seated ? (
         <>
           <Svg pointerEvents="none" width={DESIGN_WIDTH * u} height={142 * u} viewBox="0 498 390 142" style={[styles.abs, { top: 498 * u }]}>
             <Path d="M0 520Q195 498 390 520V640H0Z" fill="#8A4F1E" />
