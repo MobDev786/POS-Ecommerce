@@ -51,6 +51,10 @@ export const initialVoiceOrder: VoiceOrderState = {
   problem: null,
 };
 
+/** Back on the screen with an order already said: straight to reading it back. */
+export const resumeVoiceOrder = (items: VoiceItem[]): VoiceOrderState =>
+  items.length > 0 ? { ...initialVoiceOrder, phase: 'review', items } : initialVoiceOrder;
+
 const clamp = (n: number) => Math.min(MAX_QUANTITY, Math.max(0, n));
 
 /** `more` joins `order`: the same key adds to its quantity, a new one goes last. */

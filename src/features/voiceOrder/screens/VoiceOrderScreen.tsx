@@ -29,7 +29,8 @@ import { listenLocale } from '../speechLocale';
 import { useGetMerchantQuery } from '../../merchants/api/merchantsApi';
 import { useVoiceAddToCart } from '../useVoiceAddToCart';
 import { createOrderParser, createSpeechSource } from '../voiceDeps';
-import { initialVoiceOrder, voiceOrderReducer, type VoicePhase } from '../voiceOrderReducer';
+import { clearVoiceDraft, readVoiceDraft, saveVoiceDraft, voiceDraftKey } from '../voiceDraft';
+import { resumeVoiceOrder, voiceOrderReducer, type VoicePhase } from '../voiceOrderReducer';
 import { createVoiceSession } from '../voiceSession';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -69,8 +70,11 @@ export function VoiceOrderScreen() {
   const u = useStageUnit();
   const reduceMotion = useReducedMotion();
 
-  const [state, dispatch] = useReducer(voiceOrderReducer, initialVoiceOrder);
+  // An order already said here and not yet in the cart opens again for review.
+  const draftKey = voiceDraftKey(context);
+  const [state, dispatch] = useReducer(voiceOrderReducer, readVoiceDraft(draftKey), resumeVoiceOrder);
   const { phase } = state;
+  useEffect(() => saveVoiceDraft(draftKey, state.items), [draftKey, state.items]);
   const level = useSharedValue(0);
 
   // The restaurant's menu, already loaded by its screen: what was said is read against it.
@@ -132,7 +136,11 @@ export function VoiceOrderScreen() {
     navigation.goBack();
   }, [navigation, session]);
   // The order takes the basket's place, then the menu shows it in the basket bar.
-  const cart = useVoiceAddToCart(detail, close);
+  const added = useCallback(() => {
+    clearVoiceDraft(draftKey);
+    close();
+  }, [draftKey, close]);
+  const cart = useVoiceAddToCart(detail, added);
   const addToCart = useCallback(() => cart.addToCart(state.items), [cart, state.items]);
 
   // The waiter stands back while waiting, and steps up to the table once listening.
