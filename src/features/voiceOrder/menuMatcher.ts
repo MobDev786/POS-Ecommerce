@@ -135,8 +135,17 @@ function bestMatch(tokens: readonly Token[], start: number, menu: readonly MenuE
   if (best.coverage === 1 || best.length >= 2) {
     return best;
   }
-  // One word of a longer name: only when no other item has that word.
-  return matches.length === 1 && best.coverage >= 0.5 ? best : null;
+  // One word of a longer name: only when no other item has that word, and the
+  // next word does not belong to some other item ("large fries" is not "Large Salad").
+  if (matches.length !== 1 || best.coverage < 0.5) {
+    return null;
+  }
+  const next = tokens[start + best.length]?.word;
+  const pointsElsewhere =
+    next !== undefined &&
+    !best.entry.words.some(word => sameWord(next, word)) &&
+    menu.some(entry => entry !== best.entry && entry.words.some(word => sameWord(next, word)));
+  return pointsElsewhere ? null : best;
 }
 
 type Heard = { product: Product; quantity: number; removals: string[]; said: string[] };

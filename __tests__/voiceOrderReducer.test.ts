@@ -104,14 +104,47 @@ describe('voiceOrderReducer', () => {
     expect(state.items).toEqual([burger]);
   });
 
-  it('changes a quantity between 0 and 20', () => {
+  it('changes a quantity up to 20', () => {
     let state = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'finished', items: [fries] });
-    state = run(state, { type: 'quantity', key: fries.key, delta: -1 }, { type: 'quantity', key: fries.key, delta: -1 });
-    expect(state.items[0].quantity).toBe(0);
     for (let i = 0; i < 25; i++) {
       state = voiceOrderReducer(state, { type: 'quantity', key: fries.key, delta: 1 });
     }
     expect(state.items[0].quantity).toBe(20);
+  });
+
+  it('takes an item off the order when its quantity reaches 0', () => {
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'finished', items: [burger, fries] },
+      { type: 'quantity', key: fries.key, delta: -1 },
+    );
+    expect(state.phase).toBe('review');
+    expect(state.items).toEqual([burger]);
+  });
+
+  it('removes a whole item at once', () => {
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'finished', items: [burger, fries] },
+      { type: 'remove', key: burger.key },
+    );
+    expect(state.items).toEqual([fries]);
+  });
+
+  it('goes back to the start when the last item is removed', () => {
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'finished', items: [fries] },
+      { type: 'remove', key: fries.key },
+    );
+    expect(state.phase).toBe('idle');
+    expect(state.items).toEqual([]);
   });
 
   it('ignores events that do not fit the moment', () => {

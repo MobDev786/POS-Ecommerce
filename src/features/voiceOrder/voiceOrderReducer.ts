@@ -37,7 +37,8 @@ export type VoiceOrderAction =
   | { type: 'finished'; items: VoiceItem[] }
   | { type: 'failed'; reason?: SpeechError }
   | { type: 'cancel' }
-  | { type: 'quantity'; key: string; delta: number };
+  | { type: 'quantity'; key: string; delta: number }
+  | { type: 'remove'; key: string };
 
 export const MAX_QUANTITY = 20;
 
@@ -70,6 +71,12 @@ export const orderTotal = (items: readonly VoiceItem[]): Money =>
   items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
 const quiet = { transcript: '', heard: [] as VoiceItem[] };
+
+/** The reviewed order after a change: an item at 0 leaves it, and with nothing left he asks again. */
+function withItems(state: VoiceOrderState, items: VoiceItem[]): VoiceOrderState {
+  const kept = items.filter(item => item.quantity > 0);
+  return kept.length > 0 ? { ...state, items: kept } : { ...state, ...quiet, phase: 'idle', items: [] };
+}
 
 export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderAction): VoiceOrderState {
   switch (action.type) {
@@ -124,11 +131,19 @@ export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderActi
       if (state.phase !== 'review') {
         return state;
       }
-      return {
-        ...state,
-        items: state.items.map(item =>
+      return withItems(
+        state,
+        state.items.map(item =>
           item.key === action.key ? { ...item, quantity: clamp(item.quantity + action.delta) } : item,
         ),
-      };
+      );
+
+    case 'remove':
+      return state.phase === 'review'
+        ? withItems(
+            state,
+            state.items.filter(item => item.key !== action.key),
+          )
+        : state;
   }
 }

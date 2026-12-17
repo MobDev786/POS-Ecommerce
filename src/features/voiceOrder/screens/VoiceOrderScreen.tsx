@@ -324,6 +324,7 @@ export function VoiceOrderScreen() {
           bottomInset={insets.bottom}
           reduceMotion={reduceMotion}
           onQuantity={(key, delta) => dispatch({ type: 'quantity', key, delta })}
+          onRemove={key => dispatch({ type: 'remove', key })}
           onAddMore={session.listen}
           onAddToCart={addToCart}
           busy={cart.busy}

@@ -17,6 +17,8 @@ type Props = {
   bottomInset: number;
   reduceMotion: boolean;
   onQuantity: (key: string, delta: number) => void;
+  /** Takes the whole item off the order. */
+  onRemove: (key: string) => void;
   onAddMore: () => void;
   onAddToCart: () => void;
   /** Adding to the basket (loading recipes): the button waits. */
@@ -45,7 +47,21 @@ function Stepper({ label, plus, disabled, onPress, u }: { label: string; plus: b
   );
 }
 
-function Row({ item, index, u, reduceMotion, onQuantity }: { item: VoiceItem; index: number; u: number; reduceMotion: boolean; onQuantity: Props['onQuantity'] }) {
+function Row({
+  item,
+  index,
+  u,
+  reduceMotion,
+  onQuantity,
+  onRemove,
+}: {
+  item: VoiceItem;
+  index: number;
+  u: number;
+  reduceMotion: boolean;
+  onQuantity: Props['onQuantity'];
+  onRemove: Props['onRemove'];
+}) {
   const show = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) {
@@ -68,6 +84,14 @@ function Row({ item, index, u, reduceMotion, onQuantity }: { item: VoiceItem; in
           {detail}
         </AppText>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('checkout.removeItem')}: ${item.name}`}
+        hitSlop={6}
+        onPress={() => onRemove(item.key)}
+        style={({ pressed }) => [styles.remove, { width: 36 * u, height: 36 * u, marginRight: 6 * u }, pressed && styles.dim]}>
+        <Icon name="trash" size={20 * u} color={voiceColors.textMuted} />
+      </Pressable>
       <Stepper
         u={u}
         plus={false}
@@ -90,7 +114,7 @@ function Row({ item, index, u, reduceMotion, onQuantity }: { item: VoiceItem; in
 }
 
 /** The waiter reads the order back: change quantities, add more, or add it to the cart. */
-export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, onAddMore, onAddToCart, busy = false }: Props) {
+export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, onRemove, onAddMore, onAddToCart, busy = false }: Props) {
   const rise = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) {
@@ -110,7 +134,7 @@ export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, o
       ]}>
       <ScrollView style={{ maxHeight: 56 * u * 4.5 }} bounces={false} showsVerticalScrollIndicator={false}>
         {items.map((item, i) => (
-          <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} />
+          <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} onRemove={onRemove} />
         ))}
       </ScrollView>
 
@@ -157,6 +181,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowText: { flex: 1, paddingRight: 8 },
+  remove: { alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: fontFamilies.bold, color: voiceColors.navy },
   detail: { fontFamily: fontFamilies.medium, color: voiceColors.textMuted },
   step: { backgroundColor: voiceColors.peach, alignItems: 'center', justifyContent: 'center' },

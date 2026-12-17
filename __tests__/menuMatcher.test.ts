@@ -91,6 +91,26 @@ describe('matchOrder', () => {
     expect(brief('50 mint lemonades')).toEqual([['Mint Lemonade', 20, null]]);
   });
 
+  describe('one word of a longer name', () => {
+    const salad = product('s1', 'Large Salad', 945);
+    const meal = product('s2', 'Chicken Burger Fries', 645);
+    const kebab = product('s3', 'Kebab Wrap', 800);
+    const venue = [salad, meal, kebab];
+    const said = (text: string) => matchOrder(text, venue).map(item => [item.name, item.quantity] as const);
+
+    it('is not taken when the next word belongs to another item', () => {
+      expect(said('one large fries with no salt')).toEqual([]);
+    });
+
+    it('still finds the item when said in full', () => {
+      expect(said('a large salad')).toEqual([['Large Salad', 1]]);
+    });
+
+    it('is taken when nothing after it points elsewhere', () => {
+      expect(said('two kebab please')).toEqual([['Kebab Wrap', 2]]);
+    });
+  });
+
   it('createMenuParser parses with its menu', () => {
     expect(createMenuParser(menu).parse('a kebab wrap')).toEqual([
       { key: 'p8', productId: 'p8', name: 'Kebab Wrap', unitPrice: 800, quantity: 1 },
