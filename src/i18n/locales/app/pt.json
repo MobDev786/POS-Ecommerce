@@ -395,6 +395,10 @@
     "addToCart": "Adicionar ao carrinho",
     "addOne": "Adicionar um {{item}}",
     "removeOne": "Remover um {{item}}",
-    "moreNotes": "+{{number}} mais"
+    "moreNotes": "+{{number}} mais",
+    "micOff": "Não consigo ouvir-te",
+    "deniedHint": "Permite o microfone nas definições do telemóvel para encomendar por voz.",
+    "unavailableHint": "Encomendar por voz não está disponível neste telemóvel. Podes encomendar pelo menu.",
+    "openSettings": "Abrir definições"
   }
 }

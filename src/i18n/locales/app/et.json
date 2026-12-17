@@ -395,6 +395,10 @@
     "addToCart": "Lisa ostukorvi",
     "addOne": "Lisa üks {{item}}",
     "removeOne": "Eemalda üks {{item}}",
-    "moreNotes": "+{{number}} veel"
+    "moreNotes": "+{{number}} veel",
+    "micOff": "Ma ei kuule sind",
+    "deniedHint": "Häälega tellimiseks luba mikrofon telefoni seadetes.",
+    "unavailableHint": "Häälega tellimine pole selles telefonis saadaval. Saad tellida menüüst.",
+    "openSettings": "Ava seaded"
   }
 }

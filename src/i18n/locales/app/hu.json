@@ -395,6 +395,10 @@
     "addToCart": "Kosárba",
     "addOne": "Egy {{item}} hozzáadása",
     "removeOne": "Egy {{item}} eltávolítása",
-    "moreNotes": "+{{number}} további"
+    "moreNotes": "+{{number}} további",
+    "micOff": "Nem hallom önt",
+    "deniedHint": "Engedélyezze a mikrofont a telefon beállításaiban a hangalapú rendeléshez.",
+    "unavailableHint": "A hangalapú rendelés nem érhető el ezen a telefonon. Rendelhet a menüből is.",
+    "openSettings": "Beállítások megnyitása"
   }
 }

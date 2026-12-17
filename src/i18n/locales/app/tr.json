@@ -395,6 +395,10 @@
     "addToCart": "Sepete ekle",
     "addOne": "Bir {{item}} ekle",
     "removeOne": "Bir {{item}} çıkar",
-    "moreNotes": "+{{number}} tane daha"
+    "moreNotes": "+{{number}} tane daha",
+    "micOff": "Sizi duyamıyorum",
+    "deniedHint": "Sesle sipariş vermek için telefon ayarlarında mikrofona izin verin.",
+    "unavailableHint": "Sesle sipariş bu telefonda kullanılamıyor. Bunun yerine menüden sipariş verebilirsiniz.",
+    "openSettings": "Ayarları aç"
   }
 }

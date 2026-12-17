@@ -395,6 +395,10 @@
     "addToCart": "Setja í körfu",
     "addOne": "Bæta við einum {{item}}",
     "removeOne": "Fjarlægja einn {{item}}",
-    "moreNotes": "+{{number}} í viðbót"
+    "moreNotes": "+{{number}} í viðbót",
+    "micOff": "Ég heyri ekki í þér",
+    "deniedHint": "Leyfðu hljóðnemann í stillingum símans til að panta með röddinni.",
+    "unavailableHint": "Raddpöntun er ekki í boði í þessum síma. Þú getur pantað af matseðlinum í staðinn.",
+    "openSettings": "Opna stillingar"
   }
 }

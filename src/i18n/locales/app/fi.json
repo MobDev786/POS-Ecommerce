@@ -395,6 +395,10 @@
     "addToCart": "Lisää ostoskoriin",
     "addOne": "Lisää yksi {{item}}",
     "removeOne": "Poista yksi {{item}}",
-    "moreNotes": "+{{number}} lisää"
+    "moreNotes": "+{{number}} lisää",
+    "micOff": "En kuule sinua",
+    "deniedHint": "Salli mikrofoni puhelimen asetuksissa, jotta voit tilata äänellä.",
+    "unavailableHint": "Äänitilaus ei ole käytettävissä tässä puhelimessa. Voit tilata ruokalistasta.",
+    "openSettings": "Avaa asetukset"
   }
 }

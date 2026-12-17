@@ -5,6 +5,15 @@
     <!-- Dine-in: confirms the customer is at the restaurant before a table order. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Order by voice: the phone's speech recognition hears the order. Nothing is recorded. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+      <!-- Lets the app find the phone's speech recognition service (Android 11+). -->
+      <intent>
+        <action android:name="android.speech.RecognitionService" />
+      </intent>
+    </queries>
 
     <application
       android:name=".MainApplication"

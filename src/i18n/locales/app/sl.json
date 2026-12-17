@@ -415,6 +415,10 @@
     "addToCart": "Dodaj v košarico",
     "addOne": "Dodaj en {{item}}",
     "removeOne": "Odstrani en {{item}}",
-    "moreNotes": "+še {{number}}"
+    "moreNotes": "+še {{number}}",
+    "micOff": "Ne slišim vas",
+    "deniedHint": "Dovolite mikrofon v nastavitvah telefona, da boste lahko naročali z glasom.",
+    "unavailableHint": "Naročanje z glasom na tem telefonu ni na voljo. Naročite lahko iz jedilnika.",
+    "openSettings": "Odpri nastavitve"
   }
 }

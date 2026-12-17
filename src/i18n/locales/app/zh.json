@@ -385,6 +385,10 @@
     "addToCart": "加入购物车",
     "addOne": "添加一份{{item}}",
     "removeOne": "减少一份{{item}}",
-    "moreNotes": "+另外 {{number}} 项"
+    "moreNotes": "+另外 {{number}} 项",
+    "micOff": "我听不到你的声音",
+    "deniedHint": "请在手机设置中允许使用麦克风，才能语音点餐。",
+    "unavailableHint": "此手机不支持语音点餐。你可以改为从菜单点餐。",
+    "openSettings": "打开设置"
   }
 }

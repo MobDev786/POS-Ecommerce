@@ -46,6 +46,17 @@ describe('voiceOrderReducer', () => {
     expect(state.phase).toBe('missed');
   });
 
+  it('keeps why listening failed, and forgets it on the next listen', () => {
+    const denied = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'failed', reason: 'denied' });
+    expect(denied.problem).toBe('denied');
+    expect(voiceOrderReducer(denied, { type: 'listen' }).problem).toBeNull();
+  });
+
+  it('has no problem when nothing on the menu was heard', () => {
+    const state = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'finished', items: [] });
+    expect(state.problem).toBeNull();
+  });
+
   it('Add more adds what is said next to the order under review', () => {
     const state = run(
       initialVoiceOrder,

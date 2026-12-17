@@ -395,6 +395,10 @@
     "addToCart": "Add to cart",
     "addOne": "Add one {{item}}",
     "removeOne": "Remove one {{item}}",
-    "moreNotes": "+{{number}} more"
+    "moreNotes": "+{{number}} more",
+    "micOff": "I can't hear you",
+    "deniedHint": "Allow the microphone in your phone's settings to order by voice.",
+    "unavailableHint": "Ordering by voice isn't available on this phone. You can order from the menu instead.",
+    "openSettings": "Open settings"
   }
 }

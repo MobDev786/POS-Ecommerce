@@ -415,6 +415,10 @@
     "addToCart": "Dodaj do koszyka",
     "addOne": "Dodaj jeden {{item}}",
     "removeOne": "Usuń jeden {{item}}",
-    "moreNotes": "+{{number}} więcej"
+    "moreNotes": "+{{number}} więcej",
+    "micOff": "Nie słyszę cię",
+    "deniedHint": "Zezwól na mikrofon w ustawieniach telefonu, aby zamawiać głosem.",
+    "unavailableHint": "Zamawianie głosem nie jest dostępne na tym telefonie. Możesz zamówić z menu.",
+    "openSettings": "Otwórz ustawienia"
   }
 }

@@ -395,6 +395,10 @@
     "addToCart": "Shto në shportë",
     "addOne": "Shto një {{item}}",
     "removeOne": "Hiq një {{item}}",
-    "moreNotes": "+{{number}} të tjera"
+    "moreNotes": "+{{number}} të tjera",
+    "micOff": "Nuk të dëgjoj",
+    "deniedHint": "Lejo mikrofonin te cilësimet e telefonit për të porositur me zë.",
+    "unavailableHint": "Porosia me zë nuk është e disponueshme në këtë telefon. Mund të porositësh nga menuja.",
+    "openSettings": "Hap cilësimet"
   }
 }

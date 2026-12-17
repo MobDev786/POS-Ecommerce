@@ -13,6 +13,8 @@
 		2D522C238C3A136F547CD9CF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C807C930994EF3913FEEC99E /* SceneDelegate.swift */; };
 		3C865076453A4DEF8A4D1322 /* Nunito-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14052B616BA14ABF97DEB296 /* Nunito-Regular.ttf */; };
 		5167D78E7CE5125A482DF821 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		A1C0DE5E0000000000000002 /* VoiceRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE5E0000000000000001 /* VoiceRecognizer.swift */; };
+		A1C0DE5E0000000000000004 /* VoiceRecognizer.m in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE5E0000000000000003 /* VoiceRecognizer.m */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		9F8B44B1E07E49F18FFAD59F /* Nunito-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C75CEC6088440D1B7C4E145 /* Nunito-SemiBold.ttf */; };
@@ -33,6 +35,8 @@
 		59AB1D7FEB6A415CA704A06A /* Nunito-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 521007902825; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-Black.ttf"; path = "../src/assets/fonts/Nunito-Black.ttf"; sourceTree = "<group>"; };
 		5C75CEC6088440D1B7C4E145 /* Nunito-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 521007902825; includeInIndex = 0; lastKnownFileType = unknown; name = "Nunito-SemiBold.ttf"; path = "../src/assets/fonts/Nunito-SemiBold.ttf"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-BuzztillEcommerce.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-BuzztillEcommerce.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C0DE5E0000000000000001 /* VoiceRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceRecognizer.swift; path = BuzztillEcommerce/VoiceRecognizer.swift; sourceTree = "<group>"; };
+		A1C0DE5E0000000000000003 /* VoiceRecognizer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = VoiceRecognizer.m; path = BuzztillEcommerce/VoiceRecognizer.m; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = BuzztillEcommerce/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = BuzztillEcommerce/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A1C0F16E2DD0C0A100B7E001 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
@@ -63,6 +67,8 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				C807C930994EF3913FEEC99E /* SceneDelegate.swift */,
+				A1C0DE5E0000000000000001 /* VoiceRecognizer.swift */,
+				A1C0DE5E0000000000000003 /* VoiceRecognizer.m */,
 			);
 			name = BuzztillEcommerce;
 			sourceTree = "<group>";
@@ -293,6 +299,8 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				2D522C238C3A136F547CD9CF /* SceneDelegate.swift in Sources */,
+				A1C0DE5E0000000000000002 /* VoiceRecognizer.swift in Sources */,
+				A1C0DE5E0000000000000004 /* VoiceRecognizer.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

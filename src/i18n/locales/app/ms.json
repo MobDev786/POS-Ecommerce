@@ -385,6 +385,10 @@
     "addToCart": "Tambah ke troli",
     "addOne": "Tambah satu {{item}}",
     "removeOne": "Buang satu {{item}}",
-    "moreNotes": "+{{number}} lagi"
+    "moreNotes": "+{{number}} lagi",
+    "micOff": "Saya tidak dapat mendengar anda",
+    "deniedHint": "Benarkan mikrofon dalam tetapan telefon untuk memesan dengan suara.",
+    "unavailableHint": "Pesanan suara tidak tersedia pada telefon ini. Anda boleh memesan dari menu.",
+    "openSettings": "Buka tetapan"
   }
 }

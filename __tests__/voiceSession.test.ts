@@ -98,6 +98,14 @@ describe('createVoiceSession', () => {
     expect(levels).toEqual([0.6, 0]);
   });
 
+  it('passes on why listening failed', () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onError('denied');
+    expect(state().phase).toBe('missed');
+    expect(state().problem).toBe('denied');
+  });
+
   it('dispose aborts and ignores anything after', async () => {
     const { source, session, state } = setup();
     session.listen();

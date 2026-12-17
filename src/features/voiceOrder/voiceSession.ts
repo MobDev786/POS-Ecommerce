@@ -77,12 +77,12 @@ export function createVoiceSession({ source, parser, locale, dispatch, onLevel }
               onLevel(level);
             }
           },
-          onError() {
+          onError(reason) {
             if (!current() || ended) {
               return;
             }
             end();
-            dispatch({ type: 'failed' });
+            dispatch({ type: 'failed', reason });
           },
         },
         locale(),

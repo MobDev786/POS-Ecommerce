@@ -395,6 +395,10 @@
     "addToCart": "ወደ ጋሪ ያክሉ",
     "addOne": "አንድ {{item}} ያክሉ",
     "removeOne": "አንድ {{item}} ያስወግዱ",
-    "moreNotes": "+{{number}} ተጨማሪ"
+    "moreNotes": "+{{number}} ተጨማሪ",
+    "micOff": "አልሰማሁዎትም",
+    "deniedHint": "በድምፅ ለማዘዝ በስልክዎ ቅንብሮች ውስጥ ማይክሮፎኑን ይፍቀዱ።",
+    "unavailableHint": "በድምፅ ማዘዝ በዚህ ስልክ ላይ አይገኝም። በምትኩ ከምናሌው ማዘዝ ይችላሉ።",
+    "openSettings": "ቅንብሮችን ክፈት"
   }
 }

@@ -395,6 +395,10 @@
     "addToCart": "Añadir al carrito",
     "addOne": "Añadir un {{item}}",
     "removeOne": "Quitar un {{item}}",
-    "moreNotes": "+{{number}} más"
+    "moreNotes": "+{{number}} más",
+    "micOff": "No te oigo",
+    "deniedHint": "Permite el micrófono en los ajustes del teléfono para pedir por voz.",
+    "unavailableHint": "Pedir por voz no está disponible en este teléfono. Puedes pedir desde el menú.",
+    "openSettings": "Abrir ajustes"
   }
 }

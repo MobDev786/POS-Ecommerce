@@ -395,6 +395,10 @@
     "addToCart": "Aggiungi al carrello",
     "addOne": "Aggiungi un {{item}}",
     "removeOne": "Togli un {{item}}",
-    "moreNotes": "+{{number}} altri"
+    "moreNotes": "+{{number}} altri",
+    "micOff": "Non ti sento",
+    "deniedHint": "Consenti il microfono nelle impostazioni del telefono per ordinare a voce.",
+    "unavailableHint": "L'ordine vocale non è disponibile su questo telefono. Puoi ordinare dal menu.",
+    "openSettings": "Apri impostazioni"
   }
 }

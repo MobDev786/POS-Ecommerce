@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { AccessibilityInfo, Image, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Image, Linking, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated, {
@@ -86,7 +86,15 @@ export function VoiceOrderScreen() {
   useEffect(() => () => session.dispose(), [session]);
 
   // Said out loud for screen readers too, as it changes.
-  const bubble = t(BUBBLE[phase]);
+  // The mic refused or no speech recognition on the phone: say so, not "it's noisy".
+  const micOff = phase === 'missed' && (state.problem === 'denied' || state.problem === 'unavailable');
+  const bubble = t(micOff ? 'app.voiceOrder.micOff' : BUBBLE[phase]);
+  const missedHint =
+    state.problem === 'denied'
+      ? 'app.voiceOrder.deniedHint'
+      : state.problem === 'unavailable'
+        ? 'app.voiceOrder.unavailableHint'
+        : 'app.voiceOrder.missedHint';
   useEffect(() => {
     if (Platform.OS === 'ios') {
       AccessibilityInfo.announceForAccessibility(bubble);
@@ -239,11 +247,20 @@ export function VoiceOrderScreen() {
                 {state.transcript || t('app.voiceOrder.listeningHint')}
               </AppText>
             ) : (
-              <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t('app.voiceOrder.missedHint')}</AppText>
+              <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t(missedHint)}</AppText>
             )}
           </View>
-          <View style={{ marginVertical: 12 * u }}>
-            <VoiceWave u={u} level={level} active={phase === 'listening'} reduceMotion={reduceMotion} />
+          <View style={[styles.center, { marginVertical: 12 * u, minHeight: 40 * u }]}>
+            {phase === 'missed' && state.problem === 'denied' ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => Linking.openSettings()}
+                style={({ pressed }) => [styles.settings, { height: 40 * u, borderRadius: 20 * u, paddingHorizontal: 20 * u }, pressed && styles.dim]}>
+                <AppText style={[styles.settingsText, { fontSize: 15 * u }]}>{t('app.voiceOrder.openSettings')}</AppText>
+              </Pressable>
+            ) : (
+              <VoiceWave u={u} level={level} active={phase === 'listening'} reduceMotion={reduceMotion} />
+            )}
           </View>
           <View style={[styles.controls, { gap: 43 * u }]}>
             <Pressable
@@ -330,4 +347,6 @@ const styles = StyleSheet.create({
   cancel: { backgroundColor: voiceColors.navyRaised },
   done: { backgroundColor: voiceColors.white },
   dim: { opacity: 0.7 },
+  settings: { justifyContent: 'center', backgroundColor: voiceColors.navyRaised },
+  settingsText: { fontFamily: fontFamilies.bold, color: voiceColors.white },
 });

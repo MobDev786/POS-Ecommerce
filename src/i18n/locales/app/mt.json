@@ -425,6 +425,10 @@
     "addToCart": "Żid mal-kart",
     "addOne": "Żid wieħed {{item}}",
     "removeOne": "Neħħi wieħed {{item}}",
-    "moreNotes": "+{{number}} oħra"
+    "moreNotes": "+{{number}} oħra",
+    "micOff": "Ma nistax nismgħek",
+    "deniedHint": "Ħalli l-mikrofonu fis-settings tal-mowbajl biex tordna bil-vuċi.",
+    "unavailableHint": "L-ordni bil-vuċi mhux disponibbli fuq dan il-mowbajl. Tista' tordna mill-menu minflok.",
+    "openSettings": "Iftaħ is-settings"
   }
 }

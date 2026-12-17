@@ -415,6 +415,10 @@
     "addToCart": "Přidat do košíku",
     "addOne": "Přidat jeden {{item}}",
     "removeOne": "Odebrat jeden {{item}}",
-    "moreNotes": "+{{number}} další"
+    "moreNotes": "+{{number}} další",
+    "micOff": "Neslyším vás",
+    "deniedHint": "Povolte mikrofon v nastavení telefonu, abyste mohli objednávat hlasem.",
+    "unavailableHint": "Objednávání hlasem není na tomto telefonu dostupné. Můžete objednat z menu.",
+    "openSettings": "Otevřít nastavení"
   }
 }

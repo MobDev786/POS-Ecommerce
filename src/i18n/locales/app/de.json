@@ -395,6 +395,10 @@
     "addToCart": "In den Warenkorb",
     "addOne": "Ein {{item}} hinzufügen",
     "removeOne": "Ein {{item}} entfernen",
-    "moreNotes": "+{{number}} weitere"
+    "moreNotes": "+{{number}} weitere",
+    "micOff": "Ich kann Sie nicht hören",
+    "deniedHint": "Erlauben Sie das Mikrofon in den Einstellungen Ihres Telefons, um per Sprache zu bestellen.",
+    "unavailableHint": "Bestellen per Sprache ist auf diesem Telefon nicht verfügbar. Sie können stattdessen über die Speisekarte bestellen.",
+    "openSettings": "Einstellungen öffnen"
   }
 }

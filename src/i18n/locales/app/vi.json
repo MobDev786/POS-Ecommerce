@@ -385,6 +385,10 @@
     "addToCart": "Thêm vào giỏ",
     "addOne": "Thêm một {{item}}",
     "removeOne": "Bớt một {{item}}",
-    "moreNotes": "+{{number}} món nữa"
+    "moreNotes": "+{{number}} món nữa",
+    "micOff": "Tôi không nghe thấy bạn",
+    "deniedHint": "Hãy cho phép micrô trong cài đặt điện thoại để gọi món bằng giọng nói.",
+    "unavailableHint": "Gọi món bằng giọng nói không khả dụng trên điện thoại này. Bạn có thể gọi món từ thực đơn.",
+    "openSettings": "Mở cài đặt"
   }
 }

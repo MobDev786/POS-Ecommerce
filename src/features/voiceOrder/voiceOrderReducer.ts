@@ -1,5 +1,5 @@
 import type { Money } from '../../utils/format';
-import type { VoiceItem } from './voiceOrderTypes';
+import type { SpeechError, VoiceItem } from './voiceOrderTypes';
 
 /**
  * The voice order screen, one state at a time:
@@ -26,6 +26,8 @@ export type VoiceOrderState = {
   items: VoiceItem[];
   /** This listen came from Add more: its items join `items`. */
   adding: boolean;
+  /** Why the last listen failed (mic refused, no recognizer); null when nothing on the menu was heard. */
+  problem: SpeechError | null;
 };
 
 export type VoiceOrderAction =
@@ -33,7 +35,7 @@ export type VoiceOrderAction =
   | { type: 'listen' }
   | { type: 'heard'; text: string; items: VoiceItem[] }
   | { type: 'finished'; items: VoiceItem[] }
-  | { type: 'failed' }
+  | { type: 'failed'; reason?: SpeechError }
   | { type: 'cancel' }
   | { type: 'quantity'; key: string; delta: number };
 
@@ -45,6 +47,7 @@ export const initialVoiceOrder: VoiceOrderState = {
   heard: [],
   items: [],
   adding: false,
+  problem: null,
 };
 
 const clamp = (n: number) => Math.min(MAX_QUANTITY, Math.max(0, n));
@@ -81,6 +84,7 @@ export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderActi
         ...state,
         ...quiet,
         phase: 'listening',
+        problem: null,
         adding: state.phase === 'review' || (state.phase === 'missed' && state.adding),
       };
 
@@ -103,7 +107,7 @@ export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderActi
       };
 
     case 'failed':
-      return state.phase === 'listening' ? { ...state, phase: 'missed' } : state;
+      return state.phase === 'listening' ? { ...state, phase: 'missed', problem: action.reason ?? 'other' } : state;
 
     case 'cancel':
       if (state.phase !== 'listening' && state.phase !== 'missed') {

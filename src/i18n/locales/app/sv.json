@@ -395,6 +395,10 @@
     "addToCart": "Lägg i varukorgen",
     "addOne": "Lägg till en {{item}}",
     "removeOne": "Ta bort en {{item}}",
-    "moreNotes": "+{{number}} till"
+    "moreNotes": "+{{number}} till",
+    "micOff": "Jag hör dig inte",
+    "deniedHint": "Tillåt mikrofonen i telefonens inställningar för att beställa med rösten.",
+    "unavailableHint": "Beställning med rösten är inte tillgänglig på den här telefonen. Du kan beställa från menyn i stället.",
+    "openSettings": "Öppna inställningar"
   }
 }

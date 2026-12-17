@@ -395,6 +395,10 @@
     "addToCart": "An de Kuerf",
     "addOne": "Een {{item}} derbäisetzen",
     "removeOne": "Een {{item}} ewechhuelen",
-    "moreNotes": "+{{number}} weider"
+    "moreNotes": "+{{number}} weider",
+    "micOff": "Ech héieren dech net",
+    "deniedHint": "Erlaab de Mikro an den Astellunge vum Telefon, fir mat der Stëmm ze bestellen.",
+    "unavailableHint": "Bestelle mat der Stëmm ass op dësem Telefon net disponibel. Du kanns iwwert d'Menü bestellen.",
+    "openSettings": "Astellungen opmaachen"
   }
 }

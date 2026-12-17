@@ -405,6 +405,10 @@
     "addToCart": "Adaugă în coș",
     "addOne": "Adaugă un {{item}}",
     "removeOne": "Elimină un {{item}}",
-    "moreNotes": "+încă {{number}}"
+    "moreNotes": "+încă {{number}}",
+    "micOff": "Nu te aud",
+    "deniedHint": "Permite microfonul în setările telefonului pentru a comanda vocal.",
+    "unavailableHint": "Comanda vocală nu este disponibilă pe acest telefon. Poți comanda din meniu.",
+    "openSettings": "Deschide setările"
   }
 }

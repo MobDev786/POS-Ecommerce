@@ -415,6 +415,10 @@
     "addToCart": "Į krepšelį",
     "addOne": "Pridėti vieną {{item}}",
     "removeOne": "Pašalinti vieną {{item}}",
-    "moreNotes": "+dar {{number}}"
+    "moreNotes": "+dar {{number}}",
+    "micOff": "Jūsų negirdžiu",
+    "deniedHint": "Leiskite mikrofoną telefono nustatymuose, kad galėtumėte užsisakyti balsu.",
+    "unavailableHint": "Užsakymas balsu šiame telefone nepasiekiamas. Galite užsisakyti iš meniu.",
+    "openSettings": "Atidaryti nustatymus"
   }
 }

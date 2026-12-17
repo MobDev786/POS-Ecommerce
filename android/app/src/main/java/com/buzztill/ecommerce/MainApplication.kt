@@ -16,6 +16,8 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // Reloads the app when the layout direction changes (language picker).
           add(AppRestartPackage())
+          // Order by voice: the phone's speech recognition.
+          add(VoiceRecognizerPackage())
         },
     )
   }

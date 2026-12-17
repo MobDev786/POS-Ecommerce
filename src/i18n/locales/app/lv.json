@@ -405,6 +405,10 @@
     "addToCart": "Pievienot grozam",
     "addOne": "Pievienot vienu {{item}}",
     "removeOne": "Noņemt vienu {{item}}",
-    "moreNotes": "+vēl {{number}}"
+    "moreNotes": "+vēl {{number}}",
+    "micOff": "Es jūs nedzirdu",
+    "deniedHint": "Atļaujiet mikrofonu tālruņa iestatījumos, lai pasūtītu ar balsi.",
+    "unavailableHint": "Pasūtīšana ar balsi šajā tālrunī nav pieejama. Varat pasūtīt no ēdienkartes.",
+    "openSettings": "Atvērt iestatījumus"
   }
 }
