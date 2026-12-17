@@ -56,8 +56,8 @@ const ROOM = require('../../../assets/images/voice/room.webp');
 
 /** The design's waiter scale and place for each half of the story. */
 const SEATED = { s: 0.9, y: 132 };
-/** The order card's top never comes above here (design points): just under his bow tie, so his face stays in view. */
-const CARD_TOP = 320;
+/** The order card's top never comes above here (design points): under the hand holding his notepad, so his face and the notepad stay in view. */
+const CARD_TOP = 425;
 const STANDING = { s: 0.95, y: 167 };
 const rigLeft = (s: number) => 195 - 215 * s;
 
