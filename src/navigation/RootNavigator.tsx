@@ -25,6 +25,7 @@ import { MerchantScreen } from '../features/merchants/screens/MerchantScreen';
 import { PopularItemsScreen } from '../features/merchants/screens/PopularItemsScreen';
 import { MerchantListScreen } from '../features/merchants/screens/MerchantListScreen';
 import { ProductScreen } from '../features/merchants/screens/ProductScreen';
+import { VoiceOrderScreen } from '../features/voiceOrder/screens/VoiceOrderScreen';
 import { SearchScreen } from '../features/search/screens/SearchScreen';
 import { LanguageScreen } from '../features/account/screens/LanguageScreen';
 import { AddressFormScreen } from '../features/addresses/screens/AddressFormScreen';
@@ -143,6 +144,11 @@ function AppStack() {
       <Stack.Screen name="MerchantList" component={MerchantListScreen} />
       <Stack.Screen name="Merchant" component={MerchantScreen} />
       <Stack.Screen name="PopularItems" component={PopularItemsScreen} />
+      <Stack.Screen
+        name="VoiceOrder"
+        component={VoiceOrderScreen}
+        options={{ animation: 'slide_from_bottom', gestureEnabled: false }}
+      />
       <Stack.Screen
         name="Product"
         component={ProductScreen}

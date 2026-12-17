@@ -1,0 +1,110 @@
+import {
+  initialVoiceOrder,
+  orderTotal,
+  voiceOrderReducer,
+  type VoiceOrderState,
+} from '../src/features/voiceOrder/voiceOrderReducer';
+import type { VoiceItem } from '../src/features/voiceOrder/voiceOrderTypes';
+
+const burger: VoiceItem = { key: 'burger', name: 'Chicken burger', unitPrice: 950, quantity: 2 };
+const fries: VoiceItem = { key: 'fries|no salt', name: 'Large fries', note: 'No salt', unitPrice: 350, quantity: 1 };
+const lemonade: VoiceItem = { key: 'lemonade', name: 'Mint lemonade', unitPrice: 300, quantity: 2 };
+
+const run = (state: VoiceOrderState, ...actions: Parameters<typeof voiceOrderReducer>[1][]) =>
+  actions.reduce(voiceOrderReducer, state);
+
+describe('voiceOrderReducer', () => {
+  it('starts with the waiter arriving, then waits for the mic', () => {
+    expect(initialVoiceOrder.phase).toBe('arriving');
+    expect(run(initialVoiceOrder, { type: 'arrived' }).phase).toBe('idle');
+  });
+
+  it('listens, notes what it hears and reads the order back', () => {
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'heard', text: 'Two chicken burgers', items: [burger] },
+    );
+    expect(state.phase).toBe('listening');
+    expect(state.transcript).toBe('Two chicken burgers');
+    expect(state.heard).toEqual([burger]);
+
+    const done = voiceOrderReducer(state, { type: 'finished', items: [burger, fries, lemonade] });
+    expect(done.phase).toBe('review');
+    expect(done.items).toEqual([burger, fries, lemonade]);
+    expect(orderTotal(done.items)).toBe(2850);
+  });
+
+  it('says it missed it when nothing on the menu was heard', () => {
+    const state = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'finished', items: [] });
+    expect(state.phase).toBe('missed');
+  });
+
+  it('goes to missed when listening fails', () => {
+    const state = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'failed' });
+    expect(state.phase).toBe('missed');
+  });
+
+  it('Add more adds what is said next to the order under review', () => {
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'finished', items: [burger, fries] },
+      { type: 'listen' },
+      { type: 'finished', items: [{ ...burger, quantity: 1 }, lemonade] },
+    );
+    expect(state.phase).toBe('review');
+    expect(state.items).toEqual([{ ...burger, quantity: 3 }, fries, lemonade]);
+  });
+
+  it('a fresh order after the review replaces nothing until it is said', () => {
+    // Cancelling Add more keeps the order that was being reviewed.
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'finished', items: [burger] },
+      { type: 'listen' },
+      { type: 'cancel' },
+    );
+    expect(state.phase).toBe('review');
+    expect(state.items).toEqual([burger]);
+  });
+
+  it('cancelling the first listen goes back to waiting', () => {
+    const state = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'cancel' });
+    expect(state.phase).toBe('idle');
+    expect(state.transcript).toBe('');
+  });
+
+  it('a miss during Add more still returns to the order on cancel', () => {
+    const state = run(
+      initialVoiceOrder,
+      { type: 'arrived' },
+      { type: 'listen' },
+      { type: 'finished', items: [burger] },
+      { type: 'listen' },
+      { type: 'failed' },
+      { type: 'cancel' },
+    );
+    expect(state.phase).toBe('review');
+    expect(state.items).toEqual([burger]);
+  });
+
+  it('changes a quantity between 0 and 20', () => {
+    let state = run(initialVoiceOrder, { type: 'arrived' }, { type: 'listen' }, { type: 'finished', items: [fries] });
+    state = run(state, { type: 'quantity', key: fries.key, delta: -1 }, { type: 'quantity', key: fries.key, delta: -1 });
+    expect(state.items[0].quantity).toBe(0);
+    for (let i = 0; i < 25; i++) {
+      state = voiceOrderReducer(state, { type: 'quantity', key: fries.key, delta: 1 });
+    }
+    expect(state.items[0].quantity).toBe(20);
+  });
+
+  it('ignores events that do not fit the moment', () => {
+    expect(voiceOrderReducer(initialVoiceOrder, { type: 'heard', text: 'x', items: [] })).toBe(initialVoiceOrder);
+    expect(voiceOrderReducer(initialVoiceOrder, { type: 'finished', items: [burger] })).toBe(initialVoiceOrder);
+  });
+});

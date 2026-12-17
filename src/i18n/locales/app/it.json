@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Nessun preferito per ora",
     "emptyBody": "Tocca il cuore di un negozio o di un marchio per salvarlo qui."
+  },
+  "voiceOrder": {
+    "fab": "Ordina con la voce",
+    "tooltip": "Tocca per ordinare con la voce",
+    "title": "Ordina con la voce",
+    "greeting": "Come posso aiutarti?",
+    "hint": "Tocca il microfono e dillo come lo diresti a un cameriere.",
+    "start": "Inizia a ordinare con la voce",
+    "listening": "In ascolto",
+    "listeningHint": "Ti ascolto. Di' il tuo ordine.",
+    "writing": "Vai pure, sto scrivendo",
+    "gotIt": "Ricevuto! È giusto?",
+    "missed": "Scusa, non ho capito",
+    "missedHint": "C'è rumore qui. Avvicina un po' il telefono e riprova.",
+    "tryAgain": "Riprova",
+    "cancel": "Annulla",
+    "done": "Fatto",
+    "close": "Chiudi",
+    "total": "Totale",
+    "addMore": "Aggiungi altro",
+    "addMoreLabel": "Aggiungi altro con la voce",
+    "addToCart": "Aggiungi al carrello",
+    "addOne": "Aggiungi un {{item}}",
+    "removeOne": "Togli un {{item}}",
+    "moreNotes": "+{{number}} altri"
   }
 }

@@ -391,5 +391,30 @@
   "favourites": {
     "emptyTitle": "Mėgstamiausių dar nėra",
     "emptyBody": "Bakstelėkite parduotuvės ar prekės ženklo širdelę, kad išsaugotumėte čia."
+  },
+  "voiceOrder": {
+    "fab": "Užsakyti balsu",
+    "tooltip": "Palieskite, kad užsakytumėte balsu",
+    "title": "Užsakyti balsu",
+    "greeting": "Kuo galiu padėti?",
+    "hint": "Palieskite mikrofoną ir pasakykite taip, kaip pasakytumėte padavėjui.",
+    "start": "Pradėti užsakymą balsu",
+    "listening": "Klausosi",
+    "listeningHint": "Klausausi. Pasakykite savo užsakymą.",
+    "writing": "Sakykite, užsirašau",
+    "gotIt": "Supratau! Ar teisingai?",
+    "missed": "Atsiprašau, nesupratau",
+    "missedHint": "Čia triukšminga. Prilaikykite telefoną arčiau ir bandykite dar kartą.",
+    "tryAgain": "Bandyti dar kartą",
+    "cancel": "Atšaukti",
+    "done": "Atlikta",
+    "close": "Uždaryti",
+    "total": "Iš viso",
+    "addMore": "Pridėti daugiau",
+    "addMoreLabel": "Pridėti daugiau balsu",
+    "addToCart": "Į krepšelį",
+    "addOne": "Pridėti vieną {{item}}",
+    "removeOne": "Pašalinti vieną {{item}}",
+    "moreNotes": "+dar {{number}}"
   }
 }

@@ -2,6 +2,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { TableArrival } from '../features/dineIn/dineInSlice';
 import type { OrdersFilter } from '../features/orders/orderProgress';
 import type { ReservationResult } from '../features/reservations/reservationsSlice';
+import type { VoiceOrderContext } from '../features/voiceOrder/voiceOrderTypes';
 import type {
   CategoryId,
   ChainId,
@@ -68,6 +69,8 @@ export type RootStackParamList = {
     itemCount: number;
     total?: number;
   };
+  /** Order by voice, at the table or for delivery. */
+  VoiceOrder: { context: VoiceOrderContext };
   PopularItems: { merchantId: MerchantId };
   Product: { merchantId: MerchantId; productId: ProductId };
 

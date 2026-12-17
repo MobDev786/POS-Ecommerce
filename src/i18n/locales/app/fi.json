@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Ei vielä suosikkeja",
     "emptyBody": "Napauta kaupan tai brändin sydäntä, niin se tallentuu tänne."
+  },
+  "voiceOrder": {
+    "fab": "Tilaa äänellä",
+    "tooltip": "Napauta tilataksesi äänellä",
+    "title": "Tilaa äänellä",
+    "greeting": "Miten voin auttaa?",
+    "hint": "Napauta mikrofonia ja sano se kuin sanoisit tarjoilijalle.",
+    "start": "Aloita äänitilaus",
+    "listening": "Kuuntelee",
+    "listeningHint": "Kuuntelen. Kerro tilauksesi.",
+    "writing": "Jatka vain, kirjoitan ylös",
+    "gotIt": "Selvä! Onko tämä oikein?",
+    "missed": "Anteeksi, en saanut selvää",
+    "missedHint": "Täällä on meluisaa. Pidä puhelinta vähän lähempänä ja yritä uudelleen.",
+    "tryAgain": "Yritä uudelleen",
+    "cancel": "Peruuta",
+    "done": "Valmis",
+    "close": "Sulje",
+    "total": "Yhteensä",
+    "addMore": "Lisää",
+    "addMoreLabel": "Lisää äänellä",
+    "addToCart": "Lisää ostoskoriin",
+    "addOne": "Lisää yksi {{item}}",
+    "removeOne": "Poista yksi {{item}}",
+    "moreNotes": "+{{number}} lisää"
   }
 }

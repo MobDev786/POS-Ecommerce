@@ -361,5 +361,30 @@
   "favourites": {
     "emptyTitle": "お気に入りはまだありません",
     "emptyBody": "店舗やブランドのハートをタップすると、ここに保存されます。"
+  },
+  "voiceOrder": {
+    "fab": "音声で注文",
+    "tooltip": "タップして音声で注文",
+    "title": "音声で注文",
+    "greeting": "ご注文はいかがなさいますか？",
+    "hint": "マイクをタップして、店員に話すように言ってください。",
+    "start": "音声注文を開始",
+    "listening": "聞き取り中",
+    "listeningHint": "聞いています。ご注文をどうぞ。",
+    "writing": "どうぞ、メモしています",
+    "gotIt": "かしこまりました！これでよろしいですか？",
+    "missed": "すみません、聞き取れませんでした",
+    "missedHint": "周りが騒がしいようです。スマホを少し近づけて、もう一度お試しください。",
+    "tryAgain": "もう一度",
+    "cancel": "キャンセル",
+    "done": "完了",
+    "close": "閉じる",
+    "total": "合計",
+    "addMore": "追加する",
+    "addMoreLabel": "音声で追加",
+    "addToCart": "カートに追加",
+    "addOne": "{{item}}を1つ追加",
+    "removeOne": "{{item}}を1つ減らす",
+    "moreNotes": "+ほか{{number}}件"
   }
 }

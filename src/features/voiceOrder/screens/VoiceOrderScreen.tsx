@@ -1,0 +1,333 @@
+import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { AccessibilityInfo, Image, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
+
+import { AppText, Icon } from '../../../components/ui';
+import { fontFamilies } from '../../../theme/typography';
+import i18n, { t } from '../../../i18n/setup';
+import type { RootStackParamList } from '../../../navigation/types';
+import { MicButton } from '../components/MicButton';
+import { NoteChips } from '../components/NoteChips';
+import { ReviewSheet } from '../components/ReviewSheet';
+import { SpeechBubble } from '../components/SpeechBubble';
+import { VoiceWave } from '../components/VoiceWave';
+import { RIG_SIZE, WaiterRig, type WaiterPose } from '../components/WaiterRig';
+import { DESIGN_WIDTH, useStageUnit, voiceColors } from '../components/voiceStyle';
+import { listenLocale } from '../speechLocale';
+import { createOrderParser, createSpeechSource } from '../voiceDeps';
+import { initialVoiceOrder, voiceOrderReducer, type VoicePhase } from '../voiceOrderReducer';
+import { createVoiceSession } from '../voiceSession';
+
+type Navigation = NativeStackNavigationProp<RootStackParamList>;
+
+const ROOM = require('../../../assets/images/voice/room.webp');
+
+/** The design's waiter scale and place for each half of the story. */
+const SEATED = { s: 0.9, y: 132 };
+const STANDING = { s: 0.95, y: 167 };
+const rigLeft = (s: number) => 195 - 215 * s;
+
+const POSE: Record<VoicePhase, WaiterPose> = {
+  arriving: 'arrive',
+  idle: 'idle',
+  listening: 'listen',
+  review: 'review',
+  missed: 'missed',
+};
+
+const BUBBLE: Record<VoicePhase, string> = {
+  arriving: 'app.voiceOrder.greeting',
+  idle: 'app.voiceOrder.greeting',
+  listening: 'app.voiceOrder.writing',
+  review: 'app.voiceOrder.gotIt',
+  missed: 'app.voiceOrder.missed',
+};
+
+/**
+ * Order by voice, for delivery and for the table: a waiter walks in, listens,
+ * notes each item on the table and reads the order back.
+ */
+export function VoiceOrderScreen() {
+  const navigation = useNavigation<Navigation>();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'VoiceOrder'>>();
+  const { context } = params;
+  const insets = useSafeAreaInsets();
+  const u = useStageUnit();
+  const reduceMotion = useReducedMotion();
+
+  const [state, dispatch] = useReducer(voiceOrderReducer, initialVoiceOrder);
+  const { phase } = state;
+  const level = useSharedValue(0);
+
+  const session = useMemo(
+    () =>
+      createVoiceSession({
+        source: createSpeechSource(),
+        parser: createOrderParser(context.restaurantId),
+        locale: () => listenLocale(i18n.language),
+        dispatch,
+        onLevel: value => {
+          level.value = withTiming(value, { duration: 90 });
+        },
+      }),
+    [context.restaurantId, level],
+  );
+  useEffect(() => () => session.dispose(), [session]);
+
+  // Said out loud for screen readers too, as it changes.
+  const bubble = t(BUBBLE[phase]);
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(bubble);
+    }
+  }, [bubble]);
+
+  const onArrived = useCallback(() => dispatch({ type: 'arrived' }), []);
+  const close = useCallback(() => {
+    session.dispose();
+    navigation.goBack();
+  }, [navigation, session]);
+  // Phase 3 puts the order in the basket here, in place of what is there.
+  const addToCart = close;
+
+  // The waiter stands back while waiting, and steps up to the table once listening.
+  const standing = phase === 'arriving' || phase === 'idle';
+  const step = useSharedValue(standing ? 1 : 0);
+  useEffect(() => {
+    step.value = reduceMotion ? (standing ? 1 : 0) : withTiming(standing ? 1 : 0, { duration: 450, easing: Easing.inOut(Easing.cubic) });
+  }, [standing, step, reduceMotion]);
+  const rigScale = 0.34 * SEATED.s * u;
+  // Worked out here: the animated style runs on the UI thread and can't call back into JS.
+  const standX = (rigLeft(STANDING.s) - rigLeft(SEATED.s)) * u;
+  const standY = (STANDING.y - SEATED.y) * u;
+  const standScale = STANDING.s / SEATED.s - 1;
+  const rigStyle = useAnimatedStyle(() => {
+    const p = step.value;
+    return {
+      transform: [{ translateX: standX * p }, { translateY: standY * p }, { scale: 1 + standScale * p }],
+    };
+  });
+
+  // The panel's words fade in once he has arrived.
+  const intro = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    if (!reduceMotion) {
+      intro.value = withDelay(1500, withTiming(1, { duration: 300 }));
+    }
+  }, [intro, reduceMotion]);
+  const introStyle = useAnimatedStyle(() => ({ opacity: intro.value }));
+
+  const atTable = phase === 'listening' || phase === 'missed';
+  const haloY = standing ? 360 : 320;
+  const pillLabel = context.type === 'dineIn' ? context.tableLabel : context.restaurantName;
+
+  return (
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" />
+      <Image source={ROOM} style={{ width: DESIGN_WIDTH * u, height: 620 * u }} resizeMode="cover" />
+
+      <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id="halo">
+            <Stop offset="0" stopColor="#FFF8EC" stopOpacity={0.95} />
+            <Stop offset="0.55" stopColor="#FFF3DF" stopOpacity={0.6} />
+            <Stop offset="1" stopColor="#FFF3DF" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={195 * u} cy={haloY * u} r={170 * u} fill="url(#halo)" />
+      </Svg>
+
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.rig,
+          { left: rigLeft(SEATED.s) * u, top: SEATED.y * u, width: RIG_SIZE * rigScale, height: RIG_SIZE * rigScale },
+          rigStyle,
+        ]}>
+        <WaiterRig
+          scale={rigScale}
+          pose={POSE[phase]}
+          noted={state.heard.length}
+          reduceMotion={reduceMotion}
+          enterFrom={340 * u}
+          onArrived={onArrived}
+        />
+      </Animated.View>
+
+      <View style={[styles.bubble, { top: (standing ? 112 : 104) * u }]} pointerEvents="none">
+        {phase === 'arriving' ? (
+          <Animated.View style={introStyle}>
+            <SpeechBubble text={bubble} size="large" u={u} reduceMotion={reduceMotion} />
+          </Animated.View>
+        ) : (
+          <SpeechBubble text={bubble} size={standing ? 'large' : 'small'} u={u} reduceMotion={reduceMotion} />
+        )}
+      </View>
+
+      {atTable ? (
+        <>
+          <Svg pointerEvents="none" width={DESIGN_WIDTH * u} height={142 * u} viewBox="0 498 390 142" style={[styles.abs, { top: 498 * u }]}>
+            <Path d="M0 520Q195 498 390 520V640H0Z" fill="#8A4F1E" />
+            <Path d="M0 527Q195 505 390 527V640H0Z" fill="#C07C3C" />
+            <Path
+              d="M-5 549Q195 527 395 549M-5 575Q195 553 395 575M-5 601Q195 579 395 601"
+              stroke="#A9672C"
+              strokeWidth={1.5}
+              opacity={0.6}
+              fill="none"
+            />
+          </Svg>
+          <View style={[styles.abs, styles.notes, { top: 496 * u }]} pointerEvents="none">
+            <NoteChips items={state.heard} u={u} reduceMotion={reduceMotion} />
+          </View>
+        </>
+      ) : null}
+
+      <View style={[styles.topBar, { top: insets.top + 8 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('app.voiceOrder.close')}
+          hitSlop={8}
+          onPress={close}
+          style={({ pressed }) => [styles.close, pressed && styles.dim]}>
+          <Icon name="close" size={18} color={voiceColors.navy} />
+        </Pressable>
+        <View style={styles.pill}>
+          <AppText style={styles.pillText} numberOfLines={1}>
+            {pillLabel}
+          </AppText>
+        </View>
+      </View>
+
+      {standing ? (
+        <View style={[styles.panel, { borderTopLeftRadius: 36 * u, borderTopRightRadius: 36 * u, paddingBottom: insets.bottom + 28 * u }]}>
+          <Animated.View style={[styles.center, introStyle]}>
+            <AppText style={[styles.title, { fontSize: 22 * u, lineHeight: 28 * u }]} accessibilityRole="header">
+              {t('app.voiceOrder.title')}
+            </AppText>
+            <AppText style={[styles.hint, { fontSize: 15 * u, lineHeight: 22 * u, marginTop: 6 * u }]}>
+              {t('app.voiceOrder.hint')}
+            </AppText>
+          </Animated.View>
+          <View style={[styles.center, { marginTop: 22 * u, height: 84 * u }]}>
+            {phase === 'idle' ? (
+              <MicButton radius={42 * u} label={t('app.voiceOrder.start')} ringing reduceMotion={reduceMotion} onPress={session.listen} />
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+
+      {atTable ? (
+        <View style={[styles.panel, { borderTopLeftRadius: 36 * u, borderTopRightRadius: 36 * u, paddingTop: 24 * u, paddingBottom: insets.bottom + 24 * u }]}>
+          <View style={[styles.center, { minHeight: 52 * u, paddingHorizontal: 24 * u }]}>
+            {phase === 'listening' ? (
+              <AppText
+                style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }, !state.transcript && styles.waiting]}
+                numberOfLines={2}
+                accessibilityLiveRegion="polite">
+                {state.transcript || t('app.voiceOrder.listeningHint')}
+              </AppText>
+            ) : (
+              <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t('app.voiceOrder.missedHint')}</AppText>
+            )}
+          </View>
+          <View style={{ marginVertical: 12 * u }}>
+            <VoiceWave u={u} level={level} active={phase === 'listening'} reduceMotion={reduceMotion} />
+          </View>
+          <View style={[styles.controls, { gap: 43 * u }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('app.voiceOrder.cancel')}
+              onPress={session.cancel}
+              style={({ pressed }) => [styles.round, styles.cancel, { width: 56 * u, height: 56 * u, borderRadius: 28 * u }, pressed && styles.dim]}>
+              <Icon name="close" size={18 * u} color={voiceColors.white} />
+            </Pressable>
+            {phase === 'missed' ? (
+              <MicButton radius={36 * u} label={t('app.voiceOrder.tryAgain')} ringing reduceMotion={reduceMotion} onPress={session.listen} />
+            ) : (
+              <MicButton radius={36 * u} label={t('app.voiceOrder.listening')} ringing reduceMotion={reduceMotion} disabled />
+            )}
+            {phase === 'listening' ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('app.voiceOrder.done')}
+                onPress={session.done}
+                style={({ pressed }) => [styles.round, styles.done, { width: 56 * u, height: 56 * u, borderRadius: 28 * u }, pressed && styles.dim]}>
+                <Icon name="check" size={20 * u} color={voiceColors.navy} />
+              </Pressable>
+            ) : (
+              <View style={{ width: 56 * u }} />
+            )}
+          </View>
+        </View>
+      ) : null}
+
+      {phase === 'review' ? (
+        <ReviewSheet
+          items={state.items}
+          u={u}
+          bottomInset={insets.bottom}
+          reduceMotion={reduceMotion}
+          onQuantity={(key, delta) => dispatch({ type: 'quantity', key, delta })}
+          onAddMore={session.listen}
+          onAddToCart={addToCart}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: voiceColors.peach, overflow: 'hidden' },
+  abs: { position: 'absolute', left: 0, right: 0 },
+  rig: { position: 'absolute', transformOrigin: 'left top' },
+  bubble: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  notes: { alignItems: 'center' },
+  topBar: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  close: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: voiceColors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pill: {
+    maxWidth: '60%',
+    height: 44,
+    paddingHorizontal: 20,
+    borderRadius: 22,
+    backgroundColor: voiceColors.white,
+    justifyContent: 'center',
+  },
+  pillText: { fontFamily: fontFamilies.bold, fontSize: 15, color: voiceColors.navy },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: voiceColors.navy, paddingTop: 34 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: fontFamilies.extrabold, color: voiceColors.white, textAlign: 'center' },
+  hint: { fontFamily: fontFamilies.medium, color: voiceColors.textOnNavyMuted, textAlign: 'center', maxWidth: 300 },
+  said: { fontFamily: fontFamilies.semibold, color: voiceColors.white, textAlign: 'center' },
+  waiting: { color: voiceColors.textOnNavyMuted },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  round: { alignItems: 'center', justifyContent: 'center' },
+  cancel: { backgroundColor: voiceColors.navyRaised },
+  done: { backgroundColor: voiceColors.white },
+  dim: { opacity: 0.7 },
+});

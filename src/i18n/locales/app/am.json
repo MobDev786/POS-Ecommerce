@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "እስካሁን ተወዳጆች የሉም",
     "emptyBody": "እዚህ ለማስቀመጥ በመደብር ወይም በብራንድ ላይ ያለውን ልብ ይንኩ።"
+  },
+  "voiceOrder": {
+    "fab": "በድምጽ ይዘዙ",
+    "tooltip": "በድምጽ ለማዘዝ ይንኩ",
+    "title": "በድምጽ ይዘዙ",
+    "greeting": "እንዴት ልርዳዎት?",
+    "hint": "ማይክሮፎኑን ይንኩና ለአስተናጋጅ እንደሚነግሩት ይናገሩ።",
+    "start": "በድምጽ ማዘዝ ይጀምሩ",
+    "listening": "እያዳመጠ ነው",
+    "listeningHint": "እያዳመጥኩ ነው። ትዕዛዝዎን ይናገሩ።",
+    "writing": "ይቀጥሉ፣ እየጻፍኩ ነው",
+    "gotIt": "ገብቶኛል! ትክክል ነው?",
+    "missed": "ይቅርታ፣ አልሰማሁትም",
+    "missedHint": "እዚህ ጫጫታ አለ። ስልኩን ትንሽ ያቅርቡና እንደገና ይሞክሩ።",
+    "tryAgain": "እንደገና ይሞክሩ",
+    "cancel": "ሰርዝ",
+    "done": "ተጠናቋል",
+    "close": "ዝጋ",
+    "total": "ጠቅላላ",
+    "addMore": "ተጨማሪ ያክሉ",
+    "addMoreLabel": "በድምጽ ተጨማሪ ያክሉ",
+    "addToCart": "ወደ ጋሪ ያክሉ",
+    "addOne": "አንድ {{item}} ያክሉ",
+    "removeOne": "አንድ {{item}} ያስወግዱ",
+    "moreNotes": "+{{number}} ተጨማሪ"
   }
 }

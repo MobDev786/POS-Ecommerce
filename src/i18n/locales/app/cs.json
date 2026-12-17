@@ -391,5 +391,30 @@
   "favourites": {
     "emptyTitle": "Zatím žádné oblíbené",
     "emptyBody": "Klepněte na srdce u obchodu nebo značky a uložte si je sem."
+  },
+  "voiceOrder": {
+    "fab": "Objednat hlasem",
+    "tooltip": "Klepnutím objednáte hlasem",
+    "title": "Objednat hlasem",
+    "greeting": "Jak vám mohu pomoci?",
+    "hint": "Klepněte na mikrofon a řekněte to, jako byste to řekli číšníkovi.",
+    "start": "Začít hlasovou objednávku",
+    "listening": "Poslouchá",
+    "listeningHint": "Poslouchám. Řekněte svou objednávku.",
+    "writing": "Pokračujte, zapisuji si to",
+    "gotIt": "Rozumím! Je to tak správně?",
+    "missed": "Promiňte, nerozuměl jsem",
+    "missedHint": "Je tu hluk. Přibližte telefon trochu blíž a zkuste to znovu.",
+    "tryAgain": "Zkusit znovu",
+    "cancel": "Zrušit",
+    "done": "Hotovo",
+    "close": "Zavřít",
+    "total": "Celkem",
+    "addMore": "Přidat další",
+    "addMoreLabel": "Přidat další hlasem",
+    "addToCart": "Přidat do košíku",
+    "addOne": "Přidat jeden {{item}}",
+    "removeOne": "Odebrat jeden {{item}}",
+    "moreNotes": "+{{number}} další"
   }
 }

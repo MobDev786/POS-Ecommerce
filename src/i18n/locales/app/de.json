@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Noch keine Favoriten",
     "emptyBody": "Tippe auf das Herz bei einem Geschäft oder einer Marke, um sie hier zu speichern."
+  },
+  "voiceOrder": {
+    "fab": "Per Sprache bestellen",
+    "tooltip": "Tippen Sie, um per Sprache zu bestellen",
+    "title": "Per Sprache bestellen",
+    "greeting": "Wie kann ich Ihnen helfen?",
+    "hint": "Tippen Sie auf das Mikrofon und sagen Sie es so, wie Sie es einem Kellner sagen würden.",
+    "start": "Sprachbestellung starten",
+    "listening": "Hört zu",
+    "listeningHint": "Ich höre zu. Sagen Sie Ihre Bestellung.",
+    "writing": "Bitte, ich schreibe mit",
+    "gotIt": "Verstanden! Stimmt das so?",
+    "missed": "Entschuldigung, das habe ich nicht verstanden",
+    "missedHint": "Hier ist es laut. Halten Sie das Telefon etwas näher und versuchen Sie es erneut.",
+    "tryAgain": "Erneut versuchen",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "close": "Schließen",
+    "total": "Gesamt",
+    "addMore": "Mehr hinzufügen",
+    "addMoreLabel": "Mehr per Sprache hinzufügen",
+    "addToCart": "In den Warenkorb",
+    "addOne": "Ein {{item}} hinzufügen",
+    "removeOne": "Ein {{item}} entfernen",
+    "moreNotes": "+{{number}} weitere"
   }
 }

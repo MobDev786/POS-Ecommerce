@@ -361,5 +361,30 @@
   "favourites": {
     "emptyTitle": "아직 즐겨찾기가 없어요",
     "emptyBody": "매장이나 브랜드의 하트를 누르면 여기에 저장돼요."
+  },
+  "voiceOrder": {
+    "fab": "음성으로 주문",
+    "tooltip": "탭하여 음성으로 주문",
+    "title": "음성으로 주문",
+    "greeting": "무엇을 도와드릴까요?",
+    "hint": "마이크를 탭하고 직원에게 말하듯이 말씀해 주세요.",
+    "start": "음성 주문 시작",
+    "listening": "듣는 중",
+    "listeningHint": "듣고 있어요. 주문을 말씀해 주세요.",
+    "writing": "말씀하세요, 받아 적고 있어요",
+    "gotIt": "알겠습니다! 이게 맞나요?",
+    "missed": "죄송해요, 잘 못 들었어요",
+    "missedHint": "주변이 시끄러워요. 휴대폰을 조금 더 가까이 대고 다시 시도해 주세요.",
+    "tryAgain": "다시 시도",
+    "cancel": "취소",
+    "done": "완료",
+    "close": "닫기",
+    "total": "합계",
+    "addMore": "더 추가",
+    "addMoreLabel": "음성으로 더 추가",
+    "addToCart": "장바구니에 담기",
+    "addOne": "{{item}} 하나 추가",
+    "removeOne": "{{item}} 하나 빼기",
+    "moreNotes": "+{{number}}개 더"
   }
 }

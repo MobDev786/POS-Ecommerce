@@ -361,5 +361,30 @@
   "favourites": {
     "emptyTitle": "Belum ada favorit",
     "emptyBody": "Ketuk hati pada toko atau merek untuk menyimpannya di sini."
+  },
+  "voiceOrder": {
+    "fab": "Pesan dengan suara",
+    "tooltip": "Ketuk untuk memesan dengan suara",
+    "title": "Pesan dengan suara",
+    "greeting": "Ada yang bisa saya bantu?",
+    "hint": "Ketuk mikrofon dan ucapkan seperti Anda berbicara kepada pelayan.",
+    "start": "Mulai memesan dengan suara",
+    "listening": "Mendengarkan",
+    "listeningHint": "Saya mendengarkan. Sebutkan pesanan Anda.",
+    "writing": "Silakan, saya catat",
+    "gotIt": "Baik! Apakah sudah benar?",
+    "missed": "Maaf, saya tidak menangkapnya",
+    "missedHint": "Di sini bising. Dekatkan ponsel sedikit dan coba lagi.",
+    "tryAgain": "Coba lagi",
+    "cancel": "Batal",
+    "done": "Selesai",
+    "close": "Tutup",
+    "total": "Total",
+    "addMore": "Tambah lagi",
+    "addMoreLabel": "Tambah lagi dengan suara",
+    "addToCart": "Tambah ke keranjang",
+    "addOne": "Tambah satu {{item}}",
+    "removeOne": "Kurangi satu {{item}}",
+    "moreNotes": "+{{number}} lainnya"
   }
 }

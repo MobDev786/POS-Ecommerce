@@ -391,5 +391,30 @@
   "favourites": {
     "emptyTitle": "Zatiaľ žiadne obľúbené",
     "emptyBody": "Ťuknite na srdce pri obchode alebo značke a uložte si ich sem."
+  },
+  "voiceOrder": {
+    "fab": "Objednať hlasom",
+    "tooltip": "Ťuknutím objednáte hlasom",
+    "title": "Objednať hlasom",
+    "greeting": "Ako vám môžem pomôcť?",
+    "hint": "Ťuknite na mikrofón a povedzte to tak, ako by ste to povedali čašníkovi.",
+    "start": "Začať hlasovú objednávku",
+    "listening": "Počúva",
+    "listeningHint": "Počúvam. Povedzte svoju objednávku.",
+    "writing": "Pokračujte, zapisujem si to",
+    "gotIt": "Rozumiem! Je to správne?",
+    "missed": "Prepáčte, nerozumel som",
+    "missedHint": "Je tu hluk. Priblížte telefón trochu bližšie a skúste to znova.",
+    "tryAgain": "Skúsiť znova",
+    "cancel": "Zrušiť",
+    "done": "Hotovo",
+    "close": "Zavrieť",
+    "total": "Spolu",
+    "addMore": "Pridať ďalšie",
+    "addMoreLabel": "Pridať ďalšie hlasom",
+    "addToCart": "Pridať do košíka",
+    "addOne": "Pridať jeden {{item}}",
+    "removeOne": "Odobrať jeden {{item}}",
+    "moreNotes": "+{{number}} ďalšie"
   }
 }

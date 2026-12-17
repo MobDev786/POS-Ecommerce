@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "No favourites yet",
     "emptyBody": "Tap the heart on a store or brand to keep it here."
+  },
+  "voiceOrder": {
+    "fab": "Order by voice",
+    "tooltip": "Tap to order by voice",
+    "title": "Order by voice",
+    "greeting": "How can I help you?",
+    "hint": "Tap the mic and say it like you would to a waiter.",
+    "start": "Start ordering by voice",
+    "listening": "Listening",
+    "listeningHint": "I'm listening. Say your order.",
+    "writing": "Go on, I'm writing it down",
+    "gotIt": "Got it! Is this right?",
+    "missed": "Sorry, I missed that",
+    "missedHint": "It's noisy in here. Hold the phone a little closer and try again.",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "done": "Done",
+    "close": "Close",
+    "total": "Total",
+    "addMore": "Add more",
+    "addMoreLabel": "Add more by voice",
+    "addToCart": "Add to cart",
+    "addOne": "Add one {{item}}",
+    "removeOne": "Remove one {{item}}",
+    "moreNotes": "+{{number}} more"
   }
 }

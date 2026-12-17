@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Ainda sem favoritos",
     "emptyBody": "Toque no coração de uma loja ou marca para a guardar aqui."
+  },
+  "voiceOrder": {
+    "fab": "Pedir por voz",
+    "tooltip": "Toque para pedir por voz",
+    "title": "Pedir por voz",
+    "greeting": "Como posso ajudar?",
+    "hint": "Toque no microfone e diga como diria a um empregado de mesa.",
+    "start": "Começar a pedir por voz",
+    "listening": "A ouvir",
+    "listeningHint": "Estou a ouvir. Diga o seu pedido.",
+    "writing": "Continue, estou a anotar",
+    "gotIt": "Percebi! Está certo?",
+    "missed": "Desculpe, não percebi",
+    "missedHint": "Há muito barulho aqui. Aproxime um pouco o telemóvel e tente novamente.",
+    "tryAgain": "Tentar novamente",
+    "cancel": "Cancelar",
+    "done": "Concluído",
+    "close": "Fechar",
+    "total": "Total",
+    "addMore": "Adicionar mais",
+    "addMoreLabel": "Adicionar mais por voz",
+    "addToCart": "Adicionar ao carrinho",
+    "addOne": "Adicionar um {{item}}",
+    "removeOne": "Remover um {{item}}",
+    "moreNotes": "+{{number}} mais"
   }
 }

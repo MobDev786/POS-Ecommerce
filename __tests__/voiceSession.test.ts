@@ -1,0 +1,111 @@
+import { createVoiceSession } from '../src/features/voiceOrder/voiceSession';
+import { initialVoiceOrder, voiceOrderReducer, type VoiceOrderState } from '../src/features/voiceOrder/voiceOrderReducer';
+import type { SpeechListener, SpeechSource } from '../src/features/voiceOrder/voiceOrderTypes';
+import { mockOrderParser } from '../src/features/voiceOrder/mockSpeech';
+
+/** A source the test speaks through. */
+class FakeSource implements SpeechSource {
+  listener: SpeechListener | null = null;
+  locale = '';
+  aborted = 0;
+  start(listener: SpeechListener, locale: string) {
+    this.listener = listener;
+    this.locale = locale;
+  }
+  stop() {
+    this.listener?.onText('two chicken burgers', true);
+  }
+  abort() {
+    this.aborted++;
+    this.listener = null;
+  }
+}
+
+const flush = () => new Promise<void>(resolve => setImmediate(() => resolve()));
+
+function setup() {
+  let state: VoiceOrderState = { ...initialVoiceOrder, phase: 'idle' };
+  const levels: number[] = [];
+  const source = new FakeSource();
+  const session = createVoiceSession({
+    source,
+    parser: mockOrderParser,
+    locale: () => 'en-GB',
+    dispatch: action => {
+      state = voiceOrderReducer(state, action);
+    },
+    onLevel: level => levels.push(level),
+  });
+  return { source, session, levels, state: () => state };
+}
+
+describe('createVoiceSession', () => {
+  it('listens in the given language and reads back what was said', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    expect(state().phase).toBe('listening');
+    expect(source.locale).toBe('en-GB');
+
+    source.listener!.onText('Two chicken burgers, one large fries', false);
+    await flush();
+    expect(state().heard.map(i => i.name)).toEqual(['Chicken burger', 'Large fries']);
+
+    source.listener!.onLevel(0.7);
+    source.listener!.onText('Two chicken burgers, one large fries', true);
+    await flush();
+    expect(state().phase).toBe('review');
+  });
+
+  it('Done stops listening and keeps what was heard', async () => {
+    const { session, state } = setup();
+    session.listen();
+    session.done();
+    await flush();
+    expect(state().phase).toBe('review');
+    expect(state().items[0].quantity).toBe(2);
+  });
+
+  it('cancel aborts the source', () => {
+    const { source, session, state } = setup();
+    session.listen();
+    session.cancel();
+    expect(source.aborted).toBe(1);
+    expect(state().phase).toBe('idle');
+  });
+
+  it('a speech error is a miss', () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onError('noSpeech');
+    expect(state().phase).toBe('missed');
+  });
+
+  it('ignores a late partial that resolves after the final', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onText('Two chicken burgers, one large fries', true);
+    source.listener!.onText('Two', false);
+    await flush();
+    expect(state().phase).toBe('review');
+  });
+
+  it('forwards loudness to the wave and drops it to 0 when listening ends', async () => {
+    const { source, session, levels } = setup();
+    session.listen();
+    source.listener!.onLevel(0.6);
+    source.listener!.onText('Two chicken burgers', true);
+    await flush();
+    expect(levels).toEqual([0.6, 0]);
+  });
+
+  it('dispose aborts and ignores anything after', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    const listener = source.listener!;
+    session.dispose();
+    listener.onText('Two chicken burgers', true);
+    await flush();
+    expect(state().phase).toBe('listening');
+    expect(source.aborted).toBe(1);
+  });
+});

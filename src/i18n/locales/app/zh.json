@@ -361,5 +361,30 @@
   "favourites": {
     "emptyTitle": "还没有收藏",
     "emptyBody": "点按商店或品牌上的爱心，即可保存在这里。"
+  },
+  "voiceOrder": {
+    "fab": "语音点餐",
+    "tooltip": "点按即可语音点餐",
+    "title": "语音点餐",
+    "greeting": "有什么可以帮您？",
+    "hint": "点按麦克风，像对服务员那样说出来。",
+    "start": "开始语音点餐",
+    "listening": "正在聆听",
+    "listeningHint": "我在听，请说出您的订单。",
+    "writing": "请说，我正在记录",
+    "gotIt": "好的！对吗？",
+    "missed": "抱歉，我没听清",
+    "missedHint": "这里有点吵。请把手机拿近一点再试一次。",
+    "tryAgain": "重试",
+    "cancel": "取消",
+    "done": "完成",
+    "close": "关闭",
+    "total": "合计",
+    "addMore": "继续添加",
+    "addMoreLabel": "用语音继续添加",
+    "addToCart": "加入购物车",
+    "addOne": "添加一份{{item}}",
+    "removeOne": "减少一份{{item}}",
+    "moreNotes": "+另外 {{number}} 项"
   }
 }

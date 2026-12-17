@@ -391,5 +391,30 @@
   "favourites": {
     "emptyTitle": "Še ni priljubljenih",
     "emptyBody": "Tapnite srce pri trgovini ali blagovni znamki, da jo shranite sem."
+  },
+  "voiceOrder": {
+    "fab": "Naroči z glasom",
+    "tooltip": "Tapnite za naročilo z glasom",
+    "title": "Naroči z glasom",
+    "greeting": "Kako vam lahko pomagam?",
+    "hint": "Tapnite mikrofon in povejte tako, kot bi povedali natakarju.",
+    "start": "Začni glasovno naročilo",
+    "listening": "Posluša",
+    "listeningHint": "Poslušam. Povejte svoje naročilo.",
+    "writing": "Kar povejte, zapisujem",
+    "gotIt": "Razumem! Je to pravilno?",
+    "missed": "Oprostite, nisem razumel",
+    "missedHint": "Tukaj je hrupno. Telefon približajte in poskusite znova.",
+    "tryAgain": "Poskusi znova",
+    "cancel": "Prekliči",
+    "done": "Končano",
+    "close": "Zapri",
+    "total": "Skupaj",
+    "addMore": "Dodaj več",
+    "addMoreLabel": "Dodaj več z glasom",
+    "addToCart": "Dodaj v košarico",
+    "addOne": "Dodaj en {{item}}",
+    "removeOne": "Odstrani en {{item}}",
+    "moreNotes": "+še {{number}}"
   }
 }

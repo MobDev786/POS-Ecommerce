@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Engin eftirlæti enn",
     "emptyBody": "Ýttu á hjartað við verslun eða vörumerki til að geyma það hér."
+  },
+  "voiceOrder": {
+    "fab": "Panta með röddinni",
+    "tooltip": "Ýttu til að panta með röddinni",
+    "title": "Panta með röddinni",
+    "greeting": "Hvernig get ég aðstoðað?",
+    "hint": "Ýttu á hljóðnemann og segðu það eins og þú myndir segja það við þjón.",
+    "start": "Byrja raddpöntun",
+    "listening": "Hlustar",
+    "listeningHint": "Ég hlusta. Segðu pöntunina þína.",
+    "writing": "Haltu áfram, ég skrifa það niður",
+    "gotIt": "Skilið! Er þetta rétt?",
+    "missed": "Fyrirgefðu, ég náði þessu ekki",
+    "missedHint": "Það er hávaði hér. Haltu símanum aðeins nær og reyndu aftur.",
+    "tryAgain": "Reyna aftur",
+    "cancel": "Hætta við",
+    "done": "Lokið",
+    "close": "Loka",
+    "total": "Samtals",
+    "addMore": "Bæta við",
+    "addMoreLabel": "Bæta við með röddinni",
+    "addToCart": "Setja í körfu",
+    "addOne": "Bæta við einum {{item}}",
+    "removeOne": "Fjarlægja einn {{item}}",
+    "moreNotes": "+{{number}} í viðbót"
   }
 }

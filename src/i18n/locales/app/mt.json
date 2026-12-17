@@ -401,5 +401,30 @@
   "favourites": {
     "emptyTitle": "Għad m’għandek l-ebda favorit",
     "emptyBody": "Agħfas il-qalb fuq ħanut jew marka biex iżżommhom hawn."
+  },
+  "voiceOrder": {
+    "fab": "Ordna bil-vuċi",
+    "tooltip": "Agħfas biex tordna bil-vuċi",
+    "title": "Ordna bil-vuċi",
+    "greeting": "Kif nista' ngħinek?",
+    "hint": "Agħfas il-mikrofonu u għidha bħalma tgħidha lill-wejter.",
+    "start": "Ibda ordni bil-vuċi",
+    "listening": "Qed nisma'",
+    "listeningHint": "Qed nisma'. Għid l-ordni tiegħek.",
+    "writing": "Kompli, qed niktibha",
+    "gotIt": "Fhimt! Hekk hu?",
+    "missed": "Skużani, ma fhimtx",
+    "missedHint": "Hawn ħafna storbju. Qarreb ftit il-mowbajl u erġa' pprova.",
+    "tryAgain": "Erġa' pprova",
+    "cancel": "Ikkanċella",
+    "done": "Lest",
+    "close": "Agħlaq",
+    "total": "Total",
+    "addMore": "Żid aktar",
+    "addMoreLabel": "Żid aktar bil-vuċi",
+    "addToCart": "Żid mal-kart",
+    "addOne": "Żid wieħed {{item}}",
+    "removeOne": "Neħħi wieħed {{item}}",
+    "moreNotes": "+{{number}} oħra"
   }
 }

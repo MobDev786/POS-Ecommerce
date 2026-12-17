@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Henüz favori yok",
     "emptyBody": "Burada saklamak için bir mağazanın veya markanın kalbine dokunun."
+  },
+  "voiceOrder": {
+    "fab": "Sesle sipariş ver",
+    "tooltip": "Sesle sipariş vermek için dokunun",
+    "title": "Sesle sipariş ver",
+    "greeting": "Size nasıl yardımcı olabilirim?",
+    "hint": "Mikrofona dokunun ve bir garsona söyler gibi söyleyin.",
+    "start": "Sesli siparişi başlat",
+    "listening": "Dinliyor",
+    "listeningHint": "Dinliyorum. Siparişinizi söyleyin.",
+    "writing": "Buyurun, not alıyorum",
+    "gotIt": "Anladım! Doğru mu?",
+    "missed": "Üzgünüm, anlayamadım",
+    "missedHint": "Burası gürültülü. Telefonu biraz daha yakın tutup tekrar deneyin.",
+    "tryAgain": "Tekrar dene",
+    "cancel": "İptal",
+    "done": "Bitti",
+    "close": "Kapat",
+    "total": "Toplam",
+    "addMore": "Daha ekle",
+    "addMoreLabel": "Sesle daha ekle",
+    "addToCart": "Sepete ekle",
+    "addOne": "Bir {{item}} ekle",
+    "removeOne": "Bir {{item}} çıkar",
+    "moreNotes": "+{{number}} tane daha"
   }
 }

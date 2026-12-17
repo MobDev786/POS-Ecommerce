@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Lemmikuid veel pole",
     "emptyBody": "Puudutage poe või brändi juures südant, et see siia salvestada."
+  },
+  "voiceOrder": {
+    "fab": "Telli häälega",
+    "tooltip": "Puuduta, et häälega tellida",
+    "title": "Telli häälega",
+    "greeting": "Kuidas saan aidata?",
+    "hint": "Puuduta mikrofoni ja ütle nii, nagu ütleksid kelnerile.",
+    "start": "Alusta häältellimust",
+    "listening": "Kuulab",
+    "listeningHint": "Kuulan. Ütle oma tellimus.",
+    "writing": "Räägi edasi, panen kirja",
+    "gotIt": "Selge! Kas on õige?",
+    "missed": "Vabandust, ma ei saanud aru",
+    "missedHint": "Siin on lärmakas. Hoia telefoni veidi lähemal ja proovi uuesti.",
+    "tryAgain": "Proovi uuesti",
+    "cancel": "Tühista",
+    "done": "Valmis",
+    "close": "Sulge",
+    "total": "Kokku",
+    "addMore": "Lisa veel",
+    "addMoreLabel": "Lisa veel häälega",
+    "addToCart": "Lisa ostukorvi",
+    "addOne": "Lisa üks {{item}}",
+    "removeOne": "Eemalda üks {{item}}",
+    "moreNotes": "+{{number}} veel"
   }
 }

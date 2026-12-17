@@ -391,5 +391,30 @@
   "favourites": {
     "emptyTitle": "Nie masz jeszcze ulubionych",
     "emptyBody": "Stuknij serce przy sklepie lub marce, aby zapisać je tutaj."
+  },
+  "voiceOrder": {
+    "fab": "Zamów głosem",
+    "tooltip": "Dotknij, aby zamówić głosem",
+    "title": "Zamów głosem",
+    "greeting": "W czym mogę pomóc?",
+    "hint": "Dotknij mikrofonu i powiedz to tak, jak powiedziałbyś kelnerowi.",
+    "start": "Rozpocznij zamówienie głosowe",
+    "listening": "Słucha",
+    "listeningHint": "Słucham. Powiedz swoje zamówienie.",
+    "writing": "Śmiało, zapisuję",
+    "gotIt": "Jasne! Czy to się zgadza?",
+    "missed": "Przepraszam, nie dosłyszałem",
+    "missedHint": "Jest tu głośno. Przybliż telefon i spróbuj ponownie.",
+    "tryAgain": "Spróbuj ponownie",
+    "cancel": "Anuluj",
+    "done": "Gotowe",
+    "close": "Zamknij",
+    "total": "Razem",
+    "addMore": "Dodaj więcej",
+    "addMoreLabel": "Dodaj więcej głosem",
+    "addToCart": "Dodaj do koszyka",
+    "addOne": "Dodaj jeden {{item}}",
+    "removeOne": "Usuń jeden {{item}}",
+    "moreNotes": "+{{number}} więcej"
   }
 }

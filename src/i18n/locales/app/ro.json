@@ -381,5 +381,30 @@
   "favourites": {
     "emptyTitle": "Încă nu ai favorite",
     "emptyBody": "Atinge inima unui magazin sau a unui brand ca să-l păstrezi aici."
+  },
+  "voiceOrder": {
+    "fab": "Comandă vocal",
+    "tooltip": "Atinge pentru a comanda vocal",
+    "title": "Comandă vocal",
+    "greeting": "Cu ce vă pot ajuta?",
+    "hint": "Atingeți microfonul și spuneți așa cum i-ați spune unui ospătar.",
+    "start": "Începe comanda vocală",
+    "listening": "Ascultă",
+    "listeningHint": "Vă ascult. Spuneți comanda.",
+    "writing": "Continuați, notez",
+    "gotIt": "Am înțeles! Este corect?",
+    "missed": "Scuze, nu am înțeles",
+    "missedHint": "Este zgomot aici. Țineți telefonul puțin mai aproape și încercați din nou.",
+    "tryAgain": "Încearcă din nou",
+    "cancel": "Anulează",
+    "done": "Gata",
+    "close": "Închide",
+    "total": "Total",
+    "addMore": "Adaugă mai mult",
+    "addMoreLabel": "Adaugă mai mult vocal",
+    "addToCart": "Adaugă în coș",
+    "addOne": "Adaugă un {{item}}",
+    "removeOne": "Elimină un {{item}}",
+    "moreNotes": "+încă {{number}}"
   }
 }

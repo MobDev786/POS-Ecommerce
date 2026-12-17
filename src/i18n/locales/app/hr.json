@@ -381,5 +381,30 @@
   "favourites": {
     "emptyTitle": "Još nema favorita",
     "emptyBody": "Dodirnite srce na trgovini ili brendu da ga spremite ovdje."
+  },
+  "voiceOrder": {
+    "fab": "Naruči glasom",
+    "tooltip": "Dodirnite za narudžbu glasom",
+    "title": "Naruči glasom",
+    "greeting": "Kako vam mogu pomoći?",
+    "hint": "Dodirnite mikrofon i recite kao što biste rekli konobaru.",
+    "start": "Započni glasovnu narudžbu",
+    "listening": "Sluša",
+    "listeningHint": "Slušam. Recite svoju narudžbu.",
+    "writing": "Samo recite, zapisujem",
+    "gotIt": "Razumijem! Je li to točno?",
+    "missed": "Oprostite, nisam razumio",
+    "missedHint": "Ovdje je bučno. Približite malo telefon i pokušajte ponovno.",
+    "tryAgain": "Pokušaj ponovno",
+    "cancel": "Odustani",
+    "done": "Gotovo",
+    "close": "Zatvori",
+    "total": "Ukupno",
+    "addMore": "Dodaj još",
+    "addMoreLabel": "Dodaj još glasom",
+    "addToCart": "Dodaj u košaricu",
+    "addOne": "Dodaj jedan {{item}}",
+    "removeOne": "Ukloni jedan {{item}}",
+    "moreNotes": "+još {{number}}"
   }
 }

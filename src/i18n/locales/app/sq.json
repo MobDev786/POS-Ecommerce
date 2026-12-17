@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Ende pa të preferuara",
     "emptyBody": "Prekni zemrën te një dyqan ose markë për ta ruajtur këtu."
+  },
+  "voiceOrder": {
+    "fab": "Porosit me zë",
+    "tooltip": "Prek për të porositur me zë",
+    "title": "Porosit me zë",
+    "greeting": "Si mund t'ju ndihmoj?",
+    "hint": "Prekni mikrofonin dhe thojeni siç do t'ia thonit një kamarieri.",
+    "start": "Fillo porosinë me zë",
+    "listening": "Duke dëgjuar",
+    "listeningHint": "Po dëgjoj. Thoni porosinë tuaj.",
+    "writing": "Vazhdoni, po e shkruaj",
+    "gotIt": "U kuptua! A është në rregull?",
+    "missed": "Më falni, nuk e kuptova",
+    "missedHint": "Ka zhurmë këtu. Afroni pak telefonin dhe provoni përsëri.",
+    "tryAgain": "Provo përsëri",
+    "cancel": "Anulo",
+    "done": "U krye",
+    "close": "Mbyll",
+    "total": "Gjithsej",
+    "addMore": "Shto më shumë",
+    "addMoreLabel": "Shto më shumë me zë",
+    "addToCart": "Shto në shportë",
+    "addOne": "Shto një {{item}}",
+    "removeOne": "Hiq një {{item}}",
+    "moreNotes": "+{{number}} të tjera"
   }
 }

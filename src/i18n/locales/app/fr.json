@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Pas encore de favoris",
     "emptyBody": "Touchez le cœur d’un magasin ou d’une marque pour le garder ici."
+  },
+  "voiceOrder": {
+    "fab": "Commander à la voix",
+    "tooltip": "Touchez pour commander à la voix",
+    "title": "Commander à la voix",
+    "greeting": "Comment puis-je vous aider ?",
+    "hint": "Touchez le micro et dites-le comme à un serveur.",
+    "start": "Commencer la commande vocale",
+    "listening": "À l'écoute",
+    "listeningHint": "Je vous écoute. Dites votre commande.",
+    "writing": "Allez-y, je note",
+    "gotIt": "C'est noté ! Est-ce correct ?",
+    "missed": "Désolé, je n'ai pas compris",
+    "missedHint": "Il y a du bruit ici. Rapprochez un peu le téléphone et réessayez.",
+    "tryAgain": "Réessayer",
+    "cancel": "Annuler",
+    "done": "Terminé",
+    "close": "Fermer",
+    "total": "Total",
+    "addMore": "Ajouter",
+    "addMoreLabel": "Ajouter à la voix",
+    "addToCart": "Ajouter au panier",
+    "addOne": "Ajouter un {{item}}",
+    "removeOne": "Retirer un {{item}}",
+    "moreNotes": "+{{number}} de plus"
   }
 }

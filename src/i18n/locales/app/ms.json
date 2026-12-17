@@ -361,5 +361,30 @@
   "favourites": {
     "emptyTitle": "Belum ada kegemaran",
     "emptyBody": "Ketik hati pada kedai atau jenama untuk menyimpannya di sini."
+  },
+  "voiceOrder": {
+    "fab": "Pesan dengan suara",
+    "tooltip": "Ketik untuk memesan dengan suara",
+    "title": "Pesan dengan suara",
+    "greeting": "Apa yang boleh saya bantu?",
+    "hint": "Ketik mikrofon dan sebut seperti anda bercakap dengan pelayan.",
+    "start": "Mula memesan dengan suara",
+    "listening": "Mendengar",
+    "listeningHint": "Saya sedang mendengar. Sebutkan pesanan anda.",
+    "writing": "Teruskan, saya sedang mencatat",
+    "gotIt": "Baik! Adakah ini betul?",
+    "missed": "Maaf, saya tidak dapat menangkapnya",
+    "missedHint": "Di sini bising. Dekatkan telefon sedikit dan cuba lagi.",
+    "tryAgain": "Cuba lagi",
+    "cancel": "Batal",
+    "done": "Selesai",
+    "close": "Tutup",
+    "total": "Jumlah",
+    "addMore": "Tambah lagi",
+    "addMoreLabel": "Tambah lagi dengan suara",
+    "addToCart": "Tambah ke troli",
+    "addOne": "Tambah satu {{item}}",
+    "removeOne": "Buang satu {{item}}",
+    "moreNotes": "+{{number}} lagi"
   }
 }

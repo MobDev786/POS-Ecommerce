@@ -381,5 +381,30 @@
   "favourites": {
     "emptyTitle": "Izlases vēl nav",
     "emptyBody": "Pieskarieties veikala vai zīmola sirsniņai, lai to saglabātu šeit."
+  },
+  "voiceOrder": {
+    "fab": "Pasūtīt ar balsi",
+    "tooltip": "Pieskarieties, lai pasūtītu ar balsi",
+    "title": "Pasūtīt ar balsi",
+    "greeting": "Kā varu palīdzēt?",
+    "hint": "Pieskarieties mikrofonam un sakiet tā, kā teiktu viesmīlim.",
+    "start": "Sākt balss pasūtījumu",
+    "listening": "Klausās",
+    "listeningHint": "Es klausos. Sakiet savu pasūtījumu.",
+    "writing": "Turpiniet, es pierakstu",
+    "gotIt": "Sapratu! Vai pareizi?",
+    "missed": "Atvainojiet, nesapratu",
+    "missedHint": "Šeit ir trokšņaini. Turiet tālruni nedaudz tuvāk un mēģiniet vēlreiz.",
+    "tryAgain": "Mēģināt vēlreiz",
+    "cancel": "Atcelt",
+    "done": "Gatavs",
+    "close": "Aizvērt",
+    "total": "Kopā",
+    "addMore": "Pievienot vēl",
+    "addMoreLabel": "Pievienot vēl ar balsi",
+    "addToCart": "Pievienot grozam",
+    "addOne": "Pievienot vienu {{item}}",
+    "removeOne": "Noņemt vienu {{item}}",
+    "moreNotes": "+vēl {{number}}"
   }
 }

@@ -401,5 +401,30 @@
   "favourites": {
     "emptyTitle": "Níl aon cheanáin agat fós",
     "emptyBody": "Tapáil an croí ar shiopa nó ar bhranda chun é a choinneáil anseo."
+  },
+  "voiceOrder": {
+    "fab": "Ordú le do ghuth",
+    "tooltip": "Tapáil chun ordú le do ghuth",
+    "title": "Ordú le do ghuth",
+    "greeting": "Conas is féidir liom cabhrú leat?",
+    "hint": "Tapáil an micreafón agus abair é mar a déarfá le freastalaí.",
+    "start": "Tosaigh ag ordú le do ghuth",
+    "listening": "Ag éisteacht",
+    "listeningHint": "Táim ag éisteacht. Abair d'ordú.",
+    "writing": "Ar aghaidh leat, táim á bhreacadh síos",
+    "gotIt": "Tuigim! An bhfuil sé sin ceart?",
+    "missed": "Tá brón orm, níor chuala mé é sin",
+    "missedHint": "Tá sé glórach anseo. Coinnigh an fón níos gaire agus bain triail eile as.",
+    "tryAgain": "Bain triail eile as",
+    "cancel": "Cealaigh",
+    "done": "Déanta",
+    "close": "Dún",
+    "total": "Iomlán",
+    "addMore": "Cuir tuilleadh leis",
+    "addMoreLabel": "Cuir tuilleadh leis le do ghuth",
+    "addToCart": "Cuir sa chairt",
+    "addOne": "Cuir {{item}} amháin leis",
+    "removeOne": "Bain {{item}} amháin",
+    "moreNotes": "+{{number}} eile"
   }
 }

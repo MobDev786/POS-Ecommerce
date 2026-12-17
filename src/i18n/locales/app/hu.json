@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Még nincsenek kedvencek",
     "emptyBody": "Koppints egy üzlet vagy márka szívére, hogy ide mentsd."
+  },
+  "voiceOrder": {
+    "fab": "Rendelés hanggal",
+    "tooltip": "Koppintson a hangalapú rendeléshez",
+    "title": "Rendelés hanggal",
+    "greeting": "Miben segíthetek?",
+    "hint": "Koppintson a mikrofonra, és mondja úgy, ahogy egy pincérnek mondaná.",
+    "start": "Hangalapú rendelés indítása",
+    "listening": "Figyel",
+    "listeningHint": "Figyelek. Mondja a rendelését.",
+    "writing": "Mondja csak, jegyzem",
+    "gotIt": "Értem! Így rendben van?",
+    "missed": "Elnézést, ezt nem értettem",
+    "missedHint": "Zajos itt. Tartsa kicsit közelebb a telefont, és próbálja újra.",
+    "tryAgain": "Újra",
+    "cancel": "Mégse",
+    "done": "Kész",
+    "close": "Bezárás",
+    "total": "Összesen",
+    "addMore": "Még hozzáadása",
+    "addMoreLabel": "Még hozzáadása hanggal",
+    "addToCart": "Kosárba",
+    "addOne": "Egy {{item}} hozzáadása",
+    "removeOne": "Egy {{item}} eltávolítása",
+    "moreNotes": "+{{number}} további"
   }
 }

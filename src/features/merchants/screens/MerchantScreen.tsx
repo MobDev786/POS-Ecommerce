@@ -57,6 +57,8 @@ import { PopularCard, POPULAR_CARD_WIDTH } from '../components/PopularCard';
 import { buildMenuRows, sectionAtOffset, type MenuRow } from '../menuRows';
 import { quickAddAction } from '../quickAdd';
 import { t } from '../../../i18n/setup';
+import { VoiceOrderFab } from '../../voiceOrder/components/VoiceOrderFab';
+import { voiceOrderContext } from '../../voiceOrder/voiceFab';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -449,6 +451,21 @@ export function MerchantScreen() {
               </RowTopsContext.Provider>
 
               <BasketBar onPress={openBasket} />
+
+              {isMarket ? null : (
+                <VoiceOrderFab
+                  onPress={() =>
+                    navigation.navigate('VoiceOrder', {
+                      context: voiceOrderContext({
+                        merchantId: detail.merchant.id,
+                        restaurantName: detail.merchant.name,
+                        table: activeTable,
+                        tableLabel: activeTable ? t('callWaiter.table', { table: activeTable.tableId }) : '',
+                      }),
+                    })
+                  }
+                />
+              )}
 
               <DeliveryTimeSheet
                 visible={whenOpen}

@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Nog geen favorieten",
     "emptyBody": "Tik op het hartje bij een winkel of merk om het hier te bewaren."
+  },
+  "voiceOrder": {
+    "fab": "Bestellen met je stem",
+    "tooltip": "Tik om met je stem te bestellen",
+    "title": "Bestellen met je stem",
+    "greeting": "Waarmee kan ik je helpen?",
+    "hint": "Tik op de microfoon en zeg het zoals je het tegen een ober zou zeggen.",
+    "start": "Begin met bestellen via spraak",
+    "listening": "Luistert",
+    "listeningHint": "Ik luister. Zeg je bestelling.",
+    "writing": "Ga je gang, ik schrijf het op",
+    "gotIt": "Begrepen! Klopt dit?",
+    "missed": "Sorry, dat heb ik gemist",
+    "missedHint": "Het is hier rumoerig. Houd je telefoon iets dichterbij en probeer het opnieuw.",
+    "tryAgain": "Opnieuw proberen",
+    "cancel": "Annuleren",
+    "done": "Klaar",
+    "close": "Sluiten",
+    "total": "Totaal",
+    "addMore": "Meer toevoegen",
+    "addMoreLabel": "Meer toevoegen met je stem",
+    "addToCart": "In winkelwagen",
+    "addOne": "Eén {{item}} toevoegen",
+    "removeOne": "Eén {{item}} verwijderen",
+    "moreNotes": "+{{number}} meer"
   }
 }

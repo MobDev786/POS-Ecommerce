@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Nach keng Favoritten",
     "emptyBody": "Tippt op d’Häerz bei engem Geschäft oder enger Mark, fir et hei ze späicheren."
+  },
+  "voiceOrder": {
+    "fab": "Mat der Stëmm bestellen",
+    "tooltip": "Tippt, fir mat der Stëmm ze bestellen",
+    "title": "Mat der Stëmm bestellen",
+    "greeting": "Wéi kann ech Iech hëllefen?",
+    "hint": "Tippt op de Mikro a sot et esou, wéi Dir et engem Kelner soe géift.",
+    "start": "Stëmmbestellung ufänken",
+    "listening": "Lauschtert",
+    "listeningHint": "Ech lauschteren. Sot Är Bestellung.",
+    "writing": "Fuert weider, ech schreiwen et op",
+    "gotIt": "Verstanen! Stëmmt dat?",
+    "missed": "Pardon, dat hunn ech net verstanen",
+    "missedHint": "Et ass haart hei. Haalt den Telefon e bësse méi no a probéiert nach eng Kéier.",
+    "tryAgain": "Nach eng Kéier",
+    "cancel": "Ofbriechen",
+    "done": "Fäerdeg",
+    "close": "Zoumaachen",
+    "total": "Total",
+    "addMore": "Méi derbäisetzen",
+    "addMoreLabel": "Méi mat der Stëmm derbäisetzen",
+    "addToCart": "An de Kuerf",
+    "addOne": "Een {{item}} derbäisetzen",
+    "removeOne": "Een {{item}} ewechhuelen",
+    "moreNotes": "+{{number}} weider"
   }
 }

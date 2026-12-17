@@ -361,5 +361,30 @@
   "favourites": {
     "emptyTitle": "Chưa có mục yêu thích",
     "emptyBody": "Nhấn vào trái tim ở cửa hàng hoặc thương hiệu để lưu tại đây."
+  },
+  "voiceOrder": {
+    "fab": "Đặt món bằng giọng nói",
+    "tooltip": "Chạm để đặt món bằng giọng nói",
+    "title": "Đặt món bằng giọng nói",
+    "greeting": "Tôi có thể giúp gì cho bạn?",
+    "hint": "Chạm vào micrô và nói như khi bạn gọi món với phục vụ.",
+    "start": "Bắt đầu đặt món bằng giọng nói",
+    "listening": "Đang nghe",
+    "listeningHint": "Tôi đang nghe. Hãy nói món bạn muốn.",
+    "writing": "Bạn cứ nói, tôi đang ghi lại",
+    "gotIt": "Đã rõ! Đúng chưa ạ?",
+    "missed": "Xin lỗi, tôi nghe không rõ",
+    "missedHint": "Ở đây hơi ồn. Hãy đưa điện thoại lại gần hơn một chút và thử lại.",
+    "tryAgain": "Thử lại",
+    "cancel": "Hủy",
+    "done": "Xong",
+    "close": "Đóng",
+    "total": "Tổng",
+    "addMore": "Thêm món",
+    "addMoreLabel": "Thêm món bằng giọng nói",
+    "addToCart": "Thêm vào giỏ",
+    "addOne": "Thêm một {{item}}",
+    "removeOne": "Bớt một {{item}}",
+    "moreNotes": "+{{number}} món nữa"
   }
 }

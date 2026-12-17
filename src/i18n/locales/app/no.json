@@ -371,5 +371,30 @@
   "favourites": {
     "emptyTitle": "Ingen favoritter ennå",
     "emptyBody": "Trykk på hjertet ved en butikk eller et merke for å lagre det her."
+  },
+  "voiceOrder": {
+    "fab": "Bestill med stemmen",
+    "tooltip": "Trykk for å bestille med stemmen",
+    "title": "Bestill med stemmen",
+    "greeting": "Hva kan jeg hjelpe deg med?",
+    "hint": "Trykk på mikrofonen og si det slik du ville sagt det til en servitør.",
+    "start": "Start stemmebestilling",
+    "listening": "Lytter",
+    "listeningHint": "Jeg lytter. Si bestillingen din.",
+    "writing": "Bare fortsett, jeg skriver det ned",
+    "gotIt": "Skjønner! Stemmer dette?",
+    "missed": "Beklager, det fikk jeg ikke med meg",
+    "missedHint": "Det er mye støy her. Hold telefonen litt nærmere og prøv igjen.",
+    "tryAgain": "Prøv igjen",
+    "cancel": "Avbryt",
+    "done": "Ferdig",
+    "close": "Lukk",
+    "total": "Totalt",
+    "addMore": "Legg til mer",
+    "addMoreLabel": "Legg til mer med stemmen",
+    "addToCart": "Legg i handlekurven",
+    "addOne": "Legg til én {{item}}",
+    "removeOne": "Fjern én {{item}}",
+    "moreNotes": "+{{number}} til"
   }
 }
