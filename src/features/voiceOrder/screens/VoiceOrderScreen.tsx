@@ -201,7 +201,7 @@ export function VoiceOrderScreen() {
   const introStyle = useAnimatedStyle(() => ({ opacity: intro.value }));
 
   const atTable = phase === 'listening' || phase === 'missed';
-  // He is drawn only to the waist: the table hides the cut whenever he is seated.
+  // Sitting at the table: what he has noted shows on it.
   const seated = atTable || phase === 'review';
   const transcriptRef = useRef<ScrollViewInstance>(null);
   const haloY = standing ? 360 : 320;
@@ -250,23 +250,22 @@ export function VoiceOrderScreen() {
         )}
       </View>
 
+      {/* The table is always in front of him: he is drawn only to the waist, and it hides the cut. */}
+      <Svg pointerEvents="none" width={DESIGN_WIDTH * u} height={142 * u} viewBox="0 498 390 142" style={[styles.abs, { top: 498 * u }]}>
+        <Path d="M0 520Q195 498 390 520V640H0Z" fill="#8A4F1E" />
+        <Path d="M0 527Q195 505 390 527V640H0Z" fill="#C07C3C" />
+        <Path
+          d="M-5 549Q195 527 395 549M-5 575Q195 553 395 575M-5 601Q195 579 395 601"
+          stroke="#A9672C"
+          strokeWidth={1.5}
+          opacity={0.6}
+          fill="none"
+        />
+      </Svg>
       {seated ? (
-        <>
-          <Svg pointerEvents="none" width={DESIGN_WIDTH * u} height={142 * u} viewBox="0 498 390 142" style={[styles.abs, { top: 498 * u }]}>
-            <Path d="M0 520Q195 498 390 520V640H0Z" fill="#8A4F1E" />
-            <Path d="M0 527Q195 505 390 527V640H0Z" fill="#C07C3C" />
-            <Path
-              d="M-5 549Q195 527 395 549M-5 575Q195 553 395 575M-5 601Q195 579 395 601"
-              stroke="#A9672C"
-              strokeWidth={1.5}
-              opacity={0.6}
-              fill="none"
-            />
-          </Svg>
-          <View style={[styles.abs, styles.notes, { top: 496 * u }]} pointerEvents="none">
-            <NoteChips items={state.heard} u={u} reduceMotion={reduceMotion} />
-          </View>
-        </>
+        <View style={[styles.abs, styles.notes, { top: 496 * u }]} pointerEvents="none">
+          <NoteChips items={state.heard} u={u} reduceMotion={reduceMotion} />
+        </View>
       ) : null}
 
       <View style={[styles.topBar, { top: insets.top + 8 }]}>
