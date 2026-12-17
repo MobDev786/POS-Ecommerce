@@ -281,7 +281,7 @@ export function VoiceOrderScreen() {
         </Pressable>
         {/* Where the order goes: a quiet navy tag, so it never reads as a second speech bubble. */}
         <View style={styles.pill}>
-          <Icon name={context.type === 'dineIn' ? 'pin' : 'store'} size={14} color={voiceColors.peachDeep} />
+          <Icon name={context.type === 'dineIn' ? 'pin' : 'store'} size={16} color={voiceColors.peachDeep} />
           <AppText style={styles.pillText} numberOfLines={1}>
             {pillLabel}
           </AppText>
@@ -423,15 +423,15 @@ const styles = StyleSheet.create({
   },
   pill: {
     maxWidth: '60%',
-    height: 34,
-    paddingHorizontal: 14,
-    gap: 6,
-    borderRadius: 17,
+    height: 44,
+    paddingHorizontal: 20,
+    gap: 8,
+    borderRadius: 22,
     backgroundColor: 'rgba(5, 49, 74, 0.85)',
     flexDirection: 'row',
     alignItems: 'center',
   },
-  pillText: { fontFamily: fontFamilies.semibold, fontSize: 13, color: voiceColors.white, flexShrink: 1 },
+  pillText: { fontFamily: fontFamilies.bold, fontSize: 15, color: voiceColors.white, flexShrink: 1 },
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: voiceColors.navy, paddingTop: 34 },
   center: { alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fontFamilies.extrabold, color: voiceColors.white, textAlign: 'center' },
