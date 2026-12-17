@@ -4,12 +4,14 @@ import type { SpeechError, SpeechListener } from '../src/features/voiceOrder/voi
 /** Stands in for the native module and its event emitter. */
 class FakeNative implements NativeVoiceModule {
   started: string[] = [];
+  hints: string[][] = [];
   stopped = 0;
   aborted = 0;
   private handlers = new Map<string, Set<(payload: unknown) => void>>();
 
-  start(locale: string) {
+  start(locale: string, hints: string[]) {
     this.started.push(locale);
+    this.hints.push(hints);
   }
   stop() {
     this.stopped++;
@@ -40,12 +42,16 @@ function record() {
   const texts: [string, boolean][] = [];
   const levels: number[] = [];
   const errors: SpeechError[] = [];
+  const alternatives: string[][] = [];
   const listener: SpeechListener = {
-    onText: (text, final) => texts.push([text, final]),
+    onText: (text, final, others) => {
+      texts.push([text, final]);
+      alternatives.push(others ?? []);
+    },
     onLevel: level => levels.push(level),
     onError: error => errors.push(error),
   };
-  return { listener, texts, levels, errors };
+  return { listener, texts, levels, errors, alternatives };
 }
 
 function setup(micAllowed = true) {
@@ -83,6 +89,22 @@ describe('NativeSpeechSource', () => {
       ['two chicken', false],
       ['two chicken burgers', true],
     ]);
+  });
+
+  it('gives the recogniser the menu names to listen for', async () => {
+    const { native, source, listener } = setup();
+    source.start(listener, 'en-GB', ['Chicken Burger Fries', 'Large Salad']);
+    await flush();
+    expect(native.hints).toEqual([['Chicken Burger Fries', 'Large Salad']]);
+  });
+
+  it('passes on the recogniser\'s other guesses with the final text', async () => {
+    const { native, source, listener, texts, alternatives } = setup();
+    source.start(listener, 'en-GB');
+    await flush();
+    native.emit(VOICE_EVENTS.text, { text: 'one price', final: true, alternatives: ['one fries', 7, 'one prize'] });
+    expect(texts).toEqual([['one price', true]]);
+    expect(alternatives).toEqual([['one fries', 'one prize']]);
   });
 
   it('stops listening to events after the final text', async () => {

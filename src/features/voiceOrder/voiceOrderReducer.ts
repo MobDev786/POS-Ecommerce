@@ -24,6 +24,8 @@ export type VoiceOrderState = {
   heard: VoiceItem[];
   /** The order being reviewed. */
   items: VoiceItem[];
+  /** What was said for it, one entry per listen; shown above the order. */
+  said: string[];
   /** This listen came from Add more: its items join `items`. */
   adding: boolean;
   /** Why the last listen failed (mic refused, no recognizer); null when nothing on the menu was heard. */
@@ -34,7 +36,7 @@ export type VoiceOrderAction =
   | { type: 'arrived' }
   | { type: 'listen' }
   | { type: 'heard'; text: string; items: VoiceItem[] }
-  | { type: 'finished'; items: VoiceItem[] }
+  | { type: 'finished'; items: VoiceItem[]; text?: string }
   | { type: 'failed'; reason?: SpeechError }
   | { type: 'cancel' }
   | { type: 'quantity'; key: string; delta: number }
@@ -47,13 +49,14 @@ export const initialVoiceOrder: VoiceOrderState = {
   transcript: '',
   heard: [],
   items: [],
+  said: [],
   adding: false,
   problem: null,
 };
 
 /** Back on the screen with an order already said: straight to reading it back. */
-export const resumeVoiceOrder = (items: VoiceItem[]): VoiceOrderState =>
-  items.length > 0 ? { ...initialVoiceOrder, phase: 'review', items } : initialVoiceOrder;
+export const resumeVoiceOrder = ({ items, said }: { items: VoiceItem[]; said: string[] }): VoiceOrderState =>
+  items.length > 0 ? { ...initialVoiceOrder, phase: 'review', items, said } : initialVoiceOrder;
 
 const clamp = (n: number) => Math.min(MAX_QUANTITY, Math.max(0, n));
 
@@ -79,8 +82,14 @@ const quiet = { transcript: '', heard: [] as VoiceItem[] };
 /** The reviewed order after a change: an item at 0 leaves it, and with nothing left he asks again. */
 function withItems(state: VoiceOrderState, items: VoiceItem[]): VoiceOrderState {
   const kept = items.filter(item => item.quantity > 0);
-  return kept.length > 0 ? { ...state, items: kept } : { ...state, ...quiet, phase: 'idle', items: [] };
+  return kept.length > 0 ? { ...state, items: kept } : { ...state, ...quiet, phase: 'idle', items: [], said: [] };
 }
+
+/** Add more keeps what was said before; a new order starts again. */
+const withSaid = (said: string[], text: string | undefined) => {
+  const words = text?.trim();
+  return words ? [...said, words] : said;
+};
 
 export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderAction): VoiceOrderState {
   switch (action.type) {
@@ -114,6 +123,7 @@ export function voiceOrderReducer(state: VoiceOrderState, action: VoiceOrderActi
         ...quiet,
         phase: 'review',
         items: state.adding ? mergeItems(state.items, action.items) : action.items,
+        said: withSaid(state.adding ? state.said : [], action.text),
         adding: false,
       };
 

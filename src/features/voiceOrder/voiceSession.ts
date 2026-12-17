@@ -6,6 +6,8 @@ export type VoiceSessionDeps = {
   parser: OrderParser;
   /** The listening language, read when listening starts. */
   locale: () => string;
+  /** The menu's names, read when listening starts: the recogniser listens out for them. */
+  hints?: () => readonly string[];
   dispatch: (action: VoiceOrderAction) => void;
   /** Loudness for the wave, 0 to 1; 0 when listening ends. */
   onLevel: (level: number) => void;
@@ -26,7 +28,32 @@ export type VoiceSession = {
  * anything that arrives for an older listen (a slow parse, a late partial)
  * is dropped.
  */
-export function createVoiceSession({ source, parser, locale, dispatch, onLevel }: VoiceSessionDeps): VoiceSession {
+/** Lower-case words, plurals off ("burgers" is "burger"). */
+const wordsOf = (text: string) =>
+  (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map(word =>
+    word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word,
+  );
+
+/**
+ * The recogniser's guesses, best first, read against the menu: the one that
+ * finds the most items wins, then the one with the most menu words ("chicken
+ * burger fries" over "chicken burger price"); otherwise its own best guess.
+ */
+async function bestGuess(parser: OrderParser, guesses: readonly string[], menuWords: ReadonlySet<string>) {
+  const parsed = await Promise.all(guesses.map(guess => Promise.resolve(parser.parse(guess))));
+  const score = (i: number) => [parsed[i].length, wordsOf(guesses[i]).filter(word => menuWords.has(word)).length];
+  let best = 0;
+  for (let i = 1; i < guesses.length; i++) {
+    const [items, words] = score(i);
+    const [bestItems, bestWords] = score(best);
+    if (items > bestItems || (items === bestItems && words > bestWords)) {
+      best = i;
+    }
+  }
+  return { text: guesses[best], items: parsed[best] };
+}
+
+export function createVoiceSession({ source, parser, locale, hints, dispatch, onLevel }: VoiceSessionDeps): VoiceSession {
   let listen = 0;
   let ended = true;
   let disposed = false;
@@ -45,24 +72,27 @@ export function createVoiceSession({ source, parser, locale, dispatch, onLevel }
       ended = false;
       dispatch({ type: 'listen' });
       const current = () => !disposed && id === listen;
+      const names = hints?.() ?? [];
+      const menuWords = new Set(names.flatMap(wordsOf));
       source.start(
         {
-          onText(text, final) {
+          onText(text, final, alternatives) {
             if (!current() || (ended && !final)) {
               return;
             }
             if (final) {
               end();
             }
-            Promise.resolve(parser.parse(text)).then(
-              (items: VoiceItem[]) => {
+            const guesses = final ? [...new Set([text, ...(alternatives ?? [])])] : [text];
+            bestGuess(parser, guesses, menuWords).then(
+              ({ text: heard, items }: { text: string; items: VoiceItem[] }) => {
                 if (!current()) {
                   return;
                 }
                 if (final) {
-                  dispatch({ type: 'finished', items });
+                  dispatch({ type: 'finished', items, text: heard });
                 } else if (!ended) {
-                  dispatch({ type: 'heard', text, items });
+                  dispatch({ type: 'heard', text: heard, items });
                 }
               },
               () => {
@@ -86,6 +116,7 @@ export function createVoiceSession({ source, parser, locale, dispatch, onLevel }
           },
         },
         locale(),
+        names,
       );
     },
     done() {

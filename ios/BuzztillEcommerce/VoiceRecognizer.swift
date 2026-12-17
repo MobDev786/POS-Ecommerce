@@ -6,7 +6,7 @@ import Speech
 /// Order by voice: the phone's own speech recognition, words only. Nothing is
 /// recorded or stored: the microphone feeds the recognizer and is let go.
 ///
-/// Sends VoiceRecognizerText { text, final }, VoiceRecognizerLevel { level }
+/// Sends VoiceRecognizerText { text, final, alternatives }, VoiceRecognizerLevel { level }
 /// and VoiceRecognizerError { code }, where code is one of noMatch, noSpeech,
 /// denied, unavailable, other (src/features/voiceOrder/nativeSpeech.ts).
 /// Exported to JS by VoiceRecognizer.m. All work happens on the main queue.
@@ -46,9 +46,11 @@ final class VoiceRecognizer: RCTEventEmitter {
   override func startObserving() { hasListeners = true }
   override func stopObserving() { hasListeners = false }
 
-  @objc(start:)
-  func start(_ locale: String) {
-    DispatchQueue.main.async { self.begin(locale) }
+  /// `hints`: the menu's names, given to the recognizer as contextual strings.
+  @objc(start:hints:)
+  func start(_ locale: String, hints: [String]?) {
+    let names = (hints ?? []).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+    DispatchQueue.main.async { self.begin(locale, hints: names) }
   }
 
   /// Stop listening; what was heard arrives as the final text.
@@ -63,7 +65,7 @@ final class VoiceRecognizer: RCTEventEmitter {
 
   // MARK: - Listening
 
-  private func begin(_ locale: String) {
+  private func begin(_ locale: String, hints: [String]) {
     teardown()
     let run = self.run
     guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable else {
@@ -76,7 +78,7 @@ final class VoiceRecognizer: RCTEventEmitter {
         self.sendError("denied")
         return
       }
-      self.listen(with: recognizer, run: run)
+      self.listen(with: recognizer, hints: hints, run: run)
     }
   }
 
@@ -95,7 +97,7 @@ final class VoiceRecognizer: RCTEventEmitter {
     }
   }
 
-  private func listen(with recognizer: SFSpeechRecognizer, run: Int) {
+  private func listen(with recognizer: SFSpeechRecognizer, hints: [String], run: Int) {
     let session = AVAudioSession.sharedInstance()
     do {
       try session.setCategory(.record, mode: .measurement, options: .duckOthers)
@@ -109,6 +111,7 @@ final class VoiceRecognizer: RCTEventEmitter {
 
     let request = SFSpeechAudioBufferRecognitionRequest()
     request.shouldReportPartialResults = true
+    request.contextualStrings = hints
     if #available(iOS 16, *) {
       request.addsPunctuation = true
     }
@@ -149,7 +152,11 @@ final class VoiceRecognizer: RCTEventEmitter {
     if let result {
       let text = result.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
       if result.isFinal {
-        deliver(text.isEmpty ? lastText : text)
+        // The other guesses, so the app can pick the one that fits the menu.
+        let others = result.transcriptions.dropFirst()
+          .map { $0.formattedString.trimmingCharacters(in: .whitespacesAndNewlines) }
+          .filter { !$0.isEmpty }
+        deliver(text.isEmpty ? lastText : text, alternatives: Array(others))
         return
       }
       if !text.isEmpty, text != lastText {
@@ -164,12 +171,12 @@ final class VoiceRecognizer: RCTEventEmitter {
   }
 
   /// Ends the run with the final text, or noMatch when nothing was heard.
-  private func deliver(_ text: String) {
+  private func deliver(_ text: String, alternatives: [String] = []) {
     teardown()
     if text.isEmpty {
       sendError("noMatch")
     } else {
-      sendText(text, final: true)
+      sendText(text, final: true, alternatives: alternatives)
     }
   }
 
@@ -248,8 +255,8 @@ final class VoiceRecognizer: RCTEventEmitter {
     send(Self.levelEvent, ["level": level])
   }
 
-  private func sendText(_ text: String, final: Bool) {
-    send(Self.textEvent, ["text": text, "final": final])
+  private func sendText(_ text: String, final: Bool, alternatives: [String] = []) {
+    send(Self.textEvent, ["text": text, "final": final, "alternatives": alternatives])
   }
 
   private func sendError(_ code: String) {

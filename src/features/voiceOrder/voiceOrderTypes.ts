@@ -24,8 +24,11 @@ export type VoiceItem = {
 export type SpeechError = 'noMatch' | 'noSpeech' | 'denied' | 'unavailable' | 'other';
 
 export type SpeechListener = {
-  /** What was heard so far; `final` once listening has ended. */
-  onText: (text: string, final: boolean) => void;
+  /**
+   * What was heard so far; `final` once listening has ended. With the final
+   * text may come the recogniser's other guesses, best first.
+   */
+  onText: (text: string, final: boolean, alternatives?: string[]) => void;
   /** Loudness, 0 to 1, for the wave. */
   onLevel: (level: number) => void;
   onError: (error: SpeechError) => void;
@@ -33,7 +36,8 @@ export type SpeechListener = {
 
 /** Speech to text. Nothing is recorded or stored: only the words come back. */
 export interface SpeechSource {
-  start(listener: SpeechListener, locale: string): void;
+  /** `hints`: the menu's names, so the recogniser expects them ("fries", not "price"). */
+  start(listener: SpeechListener, locale: string, hints?: readonly string[]): void;
   /** Stop listening and deliver what was heard as the final text. */
   stop(): void;
   /** Stop listening and deliver nothing. */

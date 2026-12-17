@@ -3,6 +3,7 @@ package com.buzztill.ecommerce
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.speech.RecognitionListener
@@ -15,16 +16,21 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.ViewManager
 
 /**
  * Order by voice: the phone's own speech recognition, words only. Nothing is
- * recorded or stored. Sends VoiceRecognizerText { text, final },
+ * recorded or stored. Sends VoiceRecognizerText { text, final, alternatives },
  * VoiceRecognizerLevel { level } and VoiceRecognizerError { code }, where code
  * is one of noMatch, noSpeech, denied, unavailable, other
  * (src/features/voiceOrder/nativeSpeech.ts).
+ *
+ * `start` takes the menu's names: on Android 13+ the recognizer is biased
+ * towards them, and the final text comes with its other guesses so the app
+ * can pick the one that fits the menu ("fries", not "price").
  *
  * SpeechRecognizer must be used from the main thread, so every call hops there.
  */
@@ -37,8 +43,12 @@ class VoiceRecognizerModule(context: ReactApplicationContext) : ReactContextBase
   override fun getName() = "VoiceRecognizer"
 
   @ReactMethod
-  fun start(locale: String) {
-    UiThreadUtil.runOnUiThread { begin(locale) }
+  fun start(locale: String, hints: ReadableArray?) {
+    val names = ArrayList<String>()
+    for (i in 0 until (hints?.size() ?: 0)) {
+      hints?.getString(i)?.takeIf { it.isNotBlank() }?.let(names::add)
+    }
+    UiThreadUtil.runOnUiThread { begin(locale, names) }
   }
 
   /** Stop listening; what was heard arrives as the final text. */
@@ -65,7 +75,7 @@ class VoiceRecognizerModule(context: ReactApplicationContext) : ReactContextBase
     super.invalidate()
   }
 
-  private fun begin(locale: String) {
+  private fun begin(locale: String, hints: ArrayList<String>) {
     release()
     val context = reactApplicationContext
     if (!SpeechRecognizer.isRecognitionAvailable(context)) {
@@ -84,7 +94,10 @@ class VoiceRecognizerModule(context: ReactApplicationContext) : ReactContextBase
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
       putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, MAX_GUESSES)
+      if (hints.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, hints)
+      }
       putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_MS)
       putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, SILENCE_MS)
     }
@@ -114,9 +127,10 @@ class VoiceRecognizerModule(context: ReactApplicationContext) : ReactContextBase
 
     override fun onResults(results: Bundle?) {
       if (!current()) return
-      val text = best(results).ifBlank { lastText }
+      val guesses = guesses(results)
+      val text = guesses.firstOrNull() ?: lastText
       release()
-      sendText(text, true)
+      sendText(text, true, guesses.drop(1))
     }
 
     override fun onError(error: Int) {
@@ -156,13 +170,17 @@ class VoiceRecognizerModule(context: ReactApplicationContext) : ReactContextBase
     override fun onEvent(eventType: Int, params: Bundle?) {}
   }
 
-  private fun best(bundle: Bundle?): String =
-    bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
+  /** What the recognizer heard, best guess first. */
+  private fun guesses(bundle: Bundle?): List<String> =
+    bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
 
-  private fun sendText(text: String, final: Boolean) =
+  private fun best(bundle: Bundle?): String = guesses(bundle).firstOrNull().orEmpty()
+
+  private fun sendText(text: String, final: Boolean, alternatives: List<String> = emptyList()) =
     send("VoiceRecognizerText", Arguments.createMap().apply {
       putString("text", text)
       putBoolean("final", final)
+      putArray("alternatives", Arguments.fromList(alternatives))
     })
 
   private fun sendError(code: String) =
@@ -176,6 +194,8 @@ class VoiceRecognizerModule(context: ReactApplicationContext) : ReactContextBase
 
   private companion object {
     const val SILENCE_MS = 2000L
+    /** Guesses asked for: the best, and others to read against the menu. */
+    const val MAX_GUESSES = 5
     const val LEVEL_EVERY_MS = 60L
     /** Typical onRmsChanged range: about -2 dB in a quiet room, 10 dB for loud speech. */
     const val RMS_QUIET = -2f

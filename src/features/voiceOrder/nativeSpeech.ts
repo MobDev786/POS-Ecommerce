@@ -3,7 +3,7 @@ import type { SpeechError, SpeechListener, SpeechSource } from './voiceOrderType
 
 /** Events the native VoiceRecognizer module sends (android/…/VoiceRecognizerModule.kt, ios/…/VoiceRecognizer.swift). */
 export const VOICE_EVENTS = {
-  /** `{ text: string, final: boolean }` */
+  /** `{ text: string, final: boolean, alternatives?: string[] }`: the other guesses come with the final text. */
   text: 'VoiceRecognizerText',
   /** `{ level: number }`, 0 to 1 */
   level: 'VoiceRecognizerLevel',
@@ -14,8 +14,11 @@ export const VOICE_EVENTS = {
 /** Listening falls back to this when the phone cannot recognise the chosen language (Maltese). */
 export const FALLBACK_LOCALE = 'en-GB';
 
+/** The recogniser takes this many menu names to listen out for. */
+export const MAX_HINTS = 100;
+
 export type NativeVoiceModule = {
-  start(locale: string): void;
+  start(locale: string, hints: string[]): void;
   stop(): void;
   abort(): void;
 };
@@ -49,8 +52,9 @@ export class NativeSpeechSource implements SpeechSource {
 
   constructor(private readonly deps: NativeSpeechDeps) {}
 
-  start(listener: SpeechListener, locale: string) {
+  start(listener: SpeechListener, locale: string, hints: readonly string[] = []) {
     this.finish();
+    const names = [...new Set(hints.map(hint => hint.trim()).filter(Boolean))].slice(0, MAX_HINTS);
     const run = this.run;
     const { native, events, askMic } = this.deps;
     if (!native || !events) {
@@ -80,7 +84,9 @@ export class NativeSpeechSource implements SpeechSource {
             if (final) {
               this.finish();
             }
-            listener.onText(String(payload?.text ?? ''), final);
+            const others: unknown[] = Array.isArray(payload?.alternatives) ? payload.alternatives : [];
+            const alternatives = others.filter((other): other is string => typeof other === 'string' && other.trim() !== '');
+            listener.onText(String(payload?.text ?? ''), final, alternatives);
           }),
           events.addListener(VOICE_EVENTS.level, payload => {
             if (run === this.run) {
@@ -94,7 +100,7 @@ export class NativeSpeechSource implements SpeechSource {
             const error = toError(payload?.code);
             if (error === 'unavailable' && !heard && current !== FALLBACK_LOCALE) {
               current = FALLBACK_LOCALE;
-              native.start(current);
+              native.start(current, names);
               return;
             }
             this.finish();
@@ -102,7 +108,7 @@ export class NativeSpeechSource implements SpeechSource {
           }),
         ];
         this.listening = true;
-        native.start(current);
+        native.start(current, names);
       });
   }
 

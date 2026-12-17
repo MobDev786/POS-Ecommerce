@@ -21,33 +21,34 @@ describe('voice draft', () => {
   });
 
   it('keeps the order said for a restaurant after the screen closes', () => {
-    saveVoiceDraft(voiceDraftKey(delivery), [burger]);
-    expect(readVoiceDraft(voiceDraftKey(delivery))).toEqual([burger]);
+    saveVoiceDraft(voiceDraftKey(delivery), { items: [burger], said: ['Two chicken burgers'] });
+    expect(readVoiceDraft(voiceDraftKey(delivery))).toEqual({ items: [burger], said: ['Two chicken burgers'] });
   });
 
   it('keeps delivery and a table at the same restaurant apart', () => {
-    saveVoiceDraft(voiceDraftKey(delivery), [burger]);
-    expect(readVoiceDraft(voiceDraftKey(table))).toEqual([]);
+    saveVoiceDraft(voiceDraftKey(delivery), { items: [burger], said: [] });
+    expect(readVoiceDraft(voiceDraftKey(table))).toEqual({ items: [], said: [] });
   });
 
   it('forgets an empty order and a cleared one', () => {
-    saveVoiceDraft(voiceDraftKey(delivery), [burger]);
-    saveVoiceDraft(voiceDraftKey(delivery), []);
-    expect(readVoiceDraft(voiceDraftKey(delivery))).toEqual([]);
-    saveVoiceDraft(voiceDraftKey(table), [burger]);
+    saveVoiceDraft(voiceDraftKey(delivery), { items: [burger], said: [] });
+    saveVoiceDraft(voiceDraftKey(delivery), { items: [], said: ['x'] });
+    expect(readVoiceDraft(voiceDraftKey(delivery))).toEqual({ items: [], said: [] });
+    saveVoiceDraft(voiceDraftKey(table), { items: [burger], said: [] });
     clearVoiceDraft(voiceDraftKey(table));
-    expect(readVoiceDraft(voiceDraftKey(table))).toEqual([]);
+    expect(readVoiceDraft(voiceDraftKey(table))).toEqual({ items: [], said: [] });
   });
 });
 
 describe('resumeVoiceOrder', () => {
   it('opens on the order already said, ready to review', () => {
-    const state = resumeVoiceOrder([burger]);
+    const state = resumeVoiceOrder({ items: [burger], said: ['Two chicken burgers'] });
     expect(state.phase).toBe('review');
     expect(state.items).toEqual([burger]);
+    expect(state.said).toEqual(['Two chicken burgers']);
   });
 
   it('starts fresh with nothing said', () => {
-    expect(resumeVoiceOrder([])).toEqual(initialVoiceOrder);
+    expect(resumeVoiceOrder({ items: [], said: [] })).toEqual(initialVoiceOrder);
   });
 });

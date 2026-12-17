@@ -1,5 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import { AccessibilityInfo, AppState, Image, Linking, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated, {
@@ -74,17 +86,21 @@ export function VoiceOrderScreen() {
   const draftKey = voiceDraftKey(context);
   const [state, dispatch] = useReducer(voiceOrderReducer, readVoiceDraft(draftKey), resumeVoiceOrder);
   const { phase } = state;
-  useEffect(() => saveVoiceDraft(draftKey, state.items), [draftKey, state.items]);
+  useEffect(() => saveVoiceDraft(draftKey, { items: state.items, said: state.said }), [draftKey, state.items, state.said]);
   const level = useSharedValue(0);
 
   // The restaurant's menu, already loaded by its screen: what was said is read against it.
   const { data: detail } = useGetMerchantQuery(context.restaurantId);
-  const parser = useMemo(
-    () => createOrderParser(detail ? [...detail.popular, ...detail.sections.flatMap(section => section.products)] : []),
+  const menu = useMemo(
+    () => (detail ? [...detail.popular, ...detail.sections.flatMap(section => section.products)] : []),
     [detail],
   );
+  const parser = useMemo(() => createOrderParser(menu), [menu]);
   const parserRef = useRef(parser);
   parserRef.current = parser;
+  // The menu's names, so the recogniser listens out for them.
+  const namesRef = useRef<string[]>([]);
+  namesRef.current = useMemo(() => [...new Set(menu.map(product => product.name))], [menu]);
 
   const session = useMemo(
     () =>
@@ -92,6 +108,7 @@ export function VoiceOrderScreen() {
         source: createSpeechSource(),
         parser: { parse: text => parserRef.current.parse(text) },
         locale: () => listenLocale(i18n.language),
+        hints: () => namesRef.current,
         dispatch,
         onLevel: value => {
           level.value = withTiming(value, { duration: 90 });
@@ -171,6 +188,7 @@ export function VoiceOrderScreen() {
   const introStyle = useAnimatedStyle(() => ({ opacity: intro.value }));
 
   const atTable = phase === 'listening' || phase === 'missed';
+  const transcriptRef = useRef<ScrollViewInstance>(null);
   const haloY = standing ? 360 : 320;
   const pillLabel = context.type === 'dineIn' ? context.tableLabel : context.restaurantName;
 
@@ -274,12 +292,18 @@ export function VoiceOrderScreen() {
         <View style={[styles.panel, { borderTopLeftRadius: 36 * u, borderTopRightRadius: 36 * u, paddingTop: 24 * u, paddingBottom: insets.bottom + 24 * u }]}>
           <View style={[styles.center, { minHeight: 52 * u, paddingHorizontal: 24 * u }]}>
             {phase === 'listening' ? (
-              <AppText
-                style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }, !state.transcript && styles.waiting]}
-                numberOfLines={2}
-                accessibilityLiveRegion="polite">
-                {state.transcript || t('app.voiceOrder.listeningHint')}
-              </AppText>
+              // All of it, as it is heard; the latest words stay in view.
+              <ScrollView
+                ref={transcriptRef}
+                style={[styles.transcript, { maxHeight: 25 * u * 4 }]}
+                showsVerticalScrollIndicator={false}
+                onContentSizeChange={() => transcriptRef.current?.scrollToEnd({ animated: !reduceMotion })}>
+                <AppText
+                  style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }, !state.transcript && styles.waiting]}
+                  accessibilityLiveRegion="polite">
+                  {state.transcript || t('app.voiceOrder.listeningHint')}
+                </AppText>
+              </ScrollView>
             ) : (
               <AppText style={[styles.said, { fontSize: 17 * u, lineHeight: 25 * u }]}>{t(missedHint)}</AppText>
             )}
@@ -328,6 +352,7 @@ export function VoiceOrderScreen() {
       {phase === 'review' ? (
         <ReviewSheet
           items={state.items}
+          said={state.said}
           u={u}
           bottomInset={insets.bottom}
           reduceMotion={reduceMotion}
@@ -379,6 +404,7 @@ const styles = StyleSheet.create({
   hint: { fontFamily: fontFamilies.medium, color: voiceColors.textOnNavyMuted, textAlign: 'center', maxWidth: 300 },
   said: { fontFamily: fontFamilies.semibold, color: voiceColors.white, textAlign: 'center' },
   waiting: { color: voiceColors.textOnNavyMuted },
+  transcript: { alignSelf: 'stretch' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   round: { alignItems: 'center', justifyContent: 'center' },
   cancel: { backgroundColor: voiceColors.navyRaised },

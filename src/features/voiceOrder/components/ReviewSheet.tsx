@@ -13,6 +13,8 @@ import { voiceColors } from './voiceStyle';
 
 type Props = {
   items: VoiceItem[];
+  /** What was said, one entry per listen: shown above the order it made. */
+  said: string[];
   u: number;
   bottomInset: number;
   reduceMotion: boolean;
@@ -114,7 +116,7 @@ function Row({
 }
 
 /** The waiter reads the order back: change quantities, add more, or add it to the cart. */
-export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, onRemove, onAddMore, onAddToCart, busy = false }: Props) {
+export function ReviewSheet({ items, said, u, bottomInset, reduceMotion, onQuantity, onRemove, onAddMore, onAddToCart, busy = false }: Props) {
   const rise = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) {
@@ -132,7 +134,16 @@ export function ReviewSheet({ items, u, bottomInset, reduceMotion, onQuantity, o
         { borderTopLeftRadius: 36 * u, borderTopRightRadius: 36 * u, paddingBottom: bottomInset + 16 * u, paddingTop: 18 * u },
         sheetStyle,
       ]}>
-      <ScrollView style={{ maxHeight: 56 * u * 4.5 }} bounces={false} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ maxHeight: 56 * u * 5 }} bounces={false} showsVerticalScrollIndicator={false}>
+        {said.length > 0 ? (
+          <View style={[styles.said, { borderRadius: 14 * u, padding: 12 * u, marginBottom: 6 * u, gap: 4 * u }]}>
+            {said.map((words, i) => (
+              <AppText key={`${i}:${words}`} style={[styles.saidText, { fontSize: 14 * u, lineHeight: 20 * u }]}>
+                “{words}”
+              </AppText>
+            ))}
+          </View>
+        ) : null}
         {items.map((item, i) => (
           <Row key={item.key} item={item} index={i} u={u} reduceMotion={reduceMotion} onQuantity={onQuantity} onRemove={onRemove} />
         ))}
@@ -179,6 +190,8 @@ const styles = StyleSheet.create({
     backgroundColor: voiceColors.white,
     paddingHorizontal: 24,
   },
+  said: { backgroundColor: voiceColors.peach },
+  saidText: { fontFamily: fontFamilies.medium, color: voiceColors.navy },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowText: { flex: 1, paddingRight: 8 },
   remove: { alignItems: 'center', justifyContent: 'center' },

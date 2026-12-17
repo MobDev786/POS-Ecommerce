@@ -7,10 +7,12 @@ import { mockOrderParser } from '../src/features/voiceOrder/mockSpeech';
 class FakeSource implements SpeechSource {
   listener: SpeechListener | null = null;
   locale = '';
+  hints: readonly string[] = [];
   aborted = 0;
-  start(listener: SpeechListener, locale: string) {
+  start(listener: SpeechListener, locale: string, hints: readonly string[] = []) {
     this.listener = listener;
     this.locale = locale;
+    this.hints = hints;
   }
   stop() {
     this.listener?.onText('two chicken burgers', true);
@@ -31,6 +33,7 @@ function setup() {
     source,
     parser: mockOrderParser,
     locale: () => 'en-GB',
+    hints: () => ['Chicken burger', 'Large fries'],
     dispatch: action => {
       state = voiceOrderReducer(state, action);
     },
@@ -54,6 +57,48 @@ describe('createVoiceSession', () => {
     source.listener!.onText('Two chicken burgers, one large fries', true);
     await flush();
     expect(state().phase).toBe('review');
+  });
+
+  it('gives the source the menu names to listen for', () => {
+    const { source, session } = setup();
+    session.listen();
+    expect(source.hints).toEqual(['Chicken burger', 'Large fries']);
+  });
+
+  it('keeps what was said, to show above the order', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onText('Two chicken burgers', true);
+    await flush();
+    expect(state().said).toEqual(['Two chicken burgers']);
+  });
+
+  it('takes the guess that fits the menu when the best one does not', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onText('two chicken burgers and one large price', true, [
+      'two chicken burgers and one large fries',
+      'two chicken burgers and one large prize',
+    ]);
+    await flush();
+    expect(state().items.map(item => item.name)).toEqual(['Chicken burger', 'Large fries']);
+    expect(state().said).toEqual(['two chicken burgers and one large fries']);
+  });
+
+  it('between guesses that find the same items, takes the one with more menu words', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onText('one chicken burger price', true, ['one chicken burger fries']);
+    await flush();
+    expect(state().said).toEqual(['one chicken burger fries']);
+  });
+
+  it('keeps the best guess when the others fit no better', async () => {
+    const { source, session, state } = setup();
+    session.listen();
+    source.listener!.onText('Two chicken burgers', true, ['Two chicken burger']);
+    await flush();
+    expect(state().said).toEqual(['Two chicken burgers']);
   });
 
   it('Done stops listening and keeps what was heard', async () => {
