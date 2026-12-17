@@ -28,9 +28,10 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
  * a setting by category instead of reading every line, and they separate the
  * things that change an order from the things that change the account.
  *
- * A guest sees the same page with the same groups, not a dead end — the only
- * difference is a prompt at the top, so it is obvious both that the app works
- * without an account and what signing in would add.
+ * A guest sees the same page, not a dead end: a prompt at the top says what
+ * signing in would add, and the rows that only mean something with an account
+ * (orders, addresses, payment, promo codes, notifications) are left out.
+ * Favourites, language and support stay, since they work on the device.
  */
 export function AccountScreen() {
   const dispatch = useAppDispatch();
@@ -99,22 +100,26 @@ export function AccountScreen() {
           </View>
         )}
 
-        <Group title={t('app.account.ordersDelivery')}>
-          <SettingsRow
-            icon="bag"
-            label={t('orders.signedOut.label')}
-            badgeCount={liveOrderCount}
-            onPress={goToOrders}
-          />
-          <SettingsRow icon="pin" label={t('app.account.addresses')} onPress={goToAddresses} />
-          {features.payments ? (
-            <SettingsRow icon="card" label={t('app.account.payment')} value="Visa ···· 4421" onPress={notYet} />
-          ) : null}
-          <SettingsRow icon="gift" label={t('app.account.promoCodes')} last onPress={notYet} />
-        </Group>
+        {user ? (
+          <Group title={t('app.account.ordersDelivery')}>
+            <SettingsRow
+              icon="bag"
+              label={t('orders.signedOut.label')}
+              badgeCount={liveOrderCount}
+              onPress={goToOrders}
+            />
+            <SettingsRow icon="pin" label={t('app.account.addresses')} onPress={goToAddresses} />
+            {features.payments ? (
+              <SettingsRow icon="card" label={t('app.account.payment')} value="Visa ···· 4421" onPress={notYet} />
+            ) : null}
+            <SettingsRow icon="gift" label={t('app.account.promoCodes')} last onPress={notYet} />
+          </Group>
+        ) : null}
 
         <Group title={t('app.account.preferences')}>
-          <SettingsRow icon="bell" label={t('app.account.notifications')} value={t('app.account.on')} onPress={notYet} />
+          {user ? (
+            <SettingsRow icon="bell" label={t('app.account.notifications')} value={t('app.account.on')} onPress={notYet} />
+          ) : null}
           <SettingsRow
             icon="heart"
             label={t('app.account.favourites')}
