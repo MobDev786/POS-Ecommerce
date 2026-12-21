@@ -1,9 +1,15 @@
+import { useEffect, useState } from 'react';
+
 import { useAppSelector } from '../../store/hooks';
 import { selectSession } from '../auth/authSlice';
 import { ordersApi, useGetCustomerOrdersQuery } from './api/ordersApi';
 import { sameOrderKey, type CustomerOrder } from './customerOrder';
 import { orderDetailView } from './orderProgress';
 import { useOrdersFeed } from './useOrdersFeed';
+
+/** Reloads of the list for an order it lacks, and the wait between them. */
+const MISSING_RELOADS = 5;
+const MISSING_RELOAD_MS = 3000;
 
 /**
  * One of My orders by its key, from the list the Orders tab loaded (or an
@@ -30,5 +36,25 @@ export function useCustomerOrder(orderKey: string): {
       .data?.orders.find(candidate => sameOrderKey(candidate.key, orderKey)),
   );
   const order = firstPageOrder ?? olderOrder;
-  return { order, view: orderDetailView({ found: Boolean(order), loaded }) };
+
+  // Not in the list loaded before (accepted a moment ago, or the server is a
+  // little behind): reload it, a few times, before calling the order gone.
+  const [searches, setSearches] = useState(0);
+  const lacking = Boolean(session) && loaded && !order;
+  const searching = lacking && searches < MISSING_RELOADS;
+  useEffect(() => {
+    if (!searching) {
+      return;
+    }
+    const timer = setTimeout(
+      () => {
+        setSearches(count => count + 1);
+        refetch();
+      },
+      searches === 0 ? 0 : MISSING_RELOAD_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [searching, searches, refetch]);
+
+  return { order, view: orderDetailView({ found: Boolean(order), loaded, searching }) };
 }

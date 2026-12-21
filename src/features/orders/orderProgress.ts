@@ -238,11 +238,20 @@ export function stageForStatusId(statusId: number): ProgressStage {
 /**
  * What one order's screen shows: the order once the list has it; a wait while
  * the list is still loading (it can be opened from Home before My orders has
- * loaded); gone only when the loaded list lacks it.
+ * loaded) or is being reloaded for an order it lacks (one accepted a moment
+ * ago is not in the list loaded before); gone only when neither is the case.
  */
-export function orderDetailView({ found, loaded }: { found: boolean; loaded: boolean }): 'order' | 'loading' | 'missing' {
+export function orderDetailView({
+  found,
+  loaded,
+  searching = false,
+}: {
+  found: boolean;
+  loaded: boolean;
+  searching?: boolean;
+}): 'order' | 'loading' | 'missing' {
   if (found) {
     return 'order';
   }
-  return loaded ? 'missing' : 'loading';
+  return loaded && !searching ? 'missing' : 'loading';
 }

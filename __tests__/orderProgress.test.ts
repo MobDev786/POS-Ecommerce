@@ -220,6 +220,11 @@ describe('orderDetailView', () => {
   it('calls the order gone only when the loaded list lacks it', () => {
     expect(orderDetailView({ found: false, loaded: true })).toBe('missing');
   });
+
+  it('keeps waiting while the list is reloaded for an order it lacks (just accepted)', () => {
+    expect(orderDetailView({ found: false, loaded: true, searching: true })).toBe('loading');
+    expect(orderDetailView({ found: false, loaded: true, searching: false })).toBe('missing');
+  });
 });
 
 describe('in another language', () => {
