@@ -8,7 +8,6 @@ import { AppText, Chip, EmptyState, IconButton, SearchBar, Skeleton } from '../.
 import { SCREEN_GUTTER, radii, spacing } from '../../../theme';
 import type { CategoryId, Merchant, Product } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
-import { PRODUCT_PLACEHOLDER_IMAGE } from '../../../services/remote/staticContent';
 import { t } from '../../../i18n/setup';
 import { SearchStoreCard } from '../../search/components/SearchStoreCard';
 import { useGetCategoryVenuesQuery } from '../api/merchantsApi';
@@ -49,7 +48,7 @@ export function CategoryVenueList({ categoryId, eyebrow, title, initialTag }: Ca
   const [search, setSearch] = useState('');
   const [sortAZ, setSortAZ] = useState(false);
 
-  const chips = useMemo(() => subCategoriesOf(rows, PRODUCT_PLACEHOLDER_IMAGE), [rows]);
+  const chips = useMemo(() => subCategoriesOf(rows), [rows]);
   const visible = useMemo(() => visibleVenues(rows, { picked, query: search, sortAZ }), [rows, picked, search, sortAZ]);
   const stats = venueStats(visible);
   const narrowed = picked !== null || search.trim() !== '';

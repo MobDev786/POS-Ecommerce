@@ -102,20 +102,3 @@ export const QUICK_PROMOTIONS: readonly Promotion[] = [
     target: { type: 'category', id: '20' as CategoryId },
   },
 ];
-
-/** Storefront photography is not in the API; these stand in, chosen stably. */
-export const MERCHANT_PLACEHOLDER_IMAGES: readonly string[] = [
-  image('1517248135467-4c7edcad34c4'),
-  image('1555396273-367ea4eb4db5'),
-  image('1552566626-52f8b828add9'),
-  image('1414235077428-338989a2e8c0'),
-  image('1466978913421-dad2ebd01d17'),
-];
-
-export const MARKET_PLACEHOLDER_IMAGES: readonly string[] = [
-  image('1542838132-92c53300491e'),
-  image('1610832958506-aa56368176cf'),
-  image('1534723452862-4c874018d66d'),
-];
-
-export const PRODUCT_PLACEHOLDER_IMAGE = image('1504674900247-0877df9cc836');

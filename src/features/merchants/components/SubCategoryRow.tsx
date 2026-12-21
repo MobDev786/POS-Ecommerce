@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppImage, AppText, Icon } from '../../../components/ui';
+import { AppImage, AppText } from '../../../components/ui';
 import { SCREEN_GUTTER, colors, radii, spacing } from '../../../theme';
 import { t } from '../../../i18n/setup';
 import type { SubCategory } from '../subCategories';
@@ -42,13 +42,7 @@ function SubCategoryRowBase({ items, picked, onPick }: SubCategoryRowProps) {
               onPress={() => onPick(isPicked ? null : item.name)}
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
               <View style={[styles.ring, isPicked && styles.ringPicked]}>
-                {item.imageUrl ? (
-                  <AppImage source={{ uri: item.imageUrl }} style={styles.photo} />
-                ) : (
-                  <View style={[styles.photo, styles.noPhoto]}>
-                    <Icon name="store" size={28} color={colors.primaryMuted} />
-                  </View>
-                )}
+                <AppImage source={{ uri: item.imageUrl }} style={styles.photo} />
               </View>
               <AppText
                 variant={isPicked ? 'captionStrong' : 'caption'}
@@ -88,6 +82,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
   },
   name: { fontSize: 12, lineHeight: 16 },
-  noPhoto: { alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.85 },
 });

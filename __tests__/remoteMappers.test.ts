@@ -66,11 +66,16 @@ describe('outlet pictures (outletImageURL / outletThumbnailURL)', () => {
     expect(valletta.logoUrl).toBe('https://img/thumb-7.jpg');
   });
 
-  it('keeps a placeholder cover and no logo when the outlet has none', () => {
+  it('leaves the cover empty, for the Buzztill logo, and no logo when the outlet has no pictures', () => {
     const [, sliema] = mapStoresToMerchants([PICTURED]);
-    expect(sliema.imageUrl).toMatch(/^https?:/);
-    expect(sliema.imageUrl).not.toContain('img/');
+    expect(sliema.imageUrl).toBe('');
     expect(sliema.logoUrl).toBeUndefined();
+  });
+
+  it('leaves a brand without pictures empty, for the Buzztill logo', () => {
+    const bare = { ...STORE, outlets: [{ storeOutletID: 7, isActive: true }, { storeOutletID: 8, isActive: true }] };
+    expect(mapStoreToChain(bare).logoUrl).toBe('');
+    expect(mapStoreToChainDetail(bare).heroImageUrl).toBe('');
   });
 
   it('uses the thumbnail as the cover when only a thumbnail is sent', () => {
@@ -200,6 +205,10 @@ describe('catalogue', () => {
     '1.42.7' as MerchantId,
     7,
   );
+
+  it('leaves an item without a picture empty, for the Buzztill logo', () => {
+    expect(detail.sections[0].products[0].imageUrl).toBe('');
+  });
 
   it("keeps each product's category, which promotions can target", () => {
     expect(detail.sections[0].products[0].categoryId).toBe('5');

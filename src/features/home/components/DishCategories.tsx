@@ -41,7 +41,7 @@ function DishCategoriesBase({ dishes, loading = false, onSelect }: DishCategorie
           onPress={() => onSelect(dish)}
           style={({ pressed }) => [styles.cell, pressed && styles.pressed]}>
           <View style={styles.card}>
-            {dish.imageUrl ? <AppImage source={{ uri: dish.imageUrl }} style={styles.art} /> : null}
+            <AppImage source={{ uri: dish.imageUrl }} style={styles.art} />
             <GradientScrim from="bottom" intensity={0.85} />
 
             <View style={styles.caption}>

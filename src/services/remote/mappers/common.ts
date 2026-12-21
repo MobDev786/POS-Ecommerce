@@ -71,12 +71,3 @@ export const suffixId = (id: string | number, uuid: () => string = randomUuidV4)
  * adds a suffix only on the calls that need one (suffixId).
  */
 export const stripIdSuffix = (id: string | number): string => String(id).split('&&')[0];
-
-/** Stable pick from a list, so the same store keeps the same placeholder. */
-export const pickStable = <T>(items: readonly T[], seed: string): T => {
-  let hash = 0;
-  for (let index = 0; index < seed.length; index += 1) {
-    hash = (hash * 31 + seed.charCodeAt(index)) % 100000;
-  }
-  return items[hash % items.length];
-};

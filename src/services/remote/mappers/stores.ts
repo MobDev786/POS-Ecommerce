@@ -14,12 +14,10 @@ import type { BusinessTypeDto, OutletDto, StoreDto } from '../dto';
 import {
   CATEGORY_TILES,
   HERO_PROMOTIONS,
-  MARKET_PLACEHOLDER_IMAGES,
-  MERCHANT_PLACEHOLDER_IMAGES,
   QUICK_PROMOTIONS,
   RESTAURANT_BUSINESS_TYPES,
 } from '../staticContent';
-import { encodeMerchantId, pickStable, text, toMoney } from './common';
+import { encodeMerchantId, text, toMoney } from './common';
 import { t } from '../../../i18n/setup';
 import { openingStatus, timingsForOutlet } from '../../../features/checkout/openingHours';
 
@@ -99,9 +97,8 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
     // A single-outlet business reads better as just its name.
     name: outletName && outletName !== 'Main Outlet' ? `${storeName} ${city || outletName}`.trim() : storeName,
     tagline: text(outlet.storeAddress, city || t('app.fallback.deliveringNear')),
-    imageUrl:
-      outletCover(outlet) ||
-      pickStable(kind === 'market' ? MARKET_PLACEHOLDER_IMAGES : MERCHANT_PLACEHOLDER_IMAGES, id),
+    // Empty when the outlet has no picture: the image shows the Buzztill logo.
+    imageUrl: outletCover(outlet),
     ...(text(outlet.outletThumbnailURL) ? { logoUrl: text(outlet.outletThumbnailURL) } : {}),
     rating: DEFAULTS.rating,
     deliveryFee: DEFAULTS.deliveryFee,
@@ -128,7 +125,7 @@ const hasMultipleOutlets = (store: StoreDto) => (store.outlets ?? []).length > 1
 export const chainIdFor = (store: StoreDto): ChainId =>
   String(store.storeRequestID ?? store.storeID ?? '') as ChainId;
 
-/** A brand's picture: the first of its outlets that has one, else a placeholder. */
+/** A brand's picture: the first of its outlets that has one, else '' (the Buzztill logo). */
 function brandPicture(store: StoreDto, pick: (outlet: OutletDto) => string): string {
   for (const outlet of store.outlets ?? []) {
     const url = pick(outlet);
@@ -136,7 +133,7 @@ function brandPicture(store: StoreDto, pick: (outlet: OutletDto) => string): str
       return url;
     }
   }
-  return pickStable(MERCHANT_PLACEHOLDER_IMAGES, String(store.storeRequestID ?? ''));
+  return '';
 }
 
 export function mapStoreToChain(store: StoreDto): Chain {

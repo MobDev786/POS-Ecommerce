@@ -8,7 +8,6 @@ import type {
   SectionId,
 } from '../../../types';
 import type { ProductCategoryDto, ProductDto, StoreWithProductsDto } from '../dto';
-import { PRODUCT_PLACEHOLDER_IMAGE } from '../staticContent';
 import { encodeProductId, text, toMoney, stripIdSuffix } from './common';
 import { outletCoordinates } from './dineIn';
 import { kindForBusinessType, mapOutletToMerchant } from './stores';
@@ -38,7 +37,7 @@ export function mapProduct(
     merchantId,
     name: text(product.productName, t('app.fallback.item')),
     description: product.brandName ? t('app.fallback.byBrand', { brand: text(product.brandName) }) : '',
-    imageUrl: text(product.thumbnailURL, text(product.imageURL, PRODUCT_PLACEHOLDER_IMAGE)),
+    imageUrl: text(product.thumbnailURL, text(product.imageURL)),
     price: toMoney(product.retailPrice),
     isPopular,
     stock: Number(product.totalInventoryCount ?? 0) || 0,
