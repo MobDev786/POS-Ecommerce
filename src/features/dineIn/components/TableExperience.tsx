@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import type { MerchantDetail } from '../../../types';
 import {
   selectActiveTable,
+  selectVenueGateAsks,
   tableEnded,
   tableStarted,
   type TableArrival,
@@ -121,6 +122,17 @@ function ActiveTable({
     }
   }, [result]);
 
+  // An add or the basket while not confirmed here asks for the gate again.
+  const gateAsks = useAppSelector(selectVenueGateAsks);
+  const seenAsks = useRef(gateAsks);
+  useEffect(() => {
+    if (gateAsks !== seenAsks.current) {
+      seenAsks.current = gateAsks;
+      setChoiceOpen(false);
+      setGateOpen(true);
+    }
+  }, [gateAsks]);
+
   /** Re-checks the venue, then calls; a failed check raises the gate instead. */
   const callWaiter = useCallback(async () => {
     setIsLocating(true);
@@ -213,6 +225,12 @@ function ActiveTable({
           }
         }}
         onOpenSettings={proximity.openSettings}
+        onSwitchToDelivery={() => {
+          setGateOpen(false);
+          setChoiceOpen(false);
+          // The basket stays; the menu now orders for delivery.
+          dispatch(tableEnded());
+        }}
         onClose={() => {
           setGateOpen(false);
           setChoiceOpen(false);

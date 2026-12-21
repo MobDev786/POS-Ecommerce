@@ -50,6 +50,7 @@ import { TableExperience } from '../../dineIn/components/TableExperience';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
 import { isTableMenu } from '../../dineIn/tableCheckout';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
+import { useTableGuard } from '../../dineIn/useTableGuard';
 import { MerchantHero } from '../components/MerchantHero';
 import { MenuItemRow } from '../components/MenuItemRow';
 import { GroceryTile } from '../components/GroceryTile';
@@ -119,6 +120,8 @@ export function MerchantScreen() {
 
   const { refreshing, onRefresh } = usePullRefresh(query.refetch);
   const guardBasketSwitch = useBasketSwitchGuard();
+  // At this restaurant's table but not confirmed there: no basket yet.
+  const tableGuard = useTableGuard(params.merchantId);
 
   // The whole menu is one list; the tabs jump within it and follow it.
   const isMarketMenu = query.data?.merchant.kind === 'market';
@@ -190,7 +193,12 @@ export function MerchantScreen() {
     [navigation, params.merchantId],
   );
 
-  const openBasket = useCallback(() => navigation.navigate('Basket'), [navigation]);
+  const allowTable = tableGuard.allow;
+  const openBasket = useCallback(() => {
+    if (allowTable()) {
+      navigation.navigate('Basket');
+    }
+  }, [navigation, allowTable]);
 
   const openPopular = useCallback(
     () => navigation.navigate('PopularItems', { merchantId: params.merchantId }),
@@ -229,12 +237,13 @@ export function MerchantScreen() {
   const setGroceryQuantity = useCallback(
     (detail: MerchantDetail, product: Product, quantity: number) => {
       // Fewer is always fine; more of a closed store's item is not.
-      if (quantity > (quantities[product.id] ?? 0) && refuseClosedStore(detail)) {
+      const more = quantity > (quantities[product.id] ?? 0);
+      if (more && (refuseClosedStore(detail) || !allowTable())) {
         return;
       }
       dispatch(lineQuantityChanged({ productId: product.id, quantity }));
     },
-    [dispatch, quantities],
+    [dispatch, quantities, allowTable],
   );
 
   return (

@@ -40,6 +40,13 @@ export type DineInState = {
    * persisted so a reload does too.
    */
   waiterCalls: Record<string, number>;
+  /**
+   * Whether the location check found the customer at the table's restaurant.
+   * Not persisted: every launch, and every new table, checks again.
+   */
+  venue: 'unknown' | 'here' | 'away';
+  /** Bumped by a screen that wants the location check shown (an add while away). */
+  venueGateAsks: number;
 };
 
 /** One table at one store: "siteHash:floor:table". */
@@ -56,6 +63,8 @@ const initialState: DineInState = {
   pendingLink: null,
   table: null,
   waiterCalls: {},
+  venue: 'unknown',
+  venueGateAsks: 0,
 };
 
 const dineInSlice = createSlice({
@@ -75,6 +84,7 @@ const dineInSlice = createSlice({
      */
     tableStarted: (state, action: PayloadAction<TableSession>) => {
       state.table = action.payload;
+      state.venue = 'unknown';
       const now = action.payload.startedAt;
       const kept: Record<string, number> = {};
       for (const [key, until] of Object.entries(state.waiterCalls ?? {})) {
@@ -86,6 +96,14 @@ const dineInSlice = createSlice({
     },
     tableEnded: state => {
       state.table = null;
+      state.venue = 'unknown';
+    },
+    /** The location check's answer: at the restaurant or not. */
+    venueChecked: (state, action: PayloadAction<boolean>) => {
+      state.venue = action.payload ? 'here' : 'away';
+    },
+    venueGateAsked: state => {
+      state.venueGateAsks = (state.venueGateAsks ?? 0) + 1;
     },
     /** A waiter call went through; `now` prunes cooldowns that are over. */
     waiterCalled: (state, action: PayloadAction<{ key: string; until: number; now: number }>) => {
@@ -102,8 +120,15 @@ const dineInSlice = createSlice({
   },
 });
 
-export const { linkReceived, linkHandled, tableStarted, tableEnded, waiterCalled } =
-  dineInSlice.actions;
+export const {
+  linkReceived,
+  linkHandled,
+  tableStarted,
+  tableEnded,
+  waiterCalled,
+  venueChecked,
+  venueGateAsked,
+} = dineInSlice.actions;
 export const dineInReducer = dineInSlice.reducer;
 
 type RootSlice = { dineIn: DineInState };
@@ -122,3 +147,15 @@ export const selectActiveTable = (
   const table = state.dineIn.table;
   return table && now - table.startedAt <= TABLE_SESSION_TTL_MS ? table : null;
 };
+
+/**
+ * At this restaurant's table but not confirmed there (not yet checked, or
+ * away): the menu can be read, but nothing may go in the basket, the basket
+ * not be opened, nor a waiter called.
+ */
+export const selectAwayFromTable = (state: RootSlice, merchantId: string | null | undefined, now: number = Date.now()): boolean => {
+  const table = selectActiveTable(state, now);
+  return Boolean(table && merchantId && table.merchantId === merchantId && state.dineIn.venue !== 'here');
+};
+
+export const selectVenueGateAsks = (state: RootSlice) => state.dineIn.venueGateAsks ?? 0;

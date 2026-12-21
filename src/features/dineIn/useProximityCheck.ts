@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 
+import { useAppDispatch } from '../../store/hooks';
+import { venueChecked } from './dineInSlice';
+
 import type { LatLng } from '../../services/remote/mappers/dineIn';
 import {
   evaluateProximity,
@@ -35,6 +38,7 @@ const FAILURE: Record<PositionFailure, ProximityFailure> = {
  * use right before a table action.
  */
 export function useProximityCheck(outlet: LatLng | null) {
+  const dispatch = useAppDispatch();
   const [status, setStatus] = useState<'checking' | 'done'>('checking');
   const [result, setResult] = useState<Proximity | null>(null);
   const checkedAt = useRef(0);
@@ -61,10 +65,12 @@ export function useProximityCheck(outlet: LatLng | null) {
     }
 
     checkedAt.current = Date.now();
+    // Shared, so every screen knows whether the customer may order at the table.
+    dispatch(venueChecked(outcome.ok));
     setResult(outcome);
     setStatus('done');
     return outcome;
-  }, [latitude, longitude]);
+  }, [latitude, longitude, dispatch]);
 
   useEffect(() => {
     check();

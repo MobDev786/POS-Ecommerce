@@ -34,6 +34,7 @@ import { DeliveryTimeSheet } from '../components/DeliveryTimeSheet';
 import { TableOrderFooter } from '../../dineIn/components/TableOrderFooter';
 import { DeliveryOrderFooter } from '../../checkout/components/DeliveryOrderFooter';
 import { selectActiveTable } from '../../dineIn/dineInSlice';
+import { TableAwayPanel } from '../../dineIn/components/TableAwayPanel';
 import { isTableBasket } from '../../dineIn/tableCheckout';
 import type { LinePromotion } from '../../promotions/promotionEngine';
 import { useBasketPromotions } from '../../promotions/useBasketPromotions';
@@ -66,6 +67,7 @@ export function BasketScreen() {
   const stores = useAppSelector(selectBasketStores);
   const hasOrdersInProgress = useAppSelector(state => selectOrdersInProgress(state).length > 0);
   const table = isTableBasket(activeTable, stores) ? activeTable : null;
+  const venue = useAppSelector(state => state.dineIn.venue);
   // Loaded fresh each time the basket opens, as the web does at checkout.
   const promotions = useBasketPromotions({ fresh: true });
 
@@ -97,6 +99,18 @@ export function BasketScreen() {
             actionLabel={t('orders.empty.action')}
             onAction={navigation.goBack}
           />
+        </ScrollView>
+      </Screen>
+    );
+  }
+
+  // A table basket waits until the customer is confirmed at the restaurant.
+  if (table && venue !== 'here') {
+    return (
+      <Screen edges={['top']}>
+        <ScreenHeader title={t('app.checkout.orderingToTable', { table: table.tableId })} />
+        <ScrollView contentContainerStyle={styles.grow} showsVerticalScrollIndicator={false}>
+          <TableAwayPanel table={table} />
         </ScrollView>
       </Screen>
     );

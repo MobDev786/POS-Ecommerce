@@ -13,11 +13,13 @@ export type ProximityGateProps = {
   isChecking: boolean;
   onRetry: () => void;
   onOpenSettings: () => void;
+  /** Leaves the table and keeps the basket, to order it for delivery instead. */
+  onSwitchToDelivery: () => void;
   onClose: () => void;
 };
 
 /** Copy per failure, as the web words it; a blocked permission can only be fixed in Settings. */
-function explain(result: Proximity | null, restaurantName: string) {
+export function proximityCopy(result: Proximity | null, restaurantName: string) {
   if (!result || result.ok) {
     return { title: '', message: '' };
   }
@@ -44,9 +46,45 @@ function explain(result: Proximity | null, restaurantName: string) {
   }
 }
 
+export type ProximityActionsProps = {
+  result: Proximity | null;
+  isChecking: boolean;
+  onRetry: () => void;
+  onOpenSettings: () => void;
+  onSwitchToDelivery: () => void;
+};
+
+/** Settings (when only Settings can fix it), Try again, and Switch to delivery. */
+export function ProximityActions({
+  result,
+  isChecking,
+  onRetry,
+  onOpenSettings,
+  onSwitchToDelivery,
+}: ProximityActionsProps) {
+  // Blocked permission, or only an approximate location: both are fixed in Settings.
+  const isBlocked = result && !result.ok && (result.reason === 'blocked' || result.reason === 'imprecise');
+  const canRetry = !(result && !result.ok && result.reason === 'no-venue-location');
+  return (
+    <>
+      {isBlocked ? <Button label={t('app.dineIn.openSettings')} onPress={onOpenSettings} /> : null}
+      {canRetry ? (
+        <Button
+          label={t('callWaiter.retry')}
+          variant={isBlocked ? 'outline' : 'primary'}
+          loading={isChecking}
+          onPress={onRetry}
+        />
+      ) : null}
+      <Button label={t('app.dineIn.switchToDelivery')} variant="ghost" onPress={onSwitchToDelivery} />
+    </>
+  );
+}
+
 /**
  * Shown when the location check fails. The menu stays browsable behind it;
- * only the table actions wait until the customer is confirmed at the venue.
+ * adding to the basket, the basket and the waiter wait until the customer is
+ * confirmed at the venue, or they switch to delivery.
  */
 function ProximityGateBase({
   visible,
@@ -55,12 +93,10 @@ function ProximityGateBase({
   isChecking,
   onRetry,
   onOpenSettings,
+  onSwitchToDelivery,
   onClose,
 }: ProximityGateProps) {
-  const { title, message } = explain(result, restaurantName);
-  // Blocked permission, or only an approximate location: both are fixed in Settings.
-  const isBlocked = result && !result.ok && (result.reason === 'blocked' || result.reason === 'imprecise');
-  const canRetry = !(result && !result.ok && result.reason === 'no-venue-location');
+  const { title, message } = proximityCopy(result, restaurantName);
 
   return (
     <SheetModal visible={visible} title={title} onClose={onClose}>
@@ -68,15 +104,13 @@ function ProximityGateBase({
         <AppText variant="body" color="textMuted">
           {message}
         </AppText>
-        {isBlocked ? <Button label={t('app.dineIn.openSettings')} onPress={onOpenSettings} /> : null}
-        {canRetry ? (
-          <Button
-            label={t('callWaiter.retry')}
-            variant={isBlocked ? 'outline' : 'primary'}
-            loading={isChecking}
-            onPress={onRetry}
-          />
-        ) : null}
+        <ProximityActions
+          result={result}
+          isChecking={isChecking}
+          onRetry={onRetry}
+          onOpenSettings={onOpenSettings}
+          onSwitchToDelivery={onSwitchToDelivery}
+        />
       </View>
     </SheetModal>
   );

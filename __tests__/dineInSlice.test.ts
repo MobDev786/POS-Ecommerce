@@ -3,6 +3,10 @@ import {
   linkHandled,
   linkReceived,
   selectActiveTable,
+  selectAwayFromTable,
+  venueChecked,
+  venueGateAsked,
+  selectVenueGateAsks,
   selectPendingLink,
   TABLE_SESSION_TTL_MS,
   tableEnded,
@@ -141,5 +145,31 @@ describe('waiter call cooldown, per table', () => {
     expect(waiterSecondsLeft(savedUntil, later)).toBe(30);
     expect(waiterCallLapsed(savedUntil, later)).toBe(false);
     expect(waiterCallLapsed(savedUntil, later + WAITER_COOLDOWN_MS)).toBe(true);
+  });
+});
+
+describe('at the venue or not', () => {
+  const now = STARTED + 1000;
+  const other = '9.9.9' as MerchantId;
+
+  it('holds ordering at the table until the customer is confirmed there', () => {
+    expect(selectAwayFromTable(root(run(tableStarted(tableA))), tableA.merchantId, now)).toBe(true);
+    expect(selectAwayFromTable(root(run(tableStarted(tableA), venueChecked(false))), tableA.merchantId, now)).toBe(true);
+    expect(selectAwayFromTable(root(run(tableStarted(tableA), venueChecked(true))), tableA.merchantId, now)).toBe(false);
+  });
+
+  it('never holds another restaurant, or anyone without a table', () => {
+    expect(selectAwayFromTable(root(run(tableStarted(tableA), venueChecked(false))), other, now)).toBe(false);
+    expect(selectAwayFromTable(root(run(venueChecked(false))), tableA.merchantId, now)).toBe(false);
+  });
+
+  it('checks again for a new table, and forgets the check when the table ends', () => {
+    expect(run(tableStarted(tableA), venueChecked(true), tableStarted(tableB)).venue).toBe('unknown');
+    expect(run(tableStarted(tableA), venueChecked(true), tableEnded()).venue).toBe('unknown');
+  });
+
+  it('counts each ask to show the location check', () => {
+    const state = run(venueGateAsked(), venueGateAsked());
+    expect(selectVenueGateAsks(root(state))).toBe(2);
   });
 });

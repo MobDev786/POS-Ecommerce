@@ -5,20 +5,27 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { MerchantId } from '../../types';
 import { t } from '../../i18n/setup';
 import { basketCleared, selectBasket } from '../basket/basketSlice';
-import { selectActiveTable } from './dineInSlice';
+import { selectActiveTable, venueGateAsked } from './dineInSlice';
 import { basketSwitchPrompt } from './tableCheckout';
 
 /**
  * Wraps "add to basket": when the add would replace a table order with
  * another restaurant's basket, ask first; otherwise add straight away.
+ * Adding to the table's own restaurant waits until the customer is confirmed
+ * there: until then it raises the location check instead.
  */
 export function useBasketSwitchGuard() {
   const table = useAppSelector(state => selectActiveTable(state));
   const basket = useAppSelector(selectBasket);
+  const venue = useAppSelector(state => state.dineIn.venue);
   const dispatch = useAppDispatch();
 
   return useCallback(
     (merchantId: MerchantId, add: () => void) => {
+      if (table && table.merchantId === merchantId && venue !== 'here') {
+        dispatch(venueGateAsked());
+        return;
+      }
       const current = { merchantId: basket.merchantId, lineCount: basket.lines.length };
       const prompt = basketSwitchPrompt(table, current, merchantId);
       if (!prompt || !table) {
@@ -43,6 +50,6 @@ export function useBasketSwitchGuard() {
         },
       ]);
     },
-    [table, basket.merchantId, basket.merchantName, basket.lines.length, dispatch],
+    [table, venue, basket.merchantId, basket.merchantName, basket.lines.length, dispatch],
   );
 }
