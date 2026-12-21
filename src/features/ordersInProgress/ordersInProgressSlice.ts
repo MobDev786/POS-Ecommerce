@@ -4,7 +4,7 @@ import type { BasketLine } from '../basket/basketSlice';
 import { lineKey } from '../basket/recipeLines';
 import { STATUS_REJECTED } from '../checkout/hubEvents';
 import type { MerchantId } from '../../types';
-import { isOpen, orderKey, type OrderInProgress, type OrderStatus } from './orderRules';
+import { isOpen, onOrdersCard, orderKey, type OrderInProgress, type OrderStatus } from './orderRules';
 
 /**
  * Orders in progress, saved on the device (redux-persist) so each is finished
@@ -51,6 +51,8 @@ export const ordersInProgressReducer = ordersInProgressSlice.reducer;
 type RootSlice = { ordersInProgress: OrdersInProgressState };
 
 export const selectOrdersInProgress = (state: RootSlice) => state.ordersInProgress.orders;
+/** The orders the card and pill show: accepted ones have moved to My orders. */
+export const selectOrdersOnCard = createSelector([selectOrdersInProgress], onOrdersCard);
 export const selectOpenOrders = createSelector([selectOrdersInProgress], orders => orders.filter(isOpen));
 
 /* ------------------------------- migration ------------------------------- */

@@ -15,7 +15,7 @@ import { AppText } from '../../../components/ui';
 import { colors, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketSummary } from '../../basket/basketSlice';
-import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { selectOrdersOnCard } from '../../ordersInProgress/ordersInProgressSlice';
 import { ordersSummary } from '../../ordersInProgress/orderRules';
 import { t } from '../../../i18n/setup';
 import { fabBottom } from '../voiceFab';
@@ -35,7 +35,7 @@ function VoiceOrderFabBase({ onPress }: { onPress: () => void }) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const { isEmpty } = useAppSelector(selectBasketSummary);
-  const pill = Boolean(ordersSummary(useAppSelector(selectOrdersInProgress)));
+  const pill = Boolean(ordersSummary(useAppSelector(selectOrdersOnCard)));
   const bottom = fabBottom({ base: Math.max(insets.bottom, spacing.sm) + spacing.md, basketBar: !isEmpty, ordersPill: pill });
 
   const tip = useSharedValue(0);

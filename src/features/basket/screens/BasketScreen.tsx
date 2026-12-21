@@ -41,7 +41,7 @@ import { useBasketPromotions } from '../../promotions/useBasketPromotions';
 import type { Money } from '../../../utils/format';
 import { IN_PROGRESS } from '../../ordersInProgress/copy';
 import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
-import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { selectOrdersOnCard } from '../../ordersInProgress/ordersInProgressSlice';
 import { AddressPickerSheet } from '../../addresses/components/AddressPickerSheet';
 import { t } from '../../../i18n/setup';
 import { features } from '../../../config/features';
@@ -65,7 +65,7 @@ export function BasketScreen() {
   const activeTable = useAppSelector(state => selectActiveTable(state));
   // A table order has no delivery: no address, slot, fee, promo or payment.
   const stores = useAppSelector(selectBasketStores);
-  const hasOrdersInProgress = useAppSelector(state => selectOrdersInProgress(state).length > 0);
+  const hasOrdersInProgress = useAppSelector(state => selectOrdersOnCard(state).length > 0);
   const table = isTableBasket(activeTable, stores) ? activeTable : null;
   const venue = useAppSelector(state => state.dineIn.venue);
   // Loaded fresh each time the basket opens, as the web does at checkout.

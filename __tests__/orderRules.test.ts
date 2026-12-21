@@ -1,6 +1,7 @@
 import type { KitchenStatus } from '../src/features/orders/orderTracking';
 import {
   ACCEPT_WINDOW_MS,
+  onOrdersCard,
   applyStatus,
   expiresIn,
   localWaitingOrders,
@@ -191,6 +192,19 @@ describe('isOpen', () => {
     expect(['pending', 'finalizing', 'attention'].every(status => isOpen(makeOrder({ status: status as never })))).toBe(true);
     expect(isOpen(makeOrder({ status: 'confirmed' }))).toBe(false);
     expect(isOpen(makeOrder({ status: 'rejected' }))).toBe(false);
+  });
+});
+
+describe('onOrdersCard', () => {
+  it('drops an accepted order: My orders follows it from there', () => {
+    const orders = [
+      makeOrder({ key: 'a', status: 'confirmed' }),
+      makeOrder({ key: 'b', status: 'pending' }),
+      makeOrder({ key: 'c', status: 'rejected' }),
+      makeOrder({ key: 'd', status: 'finalizing' }),
+      makeOrder({ key: 'e', status: 'attention' }),
+    ];
+    expect(onOrdersCard(orders).map(order => order.key)).toEqual(['b', 'c', 'd', 'e']);
   });
 });
 

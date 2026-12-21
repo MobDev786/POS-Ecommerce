@@ -41,7 +41,7 @@ export function WaitingForRestaurantScreen() {
   const navigation = useNavigation<Navigation>();
   const route = useRoute<RouteProp<RootStackParamList, 'WaitingForRestaurant'>>();
   const keys = route.params?.keys;
-  const { orders: all } = useOrdersInProgress();
+  const { all } = useOrdersInProgress();
   const orders = useMemo(() => (keys ? all.filter(order => keys.includes(order.key)) : all), [all, keys]);
   const now = useNow();
   const scenario = scenarioOf(orders);

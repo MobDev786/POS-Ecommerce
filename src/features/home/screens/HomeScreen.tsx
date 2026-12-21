@@ -17,7 +17,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/components/ActiveOrderBar';
-import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { selectOrdersOnCard } from '../../ordersInProgress/ordersInProgressSlice';
 
 import { useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
 import { RESTAURANT_BUSINESS_TYPES } from '../../../services/remote/staticContent';
@@ -70,7 +70,7 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
 export function HomeScreen() {
   const navigation = useNavigation<Navigation>();
   const { clearance } = useTabBarMetrics();
-  const hasOrderCard = useAppSelector(state => selectOrdersInProgress(state).length > 0);
+  const hasOrderCard = useAppSelector(state => selectOrdersOnCard(state).length > 0);
 
   const [selectedSlug, setSelectedSlug] = useState<string>();
 

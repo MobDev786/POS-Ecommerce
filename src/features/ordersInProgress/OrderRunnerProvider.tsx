@@ -12,7 +12,7 @@ import { checkoutApi } from '../checkout/api/checkoutApi';
 import { ordersApi } from '../orders/api/ordersApi';
 import { IN_PROGRESS } from './copy';
 import { createOrderRunner, type OrderRunner } from './orderRunner';
-import { orderDismissed, selectOpenOrders, selectOrdersInProgress } from './ordersInProgressSlice';
+import { orderDismissed, selectOpenOrders, selectOrdersInProgress, selectOrdersOnCard } from './ordersInProgressSlice';
 import { expiresIn, restoreLines } from './orderRules';
 
 const OrderRunnerContext = createContext<OrderRunner | null>(null);
@@ -127,7 +127,10 @@ export function useOrdersInProgress() {
     throw new Error('useOrdersInProgress must be used inside OrderRunnerProvider');
   }
   const store = useStore() as AppStore;
-  const orders = useAppSelector(selectOrdersInProgress);
+  // Shown on the card and pill; `all` still holds accepted ones, for the
+  // waiting screen that saw them accepted.
+  const orders = useAppSelector(selectOrdersOnCard);
+  const all = useAppSelector(selectOrdersInProgress);
   const openOrders = useAppSelector(selectOpenOrders);
 
   const dismiss = useCallback((key: string) => store.dispatch(orderDismissed(key)), [store]);
@@ -153,5 +156,5 @@ export function useOrdersInProgress() {
     [store],
   );
 
-  return { runner, orders, openOrders, dismiss, reorder };
+  return { runner, orders, all, openOrders, dismiss, reorder };
 }

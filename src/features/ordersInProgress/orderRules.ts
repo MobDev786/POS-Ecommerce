@@ -98,6 +98,15 @@ export const transitKey = (siteHash: string, transitOrderId: number) =>
 export const isOpen = (order: Pick<OrderInProgress, 'status'>) =>
   order.status === 'pending' || order.status === 'finalizing' || order.status === 'attention';
 
+/**
+ * What the orders-in-progress card and pill show. An accepted order leaves
+ * them: the rest of its journey (prepared, served) is finished by the
+ * restaurant or the web, so it is followed in My orders instead of waiting
+ * here. A rejected one stays until dismissed, so it is seen.
+ */
+export const onOrdersCard = <T extends Pick<OrderInProgress, 'status'>>(orders: readonly T[]): T[] =>
+  orders.filter(order => order.status !== 'confirmed');
+
 /** Still with the restaurant: placed, not answered, nothing paid. */
 const unanswered = (order: OrderInProgress) =>
   order.status === 'pending' &&

@@ -7,7 +7,7 @@ import { formatPrice } from '../../../utils';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketSummary } from '../basketSlice';
 import { useBasketPromotions } from '../../promotions/useBasketPromotions';
-import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { selectOrdersOnCard } from '../../ordersInProgress/ordersInProgressSlice';
 import { ordersSummary } from '../../ordersInProgress/orderRules';
 import { t } from '../../../i18n/setup';
 import { useKitchenOf } from '../../orders/KitchenUpdates';
@@ -35,7 +35,7 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
   const promotions = useBasketPromotions();
   const total = summary.total - (promotions.status === 'ready' ? promotions.discount : 0);
 
-  const orders = useAppSelector(selectOrdersInProgress);
+  const orders = useAppSelector(selectOrdersOnCard);
   const kitchenOf = useKitchenOf();
   const inProgress = ordersSummary(orders, kitchenOf);
 
