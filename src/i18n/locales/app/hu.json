@@ -143,6 +143,12 @@
     "resetTitle": "Jelszó visszaállítása",
     "resetNote": "E-mailben küldünk egy linket az új jelszó megadásához."
   },
+  "network": {
+    "offline": "Nincs internetkapcsolat. A mentett tartalmat mutatjuk.",
+    "serverDown": "A Buzztill most nem érhető el. A mentett tartalmat mutatjuk.",
+    "notSavedTitle": "Offline nem érhető el",
+    "notSavedBody": "Nyissa meg egyszer ezt az oldalt online, és legközelebb itt lesz."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "{{name}} kosárba tétele",

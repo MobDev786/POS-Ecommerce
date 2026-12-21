@@ -19,6 +19,8 @@ import { favouritesReducer } from '../features/favourites/favouritesSlice';
 import { migrateReservations, reservationsReducer } from '../features/reservations/reservationsSlice';
 import { dineInReducer } from '../features/dineIn/dineInSlice';
 import { ordersInProgressReducer } from '../features/ordersInProgress/ordersInProgressSlice';
+import { networkReducer } from '../features/network/networkSlice';
+import { listenToConnection } from '../features/network/connection';
 import { migrateRoot } from './migrations';
 import { sessionReset } from './sessionReset';
 
@@ -29,6 +31,8 @@ const rootReducer = combineReducers({
   basket: basketReducer,
   favourites: favouritesReducer,
   ordersInProgress: ordersInProgressReducer,
+  // This launch only: whether Buzztill can be reached right now.
+  network: networkReducer,
   // Persisted on its own so the table and waiter-call cooldowns survive a restart; a pending link
   // is for this launch only. The root whitelist below leaves it alone.
   // A reservation waiting for the restaurant survives a restart, so reopening
@@ -84,8 +88,11 @@ export const store = configureStore({
       .concat(apiSlice.middleware),
 });
 
-/** Enables refetchOnReconnect / refetchOnFocus behaviour. */
-setupListeners(store.dispatch);
+/**
+ * Enables refetchOnReconnect: React Native has no browser online events, so
+ * the phone's connection comes from NetInfo (see connection.ts).
+ */
+setupListeners(store.dispatch, listenToConnection);
 
 export const persistor = persistStore(store);
 

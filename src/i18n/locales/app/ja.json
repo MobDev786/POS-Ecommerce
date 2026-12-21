@@ -138,6 +138,12 @@
     "resetTitle": "パスワードをリセット",
     "resetNote": "新しいパスワードを設定するためのリンクをメールでお送りします。"
   },
+  "network": {
+    "offline": "オフラインです。保存された内容を表示しています。",
+    "serverDown": "現在 Buzztill に接続できません。保存された内容を表示しています。",
+    "notSavedTitle": "オフラインでは利用できません",
+    "notSavedBody": "オンラインのときにこのページを一度開くと、次回からここに表示されます。"
+  },
   "stores": {
     "itemLabel": "{{name}}、{{price}}",
     "addToBasketLabel": "{{name}} をカートに追加",

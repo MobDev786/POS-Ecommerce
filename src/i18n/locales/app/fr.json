@@ -143,6 +143,12 @@
     "resetTitle": "Réinitialiser votre mot de passe",
     "resetNote": "Nous vous enverrons un lien par e-mail pour en choisir un nouveau."
   },
+  "network": {
+    "offline": "Vous êtes hors ligne. Affichage du contenu enregistré.",
+    "serverDown": "Impossible de joindre Buzztill pour le moment. Affichage du contenu enregistré.",
+    "notSavedTitle": "Indisponible hors ligne",
+    "notSavedBody": "Ouvrez cette page une fois en ligne et elle sera là la prochaine fois."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Ajouter {{name}} au panier",

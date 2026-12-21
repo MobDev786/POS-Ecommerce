@@ -148,6 +148,12 @@
     "resetTitle": "Resetează parola",
     "resetNote": "Îți trimitem un link pe email ca să alegi una nouă."
   },
+  "network": {
+    "offline": "Sunteți offline. Afișăm ce a fost salvat.",
+    "serverDown": "Nu putem accesa Buzztill acum. Afișăm ce a fost salvat.",
+    "notSavedTitle": "Indisponibil offline",
+    "notSavedBody": "Deschideți această pagină o dată cât sunteți online și data viitoare va fi aici."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Adaugă {{name}} în coș",

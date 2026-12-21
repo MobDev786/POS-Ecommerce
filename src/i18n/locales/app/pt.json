@@ -143,6 +143,12 @@
     "resetTitle": "Redefinir sua senha",
     "resetNote": "Enviaremos um link por e-mail para você escolher uma nova."
   },
+  "network": {
+    "offline": "Está offline. A mostrar o que foi guardado.",
+    "serverDown": "Não conseguimos contactar o Buzztill neste momento. A mostrar o que foi guardado.",
+    "notSavedTitle": "Indisponível offline",
+    "notSavedBody": "Abra esta página uma vez enquanto estiver online e ela estará aqui da próxima vez."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Adicionar {{name}} à cesta",

@@ -22,6 +22,8 @@ import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressS
 import { useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
 import { RESTAURANT_BUSINESS_TYPES } from '../../../services/remote/staticContent';
 import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
+import { isUnreachable } from '../../network/unreachable';
+import type { ApiError } from '../../../services/api/baseQuery';
 import { CategoryRail } from '../components/CategoryRail';
 import { HomeHeader } from '../components/HomeHeader';
 import { HeroCarousel } from '../components/HeroCarousel';
@@ -369,14 +371,16 @@ export function HomeScreen() {
   );
 
   if (isError) {
+    // Offline with no saved feed (a first launch): the banner says why.
+    const offline = isUnreachable((error ?? { status: -1 }) as ApiError);
     return (
       <Screen gutter>
         <View style={styles.centered}>
           <AppText variant="h2" align="center">
-            {t('app.home.feedFailed')}
+            {offline ? t('app.network.notSavedTitle') : t('app.home.feedFailed')}
           </AppText>
           <AppText variant="body" color="textMuted" align="center">
-            {t(loadErrorHintKey(error))}
+            {offline ? t('app.network.notSavedBody') : t(loadErrorHintKey(error))}
           </AppText>
           <Button label={t('restaurantPage.tryAgain')} fullWidth={false} onPress={handleRefresh} />
         </View>

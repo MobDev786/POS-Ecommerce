@@ -143,6 +143,12 @@
     "resetTitle": "Nulstil din adgangskode",
     "resetNote": "Vi sender dig et link på e-mail, så du kan vælge en ny."
   },
+  "network": {
+    "offline": "Du er offline. Viser det, der blev gemt.",
+    "serverDown": "Vi kan ikke nå Buzztill lige nu. Viser det, der blev gemt.",
+    "notSavedTitle": "Ikke tilgængelig offline",
+    "notSavedBody": "Åbn siden én gang, mens du er online, så er den her næste gang."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Læg {{name}} i kurven",

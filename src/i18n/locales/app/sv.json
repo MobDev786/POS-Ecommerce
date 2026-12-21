@@ -143,6 +143,12 @@
     "resetTitle": "Återställ lösenordet",
     "resetNote": "Vi mejlar dig en länk för att välja ett nytt."
   },
+  "network": {
+    "offline": "Du är offline. Visar det som sparades.",
+    "serverDown": "Vi når inte Buzztill just nu. Visar det som sparades.",
+    "notSavedTitle": "Inte tillgängligt offline",
+    "notSavedBody": "Öppna sidan en gång när du är online så finns den här nästa gång."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Lägg {{name}} i korgen",

@@ -143,6 +143,12 @@
     "resetTitle": "Passwuert zrécksetzen",
     "resetNote": "Mir schécken Iech e Link per E-Mail, fir en neit ze wielen."
   },
+  "network": {
+    "offline": "Dir sidd offline. Gespäichert Inhalter ginn ugewisen.",
+    "serverDown": "Mir erreeche Buzztill grad net. Gespäichert Inhalter ginn ugewisen.",
+    "notSavedTitle": "Offline net verfügbar",
+    "notSavedBody": "Maacht dës Säit eemol op, wann Dir online sidd, da gëtt se d'nächst Kéier hei."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "{{name}} an de Kuerf leeën",

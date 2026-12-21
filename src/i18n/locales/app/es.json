@@ -143,6 +143,12 @@
     "resetTitle": "Restablecer tu contraseña",
     "resetNote": "Te enviaremos un enlace por correo para elegir una nueva."
   },
+  "network": {
+    "offline": "Estás sin conexión. Mostrando lo guardado.",
+    "serverDown": "No podemos conectar con Buzztill ahora mismo. Mostrando lo guardado.",
+    "notSavedTitle": "No disponible sin conexión",
+    "notSavedBody": "Abre esta página una vez con conexión y la próxima vez estará aquí."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Añadir {{name}} a la cesta",

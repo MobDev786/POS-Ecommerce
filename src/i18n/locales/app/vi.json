@@ -138,6 +138,12 @@
     "resetTitle": "Đặt lại mật khẩu",
     "resetNote": "Chúng tôi sẽ gửi email kèm liên kết để bạn chọn mật khẩu mới."
   },
+  "network": {
+    "offline": "Bạn đang ngoại tuyến. Đang hiển thị nội dung đã lưu.",
+    "serverDown": "Hiện không thể kết nối với Buzztill. Đang hiển thị nội dung đã lưu.",
+    "notSavedTitle": "Không khả dụng khi ngoại tuyến",
+    "notSavedBody": "Hãy mở trang này một lần khi có mạng và lần sau nó sẽ có ở đây."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Thêm {{name}} vào giỏ",

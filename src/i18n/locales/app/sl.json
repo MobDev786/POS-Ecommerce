@@ -153,6 +153,12 @@
     "resetTitle": "Ponastavite geslo",
     "resetNote": "Po e-pošti vam bomo poslali povezavo za izbiro novega."
   },
+  "network": {
+    "offline": "Niste povezani. Prikazujemo shranjeno vsebino.",
+    "serverDown": "Trenutno ne moremo doseči Buzztill. Prikazujemo shranjeno vsebino.",
+    "notSavedTitle": "Ni na voljo brez povezave",
+    "notSavedBody": "To stran enkrat odprite, ko ste povezani, in naslednjič bo tukaj."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Dodaj {{name}} v košarico",

@@ -48,7 +48,7 @@ export function ChainsScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader title={t('home.headings.brandsYouLove')} />
-      <QueryBoundary {...query} skeleton={<ChainsSkeleton />}>
+      <QueryBoundary {...query} skeleton={<ChainsSkeleton />} showBack={false}>
         {chains => (
           <FlatList
             data={chains}

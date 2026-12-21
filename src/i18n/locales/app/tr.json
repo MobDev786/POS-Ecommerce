@@ -143,6 +143,12 @@
     "resetTitle": "Şifreni sıfırla",
     "resetNote": "Yeni şifre belirlemen için e-postana bir bağlantı göndereceğiz."
   },
+  "network": {
+    "offline": "Çevrimdışısınız. Kaydedilenler gösteriliyor.",
+    "serverDown": "Şu anda Buzztill'e ulaşamıyoruz. Kaydedilenler gösteriliyor.",
+    "notSavedTitle": "Çevrimdışı kullanılamaz",
+    "notSavedBody": "Bu sayfayı çevrimiçiyken bir kez açın, bir dahaki sefere burada olacak."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "{{name}} sepete ekle",

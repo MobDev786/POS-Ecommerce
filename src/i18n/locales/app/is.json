@@ -143,6 +143,12 @@
     "resetTitle": "Endurstilla lykilorð",
     "resetNote": "Við sendum þér tengil í tölvupósti til að velja nýtt."
   },
+  "network": {
+    "offline": "Þú ert ótengd(ur). Sýnir það sem var vistað.",
+    "serverDown": "Við náum ekki sambandi við Buzztill núna. Sýnir það sem var vistað.",
+    "notSavedTitle": "Ekki í boði án nettengingar",
+    "notSavedBody": "Opnaðu þessa síðu einu sinni á meðan þú ert tengd(ur) og hún verður hér næst."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Setja {{name}} í körfu",

@@ -138,6 +138,12 @@
     "resetTitle": "비밀번호 재설정",
     "resetNote": "새 비밀번호를 설정할 수 있는 링크를 이메일로 보내드립니다."
   },
+  "network": {
+    "offline": "오프라인 상태입니다. 저장된 내용을 표시합니다.",
+    "serverDown": "지금은 Buzztill에 연결할 수 없습니다. 저장된 내용을 표시합니다.",
+    "notSavedTitle": "오프라인에서 사용할 수 없음",
+    "notSavedBody": "온라인 상태에서 이 페이지를 한 번 열면 다음부터 여기에 표시됩니다."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "{{name}} 장바구니에 담기",

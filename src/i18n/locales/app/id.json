@@ -138,6 +138,12 @@
     "resetTitle": "Atur ulang kata sandi",
     "resetNote": "Kami akan mengirim tautan lewat email untuk memilih kata sandi baru."
   },
+  "network": {
+    "offline": "Anda sedang offline. Menampilkan yang tersimpan.",
+    "serverDown": "Kami tidak dapat menjangkau Buzztill saat ini. Menampilkan yang tersimpan.",
+    "notSavedTitle": "Tidak tersedia offline",
+    "notSavedBody": "Buka halaman ini sekali saat online dan halaman akan ada di sini lain kali."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Tambahkan {{name}} ke keranjang",

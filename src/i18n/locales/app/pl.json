@@ -153,6 +153,12 @@
     "resetTitle": "Zresetuj hasło",
     "resetNote": "Wyślemy Ci e-mailem link do ustawienia nowego hasła."
   },
+  "network": {
+    "offline": "Jesteś offline. Pokazujemy zapisane treści.",
+    "serverDown": "Nie możemy teraz połączyć się z Buzztill. Pokazujemy zapisane treści.",
+    "notSavedTitle": "Niedostępne offline",
+    "notSavedBody": "Otwórz tę stronę raz, gdy będziesz online, a następnym razem będzie tutaj."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Dodaj {{name}} do koszyka",

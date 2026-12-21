@@ -143,6 +143,12 @@
     "resetTitle": "Reimposta la password",
     "resetNote": "Ti invieremo via email un link per sceglierne una nuova."
   },
+  "network": {
+    "offline": "Sei offline. Mostriamo i contenuti salvati.",
+    "serverDown": "Al momento non riusciamo a raggiungere Buzztill. Mostriamo i contenuti salvati.",
+    "notSavedTitle": "Non disponibile offline",
+    "notSavedBody": "Apri questa pagina una volta mentre sei online e la prossima volta sarà qui."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Aggiungi {{name}} al carrello",

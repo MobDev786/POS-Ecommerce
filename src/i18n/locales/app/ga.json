@@ -158,6 +158,12 @@
     "resetTitle": "Athshocraigh do phasfhocal",
     "resetNote": "Seolfaimid nasc ríomhphoist chugat chun ceann nua a roghnú."
   },
+  "network": {
+    "offline": "Tá tú as líne. Ag taispeáint an ábhair a sábháladh.",
+    "serverDown": "Ní féidir linn teacht ar Buzztill faoi láthair. Ag taispeáint an ábhair a sábháladh.",
+    "notSavedTitle": "Níl sé ar fáil as líne",
+    "notSavedBody": "Oscail an leathanach seo uair amháin agus tú ar líne agus beidh sé anseo an chéad uair eile."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Cuir {{name}} sa chiseán",

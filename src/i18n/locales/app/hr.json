@@ -148,6 +148,12 @@
     "resetTitle": "Ponovno postavite lozinku",
     "resetNote": "Poslat ćemo vam e-poštom poveznicu za odabir nove."
   },
+  "network": {
+    "offline": "Niste povezani. Prikazujemo spremljeni sadržaj.",
+    "serverDown": "Trenutno ne možemo dohvatiti Buzztill. Prikazujemo spremljeni sadržaj.",
+    "notSavedTitle": "Nije dostupno izvan mreže",
+    "notSavedBody": "Otvorite ovu stranicu jednom dok ste na mreži i sljedeći put bit će ovdje."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Dodaj {{name}} u košaricu",

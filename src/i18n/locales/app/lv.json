@@ -148,6 +148,12 @@
     "resetTitle": "Atiestatīt paroli",
     "resetNote": "Mēs nosūtīsim tev e-pastā saiti jaunas paroles izvēlei."
   },
+  "network": {
+    "offline": "Jūs esat bezsaistē. Tiek rādīts saglabātais.",
+    "serverDown": "Pašlaik nevaram sasniegt Buzztill. Tiek rādīts saglabātais.",
+    "notSavedTitle": "Nav pieejams bezsaistē",
+    "notSavedBody": "Atveriet šo lapu vienreiz, kad esat tiešsaistē, un nākamreiz tā būs šeit."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Pievienot {{name}} grozam",

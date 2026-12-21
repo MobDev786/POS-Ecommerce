@@ -153,6 +153,12 @@
     "resetTitle": "Atkurti slaptažodį",
     "resetNote": "Atsiųsime el. laišką su nuoroda naujam slaptažodžiui pasirinkti."
   },
+  "network": {
+    "offline": "Esate neprisijungę. Rodomas išsaugotas turinys.",
+    "serverDown": "Šiuo metu nepavyksta pasiekti Buzztill. Rodomas išsaugotas turinys.",
+    "notSavedTitle": "Neprieinama neprisijungus",
+    "notSavedBody": "Atidarykite šį puslapį vieną kartą prisijungę ir kitą kartą jis bus čia."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Įdėti {{name}} į krepšelį",

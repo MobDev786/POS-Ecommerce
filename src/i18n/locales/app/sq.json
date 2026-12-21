@@ -143,6 +143,12 @@
     "resetTitle": "Rivendos fjalëkalimin",
     "resetNote": "Do të të dërgojmë me email një lidhje për të zgjedhur një të ri."
   },
+  "network": {
+    "offline": "Jeni jashtë linje. Po shfaqim atë që u ruajt.",
+    "serverDown": "Nuk mund ta arrijmë Buzztill tani. Po shfaqim atë që u ruajt.",
+    "notSavedTitle": "Nuk ofrohet jashtë linje",
+    "notSavedBody": "Hapeni këtë faqe një herë kur jeni në linjë dhe herën tjetër do të jetë këtu."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Shto {{name}} në shportë",

@@ -143,6 +143,12 @@
     "resetTitle": "Tilbakestill passordet",
     "resetNote": "Vi sender deg en lenke på e-post så du kan velge et nytt."
   },
+  "network": {
+    "offline": "Du er frakoblet. Viser det som ble lagret.",
+    "serverDown": "Vi når ikke Buzztill akkurat nå. Viser det som ble lagret.",
+    "notSavedTitle": "Ikke tilgjengelig frakoblet",
+    "notSavedBody": "Åpne denne siden én gang mens du er tilkoblet, så er den her neste gang."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Legg {{name}} i kurven",

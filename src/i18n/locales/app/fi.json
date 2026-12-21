@@ -143,6 +143,12 @@
     "resetTitle": "Nollaa salasana",
     "resetNote": "Lähetämme sähköpostiisi linkin uuden salasanan valintaan."
   },
+  "network": {
+    "offline": "Olet offline-tilassa. Näytetään tallennettu sisältö.",
+    "serverDown": "Emme tavoita Buzztillia juuri nyt. Näytetään tallennettu sisältö.",
+    "notSavedTitle": "Ei käytettävissä offline-tilassa",
+    "notSavedBody": "Avaa tämä sivu kerran ollessasi verkossa, niin se on täällä ensi kerralla."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Lisää {{name}} koriin",

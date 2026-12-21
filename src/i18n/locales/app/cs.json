@@ -153,6 +153,12 @@
     "resetTitle": "Obnovit heslo",
     "resetNote": "Pošleme vám e-mailem odkaz na nastavení nového hesla."
   },
+  "network": {
+    "offline": "Jste offline. Zobrazujeme uložený obsah.",
+    "serverDown": "Momentálně se nemůžeme spojit s Buzztill. Zobrazujeme uložený obsah.",
+    "notSavedTitle": "Offline není k dispozici",
+    "notSavedBody": "Otevřete tuto stránku jednou, když budete online, a příště tu bude."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Přidat {{name}} do košíku",

@@ -4,6 +4,8 @@ import { signedOut } from '../../features/auth/authSlice';
 import { resolveMockHandler } from '../mock/handlers';
 import { resolveGatewayHandler } from '../remote/gateway';
 import { toApiError } from '../remote/httpClient';
+import { withOfflineFallback } from './offlineFallback';
+import { offlineCache } from './offlineStore';
 
 export type ApiError = {
   status: number;
@@ -43,7 +45,7 @@ export const isAuthExpiry = (status: number, token: string | null): boolean =>
  * Both sides answer the same app-level URLs ("merchants/:id"), so no endpoint,
  * hook or component changes when the flag moves.
  */
-export const appBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async (args, api) => {
+const runRequest: BaseQueryFn<ApiRequest, unknown, ApiError> = async (args, api) => {
   if (env.dataSource === 'mock') {
     await delay(env.mockLatencyMs);
     const resolved = resolveMockHandler(args);
@@ -77,3 +79,15 @@ export const appBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async (a
     return { error: apiError };
   }
 };
+
+/**
+ * The transport, with the offline rules around it: pages that load are saved
+ * on the phone, and when Buzztill cannot be reached a saved page is shown
+ * instead of an error, while the offline banner says so.
+ */
+export const appBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = (args, api, extra) =>
+  withOfflineFallback(
+    args,
+    async () => (await runRequest(args, api, extra)) as { data: unknown } | { error: ApiError },
+    { cache: offlineCache, dispatch: api.dispatch },
+  );

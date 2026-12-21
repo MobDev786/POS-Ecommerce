@@ -158,6 +158,12 @@
     "resetTitle": "Erġa' ssettja l-password",
     "resetNote": "Nibagħtulek link bl-email biex tagħżel waħda ġdida."
   },
+  "network": {
+    "offline": "M'intix konness. Qed nuru dak li ġie salvat.",
+    "serverDown": "Bħalissa ma nistgħux nilħqu lil Buzztill. Qed nuru dak li ġie salvat.",
+    "notSavedTitle": "Mhux disponibbli offline",
+    "notSavedBody": "Iftaħ din il-paġna darba waqt li tkun konness u d-darba li jmiss tkun hawn."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Żid {{name}} mal-basket",

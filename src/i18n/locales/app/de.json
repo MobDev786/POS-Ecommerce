@@ -143,6 +143,12 @@
     "resetTitle": "Passwort zurücksetzen",
     "resetNote": "Wir senden Ihnen per E-Mail einen Link, um ein neues zu wählen."
   },
+  "network": {
+    "offline": "Sie sind offline. Gespeicherte Inhalte werden angezeigt.",
+    "serverDown": "Buzztill ist gerade nicht erreichbar. Gespeicherte Inhalte werden angezeigt.",
+    "notSavedTitle": "Offline nicht verfügbar",
+    "notSavedBody": "Öffnen Sie diese Seite einmal, während Sie online sind, dann ist sie beim nächsten Mal hier."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "{{name}} in den Warenkorb legen",

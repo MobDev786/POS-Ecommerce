@@ -143,6 +143,12 @@
     "resetTitle": "Wachtwoord opnieuw instellen",
     "resetNote": "We mailen je een link om een nieuw wachtwoord te kiezen."
   },
+  "network": {
+    "offline": "Je bent offline. We tonen wat is opgeslagen.",
+    "serverDown": "We kunnen Buzztill nu niet bereiken. We tonen wat is opgeslagen.",
+    "notSavedTitle": "Niet offline beschikbaar",
+    "notSavedBody": "Open deze pagina één keer terwijl je online bent, dan staat ze hier de volgende keer."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "{{name}} aan mandje toevoegen",

@@ -143,6 +143,12 @@
     "resetTitle": "Reset your password",
     "resetNote": "We'll email you a link to choose a new one."
   },
+  "network": {
+    "offline": "You're offline. Showing what was saved.",
+    "serverDown": "We can't reach Buzztill right now. Showing what was saved.",
+    "notSavedTitle": "Not available offline",
+    "notSavedBody": "Open this page once while you're online and it will be here next time."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Add {{name}} to basket",

@@ -138,6 +138,12 @@
     "resetTitle": "重置密码",
     "resetNote": "我们会通过电子邮件发送链接，供你设置新密码。"
   },
+  "network": {
+    "offline": "您已离线，正在显示已保存的内容。",
+    "serverDown": "暂时无法连接 Buzztill，正在显示已保存的内容。",
+    "notSavedTitle": "离线时不可用",
+    "notSavedBody": "在线时打开一次此页面，下次即可在此查看。"
+  },
   "stores": {
     "itemLabel": "{{name}}，{{price}}",
     "addToBasketLabel": "将 {{name}} 加入购物篮",

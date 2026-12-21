@@ -138,6 +138,12 @@
     "resetTitle": "Tetapkan semula kata laluan",
     "resetNote": "Kami akan menghantar pautan melalui e-mel untuk memilih kata laluan baharu."
   },
+  "network": {
+    "offline": "Anda di luar talian. Memaparkan yang disimpan.",
+    "serverDown": "Kami tidak dapat menghubungi Buzztill sekarang. Memaparkan yang disimpan.",
+    "notSavedTitle": "Tidak tersedia di luar talian",
+    "notSavedBody": "Buka halaman ini sekali semasa dalam talian dan ia akan ada di sini lain kali."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Tambah {{name}} ke bakul",

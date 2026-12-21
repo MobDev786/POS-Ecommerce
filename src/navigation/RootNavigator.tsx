@@ -32,6 +32,7 @@ import { AddressFormScreen } from '../features/addresses/screens/AddressFormScre
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
 import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
+import { OfflineBanner } from '../features/network/OfflineBanner';
 import { ToastHost } from '../components/ui/ToastHost';
 import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from '../features/orders/screens/OrderConfirmationScreen';
@@ -98,6 +99,7 @@ export function RootNavigator() {
         <TableResumePrompt isNavigationReady={isReady} />
       </NavigationContainer>
       <ToastHost />
+      <OfflineBanner />
       <ReservationCatchUp />
     </OrderRunnerProvider>
   );

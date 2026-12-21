@@ -143,6 +143,12 @@
     "resetTitle": "Lähtesta parool",
     "resetNote": "Saadame sulle e-postiga lingi uue parooli valimiseks."
   },
+  "network": {
+    "offline": "Olete võrguühenduseta. Näitame salvestatut.",
+    "serverDown": "Me ei saa praegu Buzztilliga ühendust. Näitame salvestatut.",
+    "notSavedTitle": "Pole võrguühenduseta saadaval",
+    "notSavedBody": "Avage see leht korra, kui olete võrgus, ja järgmisel korral on see siin."
+  },
   "stores": {
     "itemLabel": "{{name}}, {{price}}",
     "addToBasketLabel": "Lisa {{name}} ostukorvi",

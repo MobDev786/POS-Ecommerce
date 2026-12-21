@@ -143,6 +143,12 @@
     "resetTitle": "የይለፍ ቃል ዳግም አስጀምር",
     "resetNote": "አዲስ ለመምረጥ የሚያስችል አገናኝ በኢሜይል እንልክልዎታለን።"
   },
+  "network": {
+    "offline": "ከመስመር ውጭ ነዎት። የተቀመጠውን እያሳየን ነው።",
+    "serverDown": "አሁን Buzztillን ማግኘት አልቻልንም። የተቀመጠውን እያሳየን ነው።",
+    "notSavedTitle": "ከመስመር ውጭ አይገኝም",
+    "notSavedBody": "በመስመር ላይ ሳሉ ይህን ገጽ አንድ ጊዜ ይክፈቱ፣ በሚቀጥለው ጊዜ እዚህ ይገኛል።"
+  },
   "stores": {
     "itemLabel": "{{name}}፣ {{price}}",
     "addToBasketLabel": "{{name}}ን ወደ ቅርጫት ጨምር",
