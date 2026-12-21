@@ -948,6 +948,7 @@
       "finalizing": "Aċċettata · qed nikkonfermaw il-ħlas",
       "confirmed": "Ikkonfermata · qed tiġi ppreparata",
       "rejected": "Mhux aċċettata",
+      "timedOut": "Ikkanċellat · l-ebda tweġiba",
       "attention": "Teħtieġ attenzjoni"
     },
     "actions": {
@@ -962,6 +963,8 @@
       "confirmedMessage": "{{store}} aċċetta l-ordni tiegħek u qed jippreparaha.",
       "rejectedTitle": "Ordni #{{no}} mhux aċċettata",
       "rejectedMessage": "{{store}} ma setax jaċċettaha. Ma ġiex ċċarġjat xejn u l-basket tiegħek baqa' l-istess.",
+      "timedOutTitle": "Ordni #{{no}} ikkanċellata",
+      "timedOutMessage": "{{store}} ma weġibx fil-ħin, għalhekk ikkanċellajna. Xejn ma ġie akkużat.",
       "attentionTitle": "Ordni #{{no}} teħtieġ attenzjoni",
       "attentionMessage": "Ma stajniex nlestuha. Iftaħ il-basket biex terġa' tipprova.",
       "reorderedTitle": "Miżjuda fil-basket tiegħek",

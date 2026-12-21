@@ -948,6 +948,7 @@
       "finalizing": "Glactha · íocaíocht a dhearbhú",
       "confirmed": "Deimhnithe · á ullmhú",
       "rejected": "Ní ghlactar leis",
+      "timedOut": "Ar ceal · gan freagra",
       "attention": "Teastaíonn aird"
     },
     "actions": {
@@ -962,6 +963,8 @@
       "confirmedMessage": "Ghlac {{store}} le d'ordú agus tá sé á ullmhú.",
       "rejectedTitle": "Níor glacadh le hordú #{{no}}",
       "rejectedMessage": "Níorbh fhéidir le {{store}} glacadh leis. Níor gearradh aon ní agus níl aon athrú ar do chiseán.",
+      "timedOutTitle": "Ordú #{{no}} cealaithe",
+      "timedOutMessage": "Níor fhreagair {{store}} in am, mar sin chealaigh muid é. Níor cúisíodh aon rud.",
       "attentionTitle": "Teastaíonn aird ar ordú #{{no}}",
       "attentionMessage": "Níorbh fhéidir linn é a chríochnú. Oscail do chiseán chun triail eile a bhaint as.",
       "reorderedTitle": "Curtha le do chiseán",

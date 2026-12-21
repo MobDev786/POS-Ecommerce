@@ -1,6 +1,6 @@
 import type { BasketLine, BasketStore } from '../src/features/basket/basketSlice';
 import { lineKey } from '../src/features/basket/recipeLines';
-import type { PlacedSale } from '../src/features/checkout/api/checkoutApi';
+import type { PlacedTransit } from '../src/features/checkout/api/checkoutApi';
 import { failureMessage, placeStoreOrders } from '../src/features/checkout/placeStoreOrders';
 import type { NewOrder } from '../src/features/ordersInProgress/orderRunner';
 import type { OrderInProgress } from '../src/features/ordersInProgress/orderRules';
@@ -35,28 +35,25 @@ const line = (merchantId: string, product: string, unitPrice: number, quantity: 
 const A = store('4.351.1', 'hashA', 'Antalya Kebab', [line('4.351.1', '31', 900, 2)]);
 const B = store('4.348.7', 'hash+B', 'Pizza Place', [line('4.348.7', '9', 500, 1)]);
 
-const sale = (orderId: number, total: number): PlacedSale => ({
-  salesOrderID: `${orderId}&&_abc`,
-  orderId,
-  receiptCode: `R-${orderId}`,
-  outletEnc: `${orderId}&&_o`,
+const sale = (transitOrderId: number, total: number): PlacedTransit => ({
+  transitOrderId,
+  outletEnc: `${transitOrderId}&&_o`,
   total,
   subtotal: total,
   tax: 1,
   discount: 0,
 });
 
-function deps(stores: BasketStore[], placeSale = jest.fn(async (s: BasketStore) => sale(s.outletId * 10, 5))) {
+function deps(stores: BasketStore[], placeSale = jest.fn(async (s: BasketStore, _promoCodeIDs?: string[]) => sale(s.outletId * 10, 5))) {
   const added: NewOrder[] = [];
   return {
     stores,
     discounts: {},
     address,
     placeSale,
-    saveDelivery: jest.fn(async () => ({ saved: true })),
     addOrder: jest.fn((order: NewOrder) => {
       added.push(order);
-      return { ...order, key: `${order.siteHash}:${order.orderId}` } as OrderInProgress;
+      return { ...order, key: `${order.siteHash}:T${order.transitOrderId}` } as OrderInProgress;
     }),
     removeStore: jest.fn(),
     added,
@@ -64,7 +61,7 @@ function deps(stores: BasketStore[], placeSale = jest.fn(async (s: BasketStore) 
 }
 
 describe('placeStoreOrders', () => {
-  it('scenario 2: two stores make two sales and empty the basket', async () => {
+  it('scenario 2: two stores make two transit orders and empty the basket', async () => {
     const d = deps([A, B]);
     const result = await placeStoreOrders(d);
 
@@ -72,10 +69,9 @@ describe('placeStoreOrders', () => {
     expect(d.removeStore.mock.calls.map(([id]) => id)).toEqual(['4.351.1', '4.348.7']);
     expect(result.placed).toHaveLength(2);
     expect(result.failed).toEqual([]);
-    expect(d.saveDelivery).toHaveBeenCalledTimes(2);
   });
 
-  it('saves a snapshot of the store order, as the web does', async () => {
+  it('saves a snapshot of the transit order, as the web does', async () => {
     const discounts = { [lineKey(A.lines[0])]: { id: '3&&_p', name: 'Deal', amount: 300, percentage: 10, names: ['Deal'] } };
     const d = { ...deps([A]), discounts };
     await placeStoreOrders(d);
@@ -84,25 +80,30 @@ describe('placeStoreOrders', () => {
       siteHash: 'hashA',
       merchantId: '4.351.1',
       storeName: 'Antalya Kebab',
-      salesOrderID: '10&&_abc',
+      transit: true,
+      transitOrderId: 10,
       orderId: 10,
-      receiptCode: 'R-10',
+      // The sale and its receipt come with the POS's answer.
+      salesOrderID: '',
+      receiptCode: 'T-10',
       outletEnc: '10&&_o',
       total: 5,
       deliveryFee: 0,
       promoCodeIDs: ['3&&_p'],
       address: 'Main St 1, Flat 2, Valletta',
       phone: '+356 7900 0000',
+      delivery: expect.objectContaining({ outletID: '10&&_o', siteHash: 'hashA', addressLine1: 'Main St 1', recipientName: 'Sam' }),
     });
+    expect(d.placeSale.mock.calls[0][1]).toEqual(['3&&_p']);
     expect(d.added[0].items).toEqual([
       { key: lineKey(A.lines[0]), name: 'Item 31', qty: 2, unitPrice: 900, amount: 1500, line: A.lines[0] },
     ]);
   });
 
   it('scenario 3: a failed store keeps its lines and is named; retry places only it', async () => {
-    const placeSale = jest.fn(async (s: BasketStore) => {
+    const placeSale = jest.fn(async (s: BasketStore, _promoCodeIDs?: string[]) => {
       if (s.siteHash === 'hash+B') {
-        throw new Error('PostMainSale failed');
+        throw new Error('PlaceTransitOrder failed');
       }
       return sale(10, 5);
     });
@@ -125,15 +126,6 @@ describe('placeStoreOrders', () => {
     expect(placeSale).toHaveBeenCalledTimes(1);
     expect(placeSale.mock.calls[0][0].siteHash).toBe('hash+B');
     expect(again.placed).toHaveLength(1);
-  });
-
-  it('a SaveDelivery failure is a warning, the order stands', async () => {
-    const d = deps([A]);
-    d.saveDelivery.mockResolvedValueOnce({ saved: false, message: 'Delivery details could not be saved.' } as never);
-    const result = await placeStoreOrders(d);
-    expect(result.placed).toHaveLength(1);
-    expect(result.deliveryWarning).toBe('Delivery details could not be saved.');
-    expect(d.removeStore).toHaveBeenCalledWith('4.351.1');
   });
 
   it('a store without a siteHash fails without a sale', async () => {

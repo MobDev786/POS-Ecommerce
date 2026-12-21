@@ -909,6 +909,7 @@
       "finalizing": "Aktsepteeritud · makse kinnitamine",
       "confirmed": "Kinnitatud · ettevalmistamisel",
       "rejected": "Ei aktsepteerita",
+      "timedOut": "Tühistatud · pole vastust",
       "attention": "Vajab tähelepanu"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} võttis teie tellimuse vastu ja valmistab seda ette.",
       "rejectedTitle": "Tellimust nr {{no}} ei aktsepteeritud",
       "rejectedMessage": "{{store}} ei saanud seda vastu võtta. Midagi ei võetud ja teie ostukorv on muutumatu.",
+      "timedOutTitle": "Tellimus nr {{no}} on tühistatud",
+      "timedOutMessage": "{{store}} ei vastanud õigel ajal, seega tühistasime selle. Midagi ei tasutud.",
       "attentionTitle": "Tellimus nr {{no}} vajab tähelepanu",
       "attentionMessage": "Me ei saanud seda lõpetada. Uuesti proovimiseks avage oma korv.",
       "reorderedTitle": "Lisatud teie ostukorvi",

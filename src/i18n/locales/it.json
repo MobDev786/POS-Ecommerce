@@ -922,6 +922,7 @@
       "finalizing": "Accettato · confermando il pagamento",
       "confirmed": "Confermato · in preparazione",
       "rejected": "Non accettato",
+      "timedOut": "Annullato · nessuna risposta",
       "attention": "Ha bisogno di attenzione"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} ha accettato il tuo ordine e lo sta preparando.",
       "rejectedTitle": "Ordine n. {{no}} non accettato",
       "rejectedMessage": "{{store}} non ha potuto accettarlo. Non è stato addebitato nulla e il tuo carrello è rimasto invariato.",
+      "timedOutTitle": "Ordine n. {{no}} annullato",
+      "timedOutMessage": "{{store}} non ha risposto in tempo, quindi l'abbiamo annullato. Non è stato addebitato nulla.",
       "attentionTitle": "L'ordine n. {{no}} richiede attenzione",
       "attentionMessage": "Non siamo riusciti a finirlo. Apri il carrello per riprovare.",
       "reorderedTitle": "Aggiunto al carrello",

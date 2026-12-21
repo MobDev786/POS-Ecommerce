@@ -32,6 +32,19 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
       createOrderRunner({
         getOrders: () => store.getState().ordersInProgress.orders,
         dispatch: action => store.dispatch(action as never),
+        saveDelivery: async order => {
+          const answer = await store
+            .dispatch(
+              checkoutApi.endpoints.saveDelivery.initiate(
+                { salesOrderID: order.salesOrderID, delivery: order.delivery ?? {} },
+                { track: false },
+              ),
+            )
+            .unwrap();
+          if (!answer.saved) {
+            throw new Error(answer.message || 'Delivery details could not be saved.');
+          }
+        },
         pay: async order => {
           await store
             .dispatch(
@@ -83,7 +96,7 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
     runner.sync();
   }, [orders, runner]);
 
-  // An order the restaurant hasn't answered in 5 minutes is let go of;
+  // An order the restaurant hasn't answered in 5 minutes is timed out;
   // checked every 30 seconds while one waits.
   const waiting = expiresIn(orders, Date.now()) !== null;
   useEffect(() => {

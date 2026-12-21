@@ -28,7 +28,7 @@ describe('isCacheable: what is saved for offline use', () => {
   });
 
   it('never saves account, order, search or checkout calls, nor anything that is not a read', () => {
-    for (const url of ['orders/history', 'orders/sale', 'auth/sign-in', 'search', 'promotions/list', 'dine-in/resolve']) {
+    for (const url of ['orders/history', 'orders/transit', 'auth/sign-in', 'search', 'promotions/list', 'dine-in/resolve']) {
       expect(isCacheable({ url })).toBe(false);
     }
     expect(isCacheable({ url: 'merchants', method: 'POST' })).toBe(false);

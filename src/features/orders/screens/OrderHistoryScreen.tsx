@@ -101,7 +101,7 @@ export function OrderHistoryScreen() {
   const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   // Orders placed on this phone and still with the restaurant, shown at once
-  // even before the server's list has them; they leave after 5 minutes.
+  // even before the server's list has them; they leave once answered or timed out (5 minutes).
   const inProgress = useAppSelector(selectOrdersInProgress);
   const now = useNow();
   const waiting = useMemo(

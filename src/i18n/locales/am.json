@@ -909,6 +909,7 @@
       "finalizing": "ተቀባይነት ያለው · ክፍያ ማረጋገጥ",
       "confirmed": "መዘጋጀቱ ተረጋግጧል",
       "rejected": "ተቀባይነት አላገኘም።",
+      "timedOut": "ተሰርዟል · መልስ የለም።",
       "attention": "ትኩረት ያስፈልገዋል"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} ትዕዛዝህን ተቀብሎ በማዘጋጀት ላይ ነው።",
       "rejectedTitle": "ትዕዛዝ #{{no}} ተቀባይነት አላገኘም።",
       "rejectedMessage": "{{store}} ሊቀበለው አልቻለም። ምንም አልተከሰሰም እና ቅርጫትህ አልተለወጠም።",
+      "timedOutTitle": "ትዕዛዝ #{{no}} ተሰርዟል።",
+      "timedOutMessage": "{{store}} በጊዜ መልስ አልሰጠንም፣ ስለዚህ ሰርዘነዋል። ምንም አልተከሰሰም።",
       "attentionTitle": "ትዕዛዝ #{{no}} ትኩረት ያስፈልገዋል",
       "attentionMessage": "ልንጨርሰው አልቻልንም። እንደገና ለመሞከር ቅርጫትዎን ይክፈቱ።",
       "reorderedTitle": "ወደ ቅርጫትዎ ታክሏል።",

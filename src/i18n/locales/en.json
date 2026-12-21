@@ -909,6 +909,7 @@
       "finalizing": "Accepted · confirming payment",
       "confirmed": "Confirmed · being prepared",
       "rejected": "Not accepted",
+      "timedOut": "Cancelled · no answer",
       "attention": "Needs attention"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} accepted your order and is preparing it.",
       "rejectedTitle": "Order #{{no}} not accepted",
       "rejectedMessage": "{{store}} couldn't accept it. Nothing was charged and your basket is unchanged.",
+      "timedOutTitle": "Order #{{no}} cancelled",
+      "timedOutMessage": "{{store}} didn’t answer in time, so we cancelled it. Nothing was charged.",
       "attentionTitle": "Order #{{no}} needs attention",
       "attentionMessage": "We couldn't finish it. Open your basket to retry.",
       "reorderedTitle": "Added to your basket",

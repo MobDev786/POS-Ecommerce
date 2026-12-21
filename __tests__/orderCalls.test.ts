@@ -1,12 +1,12 @@
 import {
   assertSellOk,
-  helperBody,
-  helperSalesOrderId,
   idNumber,
   parseSellBody,
   paymentBody,
-  saveDeliveryBody,
   statusBody,
+  transitOrderBody,
+  transitOrderIdOf,
+  deliveryBody,
 } from '../src/services/remote/mappers/orderCalls';
 import type { DeliveryAddress } from '../src/features/addresses/addressRules';
 
@@ -32,76 +32,6 @@ describe('idNumber', () => {
     expect(idNumber('123&&_x')).toBe(123);
     expect(idNumber(77)).toBe(77);
     expect(idNumber(undefined)).toBeNaN();
-  });
-});
-
-describe('helperBody', () => {
-  it("carries the sale's data with the fixed ids and DI_COPY", () => {
-    const sale = { result: '123&&_x', receiptCode: 'R-9', TotalPrice: 12.5 };
-    expect(helperBody(sale, '1&&_o')).toEqual({
-      result: '123&&_x',
-      receiptCode: 'R-9',
-      TotalPrice: 12.5,
-      E_OutletID: '1&&_o',
-      E_RegisterID: '-1&&_a1f3-bd33-4e1e-b607-723384cb0661',
-      CashRegPaymentID: '-1&&_a3d9-7e20-40bc-9ad4-847001940e19',
-      E_SalesOrderStatusID: '12&&_9efa-1ea9-4faf-88ed-a48e65b46643',
-      BehaviorName: 1,
-      DI_COPY: 123,
-    });
-  });
-});
-
-describe('helperSalesOrderId', () => {
-  it('reads data.result, or a top-level result', () => {
-    expect(helperSalesOrderId({ msgCode: 'GENERAL_SUCCESS', data: { result: '456&&_y' } })).toBe('456&&_y');
-    expect(helperSalesOrderId({ result: '457&&_y' })).toBe('457&&_y');
-  });
-
-  it('fails without a sales order id', () => {
-    expect(() => helperSalesOrderId({ msgCode: 'GENERAL_SUCCESS', data: {} })).toThrow(
-      'Checkout did not return a sales order ID.',
-    );
-  });
-});
-
-describe('saveDeliveryBody', () => {
-  const address: DeliveryAddress = {
-    id: 'a1',
-    label: 'Home',
-    recipientName: '',
-    recipientPhone: '+356 7912 3456',
-    addressLine1: '12 Triq il-Kbira',
-    addressLine2: '',
-    city: 'Sliema',
-    postalCode: '',
-    notes: '',
-    latitude: null,
-    longitude: null,
-    isDefault: true,
-  };
-
-  it("sends empty fields as null, except the name and notes as ''", () => {
-    expect(saveDeliveryBody('456&&_y', '1&&_o', 'D5Fa+T^', address)).toEqual({
-      salesOrderID: '456&&_y',
-      outletID: '1&&_o',
-      siteHash: 'D5Fa+T^',
-      recipientName: '',
-      recipientPhone: '+356 7912 3456',
-      addressLine1: '12 Triq il-Kbira',
-      addressLine2: null,
-      city: 'Sliema',
-      postalCode: null,
-      latitude: null,
-      longitude: null,
-      deliveryFee: 0,
-      deliveryNotes: '',
-    });
-  });
-
-  it('sends the notes as deliveryNotes and keeps coordinates', () => {
-    const body = saveDeliveryBody('4', '1', 'h', { ...address, notes: 'Ring twice', latitude: 35.9, longitude: 14.5 });
-    expect(body).toMatchObject({ deliveryNotes: 'Ring twice', latitude: 35.9, longitude: 14.5 });
   });
 });
 
@@ -146,5 +76,70 @@ describe('assertSellOk', () => {
     expect(() => assertSellOk(null, 'x')).not.toThrow();
     expect(() => assertSellOk({ msgCode: 'GENERAL_ERROR', msgDescription: 'Bad' }, 'x')).toThrow('Bad');
     expect(() => assertSellOk({ msgCode: 'GENERAL_ERROR' }, 'Fallback')).toThrow('Fallback');
+  });
+});
+
+describe('PlaceTransitOrder (the web transit flow)', () => {
+  const sale = { AmountToPay: 16.45, Products: [] } as never;
+
+  it('sends the sale, and the payment and status the POS posts once it accepts', () => {
+    expect(
+      transitOrderBody({ sale, outletEnc: '1&&_o', total: 16.45, promoCodeIDs: ['3&&_p'], savings: 1.5, orderType: 'Delivery' }),
+    ).toEqual({
+      Sale: sale,
+      Payment: {
+        BehaviorName: 1,
+        SalesOrderID: '',
+        PaymentTypeID: '1&&_6f68-192a-4ec0-adef-2004d3fc81e6',
+        PaymentAmount: 16.45,
+        CustomerID: '',
+        CashRegPaymentID: '-1&&_a3d9-7e20-40bc-9ad4-847001940e19',
+      },
+      Status: {
+        BehaviorName: 3,
+        SalesOrderID: '',
+        SalesOrderStatusID: '',
+        CreditAmount: 0,
+        PromoCodeID: ['3&&_p'],
+        OutletID: '1&&_o',
+        TotalSavings: 1.5,
+        Balance: 16.45,
+        Change: 0,
+        ActionLog: [],
+      },
+      OrderType: 'Delivery',
+    });
+  });
+
+  it('is placed only with GENERAL_SUCCESS and a transit id above 0', () => {
+    expect(transitOrderIdOf({ msgCode: 'GENERAL_SUCCESS', data: 24 })).toBe(24);
+    expect(transitOrderIdOf({ msgCode: 'GENERAL_SUCCESS', data: '24' })).toBe(24);
+    expect(() => transitOrderIdOf({ msgCode: 'GENERAL_SUCCESS', data: 0 })).toThrow('Your order could not be placed.');
+    expect(() => transitOrderIdOf({ msgCode: 'FAILED', msgDescription: 'Store closed', data: 24 })).toThrow('Store closed');
+    expect(() => transitOrderIdOf(null)).toThrow();
+  });
+
+  it('keeps the delivery body for later, without a sale id', () => {
+    const address = {
+      recipientName: 'Sam',
+      recipientPhone: '+356 7900 0000',
+      addressLine1: 'Main St 1',
+      city: 'Valletta',
+      notes: 'Ring twice',
+    } as DeliveryAddress;
+    expect(deliveryBody('1&&_o', 'hashA', address, 2.5)).toEqual({
+      outletID: '1&&_o',
+      siteHash: 'hashA',
+      recipientName: 'Sam',
+      recipientPhone: '+356 7900 0000',
+      addressLine1: 'Main St 1',
+      addressLine2: null,
+      city: 'Valletta',
+      postalCode: null,
+      latitude: null,
+      longitude: null,
+      deliveryFee: 2.5,
+      deliveryNotes: 'Ring twice',
+    });
   });
 });

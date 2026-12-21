@@ -935,6 +935,7 @@
       "finalizing": "Prijaté · potvrdenie platby",
       "confirmed": "Potvrdené · pripravuje sa",
       "rejected": "Neakceptované",
+      "timedOut": "Zrušené · žiadna odpoveď",
       "attention": "Vyžaduje pozornosť"
     },
     "actions": {
@@ -949,6 +950,8 @@
       "confirmedMessage": "{{store}} prijal vašu objednávku a pripravuje ju.",
       "rejectedTitle": "Objednávka č. {{no}} nebola prijatá",
       "rejectedMessage": "{{store}} to nemohol prijať. Nič nebolo účtované a váš košík je nezmenený.",
+      "timedOutTitle": "Objednávka č. {{no}} bola zrušená",
+      "timedOutMessage": "{{store}} neodpovedal včas, preto sme to zrušili. Nič nebolo účtované.",
       "attentionTitle": "Objednávka č. {{no}} vyžaduje pozornosť",
       "attentionMessage": "Nemohli sme to dokončiť. Otvorte košík a skúste to znova.",
       "reorderedTitle": "Pridané do košíka",

@@ -909,6 +909,7 @@
       "finalizing": "Samþykkt · staðfestir greiðslu",
       "confirmed": "Staðfest · í undirbúningi",
       "rejected": "Ekki samþykkt",
+      "timedOut": "Hætt við · ekkert svar",
       "attention": "Þarfnast athygli"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} samþykkti pöntunina þína og er að undirbúa hana.",
       "rejectedTitle": "Pöntun #{{no}} ekki samþykkt",
       "rejectedMessage": "{{store}} gat ekki samþykkt það. Ekkert var gjaldfært og karfan þín er óbreytt.",
+      "timedOutTitle": "Hætt við pöntun #{{no}}",
+      "timedOutMessage": "{{store}} svaraði ekki í tæka tíð, svo við hættum við það. Ekkert var ákært.",
       "attentionTitle": "Pöntun #{{no}} þarfnast athygli",
       "attentionMessage": "Við gátum ekki klárað það. Opnaðu körfuna þína til að reyna aftur.",
       "reorderedTitle": "Bætt í körfuna þína",

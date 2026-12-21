@@ -909,6 +909,7 @@
       "finalizing": "Hyväksytty · maksun vahvistaminen",
       "confirmed": "Vahvistettu · valmistellaan",
       "rejected": "Ei hyväksytty",
+      "timedOut": "Peruutettu · ei vastausta",
       "attention": "Vaatii huomiota"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} hyväksyi tilauksesi ja valmistelee sitä.",
       "rejectedTitle": "Tilausta #{{no}} ei hyväksytty",
       "rejectedMessage": "{{store}} ei voinut hyväksyä sitä. Mitään ei veloitettu ja ostoskorisi on ennallaan.",
+      "timedOutTitle": "Tilaus #{{no}} peruutettu",
+      "timedOutMessage": "{{store}} ei vastannut ajoissa, joten peruutimme sen. Mitään ei laskutettu.",
       "attentionTitle": "Tilaus #{{no}} vaatii huomiota",
       "attentionMessage": "Emme voineet viimeistellä sitä. Avaa kori ja yritä uudelleen.",
       "reorderedTitle": "Lisätty ostoskoriin",

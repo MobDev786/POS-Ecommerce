@@ -54,6 +54,7 @@ export const IN_PROGRESS = strings(
       'finalizing',
       'confirmed',
       'rejected',
+      'timedOut',
       'attention',
     ] as const),
     actions: strings('inProgress.actions', [
@@ -75,6 +76,10 @@ export const IN_PROGRESS = strings(
           t('inProgress.toast.rejectedTitle', { no }),
         rejectedMessage: (store: string) =>
           t('inProgress.toast.rejectedMessage', { store }),
+        timedOutTitle: (no: string) =>
+          t('inProgress.toast.timedOutTitle', { no }),
+        timedOutMessage: (store: string) =>
+          t('inProgress.toast.timedOutMessage', { store }),
         attentionTitle: (no: string) =>
           t('inProgress.toast.attentionTitle', { no }),
       },

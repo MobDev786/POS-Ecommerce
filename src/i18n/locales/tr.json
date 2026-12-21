@@ -909,6 +909,7 @@
       "finalizing": "Kabul edildi · ödeme onaylanıyor",
       "confirmed": "Onaylandı · hazırlanıyor",
       "rejected": "Kabul edilmedi",
+      "timedOut": "İptal edildi · yanıt yok",
       "attention": "İlgilenmeniz gerekiyor"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} siparişinizi kabul etti ve hazırlıyor.",
       "rejectedTitle": "#{{no}} numaralı sipariş kabul edilmedi",
       "rejectedMessage": "{{store}} siparişi kabul edemedi. Ücret alınmadı ve sepetiniz değişmedi.",
+      "timedOutTitle": "{{no}} numaralı sipariş iptal edildi",
+      "timedOutMessage": "{{store}} zamanında yanıt vermediğinden iptal ettik. Hiçbir şey alınmadı.",
       "attentionTitle": "#{{no}} numaralı sipariş ilgi bekliyor",
       "attentionMessage": "Siparişi tamamlayamadık. Tekrar denemek için sepetinizi açın.",
       "reorderedTitle": "Sepetinize eklendi",

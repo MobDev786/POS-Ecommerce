@@ -909,6 +909,7 @@
       "finalizing": "Akzeptéiert · confirméiert Bezuelen",
       "confirmed": "Confirméiert · preparéiert",
       "rejected": "Net ugeholl",
+      "timedOut": "Annuléiert · keng Äntwert",
       "attention": "Braucht Opmierksamkeet"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} huet Är Bestellung ugeholl a preparéiert se.",
       "rejectedTitle": "Bestellung #{{no}} net ugeholl",
       "rejectedMessage": "{{store}} konnt et net akzeptéieren. Näischt gouf berechent an Äre Kuerf ass onverännert.",
+      "timedOutTitle": "Bestellung #{{no}} annuléiert",
+      "timedOutMessage": "{{store}} huet net zu Zäit geäntwert, also hu mir et annuléiert. Näischt gouf reprochéiert.",
       "attentionTitle": "Bestellung #{{no}} brauch Opmierksamkeet",
       "attentionMessage": "Mir konnten et net fäerdeg bréngen. Öffnen Äre Kuerf fir erëm ze probéieren.",
       "reorderedTitle": "An Äre Kuerf bäigefüügt",

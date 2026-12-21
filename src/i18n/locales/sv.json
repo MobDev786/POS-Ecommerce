@@ -909,6 +909,7 @@
       "finalizing": "Godkänd · bekräftar betalning",
       "confirmed": "Bekräftat · förbereds",
       "rejected": "Inte accepterat",
+      "timedOut": "Avbruten · inget svar",
       "attention": "Behöver uppmärksamhet"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} accepterade din beställning och förbereder den.",
       "rejectedTitle": "Beställning nr {{no}} accepterades inte",
       "rejectedMessage": "{{store}} kunde inte acceptera det. Ingenting debiterades och din varukorg är oförändrad.",
+      "timedOutTitle": "Beställning nr {{no}} avbröts",
+      "timedOutMessage": "{{store}} svarade inte i tid, så vi avbröt det. Ingenting debiterades.",
       "attentionTitle": "Beställning #{{no}} behöver åtgärdas",
       "attentionMessage": "Vi kunde inte avsluta det. Öppna din korg för att försöka igen.",
       "reorderedTitle": "Läggs till i din varukorg",

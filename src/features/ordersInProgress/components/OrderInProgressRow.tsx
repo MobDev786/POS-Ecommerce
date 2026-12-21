@@ -63,6 +63,7 @@ function Dot({ color, busy }: { color: string; busy: boolean }) {
  */
 function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgress; now: number; actions: OrderRowActions }) {
   const current = stage(order, now);
+  const stageLabel = current.timedOut ? IN_PROGRESS.stage.timedOut : IN_PROGRESS.stage[current.id];
   const look = LOOK[current.id];
   const ago = sentAgo(order.createdAt, now);
   const agoText =
@@ -106,7 +107,7 @@ function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgres
       disabled={!open}
       onPress={open}
       accessibilityRole={open ? 'button' : undefined}
-      accessibilityLabel={`${store}, ${euros(order.total)}, ${meta}, ${IN_PROGRESS.stage[current.id]}`}
+      accessibilityLabel={`${store}, ${euros(order.total)}, ${meta}, ${stageLabel}`}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={[styles.mark, { backgroundColor: look.chip }]}>
         {look.icon === 'spinner' ? (
@@ -130,7 +131,7 @@ function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgres
         <View style={[styles.chip, { backgroundColor: look.chip }]}>
           <Dot color={look.dot} busy={Boolean(look.busy)} />
           <AppText variant="captionStrong" style={[styles.chipText, { color: look.chipText }]}>
-            {IN_PROGRESS.stage[current.id]}
+            {stageLabel}
           </AppText>
         </View>
         {note ? (

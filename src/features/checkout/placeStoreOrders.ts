@@ -3,20 +3,18 @@ import type { BasketStore } from '../basket/basketSlice';
 import { lineKey } from '../basket/recipeLines';
 import type { PromotionMap } from '../promotions/promotionEngine';
 import { CHECKOUT } from '../ordersInProgress/copy';
-import { t } from '../../i18n/setup';
 import type { NewOrder } from '../ordersInProgress/orderRunner';
 import type { OrderInProgress } from '../ordersInProgress/orderRules';
 import type { MerchantId } from '../../types';
-import type { PlacedSale } from './api/checkoutApi';
+import type { PlacedTransit } from './api/checkoutApi';
+import { deliveryBody } from '../../services/remote/mappers/orderCalls';
 
 export type PlaceStoreOrdersDeps = {
   stores: readonly BasketStore[];
   discounts: PromotionMap;
   address: DeliveryAddress;
-  /** PostMainSale, then PostMainSaleHelper, at this store. */
-  placeSale(store: BasketStore): Promise<PlacedSale>;
-  /** SaveDelivery; `saved: false` is a warning, never a failure. */
-  saveDelivery(store: BasketStore, placed: PlacedSale): Promise<{ saved: boolean; message?: string }>;
+  /** PlaceTransitOrder at this store, with the promotions its lines carry. */
+  placeSale(store: BasketStore, promoCodeIDs: string[]): Promise<PlacedTransit>;
   addOrder(order: NewOrder): OrderInProgress;
   removeStore(merchantId: MerchantId): void;
 };
@@ -24,19 +22,18 @@ export type PlaceStoreOrdersDeps = {
 export type PlaceStoreOrdersResult = {
   placed: OrderInProgress[];
   failed: BasketStore[];
-  deliveryWarning?: string;
 };
 
 /**
- * Place order as the web does it: one sale per store, one after another.
- * Each sale that exists is saved as an order in progress at once and its
- * lines leave the basket; a store that fails keeps its lines, so trying
- * again places only what is left.
+ * Place order as the web does it: one transit order per store, one after
+ * another. Each one the store took is saved as an order in progress at once
+ * and its lines leave the basket; a store that fails keeps its lines, so
+ * trying again places only what is left. The delivery address is kept with
+ * the order and saved once the POS has created the sale.
  */
 export async function placeStoreOrders(deps: PlaceStoreOrdersDeps): Promise<PlaceStoreOrdersResult> {
   const placed: OrderInProgress[] = [];
   const failed: BasketStore[] = [];
-  let deliveryWarning: string | undefined;
   const { address } = deps;
 
   for (const store of deps.stores) {
@@ -44,18 +41,21 @@ export async function placeStoreOrders(deps: PlaceStoreOrdersDeps): Promise<Plac
       if (!store.siteHash) {
         throw new Error(`Missing siteHash for "${store.merchantName}"`);
       }
-      const sale = await deps.placeSale(store);
       const discountOf = (line: BasketStore['lines'][number]) => deps.discounts[lineKey(line)];
+      const promoCodeIDs = store.lines.flatMap(line => (discountOf(line)?.id ? [discountOf(line)!.id] : []));
+      const sent = await deps.placeSale(store, promoCodeIDs);
 
-      // The sale exists on the server: save it before anything else can fail.
+      // The store has the order: save it before anything else can fail.
       const order = deps.addOrder({
         siteHash: store.siteHash,
         merchantId: store.merchantId,
         storeName: store.merchantName,
-        salesOrderID: sale.salesOrderID,
-        orderId: sale.orderId,
-        receiptCode: sale.receiptCode,
-        outletEnc: sale.outletEnc,
+        transit: true,
+        transitOrderId: sent.transitOrderId,
+        orderId: sent.transitOrderId,
+        salesOrderID: '',
+        receiptCode: `T-${sent.transitOrderId}`,
+        outletEnc: sent.outletEnc,
         items: store.lines.map(line => {
           const gross = line.unitPrice * line.quantity;
           return {
@@ -67,26 +67,19 @@ export async function placeStoreOrders(deps: PlaceStoreOrdersDeps): Promise<Plac
             line,
           };
         }),
-        subtotal: sale.subtotal,
-        tax: sale.tax,
-        discount: sale.discount,
+        subtotal: sent.subtotal,
+        tax: sent.tax,
+        discount: sent.discount,
         deliveryFee: 0,
-        total: sale.total,
-        promoCodeIDs: store.lines.flatMap(line => (discountOf(line)?.id ? [discountOf(line)!.id] : [])),
-        savings: sale.discount,
+        total: sent.total,
+        promoCodeIDs,
+        savings: sent.discount,
         address: [address.addressLine1, address.addressLine2, address.city].filter(Boolean).join(', '),
         phone: address.recipientPhone || '',
+        delivery: deliveryBody(sent.outletEnc, store.siteHash, address, 0),
       });
       deps.removeStore(store.merchantId);
       placed.push(order);
-
-      const delivery = await deps.saveDelivery(store, sale).catch((error: unknown) => ({
-        saved: false,
-        message: (error as { message?: string } | null)?.message,
-      }));
-      if (!delivery.saved) {
-        deliveryWarning = delivery.message || t('app.checkout.deliveryNotSaved');
-      }
     } catch (error) {
       if (__DEV__) {
         console.warn(`Place order failed for store ${store.siteHash}:`, error);
@@ -94,7 +87,7 @@ export async function placeStoreOrders(deps: PlaceStoreOrdersDeps): Promise<Plac
       failed.push(store);
     }
   }
-  return { placed, failed, deliveryWarning };
+  return { placed, failed };
 }
 
 /** What the customer is told when some (or all) stores failed. */

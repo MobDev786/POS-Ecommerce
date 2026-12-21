@@ -935,6 +935,7 @@
       "finalizing": "Priimta · patvirtinantis mokėjimą",
       "confirmed": "Patvirtinta · ruošiamas",
       "rejected": "Nepriimta",
+      "timedOut": "Atšaukta · nėra atsakymo",
       "attention": "Reikia dėmesio"
     },
     "actions": {
@@ -949,6 +950,8 @@
       "confirmedMessage": "{{store}} priėmė jūsų užsakymą ir ruošia jį.",
       "rejectedTitle": "Užsakymas Nr. {{no}} nepriimtas",
       "rejectedMessage": "{{store}} negalėjo jo priimti. Niekas nebuvo apmokestintas ir jūsų krepšelis nepasikeitė.",
+      "timedOutTitle": "Užsakymas Nr. {{no}} atšauktas",
+      "timedOutMessage": "{{store}} neatsakė laiku, todėl jį atšaukėme. Niekas nebuvo apmokestintas.",
       "attentionTitle": "Užsakymas Nr. {{no}} reikalauja dėmesio",
       "attentionMessage": "Mes negalėjome to užbaigti. Atidarykite krepšelį ir bandykite dar kartą.",
       "reorderedTitle": "Įdėta į jūsų krepšelį",

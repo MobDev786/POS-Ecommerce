@@ -909,6 +909,7 @@
       "finalizing": "Elfogadva · fizetés megerősítése",
       "confirmed": "Megerősítve · előkészítés alatt",
       "rejected": "Nem fogadták el",
+      "timedOut": "Törölve · nincs válasz",
       "attention": "Figyelmet igényel"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} elfogadta a megrendelését, és előkészíti azt.",
       "rejectedTitle": "A(z) {{no}}. számú rendelés nem elfogadott",
       "rejectedMessage": "{{store}} nem tudta elfogadni. Semmit sem számítottak fel, és a kosara változatlan.",
+      "timedOutTitle": "A(z) {{no}} számú rendelés törölve",
+      "timedOutMessage": "{{store}} nem válaszolt időben, ezért töröltük. Semmit sem fizettek.",
       "attentionTitle": "A(z) {{no}} számú rendelés figyelmet igényel",
       "attentionMessage": "Nem tudtuk befejezni. Nyissa ki a kosarat az újrapróbálkozáshoz.",
       "reorderedTitle": "Hozzáadva a kosarához",

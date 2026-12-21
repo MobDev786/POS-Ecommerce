@@ -2,13 +2,15 @@ import { STATUS_ACCEPTED, STATUS_REJECTED, type HubEvent } from '../checkout/hub
 import { IN_PROGRESS } from './copy';
 import { orderAdded, orderUpdated, ordersReplaced } from './ordersInProgressSlice';
 import {
-  applyStatus,
+  answerOrder,
   findOrder,
   isOpen,
   missedRejections,
   nextAction,
   orderKey,
   pruneOrders,
+  timedOutOrders,
+  transitKey,
   type LogEntry,
   type OrderInProgress,
 } from './orderRules';
@@ -33,13 +35,15 @@ export type RunnerHub = {
   /** The connection has ended for good (automatic reconnect gave up). */
   onClosed(listener: () => void): () => void;
   /** Development simulation only: an order now waiting for an answer. */
-  watch(order: { orderId: number; siteHash: string }): void;
+  watch(order: { orderId: number; siteHash: string; transitOrderId?: number }): void;
 };
 
 export type RunnerDeps = {
   getOrders(): OrderInProgress[];
   /** ordersInProgress actions only. */
   dispatch(action: { type: string; payload?: unknown }): unknown;
+  /** SaveDelivery for a transit order's new sale; throws when it isn't saved. */
+  saveDelivery(order: OrderInProgress): Promise<void>;
   /** AddSalesOrderPayments for this order's total, at its own store. */
   pay(order: OrderInProgress): Promise<void>;
   /** PostMainSaleStatus for this order, at its own store. */
@@ -54,7 +58,7 @@ export type RunnerDeps = {
 /** What Place order knows about a sale it just created. */
 export type NewOrder = Omit<
   OrderInProgress,
-  'key' | 'status' | 'statusId' | 'paymentDone' | 'statusDone' | 'error' | 'createdAt' | 'updatedAt'
+  'key' | 'status' | 'statusId' | 'paymentDone' | 'statusDone' | 'error' | 'createdAt' | 'updatedAt' | 'deliveryDone'
 >;
 
 export type OrderRunner = ReturnType<typeof createOrderRunner>;
@@ -66,7 +70,9 @@ export function createOrderRunner(deps: RunnerDeps) {
   let connected = false;
   let unsubscribe: (() => void) | null = null;
   /** Answers that arrived while Place order was still saving the order they name. */
-  const early = new Map<string, number>();
+  const early = new Map<string, HubEvent>();
+  const earlyKey = (event: HubEvent) =>
+    event.transitOrderId ? transitKey(event.siteHash ?? '', event.transitOrderId) : orderKey(event.siteHash ?? '', event.orderId);
   /** Orders being finished right now: one run per order. */
   const running = new Set<string>();
 
@@ -81,11 +87,22 @@ export function createOrderRunner(deps: RunnerDeps) {
     deps.toast({
       key: `order:${order.key}:rejected`,
       type: 'error',
-      title: IN_PROGRESS.toast.rejectedTitle(names(order).no),
-      message: IN_PROGRESS.toast.rejectedMessage(names(order).store),
+      title: order.timedOut
+        ? IN_PROGRESS.toast.timedOutTitle(names(order).no)
+        : IN_PROGRESS.toast.rejectedTitle(names(order).no),
+      message: order.timedOut
+        ? IN_PROGRESS.toast.timedOutMessage(names(order).store)
+        : IN_PROGRESS.toast.rejectedMessage(names(order).store),
+    });
+  const confirmedToast = (order: OrderInProgress) =>
+    deps.toast({
+      key: `order:${order.key}:confirmed`,
+      type: 'success',
+      title: IN_PROGRESS.toast.confirmedTitle(names(order).no),
+      message: IN_PROGRESS.toast.confirmedMessage(names(order).store),
     });
 
-  /** Drops what is too old to keep, unanswered orders past 5 minutes among them; what is left. */
+  /** Drops what is too old to keep; what is left. */
   function prune(): OrderInProgress[] {
     const orders = deps.getOrders();
     const kept = pruneOrders(orders, deps.now());
@@ -93,6 +110,15 @@ export function createOrderRunner(deps: RunnerDeps) {
       deps.dispatch(ordersReplaced(kept));
     }
     return kept;
+  }
+
+  /** Drops what is too old, and times out what nobody answered in time. */
+  function timeOut() {
+    prune();
+    for (const due of timedOutOrders(deps.getOrders(), deps.now())) {
+      update(due.key, { statusId: due.statusId, timedOut: true });
+      processOrder(due.key);
+    }
   }
 
   /** Connected only while something can still be answered. */
@@ -122,7 +148,9 @@ export function createOrderRunner(deps: RunnerDeps) {
     deps
       .getOrders()
       .filter(order => order.status === 'pending' && order.statusId === null)
-      .forEach(order => deps.hub.watch({ orderId: order.orderId, siteHash: order.siteHash }));
+      .forEach(order =>
+        deps.hub.watch({ orderId: order.orderId, siteHash: order.siteHash, transitOrderId: order.transitOrderId }),
+      );
   }
 
   async function processOrder(key: string): Promise<void> {
@@ -137,8 +165,27 @@ export function createOrderRunner(deps: RunnerDeps) {
         return;
       }
       try {
-        if (action === 'pay-and-post') {
+        if (action === 'transit-confirmed') {
+          // Answered without a sale: nothing to pay or post.
+          update(key, { paymentDone: true, statusDone: true, status: 'confirmed', error: '' });
+          confirmedToast(order);
+        } else if (action === 'transit-rejected') {
+          update(key, { statusDone: true, status: 'rejected', error: '' });
+          rejectedToast(order);
+        } else if (action === 'pay-and-post') {
           update(key, { status: 'finalizing', error: '' });
+          // A transit order's address waits for the sale the POS created. A
+          // failure doesn't stop the order and isn't tried again (as the web).
+          if (order.transit && order.delivery && !order.deliveryDone) {
+            try {
+              await deps.saveDelivery(order);
+            } catch (error) {
+              if (__DEV__) {
+                console.warn(`[orders] saving the delivery of ${key} failed:`, error);
+              }
+            }
+            update(key, { deliveryDone: true });
+          }
           if (!order.paymentDone) {
             await deps.pay(order);
             // Saved before the status call: a restart never pays twice.
@@ -146,12 +193,7 @@ export function createOrderRunner(deps: RunnerDeps) {
           }
           await deps.postStatus(find(key) ?? order, STATUS_ACCEPTED);
           update(key, { statusDone: true, status: 'confirmed' });
-          deps.toast({
-            key: `order:${key}:confirmed`,
-            type: 'success',
-            title: IN_PROGRESS.toast.confirmedTitle(names(order).no),
-            message: IN_PROGRESS.toast.confirmedMessage(names(order).store),
-          });
+          confirmedToast(order);
         } else {
           await deps.postStatus(order, STATUS_REJECTED);
           update(key, { statusDone: true, status: 'rejected' });
@@ -177,15 +219,16 @@ export function createOrderRunner(deps: RunnerDeps) {
     if (!order) {
       // Broadcast to everyone: not ours, unless Place order is still saving it.
       if (placing > 0) {
-        early.set(orderKey(event.siteHash ?? '', event.orderId), event.statusId);
+        early.set(earlyKey(event), event);
       }
       return;
     }
-    const answered = applyStatus(order, event.statusId, deps.now());
+    const answered = answerOrder(order, event, deps.now());
     if (answered === order) {
       return;
     }
-    update(order.key, { statusId: answered.statusId });
+    const { statusId, salesOrderID, orderId, receiptCode } = answered;
+    update(order.key, { statusId, salesOrderID, orderId, receiptCode });
     processOrder(order.key);
   }
 
@@ -229,9 +272,9 @@ export function createOrderRunner(deps: RunnerDeps) {
         offReconnect();
         offClosed();
       };
-      const kept = prune();
+      timeOut();
       // Answered before the app closed, but not finished.
-      kept.filter(order => nextAction(order)).forEach(order => processOrder(order.key));
+      deps.getOrders().filter(order => nextAction(order)).forEach(order => processOrder(order.key));
       sync();
     },
 
@@ -258,27 +301,35 @@ export function createOrderRunner(deps: RunnerDeps) {
       sync();
     },
 
-    /** The sale exists: save it, and apply an answer that came first. */
+    /** Place order has it (a transit order, or a sale): save it, and apply an answer that came first. */
     addOrder(placed: NewOrder): OrderInProgress {
       const now = deps.now();
-      const key = orderKey(placed.siteHash, placed.orderId);
-      const earlyStatus = early.get(key) ?? early.get(orderKey('', placed.orderId));
+      const key =
+        placed.transit && placed.transitOrderId
+          ? transitKey(placed.siteHash, placed.transitOrderId)
+          : orderKey(placed.siteHash, placed.orderId);
+      const anyStore = placed.transit ? null : orderKey('', placed.orderId);
+      const earlyEvent = early.get(key) ?? (anyStore ? early.get(anyStore) : undefined);
       early.delete(key);
-      early.delete(orderKey('', placed.orderId));
-      const order: OrderInProgress = {
+      if (anyStore) {
+        early.delete(anyStore);
+      }
+      const fresh: OrderInProgress = {
         ...placed,
         key,
         siteHash: placed.siteHash.replace(/ /g, '+'),
         status: 'pending',
-        statusId: earlyStatus ?? null,
+        statusId: null,
         paymentDone: false,
         statusDone: false,
+        deliveryDone: false,
         error: '',
         createdAt: now,
         updatedAt: now,
       };
+      const order = earlyEvent ? answerOrder(fresh, earlyEvent, now) : fresh;
       deps.dispatch(orderAdded(order));
-      if (earlyStatus !== undefined) {
+      if (earlyEvent) {
         processOrder(key);
       }
       sync();
@@ -293,7 +344,7 @@ export function createOrderRunner(deps: RunnerDeps) {
 
     /** Back in the foreground: connect if the hub is down, and look for missed answers. */
     resume() {
-      prune();
+      timeOut();
       if (connected) {
         catchUp();
       } else {
@@ -305,9 +356,12 @@ export function createOrderRunner(deps: RunnerDeps) {
     catchUp,
     sync,
 
-    /** Quietly lets go of orders the restaurant hasn't answered in 5 minutes, then listens only if still needed. */
+    /**
+     * Orders the restaurant hasn't answered in 5 minutes are timed out:
+     * rejected, said so, nothing charged. Then listens only if still needed.
+     */
     expire() {
-      prune();
+      timeOut();
       sync();
     },
     /** For tests and the hook: the hub's parsed event. */

@@ -909,6 +909,7 @@
       "finalizing": "Akzeptiert · Zahlung bestätigen",
       "confirmed": "Bestätigt · in Vorbereitung",
       "rejected": "Nicht akzeptiert",
+      "timedOut": "Abgebrochen · keine Antwort",
       "attention": "Braucht Aufmerksamkeit"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} hat Ihre Bestellung angenommen und bereitet sie vor.",
       "rejectedTitle": "Bestellung Nr. {{no}} nicht akzeptiert",
       "rejectedMessage": "{{store}} konnte es nicht akzeptieren. Es wurde nichts berechnet und Ihr Warenkorb bleibt unverändert.",
+      "timedOutTitle": "Bestellung Nr. {{no}} storniert",
+      "timedOutMessage": "{{store}} hat nicht rechtzeitig geantwortet, daher haben wir die Bestellung storniert. Es wurde nichts berechnet.",
       "attentionTitle": "Bestellung Nr. {{no}} erfordert Aufmerksamkeit",
       "attentionMessage": "Wir konnten es nicht beenden. Öffnen Sie Ihren Warenkorb, um es noch einmal zu versuchen.",
       "reorderedTitle": "Zum Warenkorb hinzugefügt",

@@ -922,6 +922,7 @@
       "finalizing": "Accepté · confirmation du paiement",
       "confirmed": "Confirmé · en préparation",
       "rejected": "Non accepté",
+      "timedOut": "Annulé · pas de réponse",
       "attention": "A besoin d'attention"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} a accepté votre commande et est en train de la préparer.",
       "rejectedTitle": "Commande n° {{no}} non acceptée",
       "rejectedMessage": "{{store}} n'a pas pu l'accepter. Rien n'a été débité et votre panier est inchangé.",
+      "timedOutTitle": "Commande n° {{no}} annulée",
+      "timedOutMessage": "{{store}} n'a pas répondu à temps, nous l'avons donc annulé. Rien n'a été facturé.",
       "attentionTitle": "La commande n° {{no}} nécessite une attention particulière",
       "attentionMessage": "Nous n'avons pas pu le terminer. Ouvrez votre panier pour réessayer.",
       "reorderedTitle": "Ajouté à votre panier",

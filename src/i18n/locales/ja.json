@@ -896,6 +896,7 @@
       "finalizing": "承諾済み・支払い確認中",
       "confirmed": "確認済み・準備中",
       "rejected": "受け入れられません",
+      "timedOut": "キャンセル・返答なし",
       "attention": "注意が必要です"
     },
     "actions": {
@@ -910,6 +911,8 @@
       "confirmedMessage": "{{store}} はご注文を受け付け、準備中です。",
       "rejectedTitle": "注文番号{{no}}は受け付けられません",
       "rejectedMessage": "{{store}} はそれを受け入れられませんでした。何も請求されず、バスケットは変更されません。",
+      "timedOutTitle": "注文番号 {{no}} がキャンセルされました",
+      "timedOutMessage": "{{store}} は時間内に応答しなかったため、キャンセルしました。何も請求されませんでした。",
       "attentionTitle": "注文番号 {{no}} には注意が必要です",
       "attentionMessage": "終わらせることができませんでした。バスケットを開いて再試行してください。",
       "reorderedTitle": "バスケットに追加されました",

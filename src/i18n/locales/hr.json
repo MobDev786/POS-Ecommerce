@@ -922,6 +922,7 @@
       "finalizing": "Prihvaćeno · potvrda plaćanja",
       "confirmed": "Potvrđeno · u pripremi",
       "rejected": "Nije prihvaćeno",
+      "timedOut": "Otkazano · nema odgovora",
       "attention": "Treba pozornost"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} je prihvatio vašu narudžbu i priprema je.",
       "rejectedTitle": "Narudžba #{{no}} nije prihvaćena",
       "rejectedMessage": "{{store}} nije mogao prihvatiti. Ništa nije naplaćeno i vaša košarica je nepromijenjena.",
+      "timedOutTitle": "Narudžba br. {{no}} otkazana",
+      "timedOutMessage": "{{store}} nije odgovorio na vrijeme, pa smo ga otkazali. Ništa nije naplaćeno.",
       "attentionTitle": "Narudžba #{{no}} zahtijeva pozornost",
       "attentionMessage": "Nismo mogli završiti. Otvorite košaricu za ponovni pokušaj.",
       "reorderedTitle": "Dodano u vašu košaricu",

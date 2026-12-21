@@ -215,11 +215,11 @@ export const mockHandlers: Record<string, MockHandler> = {
 
   'checkout/validate': () => ok({ valid: true }),
 
-  'orders/sale': ({ body }) => {
+  'orders/transit': ({ body }) => {
     const { lines } = body as { lines: { unitPrice: number; quantity: number }[] };
     const total = Number((lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0) / 100).toFixed(2));
-    const orderId = 900000 + (Date.now() % 100000);
-    return ok({ salesOrderID: `${orderId}&&_mock`, orderId, receiptCode: 'MOCK', outletEnc: '1&&_mock', total, subtotal: total, tax: 0, discount: 0 });
+    const transitOrderId = 900000 + (Date.now() % 100000);
+    return ok({ transitOrderId, outletEnc: '1&&_mock', total, subtotal: total, tax: 0, discount: 0 });
   },
   'orders/delivery': () => ok({ saved: true }),
   'orders/payment': () => ok({ ok: true }),

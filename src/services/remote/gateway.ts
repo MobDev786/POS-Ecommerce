@@ -30,8 +30,8 @@ import type {
 import type {
   MenuCheckRequest,
   PaymentRequest,
-  PlaceSaleRequest,
-  PlacedSale,
+  PlaceTransitRequest,
+  PlacedTransit,
   SaveDeliveryRequest,
   StatusRequest,
 } from '../../features/checkout/api/checkoutApi';
@@ -73,13 +73,11 @@ import {
 import { buildTableSalePayload, catalogueTaxes, tableOrderReference } from './mappers/tableSale';
 import {
   assertSellOk,
-  helperBody,
-  helperSalesOrderId,
-  idNumber,
   parseSellBody,
   paymentBody,
-  saveDeliveryBody,
   statusBody,
+  transitOrderBody,
+  transitOrderIdOf,
 } from './mappers/orderCalls';
 import { orderPageFromEnvelope, salesLogsBody } from './mappers/salesLogs';
 import {
@@ -511,61 +509,42 @@ const handlers: Record<string, Handler> = {
     return orderPageFromEnvelope(envelope, page);
   },
 
-  /*
-   * Delivery orders, as the web places them. With env.liveOrders off (dev)
-   * each call is answered here instead: the bodies are still built, so a
-   * payload error shows, but no order reaches a restaurant.
+  /**
+   * Place order, as the web places it since the transit flow: the sale goes
+   * into the store's transit tables only, with the payment and status the
+   * POS will need. No sale, receipt or payment exists until the POS accepts.
+   * With env.liveOrders off (dev) it is answered here instead: the body is
+   * still built, so a payload error shows, but no order reaches a restaurant.
    */
-  'orders/sale': async (request, context) => {
-    const { siteHash, outletId, lines, discounts } = request.body as PlaceSaleRequest;
+  'orders/transit': async (request, context) => {
+    const { siteHash, outletId, lines, discounts, promoCodeIDs, orderType } = request.body as PlaceTransitRequest;
     const outletEnc = suffixId(outletId);
-    // One encoded outlet id for the sale and every call after it, as the web.
     const sale = { ...buildSalePayload(lines, outletId, undefined, discounts), E_OutletID: outletEnc };
     const total = sale.AmountToPay;
-    // The order in progress keeps the store order's figures, as the web does.
     const figures = {
       subtotal: Number(sale.Products.reduce((sum, line) => sum + Number(line.UnitPrice || 0), 0).toFixed(2)),
       tax: Number(sale.TotalTax) || 0,
       discount: Number(sale.TotalDiscount) || 0,
     };
+    const body = transitOrderBody({ sale, outletEnc, total, promoCodeIDs, savings: figures.discount, orderType });
 
     if (!env.liveOrders) {
-      const orderId = 900000 + (Date.now() % 100000);
-      helperBody({ result: `${orderId}&&_dev` }, outletEnc);
-      return { salesOrderID: `${orderId}&&_dev`, orderId, receiptCode: 'DEV', outletEnc, total, ...figures } satisfies PlacedSale;
+      return { transitOrderId: 900000 + (Date.now() % 100000), outletEnc, total, ...figures } satisfies PlacedTransit;
     }
-
-    const query = `?sitehash=${encodeURIComponent(siteHash)}`;
-    const placed = parseSellBody(
-      await remoteRequest<unknown>({ endpoint: REMOTE.sales.create, suffix: query, body: sale, token: context.token }),
-    ) as { data?: Record<string, unknown> } | null;
-    assertSellOk(placed, t('app.errors.orderFailed'));
-    const saleData = (placed?.data ?? placed ?? {}) as Record<string, unknown>;
-
-    const confirmed = parseSellBody(
+    const answer = parseSellBody(
       await remoteRequest<unknown>({
-        endpoint: REMOTE.sales.confirm,
-        suffix: query,
-        body: helperBody(saleData, outletEnc),
+        endpoint: REMOTE.sales.placeTransit,
+        suffix: `?sitehash=${encodeURIComponent(siteHash)}`,
+        body,
         token: context.token,
       }),
     );
-    assertSellOk(confirmed, t('app.errors.orderFailed'));
-    const salesOrderID = helperSalesOrderId(confirmed);
-
-    return {
-      salesOrderID,
-      orderId: idNumber(salesOrderID),
-      receiptCode: String(saleData.receiptCode ?? ''),
-      outletEnc,
-      total,
-      ...figures,
-    } satisfies PlacedSale;
+    return { transitOrderId: transitOrderIdOf(answer), outletEnc, total, ...figures } satisfies PlacedTransit;
   },
 
   'orders/delivery': async (request, context) => {
-    const { salesOrderID, outletEnc, siteHash, address } = request.body as SaveDeliveryRequest;
-    const body = saveDeliveryBody(salesOrderID, outletEnc, siteHash, address);
+    const { salesOrderID, delivery } = request.body as SaveDeliveryRequest;
+    const body = { ...delivery, salesOrderID };
     if (!env.liveOrders) {
       return { saved: true };
     }

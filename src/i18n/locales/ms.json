@@ -896,6 +896,7 @@
       "finalizing": "Diterima · mengesahkan pembayaran",
       "confirmed": "Disahkan · sedang bersedia",
       "rejected": "Tidak diterima",
+      "timedOut": "Dibatalkan · tiada jawapan",
       "attention": "Perlu perhatian"
     },
     "actions": {
@@ -910,6 +911,8 @@
       "confirmedMessage": "{{store}} menerima pesanan anda dan sedang menyediakannya.",
       "rejectedTitle": "Pesanan #{{no}} tidak diterima",
       "rejectedMessage": "{{store}} tidak dapat menerimanya. Tiada apa-apa yang dicaj dan bakul anda tidak berubah.",
+      "timedOutTitle": "Pesanan #{{no}} dibatalkan",
+      "timedOutMessage": "{{store}} tidak menjawab tepat pada masanya, jadi kami membatalkannya. Tiada apa-apa yang dikenakan.",
       "attentionTitle": "Pesanan #{{no}} memerlukan perhatian",
       "attentionMessage": "Kami tidak dapat menyelesaikannya. Buka bakul anda untuk mencuba semula.",
       "reorderedTitle": "Ditambah pada bakul anda",

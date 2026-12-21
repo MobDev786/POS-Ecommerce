@@ -909,6 +909,7 @@
       "finalizing": "Geaccepteerd · bevestiging van betaling",
       "confirmed": "Bevestigd · voorbereid",
       "rejected": "Niet geaccepteerd",
+      "timedOut": "Geannuleerd · geen antwoord",
       "attention": "Heeft aandacht nodig"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} heeft uw bestelling geaccepteerd en is deze aan het voorbereiden.",
       "rejectedTitle": "Bestelling #{{no}} niet geaccepteerd",
       "rejectedMessage": "{{store}} kon het niet accepteren. Er is niets in rekening gebracht en uw winkelmandje is ongewijzigd.",
+      "timedOutTitle": "Bestelling #{{no}} geannuleerd",
+      "timedOutMessage": "{{store}} heeft niet op tijd geantwoord, dus hebben we het geannuleerd. Er werd niets in rekening gebracht.",
       "attentionTitle": "Bestelling #{{no}} heeft aandacht nodig",
       "attentionMessage": "We konden het niet afmaken. Open uw winkelmandje om het opnieuw te proberen.",
       "reorderedTitle": "Toegevoegd aan uw winkelmandje",

@@ -5,6 +5,7 @@ import type { Money } from '../../utils/format';
 import type { CustomerOrder } from '../orders/customerOrder';
 import { STATUS_WAITING } from '../orders/orderProgress';
 import { IN_PROGRESS } from './copy';
+import { suffixId } from '../../services/remote/mappers/common';
 
 /**
  * Orders in progress, as the web storefront keeps them: one entry per store
@@ -54,6 +55,19 @@ export type OrderInProgress = {
   phone: string;
   status: OrderStatus;
   statusId: number | null;
+  /**
+   * Placed with PlaceTransitOrder (every order since the transit flow): it
+   * waits in the store's transit tables, with no sale, until the POS answers.
+   * Then salesOrderID and receiptCode are the sale the POS created.
+   */
+  transit?: boolean;
+  transitOrderId?: number;
+  /** SaveDelivery's body, sent once the POS has created the sale; null for pickup. */
+  delivery?: Record<string, unknown> | null;
+  /** SaveDelivery was tried (it never blocks the order, and is not retried). */
+  deliveryDone?: boolean;
+  /** Nobody answered in time: rejected here, nothing charged. */
+  timedOut?: boolean;
   paymentDone: boolean;
   statusDone: boolean;
   error: string;
@@ -66,15 +80,18 @@ export const FINISHED_TTL_MS = 12 * 60 * 60 * 1000;
 /** "Still waiting for the restaurant": shown before the accept window runs out. */
 export const SLOW_AFTER_MS = 3 * 60 * 1000;
 /**
- * An order the restaurant hasn't accepted 5 minutes after it was placed is
- * let go of: quietly, no toast and no call (there is no cancel endpoint), it
- * simply leaves the list.
+ * An order the restaurant hasn't answered 5 minutes after it was placed is
+ * timed out, as the web's timeOutOrder: rejected and said so, nothing
+ * charged. A transit order has nothing to post; one with a sale gets 11.
  */
 export const ACCEPT_WINDOW_MS = 5 * 60 * 1000;
 /** Sales log statuses that mean the order will never be accepted. */
 const LOG_REJECTED = new Set([11, 13, 14, 15]);
 
 export const orderKey = (siteHash: string, orderId: number) => `${normaliseSiteHash(siteHash)}:${orderId}`;
+/** A transit order's key: "<siteHash>:T<transitOrderId>", as the web keys it. */
+export const transitKey = (siteHash: string, transitOrderId: number) =>
+  `${normaliseSiteHash(siteHash)}:T${transitOrderId}`;
 
 export const isOpen = (order: Pick<OrderInProgress, 'status'>) =>
   order.status === 'pending' || order.status === 'finalizing' || order.status === 'attention';
@@ -88,7 +105,7 @@ const unanswered = (order: OrderInProgress) =>
 
 const placedAt = (order: OrderInProgress) => Number(order.createdAt || order.updatedAt || 0);
 
-/** Placed 5 minutes ago and still unanswered: let go of. */
+/** Placed 5 minutes ago and still unanswered: due to be timed out. */
 export const waitExpired = (order: OrderInProgress, now: number) =>
   unanswered(order) && now - placedAt(order) >= ACCEPT_WINDOW_MS;
 
@@ -105,11 +122,33 @@ export function findOrder(orders: readonly OrderInProgress[], event: HubEvent): 
   if (!siteHash) {
     return null;
   }
+  const sameStore = (order: OrderInProgress) => normaliseSiteHash(order.siteHash) === normaliseSiteHash(siteHash);
   return (
-    orders.find(
-      order => order.orderId === event.orderId && normaliseSiteHash(order.siteHash) === normaliseSiteHash(siteHash),
+    orders.find(order =>
+      event.transitOrderId
+        ? order.transit === true && order.transitOrderId === event.transitOrderId && sameStore(order)
+        : !order.transit && order.orderId === event.orderId && sameStore(order),
     ) ?? null
   );
+}
+
+/**
+ * The restaurant's answer applied to its order: the status, and for a transit
+ * order the sale the POS created and its receipt. The same object back when
+ * there is nothing new.
+ */
+export function answerOrder(order: OrderInProgress, event: HubEvent, now: number): OrderInProgress {
+  const answered = applyStatus(order, event.statusId, now);
+  if (answered === order || !event.transitOrderId) {
+    return answered;
+  }
+  return {
+    ...answered,
+    // The sale APIs need it encoded ("57" → "57&&_<guid>"), as the web's encryptid.
+    salesOrderID: event.salesOrderID ? suffixId(event.salesOrderID) : answered.salesOrderID,
+    orderId: event.salesOrderID ? event.orderId : answered.orderId,
+    receiptCode: event.receiptCode || answered.receiptCode,
+  };
 }
 
 /** The same object back when there is nothing new: our own status echoing, or a repeat. */
@@ -126,17 +165,35 @@ export function applyStatus(order: OrderInProgress, statusId: number, now: numbe
   return { ...order, statusId, updatedAt: now };
 }
 
-export type NextAction = 'pay-and-post' | 'post-rejected';
+export type NextAction = 'pay-and-post' | 'post-rejected' | 'transit-confirmed' | 'transit-rejected';
 
-/** What an answered order still needs; null while waiting or once finished. */
+/**
+ * What an answered order still needs; null while waiting or once finished.
+ * A transit order answered without a sale has nothing to pay or post: it is
+ * only settled here (the web's "transit-" actions).
+ */
 export function nextAction(order: OrderInProgress | undefined | null): NextAction | null {
   if (!order || order.statusDone) {
     return null;
   }
+  const hasSale = !order.transit || Boolean(order.salesOrderID);
   if (order.statusId === STATUS_ACCEPTED) {
-    return 'pay-and-post';
+    return hasSale ? 'pay-and-post' : 'transit-confirmed';
   }
-  return order.statusId === STATUS_REJECTED ? 'post-rejected' : null;
+  if (order.statusId === STATUS_REJECTED) {
+    return hasSale ? 'post-rejected' : 'transit-rejected';
+  }
+  return null;
+}
+
+/**
+ * Orders nobody answered within the accept window, now timed out: rejected
+ * like a refusal, nothing charged (the web's timeOutOrder).
+ */
+export function timedOutOrders(orders: readonly OrderInProgress[], now: number): OrderInProgress[] {
+  return orders
+    .filter(order => waitExpired(order, now) && order.statusId === null)
+    .map(order => ({ ...order, statusId: STATUS_REJECTED, timedOut: true, updatedAt: now }));
 }
 
 /**
@@ -148,9 +205,6 @@ export function pruneOrders(orders: readonly OrderInProgress[], now: number): Or
   return orders.filter(order => {
     if (order.paymentDone && !order.statusDone) {
       return true;
-    }
-    if (waitExpired(order, now)) {
-      return false;
     }
     const age = now - Number(order.updatedAt || order.createdAt || 0);
     return age <= (isOpen(order) ? OPEN_TTL_MS : FINISHED_TTL_MS);
@@ -170,7 +224,8 @@ export function missedRejections(
 ): OrderInProgress[] {
   const changed: OrderInProgress[] = [];
   for (const order of orders) {
-    if (!isOpen(order) || order.paymentDone) {
+    // A transit order has no sale to look up until the POS answers.
+    if (!isOpen(order) || order.paymentDone || order.transit) {
       continue;
     }
     const log = logs.find(
@@ -186,7 +241,8 @@ export function missedRejections(
 }
 
 export type StageId = 'pending' | 'slow' | 'finalizing' | 'confirmed' | 'rejected' | 'attention';
-export type Stage = { id: StageId; step: number; failed?: boolean };
+/** `timedOut`: rejected because nobody answered ("Cancelled · no answer"). */
+export type Stage = { id: StageId; step: number; failed?: boolean; timedOut?: boolean };
 
 /** The stage chip and progress step a row shows. */
 export function stage(order: OrderInProgress, now: number): Stage {
@@ -196,7 +252,7 @@ export function stage(order: OrderInProgress, now: number): Stage {
     case 'confirmed':
       return { id: 'confirmed', step: 4 };
     case 'rejected':
-      return { id: 'rejected', step: 1, failed: true };
+      return order.timedOut ? { id: 'rejected', step: 1, failed: true, timedOut: true } : { id: 'rejected', step: 1, failed: true };
     case 'attention':
       return { id: 'attention', step: order.statusId === STATUS_REJECTED ? 1 : 2 };
     default:

@@ -922,6 +922,7 @@
       "finalizing": "מקובל · אישור תשלום",
       "confirmed": "מאושר · בהכנות",
       "rejected": "לא התקבל",
+      "timedOut": "בוטל · אין תשובה",
       "attention": "צריך תשומת לב"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} קיבל את ההזמנה שלך ומכין אותה.",
       "rejectedTitle": "הזמנה מס' {{no}} לא התקבלה",
       "rejectedMessage": "{{store}} לא יכול היה לקבל את זה. שום דבר לא חויב והסל שלך ללא שינוי.",
+      "timedOutTitle": "הזמנה מס' {{no}} בוטלה",
+      "timedOutMessage": "{{store}} לא ענה בזמן, אז ביטלנו אותו. שום דבר לא חויב.",
       "attentionTitle": "הזמנה מס' {{no}} זקוקה לטיפול",
       "attentionMessage": "לא יכולנו לסיים את זה. פתח את הסל כדי לנסות שוב.",
       "reorderedTitle": "נוסף לסל שלך",

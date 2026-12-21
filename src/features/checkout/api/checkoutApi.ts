@@ -2,7 +2,6 @@ import { apiSlice } from '../../../services/api';
 import type { MerchantId } from '../../../types';
 import type { OrderRef } from '../../../services/remote/mappers/orderCalls';
 import type { BasketLine } from '../../basket/basketSlice';
-import type { DeliveryAddress } from '../../addresses/addressRules';
 import type { MenuSnapshot } from '../menuCheck';
 import type { PromotionMap } from '../../promotions/promotionEngine';
 import type { ValidateRequest } from '../preOrderChecks';
@@ -15,22 +14,23 @@ export type PlaceSaleRequest = {
   lines: readonly BasketLine[];
   discounts?: PromotionMap;
 };
-/**
- * A placed store order: what payment and status need, and the sale's figures
- * the order in progress keeps. All amounts in euros, as the sale payload.
- */
-export type PlacedSale = OrderRef & {
-  orderId: number;
-  receiptCode: string;
+export type PlaceTransitRequest = PlaceSaleRequest & {
+  promoCodeIDs: string[];
+  orderType: 'Pickup' | 'Delivery';
+};
+/** A transit order the store has: its id, and the sale's figures (euros). */
+export type PlacedTransit = {
+  transitOrderId: number;
+  outletEnc: string;
+  total: number;
   subtotal: number;
   tax: number;
   discount: number;
 };
+/** SaveDelivery for the sale the POS created: the body kept at Place order, and that sale. */
 export type SaveDeliveryRequest = {
   salesOrderID: string;
-  outletEnc: string;
-  siteHash: string;
-  address: DeliveryAddress;
+  delivery: Record<string, unknown>;
 };
 export type PaymentRequest = { siteHash: string; salesOrderID: string; total: number };
 export type StatusRequest = {
@@ -56,9 +56,9 @@ export const checkoutApi = apiSlice.injectEndpoints({
       query: body => ({ url: 'checkout/validate', method: 'POST', body }),
     }),
 
-    /** PostMainSale, then PostMainSaleHelper. */
-    placeSale: builder.mutation<PlacedSale, PlaceSaleRequest>({
-      query: body => ({ url: 'orders/sale', method: 'POST', body }),
+    /** PlaceTransitOrder: the order waits in the store's transit tables until the POS answers. */
+    placeTransitOrder: builder.mutation<PlacedTransit, PlaceTransitRequest>({
+      query: body => ({ url: 'orders/transit', method: 'POST', body }),
     }),
 
     /** SaveDelivery. Never fails the order: `saved: false` carries a warning. */
@@ -79,7 +79,7 @@ export const checkoutApi = apiSlice.injectEndpoints({
 export const {
   useMenuCheckMutation,
   useValidatePromotionsMutation,
-  usePlaceSaleMutation,
+  usePlaceTransitOrderMutation,
   useSaveDeliveryMutation,
   useAddPaymentMutation,
   usePostStatusMutation,

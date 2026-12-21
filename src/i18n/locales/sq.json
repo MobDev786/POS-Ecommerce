@@ -909,6 +909,7 @@
       "finalizing": "Pranohet · duke konfirmuar pagesën",
       "confirmed": "Konfirmuar · duke u përgatitur",
       "rejected": "Nuk pranohet",
+      "timedOut": "Anuluar · pa përgjigje",
       "attention": "Ka nevojë për vëmendje"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} e pranoi porosinë tuaj dhe po e përgatit atë.",
       "rejectedTitle": "Porosia #{{no}} nuk pranohet",
       "rejectedMessage": "{{store}} nuk mund ta pranonte. Asgjë nuk u tarifua dhe shporta juaj është e pandryshuar.",
+      "timedOutTitle": "Porosia #{{no}} u anulua",
+      "timedOutMessage": "{{store}} nuk u përgjigj në kohë, kështu që ne e anuluam atë. Asgjë nuk u akuzua.",
       "attentionTitle": "Porositja #{{no}} ka nevojë për vëmendje",
       "attentionMessage": "Nuk mund ta përfundonim. Hapni shportën tuaj për të riprovuar.",
       "reorderedTitle": "Shtuar në shportën tuaj",

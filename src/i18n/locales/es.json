@@ -922,6 +922,7 @@
       "finalizing": "Aceptado · confirmando pago",
       "confirmed": "Confirmado · estando preparado",
       "rejected": "No aceptado",
+      "timedOut": "Cancelado · sin respuesta",
       "attention": "necesita atencion"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} aceptó tu pedido y lo está preparando.",
       "rejectedTitle": "Pedido #{{no}} no aceptado",
       "rejectedMessage": "{{store}} no pudo aceptarlo. No se ha cargado nada y su cesta no ha cambiado.",
+      "timedOutTitle": "Orden #{{no}} cancelada",
+      "timedOutMessage": "{{store}} no respondió a tiempo, por lo que lo cancelamos. No se cobró nada.",
       "attentionTitle": "El pedido n.º {{no}} necesita atención",
       "attentionMessage": "No pudimos terminarlo. Abre tu cesta para volver a intentarlo.",
       "reorderedTitle": "Añadido a tu cesta",

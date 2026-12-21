@@ -14,12 +14,7 @@ import { CHECKOUT } from '../ordersInProgress/copy';
 import { useOrdersInProgress } from '../ordersInProgress/OrderRunnerProvider';
 import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
-import {
-  useMenuCheckMutation,
-  usePlaceSaleMutation,
-  useSaveDeliveryMutation,
-  useValidatePromotionsMutation,
-} from './api/checkoutApi';
+import { useMenuCheckMutation, usePlaceTransitOrderMutation, useValidatePromotionsMutation } from './api/checkoutApi';
 import { failureMessage, placeStoreOrders } from './placeStoreOrders';
 import { runPreOrderChecks } from './preOrderChecks';
 import { t } from '../../i18n/setup';
@@ -43,8 +38,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
   const { runner } = useOrdersInProgress();
   const [menuCheck] = useMenuCheckMutation();
   const [validatePromotions] = useValidatePromotionsMutation();
-  const [placeSale] = usePlaceSaleMutation();
-  const [saveDelivery] = useSaveDeliveryMutation();
+  const [placeTransitOrder] = usePlaceTransitOrderMutation();
 
   const [error, setError] = useState<OrderError | null>(null);
   const [isPlacing, setIsPlacing] = useState(false);
@@ -112,19 +106,14 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
         stores,
         discounts: promotions.byLine,
         address,
-        placeSale: store =>
-          placeSale({
+        placeSale: (store, promoCodeIDs) =>
+          placeTransitOrder({
             siteHash: store.siteHash ?? '',
             outletId: store.outletId,
             lines: store.lines,
             discounts: promotions.byLine,
-          }).unwrap(),
-        saveDelivery: (store, sale) =>
-          saveDelivery({
-            salesOrderID: sale.salesOrderID,
-            outletEnc: sale.outletEnc,
-            siteHash: store.siteHash ?? '',
-            address,
+            promoCodeIDs,
+            orderType: 'Delivery',
           }).unwrap(),
         addOrder: runner.addOrder,
         removeStore: merchantId => dispatch(storeLinesRemoved({ merchantId })),
@@ -141,14 +130,6 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
           title: CHECKOUT.placedTitle,
           message: CHECKOUT.placedMessage,
         });
-        if (result.deliveryWarning) {
-          toastBus.show({
-            key: `checkout:${keys.join('-')}:delivery`,
-            type: 'error',
-            title: t('checkout.deliveryDetails'),
-            message: result.deliveryWarning,
-          });
-        }
         navigation.navigate('WaitingForRestaurant', { keys });
       }
     } finally {
@@ -164,8 +145,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     runner,
     menuCheck,
     validatePromotions,
-    placeSale,
-    saveDelivery,
+    placeTransitOrder,
     dispatch,
     navigation,
   ]);

@@ -909,6 +909,7 @@
       "finalizing": "Accepteret · bekræfter betaling",
       "confirmed": "Bekræftet · forberedes",
       "rejected": "Ikke accepteret",
+      "timedOut": "Annulleret · intet svar",
       "attention": "Har brug for opmærksomhed"
     },
     "actions": {
@@ -923,6 +924,8 @@
       "confirmedMessage": "{{store}} accepterede din ordre og er ved at forberede den.",
       "rejectedTitle": "Ordre nr. {{no}} blev ikke accepteret",
       "rejectedMessage": "{{store}} kunne ikke acceptere det. Der blev ikke opkrævet noget, og din kurv er uændret.",
+      "timedOutTitle": "Ordre nr. {{no}} blev annulleret",
+      "timedOutMessage": "{{store}} svarede ikke i tide, så vi annullerede det. Intet blev opkrævet.",
       "attentionTitle": "Ordre nr. {{no}} kræver opmærksomhed",
       "attentionMessage": "Vi kunne ikke afslutte det. Åbn din kurv for at prøve igen.",
       "reorderedTitle": "Tilføjet til din kurv",

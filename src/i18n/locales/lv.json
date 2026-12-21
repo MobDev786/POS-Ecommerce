@@ -922,6 +922,7 @@
       "finalizing": "Pieņemts · maksājuma apstiprināšana",
       "confirmed": "Apstiprināts · tiek gatavots",
       "rejected": "Nav pieņemts",
+      "timedOut": "Atcelts · nav atbildes",
       "attention": "Nepieciešama uzmanība"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} pieņēma jūsu pasūtījumu un gatavo to.",
       "rejectedTitle": "Pasūtījums Nr. {{no}} nav pieņemts",
       "rejectedMessage": "{{store}} nevarēja to pieņemt. Nekas netika iekasēts, un jūsu grozs ir nemainīgs.",
+      "timedOutTitle": "Pasūtījums Nr. {{no}} ir atcelts",
+      "timedOutMessage": "{{store}} neatbildēja laikā, tāpēc mēs to atcēlām. Nekas netika iekasēts.",
       "attentionTitle": "Ir jāpievērš uzmanība pasūtījumam Nr. {{no}}",
       "attentionMessage": "Mēs nevarējām to pabeigt. Atveriet grozu, lai mēģinātu vēlreiz.",
       "reorderedTitle": "Pievienots jūsu grozam",

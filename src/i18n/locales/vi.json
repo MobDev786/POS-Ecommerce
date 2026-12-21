@@ -896,6 +896,7 @@
       "finalizing": "Đã chấp nhận · xác nhận thanh toán",
       "confirmed": "Đã xác nhận · đang chuẩn bị",
       "rejected": "Không được chấp nhận",
+      "timedOut": "Đã hủy · không trả lời",
       "attention": "Cần chú ý"
     },
     "actions": {
@@ -910,6 +911,8 @@
       "confirmedMessage": "{{store}} đã chấp nhận đơn đặt hàng của bạn và đang chuẩn bị đơn hàng đó.",
       "rejectedTitle": "Đơn hàng số {{no}} không được chấp nhận",
       "rejectedMessage": "{{store}} không thể chấp nhận được. Không có gì bị tính phí và giỏ hàng của bạn không thay đổi.",
+      "timedOutTitle": "Đơn đặt hàng số {{no}} đã bị hủy",
+      "timedOutMessage": "{{store}} đã không trả lời kịp thời nên chúng tôi đã hủy cuộc gọi này. Không có gì bị tính phí.",
       "attentionTitle": "Đơn hàng #{{no}} cần được chú ý",
       "attentionMessage": "Chúng tôi không thể hoàn thành nó. Mở giỏ của bạn để thử lại.",
       "reorderedTitle": "Đã thêm vào giỏ hàng của bạn",

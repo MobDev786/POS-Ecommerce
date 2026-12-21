@@ -47,8 +47,8 @@ export const REMOTE = {
     selfCheckout: { path: '/Sell/SelfCheckout', version: 'v1' },
   },
   sales: {
-    create: { path: '/Sell/PostMainSale', version: 'v1' },
-    confirm: { path: '/Sell/PostMainSaleHelper', version: 'v1' },
+    /** Every storefront order: into the store's transit tables, until the POS answers. */
+    placeTransit: { path: '/Sell/PlaceTransitOrder', version: 'v1' },
     pay: { path: '/Sell/AddSalesOrderPayments', version: 'v1' },
     setStatus: { path: '/Sell/PostMainSaleStatus', version: 'v1' },
     /** The signed-in customer's orders (My orders). */

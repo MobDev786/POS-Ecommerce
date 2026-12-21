@@ -43,3 +43,22 @@ describe('matchEvent', () => {
   });
 });
 
+
+describe('parseOrderAccepted for a transit order (the web transit flow)', () => {
+  it('reads the transit id, the sale the POS created and its receipt', () => {
+    expect(
+      parseOrderAccepted({ transitOrderId: 24, salesOrderId: '57&&_g', statusId: 6, siteHash: 'a b', receiptCode: 'R-57' }),
+    ).toEqual({ orderId: 57, transitOrderId: 24, salesOrderID: '57&&_g', statusId: 6, siteHash: 'a+b', receiptCode: 'R-57' });
+  });
+
+  it('reads PascalCase and an answer without a sale', () => {
+    expect(parseOrderAccepted({ TransitOrderID: '24', StatusID: 11, SiteHash: 'h' })).toEqual({
+      orderId: 0,
+      transitOrderId: 24,
+      salesOrderID: null,
+      statusId: 11,
+      siteHash: 'h',
+      receiptCode: '',
+    });
+  });
+});

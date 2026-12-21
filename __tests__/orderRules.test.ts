@@ -21,6 +21,9 @@ import {
   ordersFailureView,
   opensTracking,
   orderScreen,
+  transitKey,
+  answerOrder,
+  timedOutOrders,
   orderIdentity,
   stage,
   type OrderInProgress,
@@ -134,10 +137,9 @@ describe('pruneOrders', () => {
     expect(pruneOrders([open, openFresh, done, doneOld], NOW).map(o => o.key)).toEqual(['b', 'c']);
   });
 
-  it('quietly drops an order the restaurant has not answered 5 minutes after it was placed', () => {
-    const fresh = makeOrder({ key: 'fresh', createdAt: NOW - 4 * MIN, updatedAt: NOW - 4 * MIN });
+  it('keeps an unanswered order past 5 minutes: it is timed out, not dropped', () => {
     const stale = makeOrder({ key: 'stale', createdAt: NOW - 5 * MIN, updatedAt: NOW - MIN });
-    expect(pruneOrders([fresh, stale], NOW).map(o => o.key)).toEqual(['fresh']);
+    expect(pruneOrders([stale], NOW).map(o => o.key)).toEqual(['stale']);
   });
 
   it('keeps an order past 5 minutes once the restaurant has answered it', () => {
@@ -195,6 +197,15 @@ describe('stage', () => {
   it('is pending, then slow after 3 minutes', () => {
     expect(stage(makeOrder(), NOW + 2 * MIN).id).toBe('pending');
     expect(stage(makeOrder(), NOW + 4 * MIN).id).toBe('slow');
+  });
+
+  it('says a timed-out order was cancelled for no answer, with the buttons of a rejection', () => {
+    expect(stage(makeOrder({ status: 'rejected', timedOut: true }), NOW)).toEqual({
+      id: 'rejected',
+      step: 1,
+      failed: true,
+      timedOut: true,
+    });
   });
 
   it('follows the status once answered', () => {
@@ -479,5 +490,74 @@ describe('ordersCard for one order', () => {
     const order = makeOrder();
     const card = ordersCard([order]);
     expect(card?.kind === 'single' && card.order).toBe(order);
+  });
+});
+
+const transitOrder = (overrides: Partial<OrderInProgress> = {}) =>
+  makeOrder({
+    key: transitKey('hash+A', 24),
+    transit: true,
+    transitOrderId: 24,
+    orderId: 24,
+    salesOrderID: '',
+    receiptCode: 'T-24',
+    delivery: { outletID: '1&&_x', siteHash: 'hash+A', recipientName: 'Sam' },
+    ...overrides,
+  });
+
+describe('transit orders (the web transit flow)', () => {
+  it('keys a transit order by its transit id, the store normalised', () => {
+    expect(transitKey('hash A', 24)).toBe('hash+A:T24');
+  });
+
+  it('matches an answer by transit id and store, never a normal order with the same number', () => {
+    const normal = makeOrder({ key: orderKey('hash+A', 24), orderId: 24, salesOrderID: '24&&_n' });
+    const transit = transitOrder();
+    const event = { orderId: 57, transitOrderId: 24, salesOrderID: '57&&_g', statusId: 6, siteHash: 'hash+A', receiptCode: 'R-57' };
+    expect(findOrder([normal, transit], event)).toBe(transit);
+    expect(findOrder([normal, transit], { ...event, siteHash: 'other' })).toBeNull();
+    expect(findOrder([transit], { orderId: 24, statusId: 6, siteHash: 'hash+A' })).toBeNull();
+  });
+
+  it('takes the sale and receipt the POS created with the answer', () => {
+    const event = { orderId: 57, transitOrderId: 24, salesOrderID: '57&&_g', statusId: 6, siteHash: 'hash+A', receiptCode: 'R-57' };
+    expect(answerOrder(transitOrder(), event, NOW + 1)).toMatchObject({
+      statusId: 6,
+      salesOrderID: '57&&_g',
+      receiptCode: 'R-57',
+      updatedAt: NOW + 1,
+    });
+  });
+
+  it('encodes a bare sale id for the sale APIs, as the web does', () => {
+    const event = { orderId: 57, transitOrderId: 24, salesOrderID: '57', statusId: 6, siteHash: 'hash+A', receiptCode: '' };
+    expect(answerOrder(transitOrder(), event, NOW).salesOrderID).toMatch(/^57&&_.+/);
+  });
+
+  it('keeps T-24 when the answer brings no receipt', () => {
+    const event = { orderId: 0, transitOrderId: 24, salesOrderID: null, statusId: 11, siteHash: 'hash+A', receiptCode: '' };
+    expect(answerOrder(transitOrder(), event, NOW)).toMatchObject({ statusId: 11, salesOrderID: '', receiptCode: 'T-24' });
+  });
+
+  it('pays and posts an accepted transit order with a sale; settles one without a sale here', () => {
+    expect(nextAction(transitOrder({ statusId: 6, salesOrderID: '57&&_g' }))).toBe('pay-and-post');
+    expect(nextAction(transitOrder({ statusId: 6 }))).toBe('transit-confirmed');
+    expect(nextAction(transitOrder({ statusId: 11, salesOrderID: '57&&_g' }))).toBe('post-rejected');
+    expect(nextAction(transitOrder({ statusId: 11 }))).toBe('transit-rejected');
+    expect(nextAction(transitOrder())).toBeNull();
+  });
+
+  it('times out an order nobody answered within 5 minutes, as a rejection', () => {
+    const due = transitOrder({ createdAt: NOW - 5 * MIN });
+    const young = transitOrder({ key: 'young', createdAt: NOW - 4 * MIN });
+    const answered = transitOrder({ key: 'answered', statusId: 6, createdAt: NOW - 9 * MIN });
+    expect(timedOutOrders([due, young, answered], NOW)).toEqual([
+      { ...due, statusId: 11, timedOut: true, updatedAt: NOW },
+    ]);
+  });
+
+  it('leaves transit orders out of the sales-log catch-up: they have no sale yet', () => {
+    const logs = [{ orderId: 24, siteHash: 'hash+A', statusId: 11 }];
+    expect(missedRejections([transitOrder()], logs, NOW)).toEqual([]);
   });
 });

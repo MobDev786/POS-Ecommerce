@@ -922,6 +922,7 @@
       "finalizing": "Acceptat · confirmarea plății",
       "confirmed": "Confirmat · în curs de pregătire",
       "rejected": "Nu este acceptat",
+      "timedOut": "Anulat · nici un răspuns",
       "attention": "Necesită atenție"
     },
     "actions": {
@@ -936,6 +937,8 @@
       "confirmedMessage": "{{store}} a acceptat comanda dvs. și o pregătește.",
       "rejectedTitle": "Comanda #{{no}} nu a fost acceptată",
       "rejectedMessage": "{{store}} nu a putut accepta. Nu a fost taxat nimic și coșul dvs. este neschimbat.",
+      "timedOutTitle": "Comanda #{{no}} a fost anulată",
+      "timedOutMessage": "{{store}} nu a răspuns la timp, așa că l-am anulat. Nu a fost taxat nimic.",
       "attentionTitle": "Comanda #{{no}} necesită atenție",
       "attentionMessage": "Nu l-am putut termina. Deschide-ți coșul pentru a reîncerca.",
       "reorderedTitle": "Adăugat în coșul dvs",

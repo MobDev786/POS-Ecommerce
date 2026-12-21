@@ -107,11 +107,11 @@ export function createOrderHub(shared: SharedHubLike, live: boolean) {
     },
 
     /** An order now waiting for the restaurant. Only the simulation acts on it. */
-    watch(order: { orderId: number; siteHash: string }) {
+    watch(order: { orderId: number; siteHash: string; transitOrderId?: number }) {
       if (live) {
         return;
       }
-      const key = `${order.siteHash}#${order.orderId}`;
+      const key = `${order.siteHash}#${order.transitOrderId ? `T${order.transitOrderId}` : order.orderId}`;
       if (simulated.has(key)) {
         return;
       }
@@ -119,7 +119,13 @@ export function createOrderHub(shared: SharedHubLike, live: boolean) {
         key,
         setTimeout(() => {
           simulated.delete(key);
-          emit({ orderId: order.orderId, statusId: hub.simulatedStatus, siteHash: order.siteHash.replace(/ /g, '+') });
+          const siteHash = order.siteHash.replace(/ /g, '+');
+          // A transit order is answered as the POS answers one, without a sale here.
+          emit(
+            order.transitOrderId
+              ? { orderId: 0, transitOrderId: order.transitOrderId, salesOrderID: null, statusId: hub.simulatedStatus, siteHash, receiptCode: '' }
+              : { orderId: order.orderId, statusId: hub.simulatedStatus, siteHash },
+          );
         }, SIMULATED_DELAY_MS),
       );
     },
