@@ -10,6 +10,7 @@ import { useBasketPromotions } from '../../promotions/useBasketPromotions';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 import { ordersSummary } from '../../ordersInProgress/orderRules';
 import { t } from '../../../i18n/setup';
+import { useKitchenOf } from '../../orders/KitchenUpdates';
 
 export type BasketBarProps = {
   onPress: () => void;
@@ -35,7 +36,8 @@ function BasketBarBase({ onPress, bottomOffset }: BasketBarProps) {
   const total = summary.total - (promotions.status === 'ready' ? promotions.discount : 0);
 
   const orders = useAppSelector(selectOrdersInProgress);
-  const inProgress = ordersSummary(orders);
+  const kitchenOf = useKitchenOf();
+  const inProgress = ordersSummary(orders, kitchenOf);
 
   const bottom = bottomOffset ?? Math.max(insets.bottom, spacing.sm) + spacing.md;
 

@@ -4,6 +4,8 @@ import type { MerchantId } from '../../types';
 import type { Money } from '../../utils/format';
 import type { CustomerOrder } from '../orders/customerOrder';
 import { STATUS_WAITING } from '../orders/orderProgress';
+import type { KitchenStatus } from '../orders/orderTracking';
+import { t } from '../../i18n/setup';
 import { IN_PROGRESS } from './copy';
 import { suffixId } from '../../services/remote/mappers/common';
 
@@ -376,8 +378,19 @@ export function orderIdentity(order: OrderInProgress): { store: string; code: st
   return { store: order.storeName || IN_PROGRESS.theRestaurant, code: order.receiptCode || String(order.orderId) };
 }
 
+/** A confirmed order's kitchen status, as My orders has it, by its key there (orderDetailKey). */
+export type KitchenOf = (orderKey: string) => KitchenStatus | undefined;
+
+/** What the Home card says of a confirmed order once the kitchen moved it on; Preparing keeps "Confirmed". */
+const KITCHEN_TITLE: Partial<Record<KitchenStatus, string>> = {
+  Ready: 'orders.card.ready',
+  'Out for delivery': 'orders.card.onTheWay',
+  Delivered: 'orders.notice.deliveredTitle',
+  Cancelled: 'orders.notice.cancelledTitle',
+};
+
 /** The Home card and basket pill: the orders in progress in one line (newest first). */
-export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary | null {
+export function ordersSummary(orders: readonly OrderInProgress[], kitchenOf?: KitchenOf): OrdersSummary | null {
   if (orders.length === 0) {
     return null;
   }
@@ -393,7 +406,12 @@ export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary
   if (open.length > 0) {
     return { title: IN_PROGRESS.pill(open.length), subtitle, alert: false, dismissible, look: 'waiting' };
   }
-  return { title: IN_PROGRESS.stage.confirmed, subtitle, alert: false, dismissible, look: 'accepted' };
+  const kitchen = shown.status === 'confirmed' ? kitchenOf?.(orderDetailKey(shown)) : undefined;
+  if (kitchen === 'Cancelled') {
+    return { title: t(KITCHEN_TITLE.Cancelled!), subtitle, alert: true, dismissible, look: 'alert' };
+  }
+  const title = kitchen && KITCHEN_TITLE[kitchen] ? t(KITCHEN_TITLE[kitchen]!) : IN_PROGRESS.stage.confirmed;
+  return { title, subtitle, alert: false, dismissible, look: 'accepted' };
 }
 
 export type OrdersCard =
@@ -405,12 +423,12 @@ export type OrdersCard =
  * become a count that opens the list of them, flagged when one needs the
  * customer.
  */
-export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | null {
+export function ordersCard(orders: readonly OrderInProgress[], kitchenOf?: KitchenOf): OrdersCard | null {
   if (orders.length === 0) {
     return null;
   }
   if (orders.length === 1) {
-    return { kind: 'single', summary: ordersSummary(orders)!, order: orders[0] };
+    return { kind: 'single', summary: ordersSummary(orders, kitchenOf)!, order: orders[0] };
   }
   return {
     kind: 'multiple',

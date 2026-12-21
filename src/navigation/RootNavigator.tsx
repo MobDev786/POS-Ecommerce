@@ -32,6 +32,7 @@ import { AddressFormScreen } from '../features/addresses/screens/AddressFormScre
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { BasketScreen } from '../features/basket/screens/BasketScreen';
 import { OrderRunnerProvider } from '../features/ordersInProgress/OrderRunnerProvider';
+import { KitchenUpdates } from '../features/orders/KitchenUpdates';
 import { OfflineBanner } from '../features/network/OfflineBanner';
 import { ToastHost } from '../components/ui/ToastHost';
 import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
@@ -86,6 +87,7 @@ export function RootNavigator() {
   return (
     // One listener for the whole app finishes every order in progress.
     <OrderRunnerProvider>
+      <KitchenUpdates />
       <NavigationContainer
         key={i18n.language}
         ref={navigationRef}

@@ -26,7 +26,8 @@ type Handlers = {
   /** The stores of the orders on screen, read on every OrderPlaced. */
   knownStores: () => readonly string[];
   onPlaced: () => void;
-  onTracking: (update: TrackingUpdate) => void;
+  /** Kitchen updates; app-wide ones are handled by KitchenUpdates, so screens leave this out. */
+  onTracking?: (update: TrackingUpdate) => void;
   /**
    * A hub came back after a drop (automatic reconnect, or a restart after it
    * gave up). The hubs do not replay what was missed: reload My orders.
@@ -88,7 +89,7 @@ export const ordersFeed = {
         OrderTrackingUpdated: raw => {
           const update = parseTrackingUpdated(raw);
           if (update) {
-            handlers.onTracking(update);
+            handlers.onTracking?.(update);
           }
         },
       },

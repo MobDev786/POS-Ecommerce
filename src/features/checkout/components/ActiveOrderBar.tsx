@@ -11,6 +11,7 @@ import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersIn
 import { ordersCard, orderScreen, type OrdersSummary } from '../../ordersInProgress/orderRules';
 import { IN_PROGRESS } from '../../ordersInProgress/copy';
 import { t } from '../../../i18n/setup';
+import { useKitchenOf } from '../../orders/KitchenUpdates';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -32,7 +33,8 @@ const LOOK: Record<OrdersSummary['look'], { icon: IconName; color: string; surfa
 function ActiveOrderBarBase({ bottom }: { bottom: number }) {
   const navigation = useNavigation<Navigation>();
   const { orders, dismiss } = useOrdersInProgress();
-  const card = ordersCard(orders);
+  const kitchenOf = useKitchenOf();
+  const card = ordersCard(orders, kitchenOf);
   const { height } = useWindowDimensions();
 
   const single = card?.kind === 'single' ? card.order : null;

@@ -62,3 +62,15 @@ export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpd
   });
   return true;
 }
+
+/** The order an update is about, by id and store, if the list has it. */
+export function findTrackedOrder(
+  orders: readonly CustomerOrder[] | undefined,
+  update: TrackingUpdate,
+): CustomerOrder | undefined {
+  if (!orders) {
+    return undefined;
+  }
+  const index = matchEvent(orders, { orderId: update.orderId, statusId: 0, siteHash: update.siteHash });
+  return index === -1 ? undefined : orders[index];
+}

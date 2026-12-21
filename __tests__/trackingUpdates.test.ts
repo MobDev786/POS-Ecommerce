@@ -1,6 +1,6 @@
 import { ORDER_279 } from '../src/services/mock/salesLogsSample';
 import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
-import { applyTrackingUpdate, parseTrackingUpdated, type TrackingUpdate } from '../src/features/orders/trackingUpdates';
+import { applyTrackingUpdate, findTrackedOrder, parseTrackingUpdated, type TrackingUpdate } from '../src/features/orders/trackingUpdates';
 
 const HASH = 'ya4qiSVBBQo+KIObs6LsQrYzNtCiwk2N';
 const orders = () => mapSalesLogs({ tracks: [ORDER_279] });
@@ -97,5 +97,18 @@ describe('applyTrackingUpdate (in place, no refetch)', () => {
     expect(applyTrackingUpdate(list, update({ siteHash: 'other' }))).toBe(false);
     expect(applyTrackingUpdate(list, update({ siteHash: null }))).toBe(false);
     expect(list).toEqual(orders());
+  });
+});
+
+describe('findTrackedOrder', () => {
+  it('finds the order an update is about, by id and store', () => {
+    const list = orders();
+    expect(findTrackedOrder(list, update({}))).toBe(list[0]);
+  });
+
+  it('finds nothing for another order or another store', () => {
+    expect(findTrackedOrder(orders(), update({ orderId: 1 }))).toBeUndefined();
+    expect(findTrackedOrder(orders(), update({ siteHash: 'other' }))).toBeUndefined();
+    expect(findTrackedOrder(undefined, update({}))).toBeUndefined();
   });
 });

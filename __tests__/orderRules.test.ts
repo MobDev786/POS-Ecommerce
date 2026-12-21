@@ -1,3 +1,4 @@
+import type { KitchenStatus } from '../src/features/orders/orderTracking';
 import {
   ACCEPT_WINDOW_MS,
   applyStatus,
@@ -278,6 +279,26 @@ describe('ordersSummary', () => {
   it('is nothing without orders', () => {
     expect(ordersSummary([])).toBeNull();
   });
+
+  it("follows a confirmed order's kitchen status once My orders knows it", () => {
+    const order = makeOrder({ status: 'confirmed' });
+    const at = (status: KitchenStatus) => ordersSummary([order], () => status);
+    expect(at('Preparing')).toMatchObject({ title: 'Confirmed · being prepared', look: 'accepted' });
+    expect(at('Ready')).toMatchObject({ title: 'Your order is ready', look: 'accepted', dismissible: true });
+    expect(at('Out for delivery')).toMatchObject({ title: 'Your order is on the way', look: 'accepted' });
+    expect(at('Delivered')).toMatchObject({ title: 'Order delivered', look: 'accepted' });
+    expect(at('Cancelled')).toMatchObject({ title: 'Order cancelled', look: 'alert', alert: true });
+  });
+
+  it('asks My orders about the confirmed order by its key there', () => {
+    const order = makeOrder({ status: 'confirmed' });
+    const asked: string[] = [];
+    ordersSummary([order], key => {
+      asked.push(key);
+      return undefined;
+    });
+    expect(asked).toEqual([orderDetailKey(order)]);
+  });
 });
 
 describe('ordersCard', () => {
@@ -288,6 +309,12 @@ describe('ordersCard', () => {
   it('keeps the one-order card for a single order', () => {
     const order = makeOrder({ status: 'confirmed' });
     expect(ordersCard([order])).toEqual({ kind: 'single', summary: ordersSummary([order]), order });
+  });
+
+  it("gives the one-order card the kitchen's status", () => {
+    const order = makeOrder({ status: 'confirmed' });
+    const card = ordersCard([order], () => 'Ready');
+    expect(card?.kind === 'single' && card.summary.title).toBe('Your order is ready');
   });
 
   it('counts two or more orders, whatever their state', () => {
