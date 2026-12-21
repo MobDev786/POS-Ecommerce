@@ -51,6 +51,49 @@ describe('ids', () => {
   });
 });
 
+describe('outlet names', () => {
+  it('names a merchant "Store – Outlet", as the web does', () => {
+    const merchants = mapStoresToMerchants([
+      {
+        storeRequestID: 348,
+        storeName: 'Antalya Kebab Luqa',
+        businessTypeID: 20,
+        outlets: [
+          { storeOutletID: 2, outletName: 'KickStart Outlet', storeCityName: 'Karachi', isActive: true },
+          { storeOutletID: 3, outletName: ' Main Outlet ', isActive: true },
+        ],
+      },
+    ]);
+    expect(merchants.map(merchant => merchant.name)).toEqual([
+      'Antalya Kebab Luqa – KickStart Outlet',
+      'Antalya Kebab Luqa – Main Outlet',
+    ]);
+  });
+
+  it('is just the store name when the outlet has none', () => {
+    const [merchant] = mapStoresToMerchants([
+      { storeRequestID: 1, storeName: 'Trio Bites', outlets: [{ storeOutletID: 1, isActive: true }] },
+    ]);
+    expect(merchant.name).toBe('Trio Bites');
+  });
+
+  it("names an outlet page from its storeInfo, as the menu call lists no outlets", () => {
+    const detail = mapStoreToMerchantDetail(
+      {
+        storeRequestID: 348,
+        storeName: 'Antalya Kebab Luqa',
+        businessTypeID: 20,
+        storeInfo: { storeOutletID: 2, outletName: 'KickStart Outlet', storeAddress: '4A Shahra-e-Faisal' },
+        productsByCategory: [],
+      },
+      '20.348.2' as MerchantId,
+      2,
+    );
+    expect(detail.merchant.name).toBe('Antalya Kebab Luqa – KickStart Outlet');
+    expect(detail.merchant.tagline).toBe('4A Shahra-e-Faisal');
+  });
+});
+
 describe('outlet pictures (outletImageURL / outletThumbnailURL)', () => {
   const PICTURED = {
     ...STORE,

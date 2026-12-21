@@ -169,8 +169,8 @@ describe('buildSearchEntries', () => {
 
     expect(asked.sort()).toEqual([7, 8]);
     expect(entries.map(entry => [entry.merchant.name, entry.merchant.isOpen])).toEqual([
-      ['Marks Cafe Valletta', true],
-      ['Marks Cafe Sliema', false],
+      ['Marks Cafe – Valletta', true],
+      ['Marks Cafe – Sliema', false],
     ]);
     expect(entries[1].merchant.opensAt).toBe('17:00');
   });
@@ -196,7 +196,7 @@ describe('buildSearchEntries', () => {
       }
       return catalogue(outletID, '10:00', '23:00');
     });
-    expect(entries.map(entry => entry.merchant.name)).toEqual(['Marks Cafe Valletta']);
+    expect(entries.map(entry => entry.merchant.name)).toEqual(['Marks Cafe – Valletta']);
   });
 
   it('fails when every outlet fails, so the screen can say so', async () => {

@@ -94,8 +94,9 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
   return {
     id,
     kind,
-    // A single-outlet business reads better as just its name.
-    name: outletName && outletName !== 'Main Outlet' ? `${storeName} ${city || outletName}`.trim() : storeName,
+    // "Store – Outlet", as the web names a branch; the store alone when the
+    // outlet has no name.
+    name: outletName ? `${storeName} – ${outletName}` : storeName,
     tagline: text(outlet.storeAddress, city || t('app.fallback.deliveringNear')),
     // Empty when the outlet has no picture: the image shows the Buzztill logo.
     imageUrl: outletCover(outlet),
