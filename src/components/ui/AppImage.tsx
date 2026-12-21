@@ -11,10 +11,18 @@ const MARK_ASPECT = 630 / 457;
 /** The badge's side, as a share of the image's shorter side. */
 const BADGE_SHARE = 0.55;
 
+/**
+ * What stands in for a missing picture: 'badge' (the default) is the logo on
+ * a white badge over a peach wash; 'wash' is the wash alone, for a backdrop
+ * with its own logo nearby; 'mark' is the logo on white, for a logo tile.
+ */
+export type ImageFallback = 'badge' | 'wash' | 'mark';
+
 export type AppImageProps = {
   source: Source | number;
   style?: ViewStyle | ViewStyle[];
   resizeMode?: ResizeMode;
+  fallback?: ImageFallback;
 };
 
 /**
@@ -22,13 +30,27 @@ export type AppImageProps = {
  * wordmark on a white rounded badge, over a soft peach wash. Sized from the
  * image's own box, so it suits a wide card and a small circle alike.
  */
-function BrandFallback() {
+function BrandFallback({ kind }: { kind: ImageFallback }) {
   const [side, setSide] = useState(0);
   const measure = useCallback(
     ({ nativeEvent }: LayoutChangeEvent) =>
       setSide(Math.round(Math.min(nativeEvent.layout.width, nativeEvent.layout.height) * BADGE_SHARE)),
     [],
   );
+
+  if (kind === 'mark') {
+    return (
+      <View style={[styles.fill, styles.white]} onLayout={measure}>
+        {side > 0 ? (
+          <Image
+            source={MARK}
+            style={{ width: (side / BADGE_SHARE) * 0.7, height: ((side / BADGE_SHARE) * 0.7) / MARK_ASPECT }}
+            resizeMode="contain"
+          />
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.fill} onLayout={measure}>
@@ -41,7 +63,7 @@ function BrandFallback() {
         </Defs>
         <Rect width="100%" height="100%" fill="url(#wash)" />
       </Svg>
-      {side > 0 ? (
+      {kind === 'badge' && side > 0 ? (
         <View style={[styles.badge, { width: side, height: side, borderRadius: side * 0.24 }]}>
           <Image
             source={MARK}
@@ -61,7 +83,7 @@ function BrandFallback() {
  * Where the API sent no picture, or it fails to load, the Buzztill logo
  * stands in (BrandFallback).
  */
-function AppImageBase({ source, style, resizeMode = 'cover' }: AppImageProps) {
+function AppImageBase({ source, style, resizeMode = 'cover', fallback = 'badge' }: AppImageProps) {
   const uri = typeof source === 'number' ? undefined : source.uri;
   const [failed, setFailed] = useState(false);
   // A recycled cell gets a new picture: give it its own chance to load.
@@ -70,7 +92,7 @@ function AppImageBase({ source, style, resizeMode = 'cover' }: AppImageProps) {
   return (
     <View style={[styles.placeholder, style]}>
       {showsBrandFallback(source, failed) ? (
-        <BrandFallback />
+        <BrandFallback kind={fallback} />
       ) : (
         <FastImage
           source={source as Source}
@@ -94,6 +116,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  white: { backgroundColor: colors.surface },
   badge: {
     backgroundColor: colors.surface,
     alignItems: 'center',

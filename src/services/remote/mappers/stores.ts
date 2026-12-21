@@ -110,6 +110,27 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
   };
 }
 
+/**
+ * An outlet page's pictures. Its menu call (GetAllStoresWithProducts) carries
+ * none, so they come from the outlet's row in GetAllStoresWithOutlets. An
+ * outlet not listed, or without pictures, leaves the merchant as it was.
+ */
+export function withOutletPictures(
+  merchant: Merchant,
+  stores: readonly StoreDto[],
+  storeRequestID: number,
+  outletID: number,
+): Merchant {
+  const outlet = stores
+    .find(store => Number(store.storeRequestID ?? store.storeID) === storeRequestID)
+    ?.outlets?.find(candidate => Number(candidate.storeOutletID) === outletID);
+  const cover = outlet ? outletCover(outlet) : '';
+  const logo = outlet ? text(outlet.outletThumbnailURL) : '';
+  return cover || logo
+    ? { ...merchant, ...(cover ? { imageUrl: cover } : {}), ...(logo ? { logoUrl: logo } : {}) }
+    : merchant;
+}
+
 /** Every orderable outlet across every store, flattened. */
 export function mapStoresToMerchants(stores: readonly StoreDto[]): Merchant[] {
   return stores.flatMap(store =>

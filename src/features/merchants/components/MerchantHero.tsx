@@ -54,7 +54,8 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
   return (
     <View>
       <View style={styles.hero}>
-        <AppImage source={{ uri: merchant.imageUrl }} style={styles.heroImage} />
+        {/* No cover: a plain wash, as the logo tile below carries the logo. */}
+        <AppImage source={{ uri: merchant.imageUrl }} style={styles.heroImage} fallback="wash" />
 
         <View style={styles.heroBar}>
           <IconButton
@@ -78,11 +79,10 @@ function MerchantHeroBase({ detail, onSearch, hideMinOrder = false }: MerchantHe
       </View>
 
       <View style={styles.sheet}>
-        {merchant.logoUrl ? (
-          <View style={styles.logoTile}>
-            <AppImage source={{ uri: merchant.logoUrl }} style={styles.logo} />
-          </View>
-        ) : null}
+        {/* No thumbnail from the API: the image shows the Buzztill logo. */}
+        <View style={styles.logoTile}>
+          <AppImage source={{ uri: merchant.logoUrl ?? '' }} style={styles.logo} fallback="mark" />
+        </View>
 
         <AppText variant="h1" align="center">
           {merchant.name}

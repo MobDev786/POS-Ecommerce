@@ -90,6 +90,7 @@ import {
   categoryBusinessTypes,
   kindForBusinessType,
   mapStoreToChainDetail,
+  withOutletPictures,
 } from './mappers/stores';
 import { buildSearchEntries, searchCatalogue, type SearchEntry } from './mappers/search';
 import { t } from '../../i18n/setup';
@@ -335,15 +336,24 @@ const handlers: Record<string, Handler> = {
 
   'merchants/:id': async (request, context) => {
     const merchantId = param(request, 'id') as MerchantId;
-    const { outletID } = decodeMerchantId(merchantId);
-    const stores = await fetchFullCatalogue(merchantId, context);
+    const { businessTypeID, storeRequestID, outletID } = decodeMerchantId(merchantId);
+    // The menu call carries no outlet pictures; the outlets list does. Asked
+    // side by side, and a failure there only costs the header its pictures.
+    const [stores, listed] = await Promise.all([
+      fetchFullCatalogue(merchantId, context),
+      fetchStores(categoryBusinessTypes(businessTypeID), context).catch(() => []),
+    ]);
     const store = stores?.[0];
 
     if (!store) {
       throw new RemoteError(404, t('app.errors.placeGone'));
     }
 
-    return mapStoreToMerchantDetail(store, merchantId, outletID) satisfies MerchantDetail;
+    const detail = mapStoreToMerchantDetail(store, merchantId, outletID);
+    return {
+      ...detail,
+      merchant: withOutletPictures(detail.merchant, listed, storeRequestID, outletID),
+    } satisfies MerchantDetail;
   },
 
   'products/:id': async (request, context) => {
