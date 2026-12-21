@@ -20,6 +20,7 @@ import {
   showsOrderList,
   ordersFailureView,
   opensTracking,
+  orderScreen,
   orderIdentity,
   stage,
   type OrderInProgress,
@@ -275,7 +276,7 @@ describe('ordersCard', () => {
 
   it('keeps the one-order card for a single order', () => {
     const order = makeOrder({ status: 'confirmed' });
-    expect(ordersCard([order])).toEqual({ kind: 'single', summary: ordersSummary([order]) });
+    expect(ordersCard([order])).toEqual({ kind: 'single', summary: ordersSummary([order]), order });
   });
 
   it('counts two or more orders, whatever their state', () => {
@@ -458,5 +459,25 @@ describe('orderIdentity', () => {
 
   it('falls back to the order id when there is no receipt number yet', () => {
     expect(orderIdentity(makeOrder({ receiptCode: '', orderId: 57 })).code).toBe('57');
+  });
+});
+
+describe('orderScreen (where tapping an order in progress goes)', () => {
+  it('opens the live progress of an order still under way', () => {
+    const order = makeOrder({ status: 'pending' });
+    expect(orderScreen(order)).toEqual({ name: 'WaitingForRestaurant', params: { keys: [order.key] } });
+  });
+
+  it('opens the order details once the restaurant confirmed it', () => {
+    const order = makeOrder({ status: 'confirmed' });
+    expect(orderScreen(order)).toEqual({ name: 'OrderDetail', params: { orderKey: orderDetailKey(order) } });
+  });
+});
+
+describe('ordersCard for one order', () => {
+  it('carries the order, so tapping the card can open it', () => {
+    const order = makeOrder();
+    const card = ordersCard([order]);
+    expect(card?.kind === 'single' && card.order).toBe(order);
   });
 });

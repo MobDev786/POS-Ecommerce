@@ -8,7 +8,7 @@ import { colors, radii, shadows, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
 import { OrdersInProgressList } from '../../ordersInProgress/components/OrdersInProgressList';
-import { ordersCard, type OrdersSummary } from '../../ordersInProgress/orderRules';
+import { ordersCard, orderScreen, type OrdersSummary } from '../../ordersInProgress/orderRules';
 import { IN_PROGRESS } from '../../ordersInProgress/copy';
 import { t } from '../../../i18n/setup';
 
@@ -25,7 +25,7 @@ const LOOK: Record<OrdersSummary['look'], { icon: IconName; color: string; surfa
 
 /**
  * The orders in progress, pinned above the tab bar on Home. One order is one
- * line (where it stands; tapping opens the basket, where it has its row). Two
+ * line (where it stands; tapping opens its progress, as the list does). Two
  * or more are the web's pill, "Orders in progress (n)", which opens the list
  * of them above it; choosing an order there opens its progress.
  */
@@ -35,7 +35,18 @@ function ActiveOrderBarBase({ bottom }: { bottom: number }) {
   const card = ordersCard(orders);
   const { height } = useWindowDimensions();
 
-  const open = useCallback(() => navigation.navigate('Basket'), [navigation]);
+  const single = card?.kind === 'single' ? card.order : null;
+  const open = useCallback(() => {
+    if (!single) {
+      return;
+    }
+    const screen = orderScreen(single);
+    if (screen.name === 'WaitingForRestaurant') {
+      navigation.navigate('WaitingForRestaurant', screen.params);
+    } else {
+      navigation.navigate('OrderDetail', screen.params);
+    }
+  }, [navigation, single]);
   const dismissAll = useCallback(() => orders.forEach(order => dismiss(order.key)), [orders, dismiss]);
 
   if (!card) {

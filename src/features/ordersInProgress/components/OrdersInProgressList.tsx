@@ -16,7 +16,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { colors, radii, shadows, spacing } from '../../../theme';
 import { IN_PROGRESS } from '../copy';
 import { useOrdersInProgress } from '../OrderRunnerProvider';
-import { opensTracking, orderDetailKey, waitingInPanel, type OrderInProgress } from '../orderRules';
+import { orderScreen, waitingInPanel, type OrderInProgress } from '../orderRules';
 import { OrderInProgressRow, type OrderRowActions } from './OrderInProgressRow';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -100,10 +100,14 @@ export function OrdersInProgressList({
       onDismiss: key => dismiss(key),
       onTrack: () => navigation.navigate('Main', { screen: 'OrdersTab' }),
       // Pushed, so Back returns to the list the order was picked from.
-      onOpen: order =>
-        opensTracking(order)
-          ? navigation.push('WaitingForRestaurant', { keys: [order.key] })
-          : navigation.navigate('OrderDetail', { orderKey: orderDetailKey(order) }),
+      onOpen: order => {
+        const screen = orderScreen(order);
+        if (screen.name === 'WaitingForRestaurant') {
+          navigation.push('WaitingForRestaurant', screen.params);
+        } else {
+          navigation.navigate('OrderDetail', screen.params);
+        }
+      },
     }),
     [runner, reorder, dismiss, navigation],
   );

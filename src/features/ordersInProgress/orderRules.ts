@@ -338,7 +338,7 @@ export function ordersSummary(orders: readonly OrderInProgress[]): OrdersSummary
 }
 
 export type OrdersCard =
-  | { kind: 'single'; summary: OrdersSummary }
+  | { kind: 'single'; summary: OrdersSummary; order: OrderInProgress }
   | { kind: 'multiple'; count: number; title: string; alert: boolean };
 
 /**
@@ -351,7 +351,7 @@ export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | nul
     return null;
   }
   if (orders.length === 1) {
-    return { kind: 'single', summary: ordersSummary(orders)! };
+    return { kind: 'single', summary: ordersSummary(orders)!, order: orders[0] };
   }
   return {
     kind: 'multiple',
@@ -364,6 +364,20 @@ export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | nul
 /** The order's key in My orders, to open its progress there. */
 export const orderDetailKey = (order: Pick<OrderInProgress, 'siteHash' | 'orderId'>) =>
   `${order.siteHash}#${order.orderId}`;
+
+export type OrderScreen =
+  | { name: 'WaitingForRestaurant'; params: { keys: string[] } }
+  | { name: 'OrderDetail'; params: { orderKey: string } };
+
+/**
+ * Where tapping an order in progress goes, from the Home card or the list:
+ * its live progress while it is under way, its details once confirmed.
+ */
+export function orderScreen(order: OrderInProgress): OrderScreen {
+  return opensTracking(order)
+    ? { name: 'WaitingForRestaurant', params: { keys: [order.key] } }
+    : { name: 'OrderDetail', params: { orderKey: orderDetailKey(order) } };
+}
 
 export type RowAction = 'retry' | 'reorder' | 'track' | 'support' | 'dismiss';
 
