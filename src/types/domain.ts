@@ -272,6 +272,19 @@ export type Order = {
   rider?: Rider;
 };
 
+/**
+ * A dish to browse by on the home page (Storefront/GetDishCategories). Its
+ * name is an item tag: tapping it opens the food places narrowed to items
+ * carrying that tag.
+ */
+export type DishCategory = {
+  name: string;
+  storeCount: number;
+  productCount: number;
+  /** '' when the API sent no photo. */
+  imageUrl: string;
+};
+
 /** One assembled slice of the home feed. Order comes from the server. */
 export type HomeFeed = {
   deliverTo: string;

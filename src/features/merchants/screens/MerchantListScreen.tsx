@@ -155,7 +155,12 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
   if (categoryId !== undefined) {
     return (
       <Screen edges={['top', 'bottom']}>
-        <CategoryVenueList categoryId={categoryId} eyebrow={copy.eyebrow} title={title} />
+        <CategoryVenueList
+          categoryId={categoryId}
+          eyebrow={copy.eyebrow}
+          title={title}
+          initialTag={route.params?.tag}
+        />
       </Screen>
     );
   }

@@ -126,14 +126,6 @@
       "essential-electronics": "Elektroonika",
       "wellness": "Heaolu",
       "toys": "Mänguasjad"
-    },
-    "dish": {
-      "streetFood": "Tänavatoit",
-      "pizza": "Pitsa",
-      "burgers": "Burgerid",
-      "vegetarian": "Taimetoit",
-      "bakery": "Pagariäri",
-      "bowls": "Kausid"
     }
   },
   "nav": {

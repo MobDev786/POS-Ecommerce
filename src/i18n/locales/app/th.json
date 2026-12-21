@@ -121,14 +121,6 @@
       "essential-electronics": "อิเล็กทรอนิกส์",
       "wellness": "สุขภาพ",
       "toys": "ของเล่น"
-    },
-    "dish": {
-      "streetFood": "สตรีทฟู้ด",
-      "pizza": "พิซซ่า",
-      "burgers": "เบอร์เกอร์",
-      "vegetarian": "มังสวิรัติ",
-      "bakery": "เบเกอรี่",
-      "bowls": "ข้าวหน้าต่าง ๆ"
     }
   },
   "nav": {

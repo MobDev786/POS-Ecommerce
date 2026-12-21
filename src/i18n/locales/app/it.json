@@ -126,14 +126,6 @@
       "essential-electronics": "Elettronica",
       "wellness": "Benessere",
       "toys": "Giocattoli"
-    },
-    "dish": {
-      "streetFood": "Street food",
-      "pizza": "Pizza",
-      "burgers": "Hamburger",
-      "vegetarian": "Vegetariano",
-      "bakery": "Panetteria",
-      "bowls": "Bowl"
     }
   },
   "nav": {

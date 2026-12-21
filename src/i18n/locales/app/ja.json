@@ -121,14 +121,6 @@
       "essential-electronics": "家電",
       "wellness": "ウェルネス",
       "toys": "おもちゃ"
-    },
-    "dish": {
-      "streetFood": "屋台料理",
-      "pizza": "ピザ",
-      "burgers": "バーガー",
-      "vegetarian": "ベジタリアン",
-      "bakery": "ベーカリー",
-      "bowls": "丼・ボウル"
     }
   },
   "nav": {

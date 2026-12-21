@@ -136,14 +136,6 @@
       "essential-electronics": "Электроника",
       "wellness": "Здоровье",
       "toys": "Игрушки"
-    },
-    "dish": {
-      "streetFood": "Стритфуд",
-      "pizza": "Пицца",
-      "burgers": "Бургеры",
-      "vegetarian": "Вегетарианское",
-      "bakery": "Выпечка",
-      "bowls": "Боулы"
     }
   },
   "nav": {

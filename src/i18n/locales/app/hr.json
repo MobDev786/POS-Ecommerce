@@ -131,14 +131,6 @@
       "essential-electronics": "Elektronika",
       "wellness": "Zdravlje",
       "toys": "Igračke"
-    },
-    "dish": {
-      "streetFood": "Ulična hrana",
-      "pizza": "Pizza",
-      "burgers": "Burgeri",
-      "vegetarian": "Vegetarijansko",
-      "bakery": "Pekara",
-      "bowls": "Zdjelice"
     }
   },
   "nav": {

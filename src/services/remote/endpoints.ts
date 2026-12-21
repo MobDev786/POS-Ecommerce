@@ -15,6 +15,8 @@ export const REMOTE = {
     withProducts: { path: '/Storefront/GetAllStoresWithProducts', version: 'v1' },
     /** The tenant's business types — the source of truth for category ids. */
     businessTypes: { path: '/Storefront/GetBusinessTypes', version: 'v1' },
+    /** The home page's dish tiles: item tags with their place and item counts. */
+    dishCategories: { path: '/Storefront/GetDishCategories', version: 'v1' },
   },
   catalogue: {
     productDetails: { path: '/Product/GetProductCommonDetailsByProductID', version: 'base' },

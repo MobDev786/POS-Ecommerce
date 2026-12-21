@@ -172,32 +172,8 @@ export const ESSENTIAL_TILES: readonly EssentialTile[] = [
   { slug: 'toys', name: 'Toys', businessTypeID: 28, art: ESSENTIAL_ART.toys },
 ];
 
-/**
- * The "Categories" grid of dishes.
- *
- * Browsing by dish is not something the catalogue supports — a store carries
- * no cuisine field — so these are the storefront's own tiles, counts and all,
- * and tapping one lands on the restaurant list.
- */
-const unsplash = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?w=400&q=80&auto=format&fit=crop`;
-
-/** `key` names it under app.home.dish; `places` is the storefront's own count. */
-export type DishCategory = { key: string; places: number; imageUrl: string };
-
-export const dishName = (dish: DishCategory): string => t(`app.home.dish.${dish.key}`);
-export const dishPlaces = (dish: DishCategory): string => t('app.home.places', { count: dish.places });
 export const essentialName = (tile: EssentialTile): string =>
   t(`app.home.essential.${tile.slug}`, { defaultValue: tile.name });
-
-export const DISH_CATEGORIES: readonly DishCategory[] = [
-  { key: 'streetFood', places: 3, imageUrl: unsplash('1509722747041-616f39b57569') },
-  { key: 'pizza', places: 27, imageUrl: unsplash('1565299624946-b28f40a0ae38') },
-  { key: 'burgers', places: 18, imageUrl: unsplash('1568901346375-23c9450c58cd') },
-  { key: 'vegetarian', places: 9, imageUrl: unsplash('1540189549336-e6e99c3679fe') },
-  { key: 'bakery', places: 12, imageUrl: unsplash('1565958011703-44f9829ba187') },
-  { key: 'bowls', places: 6, imageUrl: unsplash('1546069901-ba9599a7e63c') },
-];
 
 /**
  * Motion for a hero slot, keyed by promotion id.

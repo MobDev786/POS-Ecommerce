@@ -31,6 +31,8 @@ export type CategoryVenueListProps = {
   categoryId: CategoryId;
   eyebrow: string;
   title: string;
+  /** A tag to start narrowed to: the dish category tapped on Home. */
+  initialTag?: string;
 };
 
 /**
@@ -38,12 +40,12 @@ export type CategoryVenueListProps = {
  * the tags of the items loaded, then each venue with its first items. Rows
  * and chips fill in as each venue answers; one venue failing shows it empty.
  */
-export function CategoryVenueList({ categoryId, eyebrow, title }: CategoryVenueListProps) {
+export function CategoryVenueList({ categoryId, eyebrow, title, initialTag }: CategoryVenueListProps) {
   const navigation = useNavigation<Navigation>();
   const query = useGetCategoryVenuesQuery(categoryId);
   const rows = useVenueRows(query.data);
 
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initialTag?.trim() || null);
   const [search, setSearch] = useState('');
   const [sortAZ, setSortAZ] = useState(false);
 

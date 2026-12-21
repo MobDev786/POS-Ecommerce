@@ -50,3 +50,33 @@ describe('promotions/list', () => {
     }
   });
 });
+
+describe('home/dish-categories', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('is answered by both transports', () => {
+    for (const resolve of [resolveMockHandler, resolveGatewayHandler]) {
+      expect(resolve({ url: 'home/dish-categories', method: 'GET' } as never)).toBeDefined();
+    }
+  });
+
+  it('posts to Storefront/GetDishCategories with no body, as the web does, and maps the answer', async () => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: async () =>
+        JSON.stringify({
+          data: [{ name: 'PIZZA', storeCount: 1, productCount: 8, photo: 'https://img/pizza.jpg' }],
+          msgCode: 'GENERAL_SUCCESS',
+        }),
+    } as Response);
+    const found = resolveGatewayHandler({ url: 'home/dish-categories', method: 'GET' } as never)!;
+
+    await expect(found.handler(found.request, { token: null })).resolves.toEqual([
+      { name: 'PIZZA', storeCount: 1, productCount: 8, imageUrl: 'https://img/pizza.jpg' },
+    ]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toMatch(/\/Storefront\/GetDishCategories$/);
+    expect(init).toMatchObject({ method: 'POST', body: undefined });
+  });
+});

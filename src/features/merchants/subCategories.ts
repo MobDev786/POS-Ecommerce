@@ -37,6 +37,12 @@ export function subCategoriesOf(rows: readonly VenueRow[], noPhoto = ''): SubCat
   return [...found.values()];
 }
 
+/** Tag names compare as the web compares them: trimmed, any case, runs of spaces as one. */
+const sameTag = (a: string, b: string) => {
+  const norm = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+  return norm(a) === norm(b);
+};
+
 const venueLabel = (venue: CategoryVenue) => `${venue.storeName} ${venue.outletName}`.trim().toLowerCase();
 
 /**
@@ -53,7 +59,7 @@ export function visibleVenues(rows: readonly VenueRow[], { picked, query, sortAZ
     const venueMatches = term === '' || venueLabel(row.venue).includes(term);
     const items = row.items.filter(
       product =>
-        (picked === null || tagNamesOf(product).includes(picked)) &&
+        (picked === null || tagNamesOf(product).some(name => sameTag(name, picked))) &&
         (venueMatches || product.name.toLowerCase().includes(term)),
     );
     return items.length > 0 ? [{ ...row, items }] : [];

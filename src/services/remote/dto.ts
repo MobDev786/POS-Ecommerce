@@ -45,6 +45,14 @@ export type StoreDto = {
   outletTimings?: OutletTimingsEntry[];
 };
 
+/** One entry of Storefront/GetDishCategories. */
+export type DishCategoryDto = {
+  name?: string;
+  storeCount?: number | string;
+  productCount?: number | string;
+  photo?: string;
+};
+
 /** One entry of Storefront/GetBusinessTypes. */
 export type BusinessTypeDto = {
   id?: number;

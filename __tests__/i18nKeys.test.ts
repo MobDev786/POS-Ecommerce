@@ -1,6 +1,6 @@
 import en from '../src/i18n/locales/en.json';
 import appEn from '../src/i18n/locales/app/en.json';
-import { DISH_CATEGORIES, ESSENTIAL_TILES } from '../src/features/home/homeContent';
+import { ESSENTIAL_TILES } from '../src/features/home/homeContent';
 
 // Node's file functions, typed here: the project has no Node types.
 declare const __dirname: string;
@@ -75,7 +75,6 @@ describe('translation keys', () => {
 
   it('has the keys the home screen builds from its tiles', () => {
     const built = [
-      ...DISH_CATEGORIES.map(dish => `app.home.dish.${dish.key}`),
       ...ESSENTIAL_TILES.map(tile => `app.home.essential.${tile.slug}`),
       ...['fast', 'quality', 'fresh', 'nearby'].flatMap(key => [
         `app.home.features.${key}`,

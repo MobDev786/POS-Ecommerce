@@ -61,6 +61,7 @@ import {
   toMoney,
 } from './mappers/common';
 import { mapRecipe } from './mappers/recipe';
+import { mapDishCategories } from './mappers/dishCategories';
 import { resolveRestaurant, type ResolvedRestaurant } from './mappers/dineIn';
 import {
   assertTableOrderAccepted,
@@ -249,6 +250,15 @@ const handlers: Record<string, Handler> = {
       fetchBusinessTypes(context).catch(() => null),
     ]);
     return buildHomeFeed(stores, DEFAULT_DELIVER_TO, businessTypes);
+  },
+
+  /** The home page's dish tiles. The web posts no body; a failed call hides the row. */
+  'home/dish-categories': async (_request, context) => {
+    const envelope = await remoteRequest<unknown>({
+      endpoint: REMOTE.stores.dishCategories,
+      token: context.token,
+    });
+    return mapDishCategories(unwrap(envelope, t('app.errors.categoriesFailed')));
   },
 
   merchants: async (request, context) => {

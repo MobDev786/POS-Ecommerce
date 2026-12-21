@@ -121,14 +121,6 @@
       "essential-electronics": "数码电器",
       "wellness": "健康养生",
       "toys": "玩具"
-    },
-    "dish": {
-      "streetFood": "街头小吃",
-      "pizza": "披萨",
-      "burgers": "汉堡",
-      "vegetarian": "素食",
-      "bakery": "烘焙",
-      "bowls": "饭碗"
     }
   },
   "nav": {

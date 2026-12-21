@@ -126,14 +126,6 @@
       "essential-electronics": "Elektroniikka",
       "wellness": "Hyvinvointi",
       "toys": "Lelut"
-    },
-    "dish": {
-      "streetFood": "Katuruoka",
-      "pizza": "Pizza",
-      "burgers": "Burgerit",
-      "vegetarian": "Kasvisruoka",
-      "bakery": "Leipomo",
-      "bowls": "Kulhot"
     }
   },
   "nav": {

@@ -1,6 +1,7 @@
 import type {
   CategoryId,
   ChainId,
+  DishCategory,
   HomeFeed,
   Merchant,
   MerchantId,
@@ -132,6 +133,15 @@ export const MOCK_MERCHANTS: readonly Merchant[] = [
 ];
 
 const byId = (id: string) => MOCK_MERCHANTS.find(m => m.id === id)!;
+
+export const MOCK_DISH_CATEGORIES: readonly DishCategory[] = [
+  { name: 'Pizza', storeCount: 2, productCount: 8, imageUrl: img('1565299624946-b28f40a0ae38') },
+  { name: 'Burgers', storeCount: 3, productCount: 12, imageUrl: img('1568901346375-23c9450c58cd') },
+  { name: 'Salads', storeCount: 1, productCount: 4, imageUrl: img('1540189549336-e6e99c3679fe') },
+  { name: 'Desserts', storeCount: 2, productCount: 6, imageUrl: img('1565958011703-44f9829ba187') },
+  { name: 'Bowls', storeCount: 1, productCount: 3, imageUrl: img('1546069901-ba9599a7e63c') },
+  { name: 'Beverages', storeCount: 4, productCount: 20, imageUrl: '' },
+];
 
 export const MOCK_HOME_FEED: HomeFeed = {
   deliverTo: 'Valletta',

@@ -126,14 +126,6 @@
       "essential-electronics": "Elektronikk",
       "wellness": "Velvære",
       "toys": "Leker"
-    },
-    "dish": {
-      "streetFood": "Gatemat",
-      "pizza": "Pizza",
-      "burgers": "Burgere",
-      "vegetarian": "Vegetar",
-      "bakery": "Bakeri",
-      "bowls": "Bowls"
     }
   },
   "nav": {

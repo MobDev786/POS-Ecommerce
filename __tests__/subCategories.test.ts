@@ -94,6 +94,14 @@ describe('visibleVenues', () => {
     ]);
   });
 
+  it('matches a picked dish category to item tags whatever their case and spacing', () => {
+    const rows = visibleVenues([KEBAB, KEBAB_LUQA, CAFE], { ...none, picked: '  DONER   plates ' });
+    expect(rows.map(row => [row.venue.merchant.id, row.items?.map(p => p.id)])).toEqual([
+      ['kebab-1', ['doner']],
+      ['kebab-2', ['wrap']],
+    ]);
+  });
+
   it('keeps all items of a venue whose name matches the search, else only matching items', () => {
     expect(visibleVenues([KEBAB, CAFE], { ...none, query: 'LUQA' })).toEqual([]);
     expect(visibleVenues([KEBAB_LUQA], { ...none, query: 'luqa' })[0].items).toHaveLength(1);

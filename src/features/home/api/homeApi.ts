@@ -1,5 +1,5 @@
 import { apiSlice } from '../../../services/api';
-import type { HomeFeed } from '../../../types';
+import type { DishCategory, HomeFeed } from '../../../types';
 
 /**
  * Home endpoints, injected into the root api slice. RTK Query generates the
@@ -11,7 +11,13 @@ export const homeApi = apiSlice.injectEndpoints({
       query: () => ({ url: 'home/feed' }),
       providesTags: ['HomeFeed'],
     }),
+
+    /** The "Categories" dish tiles (Storefront/GetDishCategories). */
+    getDishCategories: builder.query<readonly DishCategory[], void>({
+      query: () => ({ url: 'home/dish-categories' }),
+      providesTags: ['HomeFeed'],
+    }),
   }),
 });
 
-export const { useGetHomeFeedQuery } = homeApi;
+export const { useGetHomeFeedQuery, useGetDishCategoriesQuery } = homeApi;

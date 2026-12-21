@@ -126,14 +126,6 @@
       "essential-electronics": "Електроника",
       "wellness": "Велнес",
       "toys": "Играчки"
-    },
-    "dish": {
-      "streetFood": "Улична храна",
-      "pizza": "Пица",
-      "burgers": "Бургери",
-      "vegetarian": "Вегетаријанско",
-      "bakery": "Пекара",
-      "bowls": "Чинии"
     }
   },
   "nav": {

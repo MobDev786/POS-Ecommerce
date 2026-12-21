@@ -1,35 +1,55 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppImage, AppText, GradientScrim } from '../../../components/ui';
+import { AppImage, AppText, GradientScrim, Skeleton } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, shadows, spacing } from '../../../theme';
-import { DISH_CATEGORIES, dishName, dishPlaces, type DishCategory } from '../homeContent';
+import type { DishCategory } from '../../../types';
+import { t } from '../../../i18n/setup';
+
+/** Tiles held while the categories load: two rows of the grid. */
+const LOADING_TILES = 6;
 
 export type DishCategoriesProps = {
+  dishes: readonly DishCategory[];
+  loading?: boolean;
   onSelect: (dish: DishCategory) => void;
 };
 
-/** "Categories" — square photo tiles for browsing by dish. */
-function DishCategoriesBase({ onSelect }: DishCategoriesProps) {
+const placesText = (dish: DishCategory) => t('app.home.places', { count: dish.storeCount });
+
+/** "Categories": square photo tiles for browsing by dish (Storefront/GetDishCategories). */
+function DishCategoriesBase({ dishes, loading = false, onSelect }: DishCategoriesProps) {
+  if (loading) {
+    return (
+      <View style={styles.grid}>
+        {Array.from({ length: LOADING_TILES }, (_, index) => (
+          <View key={index} style={styles.cell}>
+            <Skeleton style={styles.loadingTile} radius={radii.lg} />
+          </View>
+        ))}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.grid}>
-      {DISH_CATEGORIES.map(dish => (
+      {dishes.map(dish => (
         <Pressable
-          key={dish.key}
+          key={dish.name}
           accessibilityRole="button"
-          accessibilityLabel={`${dishName(dish)}, ${dishPlaces(dish)}`}
+          accessibilityLabel={`${dish.name}, ${placesText(dish)}`}
           onPress={() => onSelect(dish)}
           style={({ pressed }) => [styles.cell, pressed && styles.pressed]}>
           <View style={styles.card}>
-            <AppImage source={{ uri: dish.imageUrl }} style={styles.art} />
+            {dish.imageUrl ? <AppImage source={{ uri: dish.imageUrl }} style={styles.art} /> : null}
             <GradientScrim from="bottom" intensity={0.85} />
 
             <View style={styles.caption}>
-              <AppText variant="captionStrong" color="textInverse" numberOfLines={1}>
-                {dishName(dish)}
+              <AppText variant="captionStrong" color="textInverse" numberOfLines={2}>
+                {dish.name}
               </AppText>
               <AppText variant="label" color="textInverse" style={styles.count}>
-                {dishPlaces(dish)}
+                {placesText(dish)}
               </AppText>
             </View>
           </View>
@@ -54,6 +74,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryDark,
     ...shadows.subtle,
   },
+  // Unsets the skeleton's own fixed height so the tile stays square.
+  loadingTile: { height: undefined, aspectRatio: 1 },
   art: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   caption: { flex: 1, justifyContent: 'flex-end', padding: spacing.sm },
   count: { opacity: 0.75 },

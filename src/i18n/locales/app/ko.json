@@ -121,14 +121,6 @@
       "essential-electronics": "전자제품",
       "wellness": "웰니스",
       "toys": "장난감"
-    },
-    "dish": {
-      "streetFood": "길거리 음식",
-      "pizza": "피자",
-      "burgers": "버거",
-      "vegetarian": "채식",
-      "bakery": "베이커리",
-      "bowls": "덮밥·볼"
     }
   },
   "nav": {

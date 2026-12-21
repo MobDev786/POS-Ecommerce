@@ -126,14 +126,6 @@
       "essential-electronics": "Electronics",
       "wellness": "Wellness",
       "toys": "Toys"
-    },
-    "dish": {
-      "streetFood": "Street food",
-      "pizza": "Pizza",
-      "burgers": "Burgers",
-      "vegetarian": "Vegetarian",
-      "bakery": "Bakery",
-      "bowls": "Bowls"
     }
   },
   "nav": {

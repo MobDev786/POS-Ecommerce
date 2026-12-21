@@ -12,14 +12,15 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen, HorizontalList } from '../../../components/layout';
 import { AppText, Button, SectionHeader, Skeleton, SkeletonScreen, SkeletonStoreCard } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing } from '../../../theme';
-import type { Category, CategoryId, Chain, Merchant, Promotion } from '../../../types';
+import type { Category, CategoryId, Chain, DishCategory, Merchant, Promotion } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/components/ActiveOrderBar';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 
-import { useGetHomeFeedQuery } from '../api/homeApi';
+import { useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
+import { RESTAURANT_BUSINESS_TYPES } from '../../../services/remote/staticContent';
 import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
 import { CategoryRail } from '../components/CategoryRail';
 import { HomeHeader } from '../components/HomeHeader';
@@ -71,11 +72,17 @@ export function HomeScreen() {
   const [selectedSlug, setSelectedSlug] = useState<string>();
 
   const { data: feed, isLoading, isFetching, isError, error, refetch } = useGetHomeFeedQuery();
+  // Its own call, so the feed never waits on it; a failure only hides the row.
+  const dishQuery = useGetDishCategoriesQuery();
+  const dishes = dishQuery.data;
+  const dishesLoading = dishQuery.isLoading;
+  const refetchDishes = dishQuery.refetch;
 
   /** refetch() resolves to a query result; callers only need a void handler. */
   const handleRefresh = useCallback(() => {
     refetch();
-  }, [refetch]);
+    refetchDishes();
+  }, [refetch, refetchDishes]);
 
   /* ---------------------------- interactions ---------------------------- */
 
@@ -103,6 +110,21 @@ export function HomeScreen() {
         title: category.name,
       });
     },
+    [navigation],
+  );
+
+  /**
+   * A dish is an item tag: it opens the food places (Restaurant and Café &
+   * Food Truck, as on the web) narrowed to the items that carry it.
+   */
+  const openDish = useCallback(
+    (dish: DishCategory) =>
+      navigation.navigate('MerchantList', {
+        kind: 'restaurant',
+        categoryId: String(RESTAURANT_BUSINESS_TYPES[0]) as CategoryId,
+        title: dish.name,
+        tag: dish.name,
+      }),
     [navigation],
   );
 
@@ -296,10 +318,13 @@ export function HomeScreen() {
           );
 
         case 'dishes':
+          if (!dishesLoading && !dishes?.length) {
+            return null;
+          }
           return (
             <>
               <SectionHeader title={t('headings.dishCategories')} />
-              <DishCategories onSelect={openRestaurants} />
+              <DishCategories dishes={dishes ?? []} loading={dishesLoading} onSelect={openDish} />
             </>
           );
 
@@ -335,6 +360,9 @@ export function HomeScreen() {
       openChain,
       openRestaurants,
       openMarkets,
+      openDish,
+      dishes,
+      dishesLoading,
       merchantRow,
       navigation,
     ],
