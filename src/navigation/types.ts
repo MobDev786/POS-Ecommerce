@@ -82,6 +82,8 @@ export type RootStackParamList = {
   OrderTracking: { orderId: OrderId };
   /** A My orders entry, by CustomerOrder.key. */
   OrderDetail: { orderKey: string };
+  /** A My orders entry followed live: Kitchen, Packed, Rider, Done. */
+  LiveOrder: { orderKey: string };
 
   // Reservations (see features/reservations).
   /** Party size, date, time and details on one screen, as on the web. */

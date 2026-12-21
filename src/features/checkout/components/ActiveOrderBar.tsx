@@ -44,7 +44,7 @@ function ActiveOrderBarBase({ bottom }: { bottom: number }) {
     if (screen.name === 'WaitingForRestaurant') {
       navigation.navigate('WaitingForRestaurant', screen.params);
     } else {
-      navigation.navigate('OrderDetail', screen.params);
+      navigation.navigate('LiveOrder', screen.params);
     }
   }, [navigation, single]);
   const dismissAll = useCallback(() => orders.forEach(order => dismiss(order.key)), [orders, dismiss]);

@@ -105,7 +105,7 @@ export function OrdersInProgressList({
         if (screen.name === 'WaitingForRestaurant') {
           navigation.push('WaitingForRestaurant', screen.params);
         } else {
-          navigation.navigate('OrderDetail', screen.params);
+          navigation.navigate('LiveOrder', screen.params);
         }
       },
     }),

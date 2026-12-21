@@ -189,3 +189,31 @@ export function trackingStage(status: KitchenStatus): TrackingStage {
       return 'preparing';
   }
 }
+
+export const TRACKING_STAGES: readonly TrackingStage[] = ['preparing', 'ready', 'handedOver', 'delivered'];
+
+/** What the live order screen says of an order, in the web's tracking.* and headings.tracking.* keys. */
+export type TrackingHero = {
+  stage: TrackingStage;
+  /** Which of Kitchen, Packed, Rider, Done (0-3). */
+  index: number;
+  /** How far round the gauge, 0-100: three quarters into the current stage, full once delivered. */
+  progress: number;
+  badge: 'kitchen' | 'ready' | 'handoff' | 'complete';
+  title: 'cooking' | 'packed' | 'onWay' | 'arrived';
+  desc: 'preparing' | 'packed' | 'onWay' | 'delivered';
+};
+
+const HERO: Record<TrackingStage, Pick<TrackingHero, 'badge' | 'title' | 'desc'>> = {
+  preparing: { badge: 'kitchen', title: 'cooking', desc: 'preparing' },
+  ready: { badge: 'ready', title: 'packed', desc: 'packed' },
+  handedOver: { badge: 'handoff', title: 'onWay', desc: 'onWay' },
+  delivered: { badge: 'complete', title: 'arrived', desc: 'delivered' },
+};
+
+export function trackingHero(status: KitchenStatus): TrackingHero {
+  const stage = trackingStage(status);
+  const index = TRACKING_STAGES.indexOf(stage);
+  const progress = stage === 'delivered' ? 100 : ((index + 0.75) / TRACKING_STAGES.length) * 100;
+  return { stage, index, progress, ...HERO[stage] };
+}

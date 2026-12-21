@@ -7,15 +7,12 @@ import { AppText, Icon, Skeleton, SkeletonScreen } from '../../../components/ui'
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
-import { useAppSelector } from '../../../store/hooks';
-import { selectSession } from '../../auth/authSlice';
-import { ordersApi, useGetCustomerOrdersQuery } from '../api/ordersApi';
-import { orderDiscount, sameOrderKey } from '../customerOrder';
+import { orderDiscount } from '../customerOrder';
 import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
-import { isActiveOrder, kitchenStatusLabel, kitchenSteps, orderDetailView, placedOnLabel } from '../orderProgress';
+import { isActiveOrder, kitchenStatusLabel, kitchenSteps, placedOnLabel } from '../orderProgress';
 import { CancelReason, OrderStatusPill } from '../components/MyOrderCard';
-import { useOrdersFeed } from '../useOrdersFeed';
+import { useCustomerOrder } from '../useCustomerOrder';
 import { t } from '../../../i18n/setup';
 
 /**
@@ -24,25 +21,7 @@ import { t } from '../../../i18n/setup';
  */
 export function OrderDetailScreen() {
   const { params } = useRoute<RouteProp<RootStackParamList, 'OrderDetail'>>();
-  const session = useAppSelector(selectSession);
-  const { firstPageOrder, loaded, refetch } = useGetCustomerOrdersQuery(undefined, {
-    skip: !session,
-    selectFromResult: ({ data, isSuccess, isError }) => ({
-      firstPageOrder: data?.find(candidate => sameOrderKey(candidate.key, params.orderKey)),
-      // Without a session there is no list to wait for.
-      loaded: isSuccess || isError || !session,
-    }),
-  });
-  useOrdersFeed(Boolean(session), refetch);
-  // An older order, from a page My orders loaded as it scrolled.
-  const olderOrder = useAppSelector(state =>
-    ordersApi.endpoints.getOlderCustomerOrders
-      .select(2)(state)
-      .data?.orders.find(candidate => sameOrderKey(candidate.key, params.orderKey)),
-  );
-  const order = firstPageOrder ?? olderOrder;
-
-  const view = orderDetailView({ found: Boolean(order), loaded });
+  const { order, view } = useCustomerOrder(params.orderKey);
   if (view === 'loading') {
     return (
       <Screen edges={['top', 'bottom']}>

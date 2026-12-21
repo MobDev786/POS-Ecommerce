@@ -37,6 +37,7 @@ import { ToastHost } from '../components/ui/ToastHost';
 import { CheckoutScreen } from '../features/orders/screens/CheckoutScreen';
 import { OrderConfirmationScreen } from '../features/orders/screens/OrderConfirmationScreen';
 import { OrderDetailScreen } from '../features/orders/screens/OrderDetailScreen';
+import { LiveOrderScreen } from '../features/orders/screens/LiveOrderScreen';
 import { OrderTrackingScreen } from '../features/orders/screens/OrderTrackingScreen';
 import { ReservationScreen } from '../features/reservations/screens/ReservationScreen';
 import { ReservationPendingScreen } from '../features/reservations/screens/ReservationPendingScreen';
@@ -188,6 +189,7 @@ function AppStack() {
       />
       <Stack.Screen name="OrderTracking" component={OrderTrackingScreen} />
       <Stack.Screen name="OrderDetail" component={OrderDetailScreen} />
+      <Stack.Screen name="LiveOrder" component={LiveOrderScreen} />
 
       <Stack.Screen name="Reservation" component={ReservationScreen} />
       <Stack.Screen name="ReservationPending" component={ReservationPendingScreen} options={{ gestureEnabled: false }} />

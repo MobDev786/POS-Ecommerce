@@ -4,6 +4,7 @@ import {
   orderStatusFromLog,
   saleStatusOf,
   statusFromName,
+  trackingHero,
   trackingStage,
   trackingStatusOf,
   type KitchenStatus,
@@ -169,5 +170,38 @@ describe('trackingStage (the live tracking screen)', () => {
     expect(trackingStage('Out for delivery')).toBe('handedOver');
     expect(trackingStage('Delivered')).toBe('delivered');
     expect(trackingStage('Cancelled')).toBe('preparing');
+  });
+});
+
+describe('trackingHero', () => {
+  it('says where a preparing order is, as the web does', () => {
+    expect(trackingHero('Preparing')).toEqual({
+      stage: 'preparing',
+      index: 0,
+      progress: 18.75,
+      badge: 'kitchen',
+      title: 'cooking',
+      desc: 'preparing',
+    });
+  });
+
+  it('follows the order through packed, the rider and done', () => {
+    expect(trackingHero('Ready')).toMatchObject({ stage: 'ready', index: 1, progress: 43.75, badge: 'ready', title: 'packed', desc: 'packed' });
+    expect(trackingHero('Out for delivery')).toMatchObject({
+      stage: 'handedOver',
+      index: 2,
+      progress: 68.75,
+      badge: 'handoff',
+      title: 'onWay',
+      desc: 'onWay',
+    });
+    expect(trackingHero('Delivered')).toMatchObject({
+      stage: 'delivered',
+      index: 3,
+      progress: 100,
+      badge: 'complete',
+      title: 'arrived',
+      desc: 'delivered',
+    });
   });
 });

@@ -98,8 +98,10 @@ export function OrderHistoryScreen() {
         : navigation.navigate('OrderDetail', { orderKey: order.key }),
     [navigation, local],
   );
-  // The live tracking screen comes with the next change; until then Track opens the order.
-  const trackOrder = openOrder;
+  const trackOrder = useCallback(
+    (order: CustomerOrder) => navigation.navigate('LiveOrder', { orderKey: order.key }),
+    [navigation],
+  );
 
   const renderOrder = useCallback<ListRenderItem<CustomerOrder>>(
     ({ item }) => <MyOrderCard order={item} onPress={openOrder} onTrack={trackOrder} />,

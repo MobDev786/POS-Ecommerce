@@ -428,16 +428,16 @@ export const orderDetailKey = (
 
 export type OrderScreen =
   | { name: 'WaitingForRestaurant'; params: { keys: string[] } }
-  | { name: 'OrderDetail'; params: { orderKey: string } };
+  | { name: 'LiveOrder'; params: { orderKey: string } };
 
 /**
  * Where tapping an order in progress goes, from the Home card or the list:
- * its live progress while it is under way, its details once confirmed.
+ * its progress while the restaurant has it, the live order once confirmed.
  */
 export function orderScreen(order: OrderInProgress): OrderScreen {
   return opensTracking(order)
     ? { name: 'WaitingForRestaurant', params: { keys: [order.key] } }
-    : { name: 'OrderDetail', params: { orderKey: orderDetailKey(order) } };
+    : { name: 'LiveOrder', params: { orderKey: orderDetailKey(order) } };
 }
 
 export type RowAction = 'retry' | 'reorder' | 'track' | 'support' | 'dismiss';

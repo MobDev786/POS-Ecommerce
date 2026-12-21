@@ -480,9 +480,9 @@ describe('orderScreen (where tapping an order in progress goes)', () => {
     expect(orderScreen(order)).toEqual({ name: 'WaitingForRestaurant', params: { keys: [order.key] } });
   });
 
-  it('opens the order details once the restaurant confirmed it', () => {
+  it('opens the live order once the restaurant confirmed it', () => {
     const order = makeOrder({ status: 'confirmed' });
-    expect(orderScreen(order)).toEqual({ name: 'OrderDetail', params: { orderKey: orderDetailKey(order) } });
+    expect(orderScreen(order)).toEqual({ name: 'LiveOrder', params: { orderKey: orderDetailKey(order) } });
   });
 });
 
