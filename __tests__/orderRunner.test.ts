@@ -87,7 +87,7 @@ const orderOf = (store: { getState(): { ordersInProgress: { orders: OrderInProgr
   store.getState().ordersInProgress.orders.find(order => order.orderId === orderId);
 
 describe('the order runner', () => {
-  it('quietly lets go of an order the restaurant has not answered in 15 minutes', async () => {
+  it('quietly lets go of an order the restaurant has not answered in 5 minutes', async () => {
     const { store, deps, hub, runner } = setup();
     runner.start();
     runner.addOrder(newOrder(57));
@@ -95,11 +95,11 @@ describe('the order runner', () => {
     expect(hub.connect).toHaveBeenCalled();
     const toasts = deps.toast.mock.calls.length;
 
-    deps.now = () => NOW + 14 * 60 * 1000;
+    deps.now = () => NOW + 4 * 60 * 1000;
     runner.expire();
     expect(orderOf(store, 57)).toBeDefined();
 
-    deps.now = () => NOW + 15 * 60 * 1000;
+    deps.now = () => NOW + 5 * 60 * 1000;
     runner.expire();
     expect(store.getState().ordersInProgress.orders).toEqual([]);
     // Nothing left to answer: stop listening. No toast, nothing posted.

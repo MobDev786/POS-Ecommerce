@@ -51,7 +51,7 @@ export function WaitingForRestaurantScreen() {
     [navigation],
   );
 
-  // The orders it shows can leave on their own (unanswered for 15 minutes,
+  // The orders it shows can leave on their own (unanswered for 5 minutes,
   // or dismissed): then there is nothing to wait for here.
   const hadOrders = useRef(false);
   useEffect(() => {

@@ -133,13 +133,13 @@ describe('pruneOrders', () => {
     expect(pruneOrders([open, openFresh, done, doneOld], NOW).map(o => o.key)).toEqual(['b', 'c']);
   });
 
-  it('quietly drops an order the restaurant has not answered 15 minutes after it was placed', () => {
-    const fresh = makeOrder({ key: 'fresh', createdAt: NOW - 14 * MIN, updatedAt: NOW - 14 * MIN });
-    const stale = makeOrder({ key: 'stale', createdAt: NOW - 15 * MIN, updatedAt: NOW - MIN });
+  it('quietly drops an order the restaurant has not answered 5 minutes after it was placed', () => {
+    const fresh = makeOrder({ key: 'fresh', createdAt: NOW - 4 * MIN, updatedAt: NOW - 4 * MIN });
+    const stale = makeOrder({ key: 'stale', createdAt: NOW - 5 * MIN, updatedAt: NOW - MIN });
     expect(pruneOrders([fresh, stale], NOW).map(o => o.key)).toEqual(['fresh']);
   });
 
-  it('keeps an order past 15 minutes once the restaurant has answered it', () => {
+  it('keeps an order past 5 minutes once the restaurant has answered it', () => {
     const old = NOW - 20 * MIN;
     const accepted = makeOrder({ key: 'accepted', statusId: 6, createdAt: old });
     const finalizing = makeOrder({ key: 'finalizing', status: 'finalizing', statusId: 6, createdAt: old });
@@ -191,9 +191,9 @@ describe('isOpen', () => {
 });
 
 describe('stage', () => {
-  it('is pending, then slow after 10 minutes', () => {
-    expect(stage(makeOrder(), NOW + 9 * MIN).id).toBe('pending');
-    expect(stage(makeOrder(), NOW + 11 * MIN).id).toBe('slow');
+  it('is pending, then slow after 3 minutes', () => {
+    expect(stage(makeOrder(), NOW + 2 * MIN).id).toBe('pending');
+    expect(stage(makeOrder(), NOW + 4 * MIN).id).toBe('slow');
   });
 
   it('follows the status once answered', () => {
@@ -331,18 +331,19 @@ describe('waitingInPanel', () => {
 });
 
 describe('expiresIn', () => {
-  it('is the time until the first waiting order reaches 15 minutes', () => {
+  it('is the time until the first waiting order reaches 5 minutes', () => {
     const orders = [
-      makeOrder({ key: 'a', createdAt: NOW - 2 * MIN }),
-      makeOrder({ key: 'b', createdAt: NOW - 10 * MIN }),
-      makeOrder({ key: 'c', status: 'finalizing', statusId: 6, createdAt: NOW - 14 * MIN }),
+      makeOrder({ key: 'a', createdAt: NOW - MIN }),
+      makeOrder({ key: 'b', createdAt: NOW - 3 * MIN }),
+      makeOrder({ key: 'c', status: 'finalizing', statusId: 6, createdAt: NOW - 4 * MIN }),
     ];
-    expect(expiresIn(orders, NOW)).toBe(ACCEPT_WINDOW_MS - 10 * MIN);
+    expect(ACCEPT_WINDOW_MS).toBe(5 * MIN);
+    expect(expiresIn(orders, NOW)).toBe(2 * MIN);
   });
 
   it('is null when nothing is waiting, and 0 for one already due', () => {
     expect(expiresIn([makeOrder({ status: 'confirmed', statusDone: true })], NOW)).toBeNull();
-    expect(expiresIn([makeOrder({ createdAt: NOW - 16 * MIN })], NOW)).toBe(0);
+    expect(expiresIn([makeOrder({ createdAt: NOW - 6 * MIN })], NOW)).toBe(0);
   });
 });
 
@@ -384,8 +385,8 @@ describe('localWaitingOrders', () => {
     expect(localWaitingOrders([waiting, answered], ['hash A#57'], waiting.createdAt + MIN)).toEqual([]);
   });
 
-  it('says so once the wait has passed 10 minutes', () => {
-    const [row] = localWaitingOrders([makeOrder({ createdAt: NOW - 11 * MIN })], [], NOW);
+  it('says so once the wait has passed 3 minutes', () => {
+    const [row] = localWaitingOrders([makeOrder({ createdAt: NOW - 4 * MIN })], [], NOW);
     expect(row.statusName).toBe('Still waiting for the restaurant');
   });
 });

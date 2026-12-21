@@ -83,8 +83,8 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
     runner.sync();
   }, [orders, runner]);
 
-  // An order the restaurant hasn't answered in 15 minutes has been rejected
-  // by the server; checked every 30 seconds while one waits.
+  // An order the restaurant hasn't answered in 5 minutes is let go of;
+  // checked every 30 seconds while one waits.
   const waiting = expiresIn(orders, Date.now()) !== null;
   useEffect(() => {
     if (!waiting) {

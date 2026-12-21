@@ -85,7 +85,7 @@ export function createOrderRunner(deps: RunnerDeps) {
       message: IN_PROGRESS.toast.rejectedMessage(names(order).store),
     });
 
-  /** Drops what is too old to keep, unanswered orders past 15 minutes among them; what is left. */
+  /** Drops what is too old to keep, unanswered orders past 5 minutes among them; what is left. */
   function prune(): OrderInProgress[] {
     const orders = deps.getOrders();
     const kept = pruneOrders(orders, deps.now());
@@ -305,7 +305,7 @@ export function createOrderRunner(deps: RunnerDeps) {
     catchUp,
     sync,
 
-    /** Quietly lets go of orders the restaurant hasn't answered in 15 minutes, then listens only if still needed. */
+    /** Quietly lets go of orders the restaurant hasn't answered in 5 minutes, then listens only if still needed. */
     expire() {
       prune();
       sync();

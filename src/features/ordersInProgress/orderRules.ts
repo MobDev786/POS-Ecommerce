@@ -63,13 +63,14 @@ export type OrderInProgress = {
 
 export const OPEN_TTL_MS = 6 * 60 * 60 * 1000;
 export const FINISHED_TTL_MS = 12 * 60 * 60 * 1000;
-export const SLOW_AFTER_MS = 10 * 60 * 1000;
+/** "Still waiting for the restaurant": shown before the accept window runs out. */
+export const SLOW_AFTER_MS = 3 * 60 * 1000;
 /**
- * The server rejects an order the restaurant hasn't accepted 15 minutes after
- * it was placed, so the phone lets go of it then too: quietly, no toast and
- * no call (there is no cancel endpoint), it simply leaves the list.
+ * An order the restaurant hasn't accepted 5 minutes after it was placed is
+ * let go of: quietly, no toast and no call (there is no cancel endpoint), it
+ * simply leaves the list.
  */
-export const ACCEPT_WINDOW_MS = 15 * 60 * 1000;
+export const ACCEPT_WINDOW_MS = 5 * 60 * 1000;
 /** Sales log statuses that mean the order will never be accepted. */
 const LOG_REJECTED = new Set([11, 13, 14, 15]);
 
@@ -87,11 +88,11 @@ const unanswered = (order: OrderInProgress) =>
 
 const placedAt = (order: OrderInProgress) => Number(order.createdAt || order.updatedAt || 0);
 
-/** Placed 15 minutes ago and still unanswered: the server has rejected it by now. */
+/** Placed 5 minutes ago and still unanswered: let go of. */
 export const waitExpired = (order: OrderInProgress, now: number) =>
   unanswered(order) && now - placedAt(order) >= ACCEPT_WINDOW_MS;
 
-/** Milliseconds until the next unanswered order reaches 15 minutes; null if none waits. */
+/** Milliseconds until the next unanswered order reaches 5 minutes; null if none waits. */
 export function expiresIn(orders: readonly OrderInProgress[], now: number): number | null {
   const waits = orders.filter(unanswered).map(order => Math.max(placedAt(order) + ACCEPT_WINDOW_MS - now, 0));
   return waits.length > 0 ? Math.min(...waits) : null;
