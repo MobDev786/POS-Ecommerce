@@ -153,8 +153,10 @@ describe('orderSteps', () => {
   it('fills the steps for each stage', () => {
     expect(states('sending')).toEqual(['current', 'todo', 'todo', 'todo']);
     expect(states('waiting')).toEqual(['done', 'current', 'todo', 'todo']);
-    // Payment and preparation are on hold until the backend reports them.
-    expect(states('accepted')).toEqual(['done', 'done', 'todo', 'todo']);
+    // Accepted: the payment is being confirmed, as the web's "completing".
+    expect(states('accepted')).toEqual(['done', 'done', 'current', 'todo']);
+    // Confirmed: every step ticked, as the web's "completed".
+    expect(states('confirmed')).toEqual(['done', 'done', 'done', 'done']);
     expect(states('rejected')).toEqual(['done', 'rejected', 'todo', 'todo']);
     expect(states('placed')).toEqual(['done', 'todo', 'todo', 'todo']);
   });

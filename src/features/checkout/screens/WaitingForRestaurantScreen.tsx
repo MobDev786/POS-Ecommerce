@@ -13,7 +13,14 @@ import { orderSteps, type ProgressStage } from '../../orders/orderProgress';
 import { CHECKOUT, IN_PROGRESS } from '../../ordersInProgress/copy';
 import { OrdersInProgressList, useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
-import { orderIdentity, scenarioOf, showsOrderList, type OrderInProgress, type Scenario } from '../../ordersInProgress/orderRules';
+import {
+  orderDetailKey,
+  orderIdentity,
+  scenarioOf,
+  showsOrderList,
+  type OrderInProgress,
+  type Scenario,
+} from '../../ordersInProgress/orderRules';
 import { env } from '../../../config/env';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -21,7 +28,7 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
 const STAGE: Record<Scenario, ProgressStage> = {
   waiting: 'waiting',
   completing: 'accepted',
-  completed: 'accepted',
+  completed: 'confirmed',
   cancelled: 'rejected',
 };
 
@@ -41,6 +48,8 @@ export function WaitingForRestaurantScreen() {
   const copy = CHECKOUT.scenario[scenario];
   const done = scenario === 'completed' || scenario === 'completing';
   const cancelled = scenario === 'cancelled';
+  // One confirmed order: it can be followed live from here.
+  const tracked = scenario === 'completed' && orders.length === 1 ? orders[0] : null;
 
   const home = useCallback(
     () => navigation.reset({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] }),
@@ -74,7 +83,18 @@ export function WaitingForRestaurantScreen() {
       note={scenario === 'waiting' ? { icon: 'bell', text: IN_PROGRESS.keepShopping } : undefined}
       footer={
         <>
-          <Button label={IN_PROGRESS.continueShopping} onPress={home} />
+          {tracked ? (
+            <Button
+              label={t('orders.track')}
+              iconRight="arrowRight"
+              onPress={() => navigation.replace('LiveOrder', { orderKey: orderDetailKey(tracked) })}
+            />
+          ) : null}
+          <Button
+            label={IN_PROGRESS.continueShopping}
+            variant={tracked ? 'secondary' : 'primary'}
+            onPress={home}
+          />
           <Button label={IN_PROGRESS.myOrders} variant="ghost" onPress={myOrders} />
         </>
       }>

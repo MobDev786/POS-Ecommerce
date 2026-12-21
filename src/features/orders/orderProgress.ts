@@ -185,7 +185,7 @@ export function placedOnLabel(placedAt: string): string {
 export const liveOrderCount = (orders: readonly CustomerOrder[] | undefined): number =>
   (orders ?? []).filter(order => order.waiting || isActiveOrder(order)).length;
 
-export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'rejected' | 'placed';
+export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'confirmed' | 'rejected' | 'placed';
 export type StepState = 'done' | 'current' | 'rejected' | 'todo';
 /** One step of a tracked flow: an order, a reservation, whatever comes next. */
 export type ProgressStep = {
@@ -199,8 +199,10 @@ export type ProgressStep = {
 const STEP_STATES: Record<ProgressStage, [StepState, StepState, StepState, StepState]> = {
   sending: ['current', 'todo', 'todo', 'todo'],
   waiting: ['done', 'current', 'todo', 'todo'],
-  // Payment and preparation are on hold until the backend reports them.
-  accepted: ['done', 'done', 'todo', 'todo'],
+  // The web's "completing": accepted, the payment being confirmed.
+  accepted: ['done', 'done', 'current', 'todo'],
+  // The web's "completed": paid, and the kitchen has it.
+  confirmed: ['done', 'done', 'done', 'done'],
   rejected: ['done', 'rejected', 'todo', 'todo'],
   placed: ['done', 'todo', 'todo', 'todo'],
 };
