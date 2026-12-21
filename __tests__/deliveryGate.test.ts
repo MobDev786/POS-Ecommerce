@@ -1,4 +1,4 @@
-import { deliveryOrderStop, withAccountContact } from '../src/features/checkout/deliveryGate';
+import { deliveryOrderStop, shownOrderError, withAccountContact } from '../src/features/checkout/deliveryGate';
 
 const valid = { addressLine1: '12 Triq il-Kbira', recipientPhone: '+356 7912 3456' };
 const noPhone = { ...valid, recipientPhone: '' };
@@ -54,5 +54,29 @@ describe('withAccountContact (who the rider calls)', () => {
       recipientName: '',
       recipientPhone: '',
     });
+  });
+});
+
+describe('shownOrderError (the message above Place order)', () => {
+  const addressError = { message: 'Add your delivery address before placing the order.', about: 'address' as const };
+
+  it('keeps the address message while there is still no address', () => {
+    expect(shownOrderError(addressError, undefined)).toBe(addressError.message);
+  });
+
+  it('drops the address message once a good address is added', () => {
+    expect(shownOrderError(addressError, valid)).toBeNull();
+  });
+
+  it('keeps the address message while the address is still wrongly filled', () => {
+    expect(shownOrderError(addressError, { ...valid, recipientPhone: '79x' })).toBe(addressError.message);
+  });
+
+  it('keeps an order failure whatever the address', () => {
+    expect(shownOrderError({ message: 'Menu changed', about: 'order' }, valid)).toBe('Menu changed');
+  });
+
+  it('shows nothing when there is no message', () => {
+    expect(shownOrderError(null, valid)).toBeNull();
   });
 });

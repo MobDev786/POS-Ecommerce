@@ -48,3 +48,24 @@ export function withAccountContact<T extends Contact>(
     recipientPhone: address.recipientPhone.trim() || user.phone?.trim() || '',
   };
 }
+
+/** A message above Place order, and whether it is about the address or the order itself. */
+export type OrderError = { message: string; about: 'address' | 'order' };
+
+/**
+ * The message to show above Place order. One that asked for an address goes
+ * away by itself once a good address is there, so a customer who has just
+ * added one isn't still told to add it.
+ */
+export function shownOrderError(
+  error: OrderError | null,
+  address: Pick<DeliveryAddress, 'addressLine1' | 'recipientPhone'> | undefined,
+): string | null {
+  if (!error) {
+    return null;
+  }
+  if (error.about === 'address' && address && validateAddress(address).ok) {
+    return null;
+  }
+  return error.message;
+}

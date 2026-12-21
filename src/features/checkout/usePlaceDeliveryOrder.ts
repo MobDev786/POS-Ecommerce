@@ -6,7 +6,7 @@ import { toastBus } from '../../components/ui/toastBus';
 import type { RootStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { ADDRESS_ERROR_TEXT } from '../addresses/addressRules';
-import { deliveryOrderStop, withAccountContact } from './deliveryGate';
+import { deliveryOrderStop, shownOrderError, withAccountContact, type OrderError } from './deliveryGate';
 import { useAddressBook } from '../addresses/addressBook';
 import { isSessionExpired, selectSession, signedOut } from '../auth/authSlice';
 import { linePricesUpdated, selectBasketStores, storeLinesRemoved } from '../basket/basketSlice';
@@ -46,7 +46,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
   const [placeSale] = usePlaceSaleMutation();
   const [saveDelivery] = useSaveDeliveryMutation();
 
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<OrderError | null>(null);
   const [isPlacing, setIsPlacing] = useState(false);
   const placing = useRef(false);
   const awaitingSignIn = useRef(false);
@@ -66,12 +66,12 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
       signedIn: Boolean(session) && !expired,
     });
     if (stop?.kind === 'add-address') {
-      setError(t('checkout.addAddressFirst'));
+      setError({ message: t('checkout.addAddressFirst'), about: 'address' });
       navigation.navigate('AddressForm', {});
       return;
     }
     if (stop?.kind === 'fix-address') {
-      setError(ADDRESS_ERROR_TEXT[stop.error]);
+      setError({ message: ADDRESS_ERROR_TEXT[stop.error], about: 'address' });
       navigation.navigate('AddressForm', { id: defaultAddress?.id });
       return;
     }
@@ -104,7 +104,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
         onPricesChanged: prices => dispatch(linePricesUpdated({ prices })),
       });
       if (!checks.ok) {
-        setError(checks.message);
+        setError({ message: checks.message, about: 'order' });
         return;
       }
 
@@ -131,7 +131,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
       });
 
       if (result.failed.length > 0) {
-        setError(failureMessage(result.failed, result.placed.length));
+        setError({ message: failureMessage(result.failed, result.placed.length), about: 'order' });
       }
       if (result.placed.length > 0) {
         const keys = result.placed.map(order => order.key);
@@ -186,5 +186,5 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
     }
   }, [isFocused, session, promotions.status, placeOrder]);
 
-  return { placeOrder, isPlacing, error };
+  return { placeOrder, isPlacing, error: shownOrderError(error, defaultAddress) };
 }
