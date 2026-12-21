@@ -76,6 +76,9 @@ function openState(store: StoreDto, outlet: OutletDto): Pick<Merchant, 'isOpen' 
     : { isOpen: false, opensAt: status.opensAt, opensToday: status.opensToday };
 }
 
+/** The outlet's own cover, else its thumbnail; empty when it has neither. */
+const outletCover = (outlet: OutletDto) => text(outlet.outletImageURL, text(outlet.outletThumbnailURL));
+
 export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchant {
   const businessTypeID = Number(store.businessTypeID ?? 0);
   const kind = kindForBusinessType(businessTypeID);
@@ -96,10 +99,10 @@ export function mapOutletToMerchant(store: StoreDto, outlet: OutletDto): Merchan
     // A single-outlet business reads better as just its name.
     name: outletName && outletName !== 'Main Outlet' ? `${storeName} ${city || outletName}`.trim() : storeName,
     tagline: text(outlet.storeAddress, city || t('app.fallback.deliveringNear')),
-    imageUrl: pickStable(
-      kind === 'market' ? MARKET_PLACEHOLDER_IMAGES : MERCHANT_PLACEHOLDER_IMAGES,
-      id,
-    ),
+    imageUrl:
+      outletCover(outlet) ||
+      pickStable(kind === 'market' ? MARKET_PLACEHOLDER_IMAGES : MERCHANT_PLACEHOLDER_IMAGES, id),
+    ...(text(outlet.outletThumbnailURL) ? { logoUrl: text(outlet.outletThumbnailURL) } : {}),
     rating: DEFAULTS.rating,
     deliveryFee: DEFAULTS.deliveryFee,
     deliveryMinMinutes: DEFAULTS.deliveryMinMinutes,
@@ -125,11 +128,22 @@ const hasMultipleOutlets = (store: StoreDto) => (store.outlets ?? []).length > 1
 export const chainIdFor = (store: StoreDto): ChainId =>
   String(store.storeRequestID ?? store.storeID ?? '') as ChainId;
 
+/** A brand's picture: the first of its outlets that has one, else a placeholder. */
+function brandPicture(store: StoreDto, pick: (outlet: OutletDto) => string): string {
+  for (const outlet of store.outlets ?? []) {
+    const url = pick(outlet);
+    if (url) {
+      return url;
+    }
+  }
+  return pickStable(MERCHANT_PLACEHOLDER_IMAGES, String(store.storeRequestID ?? ''));
+}
+
 export function mapStoreToChain(store: StoreDto): Chain {
   return {
     id: chainIdFor(store),
     name: text(store.storeName, 'Brand'),
-    logoUrl: pickStable(MERCHANT_PLACEHOLDER_IMAGES, String(store.storeRequestID ?? '')),
+    logoUrl: brandPicture(store, outlet => text(outlet.outletThumbnailURL, text(outlet.outletImageURL))),
     locationCount: (store.outlets ?? []).length || Number(store.totalOutlets ?? 0),
   };
 }
@@ -156,7 +170,7 @@ export function mapStoreToChainDetail(store: StoreDto): ChainDetail {
 
   return {
     chain: mapStoreToChain(store),
-    heroImageUrl: pickStable(MERCHANT_PLACEHOLDER_IMAGES, String(store.storeRequestID ?? '')),
+    heroImageUrl: brandPicture(store, outletCover),
     description:
       'Discover nearby locations, compare delivery times and find the perfect spot for your next order.',
     locations,

@@ -26,6 +26,10 @@ export type OutletDto = {
   longitude?: number | string;
   lng?: number | string;
   long?: number | string;
+  /** The outlet's cover picture (GetAllStoresWithOutlets); empty when none was uploaded. */
+  outletImageURL?: string;
+  /** The outlet's small square picture, shown as its logo; empty when none. */
+  outletThumbnailURL?: string;
 };
 
 export type StoreDto = {

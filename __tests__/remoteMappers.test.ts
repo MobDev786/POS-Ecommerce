@@ -5,7 +5,7 @@ import {
   encodeProductId,
   toMoney,
 } from '../src/services/remote/mappers/common';
-import { buildHomeFeed, mapStoresToMerchants } from '../src/services/remote/mappers/stores';
+import { buildHomeFeed, mapStoreToChain, mapStoreToChainDetail, mapStoresToMerchants } from '../src/services/remote/mappers/stores';
 import { mapStoreToMerchantDetail, mergeCataloguePages } from '../src/services/remote/mappers/catalogue';
 import { mapLoginToSession } from '../src/services/remote/mappers/auth';
 import type { MerchantId } from '../src/types';
@@ -48,6 +48,42 @@ describe('ids', () => {
     const merchantId = '1.42.7';
     const productId = encodeProductId(merchantId, 'p-9');
     expect(decodeProductId(productId)).toEqual({ merchantId, productID: 'p-9' });
+  });
+});
+
+describe('outlet pictures (outletImageURL / outletThumbnailURL)', () => {
+  const PICTURED = {
+    ...STORE,
+    outlets: [
+      { storeOutletID: 7, outletName: 'Valletta', isActive: true, outletImageURL: ' https://img/cover-7.jpg ', outletThumbnailURL: 'https://img/thumb-7.jpg' },
+      { storeOutletID: 8, outletName: 'Sliema', isActive: true, outletImageURL: '', outletThumbnailURL: '' },
+    ],
+  };
+
+  it("shows an outlet's own cover and logo", () => {
+    const [valletta] = mapStoresToMerchants([PICTURED]);
+    expect(valletta.imageUrl).toBe('https://img/cover-7.jpg');
+    expect(valletta.logoUrl).toBe('https://img/thumb-7.jpg');
+  });
+
+  it('keeps a placeholder cover and no logo when the outlet has none', () => {
+    const [, sliema] = mapStoresToMerchants([PICTURED]);
+    expect(sliema.imageUrl).toMatch(/^https?:/);
+    expect(sliema.imageUrl).not.toContain('img/');
+    expect(sliema.logoUrl).toBeUndefined();
+  });
+
+  it('uses the thumbnail as the cover when only a thumbnail is sent', () => {
+    const [merchant] = mapStoresToMerchants([
+      { ...STORE, outlets: [{ storeOutletID: 7, isActive: true, outletThumbnailURL: 'https://img/thumb-only.jpg' }] },
+    ]);
+    expect(merchant.imageUrl).toBe('https://img/thumb-only.jpg');
+  });
+
+  it("gives a brand the first outlet logo and cover it has", () => {
+    const reversed = { ...PICTURED, outlets: [...PICTURED.outlets].reverse() };
+    expect(mapStoreToChain(reversed).logoUrl).toBe('https://img/thumb-7.jpg');
+    expect(mapStoreToChainDetail(reversed).heroImageUrl).toBe('https://img/cover-7.jpg');
   });
 });
 
