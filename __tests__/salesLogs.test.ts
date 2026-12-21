@@ -52,6 +52,14 @@ describe('mapSalesLogs', () => {
     expect(order).toMatchObject({ status: 'Cancelled', reason: 'Out of stock' });
   });
 
+  it('names the outlet and the payment method, as the web shows them', () => {
+    const order = mapSalesLogs({ tracks: [{ ...ORDER_279, outletName: ' Swiggy Outlet ', paymentMethod: 'Card' }] })[0];
+    expect(order).toMatchObject({ restaurant: 'Swiggy Outlet', payment: 'Card' });
+    const bare = mapSalesLogs({ tracks: [ORDER_279] })[0];
+    expect(bare.restaurant).toBeUndefined();
+    expect(bare.payment).toBeUndefined();
+  });
+
   it('shows the table, and no address, for a table order', () => {
     const order = mapSalesLogs({ tracks: [ORDER_268] })[0];
     expect(order.table).toBe('Table 9908');

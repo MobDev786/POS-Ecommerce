@@ -1,7 +1,14 @@
 import type { CustomerOrder } from '../src/features/orders/customerOrder';
 import i18n from '../src/i18n/setup';
+import type { KitchenStatus } from '../src/features/orders/orderTracking';
 import {
+  filterCounts,
   filterLabel,
+  isActiveOrder,
+  kitchenSteps,
+  kitchenTone,
+  liveOrderCount,
+  miniProgressStep,
   kitchenNotice,
   kitchenStatusLabel,
   matchesFilter,
@@ -10,13 +17,9 @@ import {
   placedOnLabel,
   stageForStatusId,
   statusLabel,
-  waitingCount,
   type ProgressStage,
 } from '../src/features/orders/orderProgress';
-import { SALES_LOGS_SAMPLE } from '../src/services/mock/salesLogsSample';
-import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
 
-const order = (statusId: number) => ({ statusId }) as CustomerOrder;
 
 describe('statusLabel', () => {
   it("labels each status, and prefers the hub's name", () => {
@@ -29,15 +32,118 @@ describe('statusLabel', () => {
   });
 });
 
+const kitchen = (status: KitchenStatus, extra: Partial<CustomerOrder> = {}) =>
+  ({ status, statusId: 6, ...extra }) as CustomerOrder;
+
 describe('matchesFilter', () => {
-  it('filters by status', () => {
-    const orders = [order(12), order(6), order(11), order(3)];
-    const pick = (filter: Parameters<typeof matchesFilter>[1]) =>
-      orders.filter(o => matchesFilter(o, filter)).map(o => o.statusId);
-    expect(pick('All')).toEqual([12, 6, 11, 3]);
-    expect(pick('Waiting')).toEqual([12]);
-    expect(pick('Accepted')).toEqual([6]);
-    expect(pick('Rejected')).toEqual([11]);
+  const orders = [
+    kitchen('Preparing'),
+    kitchen('Ready'),
+    kitchen('Out for delivery'),
+    kitchen('Delivered'),
+    kitchen('Cancelled'),
+  ];
+  const pick = (filter: Parameters<typeof matchesFilter>[1]) =>
+    orders.filter(o => matchesFilter(o, filter)).map(o => o.status);
+
+  it('filters by kitchen status, as the web does', () => {
+    expect(pick('All')).toHaveLength(5);
+    expect(pick('Preparing')).toEqual(['Preparing']);
+    expect(pick('Ready')).toEqual(['Ready']);
+    expect(pick('Out for delivery')).toEqual(['Out for delivery']);
+    expect(pick('Delivered')).toEqual(['Delivered']);
+    expect(pick('Cancelled')).toEqual(['Cancelled']);
+  });
+
+  it('keeps an order still waiting for the restaurant under All only', () => {
+    const waiting = kitchen('Preparing', { waiting: true, statusId: 12 });
+    expect(matchesFilter(waiting, 'All')).toBe(true);
+    expect(matchesFilter(waiting, 'Preparing')).toBe(false);
+  });
+});
+
+describe('filterCounts', () => {
+  it('counts each chip', () => {
+    const counts = filterCounts([
+      kitchen('Preparing'),
+      kitchen('Preparing', { waiting: true }),
+      kitchen('Ready'),
+      kitchen('Cancelled'),
+    ]);
+    expect(counts).toEqual({
+      All: 4,
+      Preparing: 1,
+      Ready: 1,
+      'Out for delivery': 0,
+      Delivered: 0,
+      Cancelled: 1,
+    });
+  });
+});
+
+describe('isActiveOrder', () => {
+  it('is live while the kitchen still has it', () => {
+    expect(isActiveOrder(kitchen('Preparing'))).toBe(true);
+    expect(isActiveOrder(kitchen('Ready'))).toBe(true);
+    expect(isActiveOrder(kitchen('Out for delivery'))).toBe(true);
+    expect(isActiveOrder(kitchen('Delivered'))).toBe(false);
+    expect(isActiveOrder(kitchen('Cancelled'))).toBe(false);
+  });
+
+  it('is not tracked while the restaurant has not answered', () => {
+    expect(isActiveOrder(kitchen('Preparing', { waiting: true }))).toBe(false);
+  });
+});
+
+describe('miniProgressStep', () => {
+  it('marks how far along Placed, Preparing, Ready, Out for delivery the order is', () => {
+    expect(miniProgressStep(kitchen('Preparing', { waiting: true }))).toBe(0);
+    expect(miniProgressStep(kitchen('Preparing'))).toBe(1);
+    expect(miniProgressStep(kitchen('Ready'))).toBe(2);
+    expect(miniProgressStep(kitchen('Out for delivery'))).toBe(3);
+  });
+
+  it('shows no progress once the order is over', () => {
+    expect(miniProgressStep(kitchen('Delivered'))).toBeNull();
+    expect(miniProgressStep(kitchen('Cancelled'))).toBeNull();
+  });
+});
+
+describe('kitchenSteps', () => {
+  const states = (order: CustomerOrder) => kitchenSteps(order).map(step => step.state);
+
+  it('labels the five steps as the web does', () => {
+    expect(kitchenSteps(kitchen('Preparing')).map(step => step.label)).toEqual([
+      'Placed',
+      'Preparing',
+      'Ready',
+      'Out for delivery',
+      'Delivered',
+    ]);
+  });
+
+  it('fills the steps for each status', () => {
+    expect(states(kitchen('Preparing', { waiting: true }))).toEqual(['done', 'todo', 'todo', 'todo', 'todo']);
+    expect(states(kitchen('Preparing'))).toEqual(['done', 'current', 'todo', 'todo', 'todo']);
+    expect(states(kitchen('Ready'))).toEqual(['done', 'done', 'current', 'todo', 'todo']);
+    expect(states(kitchen('Out for delivery'))).toEqual(['done', 'done', 'done', 'current', 'todo']);
+    expect(states(kitchen('Delivered'))).toEqual(['done', 'done', 'done', 'done', 'done']);
+  });
+
+  it('crosses out the step after Placed when the store cancels', () => {
+    const steps = kitchenSteps(kitchen('Cancelled'));
+    expect(steps.map(step => step.state)).toEqual(['done', 'rejected', 'todo', 'todo', 'todo']);
+    expect(steps[1].label).toBe('Cancelled');
+  });
+});
+
+describe('kitchenTone', () => {
+  it('colours each status', () => {
+    expect(kitchenTone('Preparing')).toBe('info');
+    expect(kitchenTone('Ready')).toBe('accent');
+    expect(kitchenTone('Out for delivery')).toBe('solid');
+    expect(kitchenTone('Delivered')).toBe('success');
+    expect(kitchenTone('Cancelled')).toBe('danger');
   });
 });
 
@@ -73,10 +179,17 @@ describe('stageForStatusId', () => {
   });
 });
 
-describe('waitingCount', () => {
-  it('counts only orders waiting for the restaurant', () => {
-    expect(waitingCount(undefined)).toBe(0);
-    expect(waitingCount(mapSalesLogs(SALES_LOGS_SAMPLE))).toBe(1);
+describe('liveOrderCount', () => {
+  it('counts orders waiting for the restaurant or still in the kitchen', () => {
+    expect(liveOrderCount(undefined)).toBe(0);
+    expect(
+      liveOrderCount([
+        kitchen('Preparing', { waiting: true }),
+        kitchen('Ready'),
+        kitchen('Delivered'),
+        kitchen('Cancelled'),
+      ]),
+    ).toBe(2);
   });
 });
 
@@ -114,7 +227,7 @@ describe('in another language', () => {
 
   it('names the filters in English by default', () => {
     expect(filterLabel('All')).toBe('All');
-    expect(filterLabel('Accepted')).toBe('Accepted');
+    expect(filterLabel('Out for delivery')).toBe('Out for delivery');
   });
 
   it('follows the chosen language for labels and months', async () => {

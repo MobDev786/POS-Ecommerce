@@ -382,6 +382,7 @@ describe('localWaitingOrders', () => {
       key: 'hash+A#57',
       orderId: 57,
       receiptCode: 'R-57',
+      restaurant: 'Antalya Kebab',
       statusId: 12,
       statusName: 'Waiting for the restaurant',
       address: 'Main St 1',

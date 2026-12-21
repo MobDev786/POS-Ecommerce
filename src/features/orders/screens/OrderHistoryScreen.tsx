@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -7,37 +7,24 @@ import { QueryBoundary, Screen } from '../../../components/layout';
 import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
 import {
   AppText,
-  Badge,
   Button,
   EmptyState,
   ORDER_CARD_HEIGHT,
-  SegmentedControl,
   SkeletonFill,
   SkeletonOrderCard,
   SkeletonScreen,
-  type BadgeTone,
 } from '../../../components/ui';
-import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
-import { formatPrice } from '../../../utils';
+import { colors, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import type { MainTabParamList, RootStackParamList } from '../../../navigation/types';
-import type { OrderId } from '../../../types';
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
-import { STATUS_ACCEPTED, STATUS_REJECTED } from '../../checkout/hubEvents';
 import { useGetCustomerOrdersQuery, useGetOlderCustomerOrdersQuery } from '../api/ordersApi';
 import { historyHasMore, nextOlderPage, withOlderOrders } from '../orderPages';
 import type { CustomerOrder } from '../customerOrder';
-import {
-  matchesFilter,
-  ORDER_TRACKING_ENABLED,
-  ORDERS_FILTERS,
-  filterLabel,
-  placedOnLabel,
-  STATUS_WAITING,
-  statusLabel,
-  type OrdersFilter,
-} from '../orderProgress';
+import { filterCounts, matchesFilter, type OrdersFilter } from '../orderProgress';
+import { MyOrderCard } from '../components/MyOrderCard';
+import { OrderFilterChips } from '../components/OrderFilterChips';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 import { localWaitingOrders, orderKey, ordersFailureView } from '../../ordersInProgress/orderRules';
@@ -46,15 +33,6 @@ import { t } from '../../../i18n/setup';
 import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
-
-export const statusTone = (statusId: number): BadgeTone =>
-  statusId === STATUS_WAITING
-    ? 'accent'
-    : statusId === STATUS_ACCEPTED
-      ? 'success'
-      : statusId === STATUS_REJECTED
-        ? 'danger'
-        : 'info';
 
 /**
  * My orders: the signed-in customer's orders as the backend reports them,
@@ -120,13 +98,11 @@ export function OrderHistoryScreen() {
         : navigation.navigate('OrderDetail', { orderKey: order.key }),
     [navigation, local],
   );
-  const trackOrder = useCallback(
-    (order: CustomerOrder) => navigation.navigate('OrderTracking', { orderId: order.key as OrderId }),
-    [navigation],
-  );
+  // The live tracking screen comes with the next change; until then Track opens the order.
+  const trackOrder = openOrder;
 
   const renderOrder = useCallback<ListRenderItem<CustomerOrder>>(
-    ({ item }) => <OrderCard order={item} onPress={openOrder} onTrack={trackOrder} />,
+    ({ item }) => <MyOrderCard order={item} onPress={openOrder} onTrack={trackOrder} />,
     [openOrder, trackOrder],
   );
 
@@ -173,6 +149,7 @@ export function OrderHistoryScreen() {
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
           const orders = [...waiting, ...listed];
+          const counts = filterCounts(orders);
           return (
             <FlatList
               data={orders.filter(order => matchesFilter(order, filter))}
@@ -228,13 +205,7 @@ export function OrderHistoryScreen() {
                   ) : null}
                   {orders.length > 0 || failure === 'panel' ? (
                     <View style={styles.filters}>
-                      <SegmentedControl
-                        options={ORDERS_FILTERS}
-                        value={filter}
-                        getLabel={filterLabel}
-                        onChange={setFilter}
-                        accessibilityLabel={t('app.orders.filterLabel')}
-                      />
+                      <OrderFilterChips value={filter} counts={counts} onChange={setFilter} />
                     </View>
                   ) : null}
                 </View>
@@ -278,55 +249,6 @@ export function OrderHistoryScreen() {
 
 const Separator = () => <View style={styles.separator} />;
 
-function OrderCard({
-  order,
-  onPress,
-  onTrack,
-}: {
-  order: CustomerOrder;
-  onPress: (order: CustomerOrder) => void;
-  onTrack: (order: CustomerOrder) => void;
-}) {
-  const label = statusLabel(order.statusId, order.statusName);
-  const where = order.table ?? order.address;
-  const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('app.orders.cardLabel', { code: order.receiptCode, status: label })}
-      onPress={() => onPress(order)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.cardTop}>
-        <View style={styles.cardCopy}>
-          <AppText variant="h3">{t('orders.orderNo', { code: order.receiptCode })}</AppText>
-          <AppText variant="caption" color="textSubtle">
-            {placedOnLabel(order.placedAt)}
-          </AppText>
-          {where ? (
-            <AppText variant="caption" color="textMuted" numberOfLines={1}>
-              {where}
-            </AppText>
-          ) : null}
-          <AppText variant="caption" color="textMuted" numberOfLines={1}>
-            {t('orders.items', { count: itemCount })} · {order.items.map(item => item.name).join(', ')}
-          </AppText>
-        </View>
-        <AppText variant="price">{formatPrice(order.total)}</AppText>
-      </View>
-
-      <View style={styles.cardFooter}>
-        <Badge label={label} tone={statusTone(order.statusId)} />
-        {ORDER_TRACKING_ENABLED ? (
-          <Pressable accessibilityRole="button" onPress={() => onTrack(order)} style={styles.secondaryAction}>
-            <AppText variant="captionStrong">{t('orders.track')}</AppText>
-          </Pressable>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
 /** The real heading, with placeholders only where the orders will go. */
 function HistorySkeleton({ header }: { header: React.ReactNode }) {
   return (
@@ -360,31 +282,11 @@ const styles = StyleSheet.create({
   },
   failedCopy: { flex: 1, gap: spacing.xxs },
 
-  card: {
-    padding: spacing.md,
-    gap: spacing.md,
-    ...surfaces.card,
-  },
-  cardTop: { flexDirection: 'row', gap: spacing.md },
-  cardCopy: { flex: 1, gap: spacing.xxs },
-  cardFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  secondaryAction: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
 
   separator: { height: spacing.md },
   empty: { paddingTop: spacing.xl },
   grow: { flexGrow: 1 },
   noOrders: { flex: 1, justifyContent: 'center' },
-  pressed: { opacity: 0.92 },
   skeleton: { flex: 1 },
   skeletonCards: { marginTop: spacing.lg },
 });

@@ -29,6 +29,10 @@ export type CustomerOrder = {
   salesOrderID: string;
   siteHash: string;
   receiptCode: string;
+  /** outletName: the outlet it was ordered from. */
+  restaurant?: string;
+  /** paymentMethod, as the backend names it. */
+  payment?: string;
   /** sellDate, as the backend sends it. */
   placedAt: string;
   statusId: number;

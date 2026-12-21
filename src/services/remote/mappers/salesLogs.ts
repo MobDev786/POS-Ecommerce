@@ -29,6 +29,8 @@ type SaleTrackDto = {
 
 type SalesLogDto = {
   siteHash?: string;
+  outletName?: string | null;
+  paymentMethod?: string | null;
   salesOrderID?: string;
   receiptCode?: string;
   sellDate?: string;
@@ -83,6 +85,8 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     salesOrderID,
     siteHash,
     receiptCode: text(dto.receiptCode),
+    restaurant: optional(dto.outletName),
+    payment: optional(dto.paymentMethod),
     placedAt: text(dto.sellDate),
     statusId: Number(dto.salesOrderStatusID ?? 0),
     statusName: optional(dto.statusName),

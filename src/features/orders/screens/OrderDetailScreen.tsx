@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { Screen, ScreenHeader } from '../../../components/layout';
-import { AppText, Badge, Icon, Skeleton, SkeletonScreen } from '../../../components/ui';
+import { AppText, Icon, Skeleton, SkeletonScreen } from '../../../components/ui';
 import { colors, radii, SCREEN_GUTTER, spacing, surfaces } from '../../../theme';
 import { formatPrice } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
@@ -13,10 +13,10 @@ import { ordersApi, useGetCustomerOrdersQuery } from '../api/ordersApi';
 import { orderDiscount, sameOrderKey } from '../customerOrder';
 import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
-import { kitchenStatusLabel, orderDetailView, orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
+import { isActiveOrder, kitchenStatusLabel, kitchenSteps, orderDetailView, placedOnLabel } from '../orderProgress';
+import { CancelReason, OrderStatusPill } from '../components/MyOrderCard';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { t } from '../../../i18n/setup';
-import { statusTone } from './OrderHistoryScreen';
 
 /**
  * One of My orders, from the list the Orders tab loaded, kept live while
@@ -64,7 +64,6 @@ export function OrderDetailScreen() {
     );
   }
 
-  const label = statusLabel(order.statusId, order.statusName);
   const where = order.table ?? order.address;
   const discount = orderDiscount(order);
 
@@ -74,12 +73,27 @@ export function OrderDetailScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.card, styles.progress]}>
+          {order.restaurant ? <AppText variant="h2">{order.restaurant}</AppText> : null}
           <View style={styles.statusRow}>
             <AppText variant="h3">{t('orders.currentStatus')}</AppText>
-            <Badge label={label} tone={statusTone(order.statusId)} />
+            <OrderStatusPill order={order} />
           </View>
+          {order.status === 'Cancelled' && !order.waiting && order.reason ? <CancelReason reason={order.reason} /> : null}
           <OrderNumberCard receiptCode={order.receiptCode} />
-          <OrderTimeline steps={orderSteps(stageForStatusId(order.statusId))} />
+          <View style={styles.statusRow}>
+            <AppText variant="eyebrow" color="textMuted">
+              {t('orders.progress')}
+            </AppText>
+            {isActiveOrder(order) ? (
+              <View style={styles.live}>
+                <View style={styles.liveDot} />
+                <AppText variant="label" color="accentPressed">
+                  {t('restaurantsListing.live')}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+          <OrderTimeline steps={kitchenSteps(order)} />
         </View>
 
         <View style={styles.card}>
@@ -152,7 +166,7 @@ function OrderDetailSkeleton() {
             <Skeleton width={96} height={24} radius={radii.pill} />
           </View>
           <Skeleton height={64} radius={radii.lg} />
-          {[0, 1, 2, 3].map(step => (
+          {[0, 1, 2, 3, 4].map(step => (
             <View key={step} style={styles.metaRow}>
               <Skeleton width={28} height={28} radius={radii.pill} />
               <Skeleton width={step % 2 ? '45%' : '60%'} height={14} />
@@ -228,5 +242,7 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginVertical: spacing.md },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.xxs },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  live: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  liveDot: { width: 6, height: 6, borderRadius: radii.pill, backgroundColor: colors.accent },
   skeletonCards: { gap: spacing.lg },
 });

@@ -11,7 +11,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { selectUser, signedOut } from '../../auth/authSlice';
 import { useGetCustomerOrdersQuery } from '../../orders/api/ordersApi';
-import { waitingCount } from '../../orders/orderProgress';
+import { liveOrderCount as countLiveOrders } from '../../orders/orderProgress';
 import type { RootStackParamList } from '../../../navigation/types';
 import { SettingsRow } from '../components/SettingsRow';
 import { languageInfo } from '../../../i18n/languages';
@@ -41,7 +41,7 @@ export function AccountScreen() {
   const user = useAppSelector(selectUser);
 
   const { data: orders } = useGetCustomerOrdersQuery(undefined, { skip: !user });
-  const liveOrderCount = useMemo(() => waitingCount(orders), [orders]);
+  const liveOrderCount = useMemo(() => countLiveOrders(orders), [orders]);
 
   const handleSignOut = useCallback(() => dispatch(signedOut()), [dispatch]);
   const goToSignIn = useCallback(() => navigation.navigate('SignIn'), [navigation]);

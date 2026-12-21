@@ -327,6 +327,7 @@ export function localWaitingOrders(
       salesOrderID: order.salesOrderID,
       siteHash: order.siteHash,
       receiptCode: order.receiptCode || String(order.orderId),
+      restaurant: order.storeName || undefined,
       placedAt: localStamp(placedAt(order)),
       statusId: STATUS_WAITING,
       statusName: IN_PROGRESS.stage[stage(order, now).id === 'slow' ? 'slow' : 'pending'],

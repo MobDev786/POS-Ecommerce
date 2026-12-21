@@ -4,15 +4,13 @@ import type { KitchenStatus } from './orderTracking';
 import i18n, { t } from '../../i18n/setup';
 import { CHECKOUT } from '../ordersInProgress/copy';
 import type { IconName } from '../../components/ui/Icon';
+import type { BadgeTone } from '../../components/ui/Badge';
 
 /**
  * Where an order stands, in the web's terms: placed, waiting for the
  * restaurant, then accepted (and paid, which follows acceptance at once) or
  * rejected. Nothing comes after that until tracking APIs exist.
  */
-
-/** The map and rider screen waits for the backend's tracking APIs. */
-export const ORDER_TRACKING_ENABLED = false;
 
 /** A new sale, waiting for the restaurant. */
 export const STATUS_WAITING = 12;
@@ -62,32 +60,100 @@ export function kitchenNotice(status: KitchenStatus, reason?: string): { type: '
   };
 }
 
-export type OrdersFilter = 'All' | 'Waiting' | 'Accepted' | 'Rejected';
+/** My orders' chips, as the web's: every order, or one kitchen status. */
+export type OrdersFilter = 'All' | KitchenStatus;
 
-export const ORDERS_FILTERS: readonly OrdersFilter[] = ['All', 'Waiting', 'Accepted', 'Rejected'];
-
-const FILTER_STATUS: Record<Exclude<OrdersFilter, 'All'>, number> = {
-  Waiting: STATUS_WAITING,
-  Accepted: STATUS_ACCEPTED,
-  Rejected: STATUS_REJECTED,
-};
+export const ORDERS_FILTERS: readonly OrdersFilter[] = [
+  'All',
+  'Preparing',
+  'Ready',
+  'Out for delivery',
+  'Delivered',
+  'Cancelled',
+];
 
 /** A filter's name in the current language; the ids stay English. */
-export function filterLabel(filter: OrdersFilter): string {
-  switch (filter) {
-    case 'All':
-      return t('orders.status.all');
-    case 'Waiting':
-      return t('app.orders.waiting');
-    case 'Accepted':
-      return t('checkout.scenario.completing.badge');
-    case 'Rejected':
-      return t('app.orders.rejected');
+export const filterLabel = (filter: OrdersFilter): string =>
+  filter === 'All' ? t('orders.status.all') : kitchenStatusLabel(filter);
+
+/** An order the restaurant has not answered yet is under All only: the kitchen has nothing to say of it. */
+export const matchesFilter = (order: CustomerOrder, filter: OrdersFilter): boolean =>
+  filter === 'All' || (!order.waiting && order.status === filter);
+
+/** How many orders each chip holds. */
+export function filterCounts(orders: readonly CustomerOrder[]): Record<OrdersFilter, number> {
+  const counts = Object.fromEntries(ORDERS_FILTERS.map(filter => [filter, 0])) as Record<OrdersFilter, number>;
+  for (const order of orders) {
+    for (const filter of ORDERS_FILTERS) {
+      if (matchesFilter(order, filter)) {
+        counts[filter] += 1;
+      }
+    }
   }
+  return counts;
 }
 
-export const matchesFilter = (order: CustomerOrder, filter: OrdersFilter): boolean =>
-  filter === 'All' || order.statusId === FILTER_STATUS[filter];
+const ACTIVE: readonly KitchenStatus[] = ['Preparing', 'Ready', 'Out for delivery'];
+
+/** Accepted and still with the kitchen or the rider: the web's live orders, which can be tracked. */
+export const isActiveOrder = (order: CustomerOrder): boolean => !order.waiting && ACTIVE.includes(order.status);
+
+/**
+ * How far along Placed → Preparing → Ready → Out for delivery the card's
+ * small progress is (0-3); none once delivered or cancelled.
+ */
+export function miniProgressStep(order: CustomerOrder): number | null {
+  if (order.waiting) {
+    return 0;
+  }
+  const index = ACTIVE.indexOf(order.status);
+  return index < 0 ? null : index + 1;
+}
+
+const KITCHEN_STEPS: readonly { status: KitchenStatus | 'Placed'; key: string; icon: IconName }[] = [
+  { status: 'Placed', key: 'placed', icon: 'check' },
+  { status: 'Preparing', key: 'preparing', icon: 'clock' },
+  { status: 'Ready', key: 'ready', icon: 'bag' },
+  { status: 'Out for delivery', key: 'outForDelivery', icon: 'bike' },
+  { status: 'Delivered', key: 'delivered', icon: 'home' },
+];
+
+/**
+ * The order's way from Placed to Delivered, as the web's details panel
+ * shows it. A cancelled order is crossed out after Placed.
+ */
+export function kitchenSteps(order: CustomerOrder): ProgressStep[] {
+  const cancelled = !order.waiting && order.status === 'Cancelled';
+  // The step the order is on: 0 while waiting, 5 (past the end) once delivered.
+  const at = order.waiting || cancelled ? 0 : order.status === 'Delivered' ? 5 : ACTIVE.indexOf(order.status) + 1;
+  return KITCHEN_STEPS.map((step, index) => {
+    const rejected = cancelled && index === 1;
+    const state: StepState = rejected
+      ? 'rejected'
+      : index === 0 || index < at
+        ? 'done'
+        : index === at
+          ? 'current'
+          : 'todo';
+    return {
+      key: step.key,
+      label: rejected ? kitchenStatusLabel('Cancelled') : t(`orders.status.${step.key}`),
+      state,
+      icon: step.icon,
+    };
+  });
+}
+
+const KITCHEN_TONE: Record<KitchenStatus, BadgeTone> = {
+  Preparing: 'info',
+  Ready: 'accent',
+  'Out for delivery': 'solid',
+  Delivered: 'success',
+  Cancelled: 'danger',
+};
+
+/** The status pill's colour. */
+export const kitchenTone = (status: KitchenStatus): BadgeTone => KITCHEN_TONE[status];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -115,9 +181,9 @@ export function placedOnLabel(placedAt: string): string {
   return `${Number(day)} ${monthName(Number(month) - 1)} ${year}, ${hours}:${minutes}`;
 }
 
-/** How many orders are still waiting for the restaurant. */
-export const waitingCount = (orders: readonly CustomerOrder[] | undefined): number =>
-  (orders ?? []).filter(order => order.statusId === STATUS_WAITING).length;
+/** How many orders are still going: waiting for the restaurant, or with the kitchen or the rider. */
+export const liveOrderCount = (orders: readonly CustomerOrder[] | undefined): number =>
+  (orders ?? []).filter(order => order.waiting || isActiveOrder(order)).length;
 
 export type ProgressStage = 'sending' | 'waiting' | 'accepted' | 'rejected' | 'placed';
 export type StepState = 'done' | 'current' | 'rejected' | 'todo';
