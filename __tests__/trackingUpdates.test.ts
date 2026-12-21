@@ -92,10 +92,9 @@ describe('applyTrackingUpdate (in place, no refetch)', () => {
     expect(list).toEqual(orders());
   });
 
-  it('ignores the same id at another store, and an update that names no store', () => {
+  it('ignores the same id at another store', () => {
     const list = orders();
     expect(applyTrackingUpdate(list, update({ siteHash: 'other' }))).toBe(false);
-    expect(applyTrackingUpdate(list, update({ siteHash: null }))).toBe(false);
     expect(list).toEqual(orders());
   });
 });
@@ -104,6 +103,18 @@ describe('findTrackedOrder', () => {
   it('finds the order an update is about, by id and store', () => {
     const list = orders();
     expect(findTrackedOrder(list, update({}))).toBe(list[0]);
+  });
+
+  it('finds it by id alone when the update names no store (item updates after the accept)', () => {
+    const list = orders();
+    expect(findTrackedOrder(list, update({ siteHash: null, isAll: false }))).toBe(list[0]);
+    expect(findTrackedOrder(list, update({ siteHash: null, orderId: 1 }))).toBeUndefined();
+  });
+
+  it('applies an update that names no store, by id alone', () => {
+    const list = orders();
+    expect(applyTrackingUpdate(list, update({ siteHash: null, statusName: 'Out for delivery' }))).toBe(true);
+    expect(list[0].status).toBe('Out for delivery');
   });
 
   it('finds nothing for another order or another store', () => {

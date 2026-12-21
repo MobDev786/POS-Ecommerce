@@ -50,7 +50,7 @@ export function parseTrackingUpdated(raw: unknown): TrackingUpdate | null {
  */
 export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpdate): boolean {
   const status = statusFromName(update.statusName);
-  const index = matchEvent(orders, { orderId: update.orderId, statusId: 0, siteHash: update.siteHash });
+  const index = trackedIndex(orders, update);
   if (!status || index === -1) {
     return false;
   }
@@ -63,7 +63,20 @@ export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpd
   return true;
 }
 
-/** The order an update is about, by id and store, if the list has it. */
+/**
+ * Which order an update is about: by id and store, or by id alone when it
+ * names no store. Only the update at the accept carries the siteHash; the
+ * item updates after it bring just salesOrderId (seen live), and the web
+ * matches on that id alone.
+ */
+function trackedIndex(orders: readonly CustomerOrder[], update: TrackingUpdate): number {
+  if (!update.siteHash) {
+    return orders.findIndex(order => order.orderId === update.orderId);
+  }
+  return matchEvent(orders, { orderId: update.orderId, statusId: 0, siteHash: update.siteHash });
+}
+
+/** The order an update is about, if the list has it. */
 export function findTrackedOrder(
   orders: readonly CustomerOrder[] | undefined,
   update: TrackingUpdate,
@@ -71,6 +84,6 @@ export function findTrackedOrder(
   if (!orders) {
     return undefined;
   }
-  const index = matchEvent(orders, { orderId: update.orderId, statusId: 0, siteHash: update.siteHash });
+  const index = trackedIndex(orders, update);
   return index === -1 ? undefined : orders[index];
 }
