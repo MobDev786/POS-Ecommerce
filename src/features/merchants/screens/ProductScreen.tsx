@@ -29,6 +29,7 @@ import type { RecipeExtraGroup } from '../../../types';
 import { lineAdded, recipeLineAdded } from '../../basket/basketSlice';
 import { buildRecipeAdd } from '../../basket/recipeLines';
 import { useBasketSwitchGuard } from '../../dineIn/useBasketSwitchGuard';
+import { useTableGuard } from '../../dineIn/useTableGuard';
 import { closedStoreNotice } from '../openingText';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery, useGetProductQuery, useGetRecipeQuery } from '../api/merchantsApi';
@@ -79,6 +80,7 @@ export function ProductScreen() {
   const canAdd = selection.isValid && !recipeQuery.isLoading && !recipe?.isUnavailable && !closed;
 
   const guardBasketSwitch = useBasketSwitchGuard();
+  const tableGuard = useTableGuard(params.merchantId);
 
   const addToBasket = useCallback(() => {
     const product = query.data?.product;
@@ -286,6 +288,14 @@ export function ProductScreen() {
                     </View>
                   </View>
                 ) : null}
+                {tableGuard.away ? (
+                  // At this restaurant's table, not confirmed there: look, don't add.
+                  <Button
+                    label={t('venueCheck.farHint')}
+                    variant="outline"
+                    onPress={tableGuard.allow}
+                  />
+                ) : (
                 <View style={styles.footerRow}>
                 <QuantityStepper
                   quantity={selection.quantity}
@@ -301,6 +311,7 @@ export function ProductScreen() {
                   onPress={addToBasket}
                 />
                 </View>
+                )}
               </View>
             </>
           );

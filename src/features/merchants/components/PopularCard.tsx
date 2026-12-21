@@ -17,6 +17,8 @@ export type PopularCardProps = {
   quantityInBasket: number;
   onPress: (product: Product) => void;
   onAdd: (product: Product) => void;
+  /** False while ordering is closed to the customer (at a table, not confirmed there): no add button. */
+  canAdd?: boolean;
 };
 
 /**
@@ -28,7 +30,7 @@ export type PopularCardProps = {
  * full-width row — type that was chosen for a wide card always looks oversized
  * once the card gets small.
  */
-function PopularCardBase({ product, quantityInBasket, onPress, onAdd }: PopularCardProps) {
+function PopularCardBase({ product, quantityInBasket, onPress, onAdd, canAdd = true }: PopularCardProps) {
   const handlePress = useCallback(() => onPress(product), [onPress, product]);
   const handleAdd = useCallback(() => onAdd(product), [onAdd, product]);
 
@@ -41,6 +43,7 @@ function PopularCardBase({ product, quantityInBasket, onPress, onAdd }: PopularC
       <View style={styles.media}>
         <AppImage source={{ uri: product.imageUrl }} style={styles.image} />
 
+        {canAdd ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('app.stores.addLabel', { name: product.name })}
@@ -55,6 +58,7 @@ function PopularCardBase({ product, quantityInBasket, onPress, onAdd }: PopularC
             <Icon name="plus" size={14} color={colors.textInverse} />
           )}
         </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.body}>

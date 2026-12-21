@@ -11,10 +11,12 @@ export type MenuItemRowProps = {
   /** How many of this item are already in the basket, if any. */
   quantityInBasket?: number;
   onPress: (product: Product) => void;
+  /** False while ordering is closed to the customer (at a table, not confirmed there): no add button. */
+  canAdd?: boolean;
 };
 
 /** A restaurant menu line: copy on the left, photo and add button right. */
-function MenuItemRowBase({ product, quantityInBasket = 0, onPress }: MenuItemRowProps) {
+function MenuItemRowBase({ product, quantityInBasket = 0, onPress, canAdd = true }: MenuItemRowProps) {
   const handlePress = useCallback(() => onPress(product), [onPress, product]);
   const isInBasket = quantityInBasket > 0;
 
@@ -52,9 +54,11 @@ function MenuItemRowBase({ product, quantityInBasket = 0, onPress }: MenuItemRow
 
       <View>
         <AppImage source={{ uri: product.imageUrl }} style={styles.image} />
-        <View style={styles.add}>
-          <Icon name="plus" size={16} color={colors.textInverse} />
-        </View>
+        {canAdd ? (
+          <View style={styles.add}>
+            <Icon name="plus" size={16} color={colors.textInverse} />
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -95,5 +99,6 @@ export const MenuItemRow = memo(
   (prev, next) =>
     prev.product === next.product &&
     prev.quantityInBasket === next.quantityInBasket &&
-    prev.onPress === next.onPress,
+    prev.onPress === next.onPress &&
+    prev.canAdd === next.canAdd,
 );

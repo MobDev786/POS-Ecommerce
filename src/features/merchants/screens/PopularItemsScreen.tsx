@@ -22,6 +22,7 @@ import { useGetMerchantQuery } from '../api/merchantsApi';
 import { MenuItemRow } from '../components/MenuItemRow';
 import { t } from '../../../i18n/setup';
 import { usePullRefresh } from '../../network/usePullRefresh';
+import { useTableGuard } from '../../dineIn/useTableGuard';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -38,6 +39,8 @@ export function PopularItemsScreen() {
   const quantities = useAppSelector(selectBasketQuantities);
 
   const query = useGetMerchantQuery(params.merchantId);
+  // At this restaurant's table but not confirmed there: browse only.
+  const tableGuard = useTableGuard(params.merchantId);
 
   const { refreshing, onRefresh } = usePullRefresh(query.refetch);
 
@@ -56,9 +59,10 @@ export function PopularItemsScreen() {
         product={item}
         quantityInBasket={quantities[item.id] ?? 0}
         onPress={openProduct}
+        canAdd={!tableGuard.away}
       />
     ),
-    [quantities, openProduct],
+    [quantities, openProduct, tableGuard.away],
   );
 
   return (

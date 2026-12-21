@@ -265,6 +265,7 @@ export function MerchantScreen() {
                 product={item}
                 quantityInBasket={quantities[item.id] ?? 0}
                 onPress={openProduct}
+                canAdd={!tableGuard.away}
               />
             </View>
           );
@@ -276,6 +277,7 @@ export function MerchantScreen() {
               onPress={openProduct}
               onAdd={product => addGrocery(detail, product)}
               onChangeQuantity={(product, quantity) => setGroceryQuantity(detail, product, quantity)}
+              canAdd={!tableGuard.away}
             />
           );
 
@@ -381,6 +383,7 @@ export function MerchantScreen() {
                                   ? openProduct(product)
                                   : addGrocery(detail, product)
                               }
+                              canAdd={!tableGuard.away}
                             />
                           )}
                         />

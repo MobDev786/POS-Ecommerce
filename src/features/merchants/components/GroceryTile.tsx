@@ -12,6 +12,8 @@ export type GroceryTileProps = {
   onPress: (product: Product) => void;
   onAdd: (product: Product) => void;
   onChangeQuantity: (product: Product, quantity: number) => void;
+  /** False while ordering is closed to the customer (at a table, not confirmed there): no add button. */
+  canAdd?: boolean;
 };
 
 /**
@@ -24,6 +26,7 @@ function GroceryTileBase({
   onPress,
   onAdd,
   onChangeQuantity,
+  canAdd = true,
 }: GroceryTileProps) {
   const handlePress = useCallback(() => onPress(product), [onPress, product]);
   const handleAdd = useCallback(() => onAdd(product), [onAdd, product]);
@@ -50,7 +53,7 @@ function GroceryTileBase({
         {isDiscounted ? <Badge label={t('item.save')} tone="solid" style={styles.save} /> : null}
 
         <View style={styles.control}>
-          {quantityInBasket > 0 ? (
+          {!canAdd ? null : quantityInBasket > 0 ? (
             <View style={styles.stepper}>
               <QuantityStepper
                 compact
