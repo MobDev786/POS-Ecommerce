@@ -1,5 +1,6 @@
 import { matchEvent, normaliseSiteHash } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
+import { applyTrackingEvent, statusFromName } from './orderTracking';
 
 /**
  * OrderTrackingUpdated, from the web's order hub: a new status name for a
@@ -12,6 +13,8 @@ export type TrackingUpdate = {
   trackItemId: number | null;
   isAll: boolean;
   siteHash: string | null;
+  /** Why it was cancelled, when the store says. */
+  reason: string;
 };
 
 const toNumber = (value: unknown) => parseInt(String(value ?? '').split('&&')[0], 10);
@@ -32,35 +35,30 @@ export function parseTrackingUpdated(raw: unknown): TrackingUpdate | null {
     trackItemId: isId(trackItemId) ? trackItemId : null,
     isAll: Boolean(message.isAll ?? message.IsAll),
     siteHash: siteHash ? normaliseSiteHash(String(siteHash)) : null,
+    reason: String(
+      message.reason ?? message.cancelReason ?? message.rejectionReason ?? message.statusReason ?? '',
+    ).trim(),
   };
 }
 
 /**
- * Applies an update in place (an RTK Query draft). Which id an item update
- * carries isn't documented, so it is matched to the tracking id first, then
- * to the item's own id; an update that matches nothing changes nothing.
+ * Applies an update in place (an RTK Query draft), as the web does, with no
+ * refetch: a whole-order update moves the order and its items; an item
+ * update moves that item (matched by tracking id, then item id) and the
+ * order follows its items. False when it is not about one of these orders,
+ * or names a status nobody knows.
  */
-export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpdate): void {
+export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpdate): boolean {
+  const status = statusFromName(update.statusName);
   const index = matchEvent(orders, { orderId: update.orderId, statusId: 0, siteHash: update.siteHash });
-  if (index === -1) {
-    return;
+  if (!status || index === -1) {
+    return false;
   }
-  const order = orders[index];
-  if (changesWholeOrder(update)) {
-    order.statusName = update.statusName;
-    return;
-  }
-  const item =
-    order.items.find(candidate => candidate.trackingId && toNumber(candidate.trackingId) === update.trackItemId) ??
-    order.items.find(candidate => toNumber(candidate.id) === update.trackItemId);
-  if (item) {
-    item.statusName = update.statusName;
-  }
+  orders[index] = applyTrackingEvent(orders[index], {
+    status,
+    trackItemId: update.trackItemId,
+    isAll: update.isAll,
+    reason: update.reason,
+  });
+  return true;
 }
-
-/**
- * Whether the update is about the whole order rather than one item. Only the
- * name comes with it, so My orders fetches the order again to bring its
- * status id (badge colour, filter, timeline) in line with that name.
- */
-export const changesWholeOrder = (update: TrackingUpdate): boolean => update.isAll || update.trackItemId === null;

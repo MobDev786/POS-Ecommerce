@@ -556,6 +556,13 @@ describe('transit orders (the web transit flow)', () => {
     ]);
   });
 
+  it('keys a waiting transit order apart from a sale with the same number', () => {
+    expect(orderDetailKey(transitOrder())).toBe('hash+A#T24');
+    expect(orderDetailKey(transitOrder({ salesOrderID: '57&&_g', orderId: 57 }))).toBe('hash+A#57');
+    const [row] = localWaitingOrders([transitOrder()], ['hash+A#24'], NOW);
+    expect(row).toMatchObject({ key: 'hash+A#T24', receiptCode: 'T-24', status: 'Preparing', waiting: true });
+  });
+
   it('leaves transit orders out of the sales-log catch-up: they have no sale yet', () => {
     const logs = [{ orderId: 24, siteHash: 'hash+A', statusId: 11 }];
     expect(missedRejections([transitOrder()], logs, NOW)).toEqual([]);

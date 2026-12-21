@@ -1,6 +1,6 @@
 import { ORDER_279 } from '../src/services/mock/salesLogsSample';
 import { mapSalesLogs } from '../src/services/remote/mappers/salesLogs';
-import { applyTrackingUpdate, changesWholeOrder, parseTrackingUpdated, type TrackingUpdate } from '../src/features/orders/trackingUpdates';
+import { applyTrackingUpdate, parseTrackingUpdated, type TrackingUpdate } from '../src/features/orders/trackingUpdates';
 
 const HASH = 'ya4qiSVBBQo+KIObs6LsQrYzNtCiwk2N';
 const orders = () => mapSalesLogs({ tracks: [ORDER_279] });
@@ -10,6 +10,7 @@ const update = (over: Partial<TrackingUpdate>): TrackingUpdate => ({
   trackItemId: null,
   isAll: true,
   siteHash: HASH,
+  reason: '',
   ...over,
 });
 
@@ -21,6 +22,7 @@ describe('parseTrackingUpdated', () => {
       trackItemId: 304,
       isAll: false,
       siteHash: 'a+b',
+      reason: '',
     };
     expect(
       parseTrackingUpdated({ salesOrderId: '279&&_x', orderStatusName: 'Ready', trackItemId: 304, isAll: false, siteHash: 'a b' }),
@@ -43,54 +45,57 @@ describe('parseTrackingUpdated', () => {
       trackItemId: null,
       isAll: false,
       siteHash: null,
+      reason: '',
     });
+  });
+
+  it('reads the reason of a cancellation, in any of its names', () => {
+    expect(parseTrackingUpdated({ salesOrderId: 279, orderStatusName: 'Cancelled', cancelReason: ' Out of stock ' })?.reason).toBe(
+      'Out of stock',
+    );
+    expect(parseTrackingUpdated({ salesOrderId: 279, orderStatusName: 'Cancelled', reason: 'Closed' })?.reason).toBe('Closed');
   });
 });
 
-describe('applyTrackingUpdate', () => {
-  it('sets the order status when isAll', () => {
+describe('applyTrackingUpdate (in place, no refetch)', () => {
+  it('moves the whole order and every item', () => {
     const list = orders();
-    applyTrackingUpdate(list, update({ isAll: true }));
-    expect(list[0].statusName).toBe('Ready');
-    expect(list[0].items.every(item => item.statusName === undefined)).toBe(true);
+    expect(applyTrackingUpdate(list, update({ isAll: true }))).toBe(true);
+    expect(list[0].status).toBe('Ready');
+    expect(list[0].items.map(item => item.status)).toEqual(['Ready', 'Ready']);
   });
 
-  it("sets one item's status by its tracking id", () => {
+  it('moves one item by its tracking id, and the order follows its items', () => {
     const list = orders();
+    applyTrackingUpdate(list, update({ isAll: true, statusName: 'preparing' }));
     applyTrackingUpdate(list, update({ isAll: false, trackItemId: 304 }));
-    expect(list[0].items.map(item => item.statusName)).toEqual(['Ready', undefined]);
-    expect(list[0].statusName).toBeUndefined();
+    expect(list[0].items.map(item => item.status)).toEqual(['Ready', 'Preparing']);
+    expect(list[0].status).toBe('Preparing');
   });
 
   it('falls back to the item id', () => {
     const list = orders();
+    applyTrackingUpdate(list, update({ isAll: true, statusName: 'preparing' }));
     applyTrackingUpdate(list, update({ isAll: false, trackItemId: 385 }));
-    expect(list[0].items.map(item => item.statusName)).toEqual([undefined, 'Ready']);
+    expect(list[0].items.map(item => item.status)).toEqual(['Preparing', 'Ready']);
   });
 
-  it('leaves the order alone for an unknown item', () => {
+  it('keeps the reason a cancellation gives', () => {
     const list = orders();
-    applyTrackingUpdate(list, update({ isAll: false, trackItemId: 999 }));
+    applyTrackingUpdate(list, update({ statusName: 'cancelled', reason: 'Out of stock' }));
+    expect(list[0]).toMatchObject({ status: 'Cancelled', reason: 'Out of stock' });
+  });
+
+  it('changes nothing for a name it does not know', () => {
+    const list = orders();
+    expect(applyTrackingUpdate(list, update({ statusName: 'lunch' }))).toBe(false);
     expect(list).toEqual(orders());
   });
 
-  it('ignores the same id at another store', () => {
+  it('ignores the same id at another store, and an update that names no store', () => {
     const list = orders();
-    applyTrackingUpdate(list, update({ siteHash: 'other' }));
+    expect(applyTrackingUpdate(list, update({ siteHash: 'other' }))).toBe(false);
+    expect(applyTrackingUpdate(list, update({ siteHash: null }))).toBe(false);
     expect(list).toEqual(orders());
-  });
-
-  it('ignores an update that names no store', () => {
-    const list = orders();
-    applyTrackingUpdate(list, update({ siteHash: null }));
-    expect(list).toEqual(orders());
-  });
-});
-
-describe('changesWholeOrder', () => {
-  it('is true when the update names the whole order, so its status id is fetched again', () => {
-    expect(changesWholeOrder(update({ isAll: true, trackItemId: 5 }))).toBe(true);
-    expect(changesWholeOrder(update({ isAll: false, trackItemId: null }))).toBe(true);
-    expect(changesWholeOrder(update({ isAll: false, trackItemId: 5 }))).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import { STATUS_ACCEPTED, STATUS_REJECTED } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
+import type { KitchenStatus } from './orderTracking';
 import i18n, { t } from '../../i18n/setup';
 import { CHECKOUT } from '../ordersInProgress/copy';
 import type { IconName } from '../../components/ui/Icon';
@@ -30,6 +31,35 @@ export function statusLabel(statusId: number, statusName?: string): string {
     default:
       return t('checkout.toast.placedTitle');
   }
+}
+
+const KITCHEN_KEY: Record<KitchenStatus, string> = {
+  Preparing: 'preparing',
+  Ready: 'ready',
+  'Out for delivery': 'outForDelivery',
+  Delivered: 'delivered',
+  Cancelled: 'cancelled',
+};
+
+/** A kitchen status in the current language ("Ready"), the web's orders.status texts. */
+export const kitchenStatusLabel = (status: KitchenStatus): string => t(`orders.status.${KITCHEN_KEY[status]}`);
+
+const NOTICE_KEY: Record<KitchenStatus, string> = {
+  Preparing: 'confirmed',
+  Ready: 'ready',
+  'Out for delivery': 'onTheWay',
+  Delivered: 'delivered',
+  Cancelled: 'cancelled',
+};
+
+/** What the customer is told when an order moves on, as the web's notices. */
+export function kitchenNotice(status: KitchenStatus, reason?: string): { type: 'success' | 'error'; title: string; message: string } {
+  const key = NOTICE_KEY[status];
+  return {
+    type: status === 'Cancelled' ? 'error' : 'success',
+    title: t(`orders.notice.${key}Title`),
+    message: status === 'Cancelled' && reason ? reason : t(`orders.notice.${key}`),
+  };
 }
 
 export type OrdersFilter = 'All' | 'Waiting' | 'Accepted' | 'Rejected';

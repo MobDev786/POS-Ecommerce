@@ -330,6 +330,8 @@ export function localWaitingOrders(
       placedAt: localStamp(placedAt(order)),
       statusId: STATUS_WAITING,
       statusName: IN_PROGRESS.stage[stage(order, now).id === 'slow' ? 'slow' : 'pending'],
+      status: 'Preparing' as const,
+      waiting: true,
       address: order.address || undefined,
       // Euros here, cents in My orders.
       deliveryFee: Math.round(order.deliveryFee * 100),
@@ -418,8 +420,10 @@ export function ordersCard(orders: readonly OrderInProgress[]): OrdersCard | nul
 }
 
 /** The order's key in My orders, to open its progress there. */
-export const orderDetailKey = (order: Pick<OrderInProgress, 'siteHash' | 'orderId'>) =>
-  `${order.siteHash}#${order.orderId}`;
+export const orderDetailKey = (
+  order: Pick<OrderInProgress, 'siteHash' | 'orderId'> & Partial<Pick<OrderInProgress, 'transit' | 'transitOrderId' | 'salesOrderID'>>,
+) =>
+  order.transit && !order.salesOrderID ? `${order.siteHash}#T${order.transitOrderId}` : `${order.siteHash}#${order.orderId}`;
 
 export type OrderScreen =
   | { name: 'WaitingForRestaurant'; params: { keys: string[] } }

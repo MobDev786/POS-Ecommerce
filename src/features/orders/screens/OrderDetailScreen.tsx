@@ -13,7 +13,7 @@ import { ordersApi, useGetCustomerOrdersQuery } from '../api/ordersApi';
 import { orderDiscount, sameOrderKey } from '../customerOrder';
 import { OrderNumberCard } from '../components/OrderNumberCard';
 import { OrderTimeline } from '../components/OrderTimeline';
-import { orderDetailView, orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
+import { kitchenStatusLabel, orderDetailView, orderSteps, placedOnLabel, stageForStatusId, statusLabel } from '../orderProgress';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { t } from '../../../i18n/setup';
 import { statusTone } from './OrderHistoryScreen';
@@ -112,9 +112,9 @@ export function OrderDetailScreen() {
                   </AppText>
                 </View>
               ) : null}
-              {item.statusName ? (
+              {item.status ? (
                 <AppText variant="caption" color="textAccent" style={styles.itemExtra}>
-                  {item.statusName}
+                  {kitchenStatusLabel(item.status)}
                 </AppText>
               ) : null}
             </View>

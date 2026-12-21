@@ -8,7 +8,10 @@ import { useAppDispatch } from '../../store/hooks';
 import type { AppStore } from '../../store';
 import { ordersApi } from './api/ordersApi';
 import { createCatchUp } from './ordersCatchUp';
-import { applyTrackingUpdate, changesWholeOrder } from './trackingUpdates';
+import { applyTrackingUpdate } from './trackingUpdates';
+import { kitchenNotice } from './orderProgress';
+import { statusFromName } from './orderTracking';
+import { toastBus } from '../../components/ui/toastBus';
 
 /**
  * Keeps My orders live while a screen that shows them is focused (the list
@@ -40,14 +43,20 @@ export function useOrdersFeed(enabled: boolean, refetch: () => unknown) {
         onPlaced: () => {
           refetch();
         },
+        // Patched in place, as the web does: no reload.
         onTracking: update => {
+          let applied = false;
           dispatch(
             ordersApi.util.updateQueryData('getCustomerOrders', undefined, draft => {
-              applyTrackingUpdate(draft, update);
+              applied = applyTrackingUpdate(draft, update);
             }),
           );
-          if (changesWholeOrder(update)) {
-            refetch();
+          const status = statusFromName(update.statusName);
+          if (applied && status) {
+            toastBus.show({
+              key: `kitchen:${update.siteHash}:${update.orderId}:${update.trackItemId ?? 'all'}:${status}`,
+              ...kitchenNotice(status, update.reason),
+            });
           }
         },
         // Back after a drop: what happened meanwhile was not replayed.

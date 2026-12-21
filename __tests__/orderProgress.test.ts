@@ -2,6 +2,8 @@ import type { CustomerOrder } from '../src/features/orders/customerOrder';
 import i18n from '../src/i18n/setup';
 import {
   filterLabel,
+  kitchenNotice,
+  kitchenStatusLabel,
   matchesFilter,
   orderDetailView,
   orderSteps,
@@ -121,5 +123,33 @@ describe('in another language', () => {
     expect(statusLabel(12)).toBe('Warten auf das Restaurant');
     expect(placedOnLabel('2026-12-03T15:47:02')).toMatch(/^3 Dez.? 2026, 15:47$/);
     expect(orderSteps('waiting')[0].label).toBe('Bestellung gesendet');
+  });
+});
+
+describe('kitchen statuses', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it('names a kitchen status as the web does', () => {
+    expect(kitchenStatusLabel('Out for delivery')).toBe('Out for delivery');
+    expect(kitchenStatusLabel('Cancelled')).toBe('Cancelled');
+  });
+
+  it('tells the customer the order was confirmed when it starts preparing', () => {
+    expect(kitchenNotice('Preparing')).toEqual({
+      type: 'success',
+      title: 'Order confirmed',
+      message: 'The restaurant accepted your order and is preparing it.',
+    });
+  });
+
+  it('gives the store reason when an order is cancelled', () => {
+    expect(kitchenNotice('Cancelled', 'Out of stock')).toEqual({
+      type: 'error',
+      title: 'Order cancelled',
+      message: 'Out of stock',
+    });
+    expect(kitchenNotice('Cancelled').message).toBe('The restaurant cancelled this order.');
   });
 });

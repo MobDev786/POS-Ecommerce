@@ -1,0 +1,191 @@
+/**
+ * How far an order is in the kitchen, read exactly as the web's My orders
+ * reads it (OrdersPage.jsx): from the hub's status names, the items' kitchen
+ * tracking and the sale's POS status. Only rules here, all of them tested.
+ */
+
+export type KitchenStatus = 'Preparing' | 'Ready' | 'Out for delivery' | 'Delivered' | 'Cancelled';
+
+/** The order statuses in their order, for filters and progress. */
+export const KITCHEN_STATUSES: readonly KitchenStatus[] = ['Preparing', 'Ready', 'Out for delivery', 'Delivered', 'Cancelled'];
+
+/** Names the hub sends (orderStatusName), lowercased, "_" and "-" as spaces. */
+const STATUS_BY_NAME: Record<string, KitchenStatus> = {
+  placed: 'Preparing',
+  pending: 'Preparing',
+  preparing: 'Preparing',
+  processing: 'Preparing',
+  change: 'Preparing',
+  ready: 'Ready',
+  packed: 'Ready',
+  dispatched: 'Out for delivery',
+  'rider assigned': 'Out for delivery',
+  'on the way': 'Out for delivery',
+  'on the road': 'Out for delivery',
+  'out for delivery': 'Out for delivery',
+  served: 'Delivered',
+  completed: 'Delivered',
+  delivered: 'Delivered',
+  cancel: 'Cancelled',
+  cancelled: 'Cancelled',
+  canceled: 'Cancelled',
+};
+
+/** An item's kitchen tracking (OrderTrackingStatusID). */
+const STATUS_BY_TRACKING_ID: Record<number, KitchenStatus> = {
+  1: 'Preparing', // Placed (accepted by the store)
+  2: 'Preparing',
+  3: 'Ready',
+  4: 'Delivered', // Served / handed over
+  5: 'Cancelled',
+  6: 'Preparing', // Changed
+};
+
+/** The sale's POS status (salesOrderStatusID). */
+const STATUS_BY_SALE_ID: Record<number, KitchenStatus> = {
+  1: 'Preparing', // LayBy
+  2: 'Preparing', // On Account
+  3: 'Preparing', // Parked
+  4: 'Preparing', // Delivery, awaiting dispatch
+  5: 'Ready', // PickUp, awaiting pickup
+  6: 'Delivered', // Completed
+  7: 'Delivered',
+  8: 'Delivered',
+  9: 'Delivered',
+  10: 'Delivered',
+  11: 'Cancelled', // Voided
+  12: 'Preparing', // In progress
+  13: 'Cancelled',
+  14: 'Cancelled',
+  15: 'Cancelled',
+  16: 'Delivered', // Exchange, completed
+};
+
+const RANK: Record<KitchenStatus, number> = {
+  Preparing: 0,
+  Ready: 1,
+  'Out for delivery': 2,
+  Delivered: 3,
+  Cancelled: 4,
+};
+
+const idOf = (value: unknown): number => parseInt(String(value ?? '').split('&&')[0], 10);
+
+export function statusFromName(name: string | null | undefined): KitchenStatus | null {
+  const key = String(name ?? '')
+    .toLowerCase()
+    .replace(/[_-]+/g, ' ')
+    .trim();
+  return STATUS_BY_NAME[key] ?? null;
+}
+
+export const trackingStatusOf = (id: unknown): KitchenStatus | null => STATUS_BY_TRACKING_ID[idOf(id)] ?? null;
+
+export const saleStatusOf = (id: unknown): KitchenStatus | null => STATUS_BY_SALE_ID[idOf(id)] ?? null;
+
+/** The order's status: its least advanced item that is not cancelled; Cancelled when all are. */
+export function deriveOrderStatus(items: readonly { status: KitchenStatus }[], fallback: KitchenStatus = 'Preparing'): KitchenStatus {
+  if (items.length === 0) {
+    return fallback;
+  }
+  const live = items.filter(item => item.status !== 'Cancelled');
+  if (live.length === 0) {
+    return 'Cancelled';
+  }
+  return live.reduce((slowest, item) => (RANK[item.status] < RANK[slowest] ? item.status : slowest), live[0].status);
+}
+
+export type LogStatusInput = {
+  saleStatusId: unknown;
+  statusName?: string;
+  items: readonly { trackingStatusId?: unknown; statusName?: string }[];
+};
+
+/**
+ * An order's status from the sales log, and each item's. An accepted online
+ * order is already a completed sale (6), so when its items carry kitchen
+ * tracking, they decide how far it is; a voided or refunded sale is final.
+ */
+export function orderStatusFromLog({ saleStatusId, statusName, items }: LogStatusInput): {
+  status: KitchenStatus;
+  items: KitchenStatus[];
+} {
+  const tracked = items.some(item => trackingStatusOf(item.trackingStatusId));
+  const sale = saleStatusOf(saleStatusId);
+  const completed = sale === 'Delivered';
+  const saleStatus = completed && tracked ? null : sale;
+  const final = saleStatus === 'Delivered' || saleStatus === 'Cancelled';
+  const orderLevel: KitchenStatus = final
+    ? saleStatus!
+    : (completed && tracked ? null : statusFromName(statusName)) ?? saleStatus ?? 'Preparing';
+
+  const itemStatuses = items.map(item =>
+    final ? orderLevel : trackingStatusOf(item.trackingStatusId) ?? statusFromName(item.statusName) ?? orderLevel,
+  );
+  const status =
+    orderLevel === 'Cancelled'
+      ? 'Cancelled'
+      : deriveOrderStatus(
+          itemStatuses.map(itemStatus => ({ status: itemStatus })),
+          orderLevel,
+        );
+  return { status, items: itemStatuses };
+}
+
+export type TrackingChange = {
+  status: KitchenStatus;
+  /** The item it is about; null for the whole order. */
+  trackItemId: number | null;
+  isAll: boolean;
+  reason: string;
+};
+
+type Tracked = {
+  status: KitchenStatus;
+  reason?: string;
+  items: readonly { id: string; trackingId?: string; status?: KitchenStatus }[];
+};
+
+/**
+ * A live update applied to an order, as the web applies it: a whole-order
+ * event moves every item; an item event moves that item and the order
+ * follows its items. An item we don't know still moves the order.
+ */
+export function applyTrackingEvent<T extends Tracked>(order: T, change: TrackingChange): T {
+  const reason = change.reason && change.status === 'Cancelled' ? { reason: change.reason } : {};
+  if (change.isAll || change.trackItemId === null) {
+    return {
+      ...order,
+      ...reason,
+      status: change.status,
+      items: order.items.map(item => ({ ...item, status: change.status })),
+    };
+  }
+  const matches = (item: Tracked['items'][number]) =>
+    (item.trackingId && idOf(item.trackingId) === change.trackItemId) || idOf(item.id) === change.trackItemId;
+  if (!order.items.some(matches)) {
+    return { ...order, status: change.status };
+  }
+  const items = order.items.map(item => (matches(item) ? { ...item, status: change.status } : item));
+  const status = deriveOrderStatus(
+    items.map(item => ({ status: item.status ?? order.status })),
+    change.status,
+  );
+  return { ...order, ...reason, items, status };
+}
+
+export type TrackingStage = 'preparing' | 'ready' | 'handedOver' | 'delivered';
+
+/** The live tracking screen's step for a status. */
+export function trackingStage(status: KitchenStatus): TrackingStage {
+  switch (status) {
+    case 'Ready':
+      return 'ready';
+    case 'Out for delivery':
+      return 'handedOver';
+    case 'Delivered':
+      return 'delivered';
+    default:
+      return 'preparing';
+  }
+}

@@ -22,6 +22,8 @@ describe('mapSalesLogs', () => {
       total: 1645 - 823 + 545 - 273,
     });
     expect(order.statusName).toBeUndefined();
+    // A completed sale whose items carry no kitchen tracking.
+    expect(order.status).toBe('Delivered');
     expect(order.table).toBeUndefined();
     expect(order.items).toHaveLength(2);
     expect(order.items[0]).toMatchObject({
@@ -33,6 +35,21 @@ describe('mapSalesLogs', () => {
       promotionName: 'Sep Offer',
       trackingId: '304&&_8a4c-cbeb-4611-9e1e-7840593eade1',
     });
+  });
+
+  it("takes how far an accepted order is from its items' kitchen tracking", () => {
+    const tracked = {
+      ...ORDER_279,
+      saleTrack: (ORDER_279.saleTrack as object[]).map((item, index) => ({ ...item, orderTrackingStatusID: index === 0 ? 3 : 2 })),
+    };
+    const order = mapSalesLogs({ tracks: [tracked] })[0];
+    expect(order.status).toBe('Preparing');
+    expect(order.items.map(item => item.status)).toEqual(['Ready', 'Preparing']);
+  });
+
+  it('reads why a cancelled order was cancelled', () => {
+    const order = mapSalesLogs({ tracks: [{ ...ORDER_279, salesOrderStatusID: 11, cancelReason: 'Out of stock' }] })[0];
+    expect(order).toMatchObject({ status: 'Cancelled', reason: 'Out of stock' });
   });
 
   it('shows the table, and no address, for a table order', () => {

@@ -1,4 +1,5 @@
 import type { Money } from '../../utils/format';
+import type { KitchenStatus } from './orderTracking';
 
 /**
  * A customer's order as the backend's sales log reports it (GetSalesLogs):
@@ -17,8 +18,8 @@ export type CustomerOrderItem = {
   price: Money;
   discount: Money;
   promotionName?: string;
-  /** Set by a live tracking update only. */
-  statusName?: string;
+  /** How far this item is in the kitchen (its tracking, or the order's). */
+  status?: KitchenStatus;
 };
 
 export type CustomerOrder = {
@@ -32,6 +33,12 @@ export type CustomerOrder = {
   placedAt: string;
   statusId: number;
   statusName?: string;
+  /** How far the order is, as the web reads it (orderTracking). */
+  status: KitchenStatus;
+  /** Why the store cancelled it, when it says. */
+  reason?: string;
+  /** Placed on this phone and still waiting for the restaurant (not in the sales log yet). */
+  waiting?: boolean;
   /** "Table 9908", for an order placed at a table. */
   table?: string;
   address?: string;

@@ -7,6 +7,7 @@ import {
 import { isSuccessCode, unwrap, type RemoteEnvelope } from '../httpClient';
 import { text, toMoney } from './common';
 import { idNumber } from './orderCalls';
+import { orderStatusFromLog } from '../../../features/orders/orderTracking';
 import { t } from '../../../i18n/setup';
 
 /** The web sends this fixed outlet; the backend finds the customer from the token. */
@@ -15,6 +16,9 @@ export const SALES_LOGS_OUTLET = '1&&_afec-e128-492c-bb5f-3a6030dcad07';
 type SaleTrackDto = {
   salesOrderItemID?: string;
   orderTrackingID?: string | null;
+  /** The item's kitchen tracking: 1 placed … 4 served, 5 cancelled. */
+  orderTrackingStatusID?: number | string | null;
+  status?: string | null;
   name?: string;
   note?: string | null;
   quantity?: number;
@@ -30,6 +34,11 @@ type SalesLogDto = {
   sellDate?: string;
   salesOrderStatusID?: number;
   statusName?: string | null;
+  cancelReason?: string | null;
+  rejectionReason?: string | null;
+  rejectReason?: string | null;
+  statusReason?: string | null;
+  reason?: string | null;
   deliveryFee?: number | string;
   addressLine1?: string | null;
   addressLine2?: string | null;
@@ -55,7 +64,16 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
   const siteHash = text(dto.siteHash);
   const salesOrderID = text(dto.salesOrderID);
   const orderId = idNumber(salesOrderID);
-  const items = (dto.saleTrack ?? []).map(mapItem);
+  const tracks = dto.saleTrack ?? [];
+  const kitchen = orderStatusFromLog({
+    saleStatusId: dto.salesOrderStatusID,
+    statusName: dto.statusName ?? undefined,
+    items: tracks.map(track => ({ trackingStatusId: track.orderTrackingStatusID, statusName: track.status ?? undefined })),
+  });
+  const items = tracks.map((track, index) => ({ ...mapItem(track), status: kitchen.items[index] }));
+  const reason = [dto.cancelReason, dto.rejectionReason, dto.rejectReason, dto.statusReason, dto.reason]
+    .map(part => text(part))
+    .find(Boolean);
   const deliveryFee = toMoney(dto.deliveryFee);
   const address = [dto.addressLine1, dto.addressLine2, dto.city].map(part => text(part)).filter(Boolean);
 
@@ -68,6 +86,8 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     placedAt: text(dto.sellDate),
     statusId: Number(dto.salesOrderStatusID ?? 0),
     statusName: optional(dto.statusName),
+    status: kitchen.status,
+    reason,
     table: (dto.saleAttributes ?? []).map(attribute => text(attribute)).find(attribute => attribute.startsWith('Table ')),
     address: address.length ? address.join(', ') : undefined,
     deliveryFee,
