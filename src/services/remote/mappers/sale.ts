@@ -103,6 +103,9 @@ export type SaleLine = {
   recipeExtraItemID: string | null;
 };
 
+/** Where an order came from, as the backend's SaleChannelID: the till, the online shop, or a table's self checkout. */
+export const SALE_CHANNEL = { pos: 1, online: 2, selfCheckout: 3 } as const;
+
 export type SalePayload = {
   BehaviorName: number;
   E_SalesOrderID: string;
@@ -253,7 +256,7 @@ export function buildSalePayload(
     receiptCode: '',
     E_OutletID: suffixId(outletId, uuid),
     E_RegisterID: REGISTER_ID,
-    SaleChannelID: 2,
+    SaleChannelID: SALE_CHANNEL.online,
     Notes: '',
     SalesOrderDiscountPrice: discount,
     TotalDiscount: discount,

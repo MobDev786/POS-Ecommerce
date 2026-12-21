@@ -145,7 +145,8 @@ const PROMO_10 = {
 describe('buildTableSalePayload', () => {
   it('builds exactly the body the web sends for a taxed, promoted line', () => {
     const payload = buildTableSalePayload([BURGER], 1, new Map([['112', BURGER_TAX]]), PROMO_10, FIXED_UUID, NOW);
-    expect(payload).toEqual({ ...WEB_SAMPLE, E_OutletID: `1&&_${SUFFIX}` });
+    // The web sent channel 2 when this was captured; a table order is now Self checkout (3).
+    expect(payload).toEqual({ ...WEB_SAMPLE, E_OutletID: `1&&_${SUFFIX}`, SaleChannelID: 3 });
   });
 
   it('sends a line the catalogue has no tax for at its own price, untaxed', () => {

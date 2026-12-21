@@ -3,7 +3,7 @@ import { lineKey } from '../../../features/basket/recipeLines';
 import type { LinePromotion, PromotionMap } from '../../../features/promotions/promotionEngine';
 import type { ProductDto, StoreWithProductsDto } from '../dto';
 import { decodeProductId, randomUuidV4, stripIdSuffix, suffixId } from './common';
-import { buildSalePayload, type SaleLine, type SalePayload } from './sale';
+import { buildSalePayload, SALE_CHANNEL, type SaleLine, type SalePayload } from './sale';
 
 /**
  * The SelfCheckout body for a table order, as the web sends it: each line
@@ -194,6 +194,8 @@ export function buildTableSalePayload(
 
   return {
     ...sale,
+    // Ordered from the table: Self checkout, not an online order.
+    SaleChannelID: SALE_CHANNEL.selfCheckout,
     SalesOrderDiscountPrice: 0,
     TotalDiscount: 0,
     TotalPrice: total,

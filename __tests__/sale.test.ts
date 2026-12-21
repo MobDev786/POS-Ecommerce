@@ -2,6 +2,7 @@ import {
   assertTableOrderAccepted,
   assertWaiterCallAccepted,
   buildSalePayload,
+  SALE_CHANNEL,
   tableQuery,
   waiterAlertQuery,
 } from '../src/services/remote/mappers/sale';
@@ -60,6 +61,11 @@ describe('buildSalePayload', () => {
       recipeLineCorrelationID: null,
     });
     expect(payload.Products[1].currentInventory).toBe(0);
+  });
+
+  it('is an online order: sale channel 2', () => {
+    expect(payload.SaleChannelID).toBe(SALE_CHANNEL.online);
+    expect(SALE_CHANNEL).toEqual({ pos: 1, online: 2, selfCheckout: 3 });
   });
 
   it('carries the fixed register, payment and status ids and the outlet', () => {
