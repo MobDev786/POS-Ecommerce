@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -15,7 +15,7 @@ import {
   SkeletonStoreCard,
   STORE_CARD_HEIGHT,
 } from '../../../components/ui';
-import { SCREEN_GUTTER, spacing } from '../../../theme';
+import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
 import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import type { Merchant, MerchantKind } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
@@ -24,6 +24,7 @@ import { MerchantCard } from '../../home/components/MerchantCard';
 import { CategoryVenueList } from '../components/CategoryVenueList';
 import { useFavourites } from '../../favourites/useFavourites';
 import { t } from '../../../i18n/setup';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -74,6 +75,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
   // A category tapped on Home opens the web's category page instead.
   const categoryId = isTab ? undefined : route.params?.categoryId;
   const query = useGetMerchantsQuery({ kind, categoryId }, { skip: categoryId !== undefined });
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch);
   const copy = copyFor(kind);
   const title = (isTab ? undefined : route.params?.title) ?? copy.title;
 
@@ -167,7 +169,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
 
   return (
     <Screen edges={isTab ? ['top'] : ['top', 'bottom']}>
-      <QueryBoundary {...query} skeleton={<ListSkeleton header={renderHeader(null)} />}>
+      <QueryBoundary {...query} refetch={onRefresh} refreshing={refreshing} skeleton={<ListSkeleton header={renderHeader(null)} />}>
         {merchants => {
           const visible = merchants.filter(merchant => {
             switch (filter) {
@@ -184,6 +186,7 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
 
           return (
             <FlatList
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
               data={visible}
               renderItem={renderMerchant}
               keyExtractor={merchant => merchant.id}

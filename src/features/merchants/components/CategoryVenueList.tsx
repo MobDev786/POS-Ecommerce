@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { QueryBoundary } from '../../../components/layout';
 import { AppText, Chip, EmptyState, IconButton, SearchBar, Skeleton } from '../../../components/ui';
-import { SCREEN_GUTTER, radii, spacing } from '../../../theme';
+import { colors, SCREEN_GUTTER, radii, spacing } from '../../../theme';
 import type { CategoryId, Merchant, Product } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { t } from '../../../i18n/setup';
@@ -18,8 +18,9 @@ import {
   visibleVenues,
   type VenueRow,
 } from '../subCategories';
-import { useVenueRows } from '../useVenueRows';
+import { useRefetchVenueItems, useVenueRows } from '../useVenueRows';
 import { SubCategoryRow } from './SubCategoryRow';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -43,6 +44,8 @@ export function CategoryVenueList({ categoryId, eyebrow, title, initialTag }: Ca
   const navigation = useNavigation<Navigation>();
   const query = useGetCategoryVenuesQuery(categoryId);
   const rows = useVenueRows(query.data);
+  const refetchItems = useRefetchVenueItems(query.data);
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch, refetchItems);
 
   const [picked, setPicked] = useState<string | null>(initialTag?.trim() || null);
   const [search, setSearch] = useState('');
@@ -131,9 +134,10 @@ export function CategoryVenueList({ categoryId, eyebrow, title, initialTag }: Ca
   );
 
   return (
-    <QueryBoundary {...query} skeleton={<View>{header}<RowsSkeleton /></View>}>
+    <QueryBoundary {...query} refetch={onRefresh} refreshing={refreshing} skeleton={<View>{header}<RowsSkeleton /></View>}>
       {() => (
         <FlatList
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
           data={visible}
           renderItem={renderRow}
           keyExtractor={row => row.venue.merchant.id}

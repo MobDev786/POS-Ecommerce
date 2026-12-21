@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { FlatList, RefreshControl, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -10,6 +10,7 @@ import type { Chain } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetChainsQuery } from '../api/merchantsApi';
 import { t } from '../../../i18n/setup';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -17,6 +18,7 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
 export function ChainsScreen() {
   const navigation = useNavigation<Navigation>();
   const query = useGetChainsQuery();
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch);
 
   const openChain = useCallback(
     (chain: Chain) => navigation.navigate('Chain', { chainId: chain.id }),
@@ -48,9 +50,10 @@ export function ChainsScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader title={t('home.headings.brandsYouLove')} />
-      <QueryBoundary {...query} skeleton={<ChainsSkeleton />} showBack={false}>
+      <QueryBoundary {...query} refetch={onRefresh} refreshing={refreshing} skeleton={<ChainsSkeleton />} showBack={false}>
         {chains => (
           <FlatList
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
             data={chains}
             renderItem={renderChain}
             keyExtractor={chain => chain.id}

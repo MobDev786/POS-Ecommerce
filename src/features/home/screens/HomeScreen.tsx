@@ -23,6 +23,7 @@ import { useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
 import { RESTAURANT_BUSINESS_TYPES } from '../../../services/remote/staticContent';
 import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
 import { isUnreachable } from '../../network/unreachable';
+import { usePullRefresh } from '../../network/usePullRefresh';
 import type { ApiError } from '../../../services/api/baseQuery';
 import { CategoryRail } from '../components/CategoryRail';
 import { HomeHeader } from '../components/HomeHeader';
@@ -73,18 +74,16 @@ export function HomeScreen() {
 
   const [selectedSlug, setSelectedSlug] = useState<string>();
 
-  const { data: feed, isLoading, isFetching, isError, error, refetch } = useGetHomeFeedQuery();
+  const { data: feed, isLoading, isError, error, refetch } = useGetHomeFeedQuery();
   // Its own call, so the feed never waits on it; a failure only hides the row.
   const dishQuery = useGetDishCategoriesQuery();
   const dishes = dishQuery.data;
   const dishesLoading = dishQuery.isLoading;
   const refetchDishes = dishQuery.refetch;
 
-  /** refetch() resolves to a query result; callers only need a void handler. */
-  const handleRefresh = useCallback(() => {
-    refetch();
-    refetchDishes();
-  }, [refetch, refetchDishes]);
+  // Pull to refresh asks the server again and shows the skeleton meanwhile.
+  const { refreshing, onRefresh: handleRefresh } = usePullRefresh(refetch, refetchDishes);
+  const showSkeleton = isLoading || refreshing;
 
   /* ---------------------------- interactions ---------------------------- */
 
@@ -370,7 +369,7 @@ export function HomeScreen() {
     ],
   );
 
-  if (isError) {
+  if (isError && !refreshing) {
     // Offline with no saved feed (a first launch): the banner says why.
     const offline = isUnreachable((error ?? { status: -1 }) as ApiError);
     return (
@@ -391,7 +390,7 @@ export function HomeScreen() {
   return (
     <Screen>
       <FlatList<Section>
-        data={isLoading ? [] : sections}
+        data={showSkeleton ? [] : sections}
         renderItem={renderSection}
         keyExtractor={section => section.key}
         ListHeaderComponent={
@@ -401,7 +400,7 @@ export function HomeScreen() {
             onSearchPress={openSearch}
           />
         }
-        ListEmptyComponent={isLoading ? HomeFeedSkeleton : undefined}
+        ListEmptyComponent={showSkeleton ? HomeFeedSkeleton : undefined}
         ItemSeparatorComponent={SectionSeparator}
         contentContainerStyle={[
           styles.content,
@@ -410,7 +409,7 @@ export function HomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={isFetching && !isLoading}
+            refreshing={refreshing}
             onRefresh={handleRefresh}
             tintColor={colors.accent}
           />

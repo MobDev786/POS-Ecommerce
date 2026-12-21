@@ -43,6 +43,7 @@ import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressS
 import { localWaitingOrders, orderKey, ordersFailureView } from '../../ordersInProgress/orderRules';
 import { useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { t } from '../../../i18n/setup';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -96,6 +97,8 @@ export function OrderHistoryScreen() {
   }, [refetchFirst]);
 
   useOrdersFeed(Boolean(session), refetch);
+  // Pull to refresh shows the skeleton until the orders are back.
+  const { refreshing, onRefresh } = usePullRefresh(refetch);
 
   // Orders placed on this phone and still with the restaurant, shown at once
   // even before the server's list has them; they leave after 15 minutes.
@@ -166,6 +169,7 @@ export function OrderHistoryScreen() {
         {...query}
         data={query.isError ? query.data ?? [] : query.data && withOlderOrders(query.data, older)}
         isError={false}
+        refreshing={refreshing}
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
           const orders = [...waiting, ...listed];
@@ -197,10 +201,7 @@ export function OrderHistoryScreen() {
                 ) : undefined
               }
               refreshControl={
-                <RefreshControl refreshing={query.isFetching} onRefresh={() => {
-                    refetch();
-                  }}
-                  tintColor={colors.accent} />
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
               }
               ListHeaderComponent={
                 <View>

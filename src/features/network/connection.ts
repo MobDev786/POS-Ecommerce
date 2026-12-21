@@ -8,8 +8,11 @@ type Dispatch = Parameters<NonNullable<Parameters<typeof setupListeners>[1]>>[0]
 /** Asks RTK Query to load every open screen again, as on reconnecting. */
 let reload: (() => void) | null = null;
 
-/** The banner's Retry: reloads what is on screen now. */
-export const retryConnection = () => reload?.();
+/** The banner's Retry: checks the connection again and reloads what is on screen now. */
+export const retryConnection = () => {
+  NetInfo.refresh().catch(() => undefined);
+  reload?.();
+};
 
 /** Connected, unless NetInfo is sure it is not (unknown counts as connected). */
 const isConnected = (state: NetInfoState) => state.isConnected !== false && state.isInternetReachable !== false;

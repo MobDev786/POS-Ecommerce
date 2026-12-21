@@ -22,6 +22,8 @@ export type QueryBoundaryProps<TData> = {
   refetch: () => unknown;
   /** Shown while loading — a skeleton shaped like the real content. */
   skeleton?: ReactNode;
+  /** A pull to refresh is under way (usePullRefresh): the skeleton shows again. */
+  refreshing?: boolean;
   errorTitle?: string;
   /**
    * The error view's own back button. On by default, since most screens draw
@@ -51,13 +53,14 @@ export function QueryBoundary<TData>({
   error,
   refetch,
   skeleton,
+  refreshing = false,
   errorTitle,
   showBack = true,
   children,
 }: QueryBoundaryProps<TData>) {
   const navigation = useNavigation();
 
-  if (isLoading) {
+  if (isLoading || refreshing) {
     return <>{skeleton ?? null}</>;
   }
 

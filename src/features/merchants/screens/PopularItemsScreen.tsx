@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -15,12 +15,13 @@ import {
 } from '../../../components/ui';
 import { useAppSelector } from '../../../store/hooks';
 import { selectBasketQuantities } from '../../basket/basketSlice';
-import { SCREEN_GUTTER, spacing } from '../../../theme';
+import { colors, SCREEN_GUTTER, spacing } from '../../../theme';
 import type { Product } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantQuery } from '../api/merchantsApi';
 import { MenuItemRow } from '../components/MenuItemRow';
 import { t } from '../../../i18n/setup';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -37,6 +38,8 @@ export function PopularItemsScreen() {
   const quantities = useAppSelector(selectBasketQuantities);
 
   const query = useGetMerchantQuery(params.merchantId);
+
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch);
 
   const openProduct = useCallback(
     (product: Product) =>
@@ -60,9 +63,10 @@ export function PopularItemsScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <QueryBoundary {...query} skeleton={<PopularSkeleton onBack={navigation.goBack} />}>
+      <QueryBoundary {...query} refetch={onRefresh} refreshing={refreshing} skeleton={<PopularSkeleton onBack={navigation.goBack} />}>
         {detail => (
           <FlatList
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
             data={detail.popular}
             renderItem={renderItem}
             keyExtractor={product => product.id}

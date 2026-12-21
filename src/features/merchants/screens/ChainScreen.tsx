@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -25,6 +25,7 @@ import { useGetChainQuery } from '../api/merchantsApi';
 import { LocationRow } from '../components/LocationRow';
 import { t } from '../../../i18n/setup';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -45,6 +46,8 @@ export function ChainScreen() {
 
   const query = useGetChainQuery(params.chainId);
 
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch);
+
   const openLocation = useCallback(
     (location: ChainLocation) =>
       navigation.navigate('Merchant', { merchantId: location.merchant.id }),
@@ -64,7 +67,7 @@ export function ChainScreen() {
 
   return (
     <Screen edges={['top', 'bottom']} background="background">
-      <QueryBoundary {...query} skeleton={<ChainSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.brandFailed')}>
+      <QueryBoundary {...query} refetch={onRefresh} refreshing={refreshing} skeleton={<ChainSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.brandFailed')}>
         {detail => {
           // Filtering here rather than in the list keeps the row component
           // pure and the predicate in one readable place.
@@ -84,6 +87,7 @@ export function ChainScreen() {
 
           return (
             <FlatList
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
               data={locations}
               renderItem={renderLocation}
               keyExtractor={item => item.merchant.id}

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -10,6 +10,15 @@ import { useAppSelector } from '../../store/hooks';
 import { t } from '../../i18n/setup';
 import { selectOfflineNotice } from './networkSlice';
 import { retryConnection } from './connection';
+import { bannerBottom, floatingAbove, isTabRoute, selectApiBusy } from './refresh';
+import { useCurrentRouteName } from './useCurrentRoute';
+import { selectBasketSummary } from '../basket/basketSlice';
+import { selectOrdersInProgress } from '../ordersInProgress/ordersInProgressSlice';
+import { ordersSummary } from '../ordersInProgress/orderRules';
+import { ACTIVE_ORDER_BAR_HEIGHT } from '../checkout/components/ActiveOrderBar';
+
+/** How long Retry shows it is working at the least, so the spinner doesn't flash. */
+const MIN_RETRY_MS = 1200;
 
 /** A wifi signal struck through. */
 function WifiOff() {
@@ -31,14 +40,43 @@ function WifiOff() {
  */
 export function OfflineBanner() {
   const notice = useAppSelector(selectOfflineNotice);
-  const { clearance } = useTabBarMetrics();
+  const metrics = useTabBarMetrics();
+  const route = useCurrentRouteName();
+  const basketBar = useAppSelector(state => !selectBasketSummary(state).isEmpty);
+  const orders = useAppSelector(selectOrdersInProgress);
+  const ordersPill = ordersSummary(orders) !== null;
+  const orderCard = orders.length > 0;
+  const busy = useAppSelector(selectApiBusy);
+  const [retrying, setRetrying] = useState(false);
+  const [minElapsed, setMinElapsed] = useState(true);
+
+  const retry = useCallback(() => {
+    setRetrying(true);
+    setMinElapsed(false);
+    retryConnection();
+  }, []);
+
+  // Retry spins until the reloads it started are all back.
+  useEffect(() => {
+    if (!minElapsed) {
+      const timer = setTimeout(() => setMinElapsed(true), MIN_RETRY_MS);
+      return () => clearTimeout(timer);
+    }
+    if (retrying && !busy) {
+      setRetrying(false);
+    }
+  }, [busy, minElapsed, retrying]);
 
   if (!notice) {
     return null;
   }
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrapper, { bottom: clearance + spacing.sm }]}>
+    <View pointerEvents="box-none" style={[styles.wrapper, {
+          bottom:
+            bannerBottom(isTabRoute(route), metrics) +
+            floatingAbove(route, { basketBar, ordersPill, orderCard }, ACTIVE_ORDER_BAR_HEIGHT),
+        }]}>
       <Animated.View
         entering={FadeInDown}
         exiting={FadeOutDown}
@@ -49,10 +87,21 @@ export function OfflineBanner() {
         <AppText variant="captionStrong" color="textInverse" style={styles.text}>
           {t(notice === 'offline' ? 'app.network.offline' : 'app.network.serverDown')}
         </AppText>
-        <Pressable accessibilityRole="button" onPress={retryConnection} hitSlop={8} style={styles.retry}>
-          <AppText variant="captionStrong" style={styles.retryLabel}>
-            {t('restaurantPage.tryAgain')}
-          </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('restaurantPage.tryAgain')}
+          accessibilityState={{ busy: retrying, disabled: retrying }}
+          disabled={retrying}
+          onPress={retry}
+          hitSlop={8}
+          style={styles.retry}>
+          {retrying ? (
+            <ActivityIndicator size="small" color={colors.accentBright} />
+          ) : (
+            <AppText variant="captionStrong" style={styles.retryLabel}>
+              {t('restaurantPage.tryAgain')}
+            </AppText>
+          )}
         </Pressable>
       </Animated.View>
     </View>
@@ -72,6 +121,6 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   text: { flex: 1 },
-  retry: { paddingVertical: spacing.xs, paddingHorizontal: spacing.xs },
+  retry: { minWidth: 72, alignItems: 'center', paddingVertical: spacing.xs, paddingHorizontal: spacing.xs },
   retryLabel: { color: colors.accentBright },
 });

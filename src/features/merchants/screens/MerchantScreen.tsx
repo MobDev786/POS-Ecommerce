@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  RefreshControl,
   Pressable,
   StyleSheet,
   View,
@@ -59,6 +60,7 @@ import { quickAddAction } from '../quickAdd';
 import { t } from '../../../i18n/setup';
 import { VoiceOrderFab } from '../../voiceOrder/components/VoiceOrderFab';
 import { voiceOrderContext } from '../../voiceOrder/voiceFab';
+import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -114,6 +116,8 @@ export function MerchantScreen() {
   const [fulfilment, setFulfilment] = useState<Fulfilment>('delivery');
 
   const query = useGetMerchantQuery(params.merchantId);
+
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch);
   const guardBasketSwitch = useBasketSwitchGuard();
 
   // The whole menu is one list; the tabs jump within it and follow it.
@@ -235,7 +239,7 @@ export function MerchantScreen() {
 
   return (
     <Screen edges={['top']}>
-      <QueryBoundary {...query} skeleton={<MerchantSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.storeFailed')}>
+      <QueryBoundary {...query} refetch={onRefresh} refreshing={refreshing} skeleton={<MerchantSkeleton onBack={navigation.goBack} />} errorTitle={t('app.stores.storeFailed')}>
         {detail => {
           const isMarket = detail.merchant.kind === 'market';
           // Ordering at a table: no delivery, pickup, scheduling or booking.
@@ -431,6 +435,7 @@ export function MerchantScreen() {
 
               <RowTopsContext.Provider value={titleTops.current}>
                 <FlatList
+                  refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
                   ref={listRef}
                   data={menu.rows}
                   renderItem={renderRow}

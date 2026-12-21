@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { shallowEqual } from 'react-redux';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -49,4 +49,18 @@ export function useVenueRows(venues: readonly CategoryVenue[] | undefined): Venu
       }),
     [venues, answers],
   );
+}
+
+/**
+ * For a pull to refresh: asks every venue for its items again, settling when
+ * they have all answered.
+ */
+export function useRefetchVenueItems(venues: readonly CategoryVenue[] | undefined): () => Promise<unknown> {
+  const dispatch = useAppDispatch();
+  return useCallback(() => {
+    const requests = (venues ?? []).map(venue =>
+      dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue), { forceRefetch: true })),
+    );
+    return Promise.allSettled(requests).finally(() => requests.forEach(request => request.unsubscribe()));
+  }, [dispatch, venues]);
 }
