@@ -31,9 +31,9 @@ describe('the offline notice', () => {
 });
 
 describe('isUnreachable: failures that fall back to saved content', () => {
-  it('is no answer at all, a time-out, or the server failing', () => {
-    expect([0, 408, 500, 502, 503, 504].map(status => isUnreachable({ status, message: '' }))).toEqual([
-      true, true, true, true, true, true,
+  it('is no answer at all, a time-out, or the server out of service', () => {
+    expect([0, 408, 503, 504].map(status => isUnreachable({ status, message: '' }))).toEqual([
+      true, true, true, true,
     ]);
   });
 
@@ -41,5 +41,17 @@ describe('isUnreachable: failures that fall back to saved content', () => {
     expect([400, 401, 404, 409].map(status => isUnreachable({ status, message: '' }))).toEqual([
       false, false, false, false,
     ]);
+  });
+
+  it('is never a server that answered this one request with a failure', () => {
+    // 500: the request failed on the server; 502: an answer the app could not
+    // read (a plain-text exception, for one). Buzztill was reached both times.
+    expect([500, 502].map(status => isUnreachable({ status, message: '' }))).toEqual([false, false]);
+  });
+
+  it('is never a call the app does not make to the backend yet', () => {
+    // The gateway answers 501 itself for a URL it has no route for (one
+    // order, on the tracking screen): nothing was sent, nothing is down.
+    expect(isUnreachable({ status: 501, message: '"orders/1" is not wired to the backend yet.' })).toBe(false);
   });
 });
