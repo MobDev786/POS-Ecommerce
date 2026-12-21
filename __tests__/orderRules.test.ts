@@ -1,6 +1,9 @@
 import type { KitchenStatus } from '../src/features/orders/orderTracking';
 import {
   ACCEPT_WINDOW_MS,
+  findLocalAccepted,
+  localAcceptedOrder,
+  localTrackedOrder,
   onOrdersCard,
   applyStatus,
   expiresIn,
@@ -192,6 +195,55 @@ describe('isOpen', () => {
     expect(['pending', 'finalizing', 'attention'].every(status => isOpen(makeOrder({ status: status as never })))).toBe(true);
     expect(isOpen(makeOrder({ status: 'confirmed' }))).toBe(false);
     expect(isOpen(makeOrder({ status: 'rejected' }))).toBe(false);
+  });
+});
+
+describe('the app\'s own copy of an accepted order', () => {
+  const accepted = makeOrder({
+    status: 'confirmed',
+    statusId: 6,
+    orderId: 347,
+    salesOrderID: '347&&_x',
+    receiptCode: '183',
+    transit: true,
+    transitOrderId: 26,
+    total: 19.74,
+    items: [
+      { key: 'p1', name: 'Sprite, 330ml', qty: 1, unitPrice: 1645, amount: 987, line: {} as never },
+    ],
+  });
+
+  it('is shown as My orders would show it, preparing until the kitchen says more', () => {
+    const order = localAcceptedOrder(accepted);
+    expect(order).toMatchObject({
+      key: 'hash+A#347',
+      orderId: 347,
+      receiptCode: '183',
+      restaurant: 'Antalya Kebab',
+      status: 'Preparing',
+      total: 1974,
+      address: 'Main St 1',
+    });
+    expect(order.waiting).toBeFalsy();
+    expect(order.items).toEqual([expect.objectContaining({ name: 'Sprite, 330ml', quantity: 1, price: 987 })]);
+    expect(localAcceptedOrder({ ...accepted, kitchen: 'Ready' }).status).toBe('Ready');
+    expect(localAcceptedOrder({ ...accepted, kitchen: 'Cancelled', kitchenReason: 'Out of stock' })).toMatchObject({
+      status: 'Cancelled',
+      reason: 'Out of stock',
+    });
+  });
+
+  it('is found by the key the Track button uses, only once accepted', () => {
+    expect(findLocalAccepted([accepted], 'hash A#347')?.key).toBe(accepted.key);
+    expect(findLocalAccepted([{ ...accepted, status: 'pending' }], 'hash+A#347')).toBeUndefined();
+    expect(findLocalAccepted([accepted], 'hash+A#1')).toBeUndefined();
+  });
+
+  it('is what a kitchen update is about, by sale id (and store when named)', () => {
+    expect(localTrackedOrder([accepted], { orderId: 347, siteHash: null })?.key).toBe(accepted.key);
+    expect(localTrackedOrder([accepted], { orderId: 347, siteHash: 'hash+A' })?.key).toBe(accepted.key);
+    expect(localTrackedOrder([accepted], { orderId: 347, siteHash: 'other' })).toBeUndefined();
+    expect(localTrackedOrder([{ ...accepted, status: 'rejected' }], { orderId: 347, siteHash: null })).toBeUndefined();
   });
 });
 

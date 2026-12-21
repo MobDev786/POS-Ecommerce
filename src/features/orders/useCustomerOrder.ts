@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useAppSelector } from '../../store/hooks';
 import { selectSession } from '../auth/authSlice';
@@ -6,6 +6,8 @@ import { ordersApi, useGetCustomerOrdersQuery } from './api/ordersApi';
 import { sameOrderKey, type CustomerOrder } from './customerOrder';
 import { orderDetailView } from './orderProgress';
 import { useOrdersFeed } from './useOrdersFeed';
+import { selectOrdersInProgress } from '../ordersInProgress/ordersInProgressSlice';
+import { findLocalAccepted, localAcceptedOrder } from '../ordersInProgress/orderRules';
 
 /** Reloads of the list for an order it lacks, and the wait between them. */
 const MISSING_RELOADS = 5;
@@ -35,7 +37,11 @@ export function useCustomerOrder(orderKey: string): {
       .select(2)(state)
       .data?.orders.find(candidate => sameOrderKey(candidate.key, orderKey)),
   );
-  const order = firstPageOrder ?? olderOrder;
+  // Accepted here but not (yet) in GetSalesLogs: the app's own copy, which
+  // the kitchen updates keep moving, until the server lists it.
+  const local = useAppSelector(state => findLocalAccepted(selectOrdersInProgress(state), orderKey));
+  const localOrder = useMemo(() => (local ? localAcceptedOrder(local) : undefined), [local]);
+  const order = firstPageOrder ?? olderOrder ?? localOrder;
 
   // Not in the list loaded before (accepted a moment ago, or the server is a
   // little behind): reload it, a few times, before calling the order gone.

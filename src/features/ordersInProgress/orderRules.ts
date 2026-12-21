@@ -70,6 +70,12 @@ export type OrderInProgress = {
   deliveryDone?: boolean;
   /** Nobody answered in time: rejected here, nothing charged. */
   timedOut?: boolean;
+  /**
+   * The kitchen's latest word on an accepted order, from the tracking hub,
+   * for while My orders (GetSalesLogs) does not list it yet.
+   */
+  kitchen?: KitchenStatus;
+  kitchenReason?: string;
   paymentDone: boolean;
   statusDone: boolean;
   error: string;
@@ -356,6 +362,59 @@ export function localWaitingOrders(
         discount: 0,
       })),
     }));
+}
+
+/**
+ * An accepted order as My orders shows one, from the app's own copy: for the
+ * live order while GetSalesLogs does not list it (seen live: orders the POS
+ * accepted from the transit tables were missing from it), preparing until
+ * the kitchen says more.
+ */
+export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
+  const status = order.kitchen ?? 'Preparing';
+  return {
+    key: orderDetailKey(order),
+    orderId: order.orderId,
+    salesOrderID: order.salesOrderID,
+    siteHash: order.siteHash,
+    receiptCode: order.receiptCode || String(order.orderId),
+    restaurant: order.storeName || undefined,
+    placedAt: localStamp(placedAt(order)),
+    statusId: order.statusId ?? STATUS_ACCEPTED,
+    status,
+    ...(status === 'Cancelled' && order.kitchenReason ? { reason: order.kitchenReason } : {}),
+    address: order.address || undefined,
+    // Euros here, cents in My orders.
+    deliveryFee: Math.round(order.deliveryFee * 100),
+    total: Math.round(order.total * 100),
+    items: order.items.map(item => ({
+      id: item.key,
+      name: item.name,
+      quantity: item.qty,
+      price: item.amount,
+      discount: 0,
+      status,
+    })),
+  };
+}
+
+/** The accepted order the live order is about, by the key Track opened it with. */
+export function findLocalAccepted(orders: readonly OrderInProgress[], key: string): OrderInProgress | undefined {
+  const wanted = key.replace(/ /g, '+');
+  return orders.find(order => order.status === 'confirmed' && orderDetailKey(order).replace(/ /g, '+') === wanted);
+}
+
+/** The accepted order a kitchen update is about: by sale id, and store when it names one. */
+export function localTrackedOrder(
+  orders: readonly OrderInProgress[],
+  update: { orderId: number; siteHash: string | null },
+): OrderInProgress | undefined {
+  return orders.find(
+    order =>
+      order.status === 'confirmed' &&
+      order.orderId === update.orderId &&
+      (!update.siteHash || normaliseSiteHash(order.siteHash) === normaliseSiteHash(update.siteHash)),
+  );
 }
 
 /** "sent just now / N min ago / N hours ago". */

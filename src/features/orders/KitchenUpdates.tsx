@@ -6,8 +6,9 @@ import { announce, askNotificationPermission } from '../../services/notification
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { AppStore } from '../../store';
 import { selectSession } from '../auth/authSlice';
-import { selectOrdersInProgress } from '../ordersInProgress/ordersInProgressSlice';
-import type { KitchenOf } from '../ordersInProgress/orderRules';
+import { orderUpdated, selectOrdersInProgress } from '../ordersInProgress/ordersInProgressSlice';
+import { localAcceptedOrder, localTrackedOrder, type KitchenOf } from '../ordersInProgress/orderRules';
+import { applyTrackingEvent, statusFromName } from './orderTracking';
 import { sameOrderKey } from './customerOrder';
 import { ordersApi, useGetCustomerOrdersQuery } from './api/ordersApi';
 import { kitchenUpdateNotice, wantsKitchenUpdates } from './kitchenNotices';
@@ -52,12 +53,33 @@ export function KitchenUpdates() {
           if (!update) {
             return;
           }
-          const notice = kitchenUpdateNotice(findTrackedOrder(selectListed(store.getState()).data, update), update);
+          const state = store.getState();
+          const listedOrder = findTrackedOrder(selectListed(state).data, update);
+          // Not in My orders yet: the app's own copy of the accepted order follows instead.
+          const local = listedOrder ? undefined : localTrackedOrder(selectOrdersInProgress(state), update);
+          const before = listedOrder ?? (local ? localAcceptedOrder(local) : undefined);
+          const notice = kitchenUpdateNotice(before, update);
           dispatch(
             ordersApi.util.updateQueryData('getCustomerOrders', undefined, draft => {
               applyTrackingUpdate(draft, update);
             }),
           );
+          const status = statusFromName(update.statusName);
+          if (local && before && status) {
+            const after = applyTrackingEvent(before, {
+              status,
+              trackItemId: update.trackItemId,
+              isAll: update.isAll,
+              reason: update.reason,
+            });
+            dispatch(
+              orderUpdated({
+                key: local.key,
+                changes: { kitchen: after.status, kitchenReason: after.reason },
+                now: Date.now(),
+              }),
+            );
+          }
           if (notice) {
             announce(notice);
           }
