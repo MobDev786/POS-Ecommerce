@@ -15,6 +15,7 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { useGetOrderQuery } from '../api/ordersApi';
 import { SuccessMark } from '../components/SuccessMark';
 import { TicketCard } from '../components/TicketCard';
+import { bottomPadding } from '../../../utils/bottomPadding';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -118,7 +119,7 @@ export function OrderConfirmationScreen() {
               entering={enter(500)}
               style={[
                 styles.actions,
-                { paddingBottom: Math.max(insets.bottom, spacing.lg) },
+                { paddingBottom: bottomPadding(insets.bottom, spacing.lg) },
               ]}>
               <Button
                 label="Track order"

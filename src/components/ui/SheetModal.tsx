@@ -13,6 +13,7 @@ import { colors, radii, SCREEN_GUTTER, spacing } from '../../theme';
 import { AppText } from './Text';
 import { Icon } from './Icon';
 import { t } from '../../i18n/setup';
+import { bottomPadding } from '../../utils/bottomPadding';
 
 export type SheetModalProps = {
   visible: boolean;
@@ -109,7 +110,7 @@ function SheetModalBase({ visible, title, onClose, children }: SheetModalProps) 
 
         <Animated.View
           onLayout={onSheetLayout}
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }, sheetStyle]}>
+          style={[styles.sheet, { paddingBottom: bottomPadding(insets.bottom, spacing.lg) }, sheetStyle]}>
           <View style={styles.grabber} />
 
           <View style={styles.header}>

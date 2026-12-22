@@ -38,6 +38,7 @@ import { AlertGlyph, CoinGlyph } from './welcome/CoinIcons';
 import { COIN_TONES, WelcomeCoin } from './welcome/WelcomeCoin';
 import { WelcomeHeader } from './welcome/WelcomeHeader';
 import { EASE, keyframes, phase, useMotionAllowed, WELCOME } from './welcome/motion';
+import { bottomPadding } from '../../../utils/bottomPadding';
 
 export type TableWelcomeSheetProps = {
   /** The parent wants it shown. Turning false plays the exit first. */
@@ -336,7 +337,7 @@ export function TableWelcomeSheet({
                 styles.sheet,
                 dialog
                   ? [styles.dialog, { width: sheetWidth }]
-                  : { paddingBottom: Math.max(insets.bottom, PAD) },
+                  : { paddingBottom: bottomPadding(insets.bottom, PAD) },
                 sheetStyle,
               ]}
             >
