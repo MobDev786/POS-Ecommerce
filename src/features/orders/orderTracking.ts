@@ -95,6 +95,19 @@ export function deriveOrderStatus(items: readonly { status: KitchenStatus }[], f
   return live.reduce((slowest, item) => (RANK[item.status] < RANK[slowest] ? item.status : slowest), live[0].status);
 }
 
+/**
+ * Until the backend tells the app that a sale was completed (no hub event
+ * arrives for it today: seen live), an order the restaurant has accepted
+ * shows as completed. The kitchen's own steps (preparing, ready) are not
+ * shown; a cancellation still is. Turn off once completion comes over the
+ * hub, and the kitchen's status shows again.
+ */
+export const COMPLETE_ON_ACCEPT = true;
+
+/** How an accepted order's status is shown: see COMPLETE_ON_ACCEPT. */
+export const shownStatus = (status: KitchenStatus, completeOnAccept: boolean = COMPLETE_ON_ACCEPT): KitchenStatus =>
+  completeOnAccept && status !== 'Cancelled' ? 'Delivered' : status;
+
 export type LogStatusInput = {
   saleStatusId: unknown;
   statusName?: string;

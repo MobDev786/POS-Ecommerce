@@ -8,11 +8,11 @@ import type { AppStore } from '../../store';
 import { selectSession } from '../auth/authSlice';
 import { orderUpdated, selectOrdersInProgress } from '../ordersInProgress/ordersInProgressSlice';
 import { localAcceptedOrder, localTrackedOrder, type KitchenOf } from '../ordersInProgress/orderRules';
-import { applyTrackingEvent, statusFromName } from './orderTracking';
+import { applyTrackingEvent } from './orderTracking';
 import { sameOrderKey } from './customerOrder';
 import { ordersApi, useGetCustomerOrdersQuery } from './api/ordersApi';
 import { kitchenUpdateNotice, wantsKitchenUpdates } from './kitchenNotices';
-import { applyTrackingUpdate, findTrackedOrder, parseTrackingUpdated } from './trackingUpdates';
+import { applyTrackingUpdate, findTrackedOrder, parseTrackingUpdated, updateStatus } from './trackingUpdates';
 
 const selectListed = ordersApi.endpoints.getCustomerOrders.select(undefined);
 
@@ -64,7 +64,7 @@ export function KitchenUpdates() {
               applyTrackingUpdate(draft, update);
             }),
           );
-          const status = statusFromName(update.statusName);
+          const status = updateStatus(update);
           if (local && before && status) {
             const after = applyTrackingEvent(before, {
               status,

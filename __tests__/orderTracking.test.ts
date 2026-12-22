@@ -3,6 +3,7 @@ import {
   deriveOrderStatus,
   orderStatusFromLog,
   saleStatusOf,
+  shownStatus,
   statusFromName,
   trackingHero,
   trackingStage,
@@ -203,5 +204,22 @@ describe('trackingHero', () => {
       title: 'arrived',
       desc: 'delivered',
     });
+  });
+});
+
+describe('shownStatus (completed once accepted, until the backend says so)', () => {
+  it.each<[KitchenStatus, KitchenStatus]>([
+    ['Preparing', 'Delivered'],
+    ['Ready', 'Delivered'],
+    ['Out for delivery', 'Delivered'],
+    ['Delivered', 'Delivered'],
+    ['Cancelled', 'Cancelled'],
+  ])('shows an accepted order that is %s as %s', (status, shown) => {
+    expect(shownStatus(status)).toBe(shown);
+  });
+
+  it('leaves the kitchen status alone with the rule off', () => {
+    expect(shownStatus('Ready', false)).toBe('Ready');
+    expect(shownStatus('Preparing', false)).toBe('Preparing');
   });
 });

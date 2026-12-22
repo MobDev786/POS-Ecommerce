@@ -116,9 +116,18 @@ describe('tableOrderSteps', () => {
     ]);
   });
 
-  it('waits for the restaurant to accept, then moves on to preparing', () => {
+  it('waits for the restaurant to accept, then shows the order completed (no completion event yet)', () => {
     expect(states('waiting')).toEqual(['sent:done', 'accept:current', 'preparing:todo', 'served:todo']);
-    expect(states('accepted')).toEqual(['sent:done', 'accept:done', 'preparing:current', 'served:todo']);
+    expect(states('accepted')).toEqual(['sent:done', 'accept:done', 'preparing:done', 'served:done']);
+  });
+
+  it('moves an accepted order on to preparing once completion is told apart', () => {
+    expect(tableOrderSteps(labels, 'accepted', false).map(step => `${step.key}:${step.state}`)).toEqual([
+      'sent:done',
+      'accept:done',
+      'preparing:current',
+      'served:todo',
+    ]);
   });
 
   it('crosses out the accept step when the restaurant refuses', () => {

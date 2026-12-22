@@ -4,7 +4,7 @@ import type { MerchantId } from '../../types';
 import type { Money } from '../../utils/format';
 import type { CustomerOrder } from '../orders/customerOrder';
 import { STATUS_WAITING } from '../orders/orderProgress';
-import type { KitchenStatus } from '../orders/orderTracking';
+import { shownStatus, type KitchenStatus } from '../orders/orderTracking';
 import { t } from '../../i18n/setup';
 import { IN_PROGRESS } from './copy';
 import { suffixId } from '../../services/remote/mappers/common';
@@ -384,11 +384,11 @@ export function localWaitingOrders(
 /**
  * An accepted order as My orders shows one, from the app's own copy: for the
  * live order while GetSalesLogs does not list it (seen live: orders the POS
- * accepted from the transit tables were missing from it), preparing until
- * the kitchen says more.
+ * accepted from the transit tables were missing from it), shown as
+ * completed (see shownStatus) unless the kitchen cancelled it.
  */
 export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
-  const status = order.kitchen ?? 'Preparing';
+  const status = shownStatus(order.kitchen ?? 'Preparing');
   return {
     key: orderDetailKey(order),
     orderId: order.orderId,

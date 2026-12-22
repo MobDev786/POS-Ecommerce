@@ -1,6 +1,6 @@
 import { matchEvent, normaliseSiteHash } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
-import { applyTrackingEvent, statusFromName } from './orderTracking';
+import { applyTrackingEvent, shownStatus, statusFromName, type KitchenStatus } from './orderTracking';
 
 /**
  * OrderTrackingUpdated, from the web's order hub: a new status name for a
@@ -42,6 +42,15 @@ export function parseTrackingUpdated(raw: unknown): TrackingUpdate | null {
 }
 
 /**
+ * Where an update moves the accepted order it is about, as shown (see
+ * shownStatus); null for a name nobody knows.
+ */
+export function updateStatus(update: Pick<TrackingUpdate, 'statusName'>): KitchenStatus | null {
+  const status = statusFromName(update.statusName);
+  return status && shownStatus(status);
+}
+
+/**
  * Applies an update in place (an RTK Query draft), as the web does, with no
  * refetch: a whole-order update moves the order and its items; an item
  * update moves that item (matched by tracking id, then item id) and the
@@ -49,7 +58,7 @@ export function parseTrackingUpdated(raw: unknown): TrackingUpdate | null {
  * or names a status nobody knows.
  */
 export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpdate): boolean {
-  const status = statusFromName(update.statusName);
+  const status = updateStatus(update);
   const index = trackedIndex(orders, update);
   if (!status || index === -1) {
     return false;

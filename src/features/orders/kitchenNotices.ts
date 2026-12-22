@@ -2,8 +2,8 @@ import type { ToastMessage } from '../../components/ui/toastBus';
 import type { OrderInProgress } from '../ordersInProgress/orderRules';
 import type { CustomerOrder } from './customerOrder';
 import { isActiveOrder, kitchenNotice, kitchenStatusLabel } from './orderProgress';
-import { applyTrackingEvent, statusFromName } from './orderTracking';
-import type { TrackingUpdate } from './trackingUpdates';
+import { applyTrackingEvent } from './orderTracking';
+import { updateStatus, type TrackingUpdate } from './trackingUpdates';
 
 /**
  * The kitchen's updates, followed app-wide while an order is going, so the
@@ -25,7 +25,7 @@ export function wantsKitchenUpdates(
  * notices; the item when only one item does. Nothing when nothing changed.
  */
 export function kitchenUpdateNotice(before: CustomerOrder | undefined, update: TrackingUpdate): ToastMessage | null {
-  const status = statusFromName(update.statusName);
+  const status = updateStatus(update);
   if (!before || !status) {
     return null;
   }

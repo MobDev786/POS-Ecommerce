@@ -58,26 +58,20 @@ describe('parseTrackingUpdated', () => {
 });
 
 describe('applyTrackingUpdate (in place, no refetch)', () => {
-  it('moves the whole order and every item', () => {
+  it("keeps an accepted order completed through the kitchen's own steps (no completion event yet)", () => {
     const list = orders();
-    expect(applyTrackingUpdate(list, update({ isAll: true }))).toBe(true);
-    expect(list[0].status).toBe('Ready');
-    expect(list[0].items.map(item => item.status)).toEqual(['Ready', 'Ready']);
-  });
-
-  it('moves one item by its tracking id, and the order follows its items', () => {
-    const list = orders();
-    applyTrackingUpdate(list, update({ isAll: true, statusName: 'preparing' }));
+    expect(applyTrackingUpdate(list, update({ isAll: true, statusName: 'preparing' }))).toBe(true);
     applyTrackingUpdate(list, update({ isAll: false, trackItemId: 304 }));
-    expect(list[0].items.map(item => item.status)).toEqual(['Ready', 'Preparing']);
-    expect(list[0].status).toBe('Preparing');
+    applyTrackingUpdate(list, update({ isAll: false, trackItemId: 385, statusName: 'Out for delivery' }));
+    expect(list[0].status).toBe('Delivered');
+    expect(list[0].items.map(item => item.status)).toEqual(['Delivered', 'Delivered']);
   });
 
-  it('falls back to the item id', () => {
+  it('cancels one item of an accepted order, the rest staying completed', () => {
     const list = orders();
-    applyTrackingUpdate(list, update({ isAll: true, statusName: 'preparing' }));
-    applyTrackingUpdate(list, update({ isAll: false, trackItemId: 385 }));
-    expect(list[0].items.map(item => item.status)).toEqual(['Preparing', 'Ready']);
+    applyTrackingUpdate(list, update({ isAll: false, trackItemId: 304, statusName: 'cancelled' }));
+    expect(list[0].items.map(item => item.status)).toEqual(['Cancelled', 'Delivered']);
+    expect(list[0].status).toBe('Delivered');
   });
 
   it('keeps the reason a cancellation gives', () => {
@@ -113,8 +107,8 @@ describe('findTrackedOrder', () => {
 
   it('applies an update that names no store, by id alone', () => {
     const list = orders();
-    expect(applyTrackingUpdate(list, update({ siteHash: null, statusName: 'Out for delivery' }))).toBe(true);
-    expect(list[0].status).toBe('Out for delivery');
+    expect(applyTrackingUpdate(list, update({ siteHash: null, statusName: 'cancelled' }))).toBe(true);
+    expect(list[0].status).toBe('Cancelled');
   });
 
   it('finds nothing for another order or another store', () => {

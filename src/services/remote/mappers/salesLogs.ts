@@ -7,7 +7,7 @@ import {
 import { isSuccessCode, unwrap, type RemoteEnvelope } from '../httpClient';
 import { text, toMoney } from './common';
 import { idNumber } from './orderCalls';
-import { orderStatusFromLog } from '../../../features/orders/orderTracking';
+import { orderStatusFromLog, shownStatus } from '../../../features/orders/orderTracking';
 import { t } from '../../../i18n/setup';
 
 /** The web sends this fixed outlet; the backend finds the customer from the token. */
@@ -72,7 +72,8 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     statusName: dto.statusName ?? undefined,
     items: tracks.map(track => ({ trackingStatusId: track.orderTrackingStatusID, statusName: track.status ?? undefined })),
   });
-  const items = tracks.map((track, index) => ({ ...mapItem(track), status: kitchen.items[index] }));
+  // Every order here was accepted: shown as completed while no event says when it is.
+  const items = tracks.map((track, index) => ({ ...mapItem(track), status: shownStatus(kitchen.items[index]) }));
   const reason = [dto.cancelReason, dto.rejectionReason, dto.rejectReason, dto.statusReason, dto.reason]
     .map(part => text(part))
     .find(Boolean);
@@ -90,7 +91,7 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     placedAt: text(dto.sellDate),
     statusId: Number(dto.salesOrderStatusID ?? 0),
     statusName: optional(dto.statusName),
-    status: kitchen.status,
+    status: shownStatus(kitchen.status),
     reason,
     table: (dto.saleAttributes ?? []).map(attribute => text(attribute)).find(attribute => attribute.startsWith('Table ')),
     address: address.length ? address.join(', ') : undefined,

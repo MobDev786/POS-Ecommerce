@@ -1,5 +1,6 @@
 import type { MerchantId } from '../../types';
 import type { ProgressStep } from '../orders/orderProgress';
+import { COMPLETE_ON_ACCEPT } from '../orders/orderTracking';
 import type { TableSession } from './dineInSlice';
 import type { OrderInProgress } from '../ordersInProgress/orderRules';
 import type { NewOrder } from '../ordersInProgress/orderRunner';
@@ -26,13 +27,18 @@ export function tableOrderStage(order: Pick<OrderInProgress, 'status'> | undefin
   return order.status === 'rejected' ? 'rejected' : 'waiting';
 }
 
-/** A sent table order's steps: sent, the restaurant's answer, preparing, brought to the table. */
+/**
+ * A sent table order's steps: sent, the restaurant's answer, preparing,
+ * brought to the table. Accepted, it shows completed (see COMPLETE_ON_ACCEPT).
+ */
 export function tableOrderSteps(
   labels: { sent: string; accepted: string; rejected: string; preparing: string; served: string },
   stage: TableOrderStage,
+  completeOnAccept: boolean = COMPLETE_ON_ACCEPT,
 ): ProgressStep[] {
   const sent: ProgressStep = { key: 'sent', label: labels.sent, state: 'done', icon: 'check' };
-  const served: ProgressStep = { key: 'served', label: labels.served, state: 'todo', icon: 'bag' };
+  const complete = completeOnAccept && stage === 'accepted';
+  const served: ProgressStep = { key: 'served', label: labels.served, state: complete ? 'done' : 'todo', icon: 'bag' };
   if (stage === 'sent') {
     return [sent, { key: 'preparing', label: labels.preparing, state: 'current', icon: 'store' }, served];
   }
@@ -43,7 +49,7 @@ export function tableOrderSteps(
   const preparing: ProgressStep = {
     key: 'preparing',
     label: labels.preparing,
-    state: stage === 'accepted' ? 'current' : 'todo',
+    state: complete ? 'done' : stage === 'accepted' ? 'current' : 'todo',
     icon: 'bag',
   };
   return [sent, accept, preparing, served];
