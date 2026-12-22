@@ -9,6 +9,7 @@ function fakeCache(saved: Record<string, unknown> = {}) {
       writes.push([args.url, data]);
     },
     read: async (args: { url: string }) => saved[args.url],
+    forget: async () => undefined,
   };
 }
 
@@ -42,13 +43,20 @@ describe('withOfflineFallback', () => {
     expect(result).toEqual({ error: { status: 503, message: 'down' } });
   });
 
-  it('never answers a real error (404) or an uncached call (orders) from the saved copy', async () => {
-    const cache = fakeCache({ 'merchants/1': 'saved', 'orders/history': 'saved' });
+  it('never answers a real error (404) or an uncached call (an order in transit) from the saved copy', async () => {
+    const cache = fakeCache({ 'merchants/1': 'saved', 'orders/transit': 'saved' });
     await expect(
       withOfflineFallback({ url: 'merchants/1' }, async () => ({ error: { status: 404, message: 'gone' } }), { cache, dispatch: jest.fn() }),
     ).resolves.toEqual({ error: { status: 404, message: 'gone' } });
     await expect(
-      withOfflineFallback({ url: 'orders/history' }, async () => ({ error: { status: 0, message: 'offline' } }), { cache, dispatch: jest.fn() }),
+      withOfflineFallback({ url: 'orders/transit' }, async () => ({ error: { status: 0, message: 'offline' } }), { cache, dispatch: jest.fn() }),
     ).resolves.toEqual({ error: { status: 0, message: 'offline' } });
+  });
+
+  it('shows the saved order history while the server is out of service', async () => {
+    const cache = fakeCache({ 'orders/history': 'saved' });
+    await expect(
+      withOfflineFallback({ url: 'orders/history' }, async () => ({ error: { status: 503, message: 'down' } }), { cache, dispatch: jest.fn() }),
+    ).resolves.toEqual({ data: 'saved' });
   });
 });

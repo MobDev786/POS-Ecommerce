@@ -2,6 +2,7 @@ import {
   cacheKey,
   createOfflineCache,
   isCacheable,
+  isPersonal,
   type KeyValueStorage,
 } from '../src/services/api/offlineCache';
 
@@ -27,8 +28,13 @@ describe('isCacheable: what is saved for offline use', () => {
     }
   });
 
-  it('never saves account, order, search or checkout calls, nor anything that is not a read', () => {
-    for (const url of ['orders/history', 'orders/transit', 'auth/sign-in', 'search', 'promotions/list', 'dine-in/resolve']) {
+  it("saves the customer's order history, every page of it", () => {
+    expect(isCacheable({ url: 'orders/history', params: { page: 1 } })).toBe(true);
+    expect(isCacheable({ url: 'orders/history', params: { page: 3 } })).toBe(true);
+  });
+
+  it('never saves other account, order, search or checkout calls, nor anything that is not a read', () => {
+    for (const url of ['orders/transit', 'orders/57', 'auth/sign-in', 'search', 'promotions/list', 'dine-in/resolve']) {
       expect(isCacheable({ url })).toBe(false);
     }
     expect(isCacheable({ url: 'merchants', method: 'POST' })).toBe(false);
@@ -82,5 +88,28 @@ describe('createOfflineCache', () => {
       }
     }
     await expect(cache.read({ url: 'home/feed' })).resolves.toBeUndefined();
+  });
+});
+
+describe('forget: what goes when the customer signs in or out', () => {
+  it("drops the saved order history and keeps the pages anyone may browse", async () => {
+    const storage = memoryStorage();
+    const cache = createOfflineCache(storage);
+    const history = { url: 'orders/history', params: { page: 1 } };
+    const feed = { url: 'home/feed' };
+    await cache.save(history, [{ orderId: 57 }]);
+    await cache.save(feed, { rails: [] });
+
+    await cache.forget(isPersonal);
+
+    expect(await cache.read(history)).toBeUndefined();
+    expect(await cache.read(feed)).toEqual({ rails: [] });
+    // The index no longer names it either.
+    expect(storage.data.get('buzztill-offline:index')).not.toContain('orders/history');
+  });
+
+  it('counts only orders as personal', () => {
+    expect(isPersonal(cacheKey({ url: 'orders/history', params: { page: 2 } }))).toBe(true);
+    expect(isPersonal(cacheKey({ url: 'merchants' }))).toBe(false);
   });
 });
