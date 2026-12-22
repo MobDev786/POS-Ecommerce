@@ -335,6 +335,10 @@ export function ordersFailureView(isError: boolean, listed: number): 'none' | 'n
   return listed > 0 ? 'notice' : 'panel';
 }
 
+/** "Table 21" on a row from a table order, as the sales log names it. */
+const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table'> =>
+  order.tableId != null ? { table: t('callWaiter.table', { table: order.tableId }) } : {};
+
 /**
  * My orders' rows for orders still with the restaurant that the server's
  * list doesn't have yet, newest first, so a customer sees what they just
@@ -362,6 +366,7 @@ export function localWaitingOrders(
       statusName: IN_PROGRESS.stage[stage(order, now).id === 'slow' ? 'slow' : 'pending'],
       status: 'Preparing' as const,
       waiting: true,
+      ...tableOf(order),
       address: order.address || undefined,
       // Euros here, cents in My orders.
       deliveryFee: Math.round(order.deliveryFee * 100),
@@ -395,6 +400,7 @@ export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
     statusId: order.statusId ?? STATUS_ACCEPTED,
     status,
     ...(status === 'Cancelled' && order.kitchenReason ? { reason: order.kitchenReason } : {}),
+    ...tableOf(order),
     address: order.address || undefined,
     // Euros here, cents in My orders.
     deliveryFee: Math.round(order.deliveryFee * 100),

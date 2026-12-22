@@ -9,6 +9,7 @@ import {
   kitchenTone,
   liveOrderCount,
   miniProgressStep,
+  miniProgressStages,
   kitchenNotice,
   kitchenStatusLabel,
   matchesFilter,
@@ -95,6 +96,21 @@ describe('isActiveOrder', () => {
   });
 });
 
+describe('miniProgressStages', () => {
+  it('ends a delivery at Out for delivery', () => {
+    expect(miniProgressStages(kitchen('Preparing'))).toEqual(['Placed', 'Preparing', 'Ready', 'Out for delivery']);
+  });
+
+  it('ends a table order at the table, not out for delivery', () => {
+    expect(miniProgressStages(kitchen('Preparing', { table: 'Table 21' }))).toEqual([
+      'Placed',
+      'Preparing',
+      'Ready',
+      'Brought to your table',
+    ]);
+  });
+});
+
 describe('miniProgressStep', () => {
   it('marks how far along Placed, Preparing, Ready, Out for delivery the order is', () => {
     expect(miniProgressStep(kitchen('Preparing', { waiting: true }))).toBe(0);
@@ -120,6 +136,13 @@ describe('kitchenSteps', () => {
       'Out for delivery',
       'Delivered',
     ]);
+  });
+
+  it('ends a table order at the table, with no delivery step', () => {
+    const table = (status: KitchenStatus) => kitchenSteps(kitchen(status, { table: 'Table 21' }));
+    expect(table('Ready').map(step => step.label)).toEqual(['Placed', 'Preparing', 'Ready', 'Brought to your table']);
+    expect(table('Ready').map(step => step.state)).toEqual(['done', 'done', 'current', 'todo']);
+    expect(table('Delivered').map(step => step.state)).toEqual(['done', 'done', 'done', 'done']);
   });
 
   it('fills the steps for each status', () => {

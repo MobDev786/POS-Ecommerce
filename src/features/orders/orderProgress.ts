@@ -110,6 +110,15 @@ export function miniProgressStep(order: CustomerOrder): number | null {
   return index < 0 ? null : index + 1;
 }
 
+/**
+ * The card's steps, as labels: Placed → Preparing → Ready, then Out for
+ * delivery, or for an order placed at a table, brought to that table.
+ */
+export function miniProgressStages(order: CustomerOrder): string[] {
+  const last = order.table ? t('app.dineIn.stepServed') : t('orders.status.outForDelivery');
+  return [t('orders.status.placed'), t('orders.status.preparing'), t('orders.status.ready'), last];
+}
+
 const KITCHEN_STEPS: readonly { status: KitchenStatus | 'Placed'; key: string; icon: IconName }[] = [
   { status: 'Placed', key: 'placed', icon: 'check' },
   { status: 'Preparing', key: 'preparing', icon: 'clock' },
@@ -126,7 +135,7 @@ export function kitchenSteps(order: CustomerOrder): ProgressStep[] {
   const cancelled = !order.waiting && order.status === 'Cancelled';
   // The step the order is on: 0 while waiting, 5 (past the end) once delivered.
   const at = order.waiting || cancelled ? 0 : order.status === 'Delivered' ? 5 : ACTIVE.indexOf(order.status) + 1;
-  return KITCHEN_STEPS.map((step, index) => {
+  const steps = KITCHEN_STEPS.map((step, index) => {
     const rejected = cancelled && index === 1;
     const state: StepState = rejected
       ? 'rejected'
@@ -142,6 +151,12 @@ export function kitchenSteps(order: CustomerOrder): ProgressStep[] {
       icon: step.icon,
     };
   });
+  // Served at a table: nothing goes out for delivery, and the last step is the table.
+  return order.table
+    ? steps
+        .filter(step => step.key !== 'outForDelivery')
+        .map(step => (step.key === 'delivered' ? { ...step, label: t('app.dineIn.stepServed'), icon: 'store' } : step))
+    : steps;
 }
 
 const KITCHEN_TONE: Record<KitchenStatus, BadgeTone> = {

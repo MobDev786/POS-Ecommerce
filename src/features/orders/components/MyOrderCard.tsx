@@ -9,6 +9,7 @@ import {
   isActiveOrder,
   kitchenStatusLabel,
   kitchenTone,
+  miniProgressStages,
   miniProgressStep,
   placedOnLabel,
 } from '../orderProgress';
@@ -45,17 +46,18 @@ export function CancelReason({ reason }: { reason: string }) {
   );
 }
 
-const MINI_STAGES = ['placed', 'preparing', 'ready', 'outForDelivery'] as const;
-
-/** Placed → Preparing → Ready → Out for delivery, while the order is going. */
-function MiniProgress({ step }: { step: number }) {
+/**
+ * Placed → Preparing → Ready → Out for delivery (or brought to the table,
+ * for a table order), while the order is going.
+ */
+function MiniProgress({ stages, step }: { stages: readonly string[]; step: number }) {
   return (
     <View style={styles.mini}>
-      {MINI_STAGES.map((key, index) => {
+      {stages.map((label, index) => {
         const reached = index <= step;
         const current = index === step;
         return (
-          <React.Fragment key={key}>
+          <React.Fragment key={index}>
             <View style={styles.miniStage}>
               <View style={[styles.miniDot, current ? styles.miniCurrent : reached ? styles.miniDone : styles.miniTodo]}>
                 {reached && !current ? (
@@ -69,13 +71,13 @@ function MiniProgress({ step }: { step: number }) {
               <AppText
                 variant="label"
                 color={reached ? 'text' : 'textSubtle'}
-                numberOfLines={2}
+                numberOfLines={3}
                 align="center"
                 style={styles.miniLabel}>
-                {t(`orders.status.${key}`)}
+                {label}
               </AppText>
             </View>
-            {index < MINI_STAGES.length - 1 ? (
+            {index < stages.length - 1 ? (
               <View style={[styles.miniLine, index < step && styles.miniLineDone]} />
             ) : null}
           </React.Fragment>
@@ -167,7 +169,7 @@ function MyOrderCardBase({
         </View>
       ) : null}
 
-      {step !== null ? <MiniProgress step={step} /> : null}
+      {step !== null ? <MiniProgress stages={miniProgressStages(order)} step={step} /> : null}
 
       {order.status === 'Cancelled' && !order.waiting && order.reason ? <CancelReason reason={order.reason} /> : null}
 
@@ -192,15 +194,18 @@ function MyOrderCardBase({
             {t('orders.moreItems', { count: hidden })}
           </AppText>
         ) : null}
-        <View style={[styles.line, styles.dashed]}>
-          <View style={styles.feeLabel}>
-            <Icon name="bike" size={14} color={colors.textMuted} />
-            <AppText variant="caption">{t('orders.deliveryFee')}</AppText>
+        {/* Served at the table: there is no delivery to charge for. */}
+        {order.table ? null : (
+          <View style={[styles.line, styles.dashed]}>
+            <View style={styles.feeLabel}>
+              <Icon name="bike" size={14} color={colors.textMuted} />
+              <AppText variant="caption">{t('orders.deliveryFee')}</AppText>
+            </View>
+            <AppText variant="priceSmall">
+              {order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')}
+            </AppText>
           </View>
-          <AppText variant="priceSmall">
-            {order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')}
-          </AppText>
-        </View>
+        )}
       </View>
 
       <View style={styles.facts}>

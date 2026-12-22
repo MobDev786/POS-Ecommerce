@@ -115,7 +115,7 @@ export function OrderDetailScreen() {
 
           <View style={styles.divider} />
           {discount > 0 ? <TotalRow label={t('orders.discount')} value={`−${formatPrice(discount)}`} saving /> : null}
-          <TotalRow label={t('checkout.delivery')} value={formatPrice(order.deliveryFee)} />
+          {order.table ? null : <TotalRow label={t('checkout.delivery')} value={formatPrice(order.deliveryFee)} />}
           <TotalRow label={t('checkout.total')} value={formatPrice(order.total)} emphasis />
         </View>
 

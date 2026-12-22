@@ -116,9 +116,22 @@ export function OrderHistoryScreen() {
     },
     [navigation, local, ownOrders],
   );
+  // A table order is followed on its own screen (sent, accepted, at the
+  // table), not on the delivery's live map: this phone's copy when it has
+  // one, its details otherwise.
   const trackOrder = useCallback(
-    (order: CustomerOrder) => navigation.navigate('LiveOrder', { orderKey: order.key }),
-    [navigation],
+    (order: CustomerOrder) => {
+      const own = ownOrders.get(order.key.replace(/ /g, '+'));
+      const screen = own?.tableId != null ? orderScreen(own) : null;
+      if (screen?.name === 'TableOrderSent') {
+        navigation.navigate('TableOrderSent', screen.params);
+      } else if (order.table) {
+        navigation.navigate('OrderDetail', { orderKey: order.key });
+      } else {
+        navigation.navigate('LiveOrder', { orderKey: order.key });
+      }
+    },
+    [navigation, ownOrders],
   );
 
   const renderOrder = useCallback<ListRenderItem<CustomerOrder>>(

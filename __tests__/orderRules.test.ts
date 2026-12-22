@@ -726,6 +726,13 @@ describe("My orders' rows from this phone", () => {
     expect(localOrders([accepted], ['hash A#348'], NOW)).toEqual([]);
   });
 
+  it("names the table on a table order's row, waiting or accepted", () => {
+    expect(localOrders([placed(1, { tableId: 21 })], [], NOW)[0].table).toBe('Table 21');
+    const accepted = placed(3, { tableId: 21, status: 'confirmed', statusId: 6, statusDone: true });
+    expect(localOrders([accepted], [], NOW)[0].table).toBe('Table 21');
+    expect(localOrders([placed(1)], [], NOW)[0].table).toBeUndefined();
+  });
+
   it('leaves out refused and timed-out orders', () => {
     const refused = placed(2, { status: 'rejected', statusId: 11, statusDone: true });
     expect(localOrders([refused], [], NOW)).toEqual([]);
