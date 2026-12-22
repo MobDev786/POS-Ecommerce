@@ -202,7 +202,7 @@
     "onTheWay": "Ospătar pe drum",
     "service": "Serviciu",
     "tableShort": "Masă",
-    "table": "Tabelul {{table}}",
+    "table": "Masa {{table}}",
     "title": "Chemați un chelner la masă?",
     "message": "Un membru al personalului va veni la masa {{table}} pentru a vă ajuta.",
     "cancel": "Anula",

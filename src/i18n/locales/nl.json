@@ -201,7 +201,7 @@
     "onTheWay": "Ober onderweg",
     "service": "Dienst",
     "tableShort": "Tafel",
-    "table": "Tabel {{table}}",
+    "table": "Tafel {{table}}",
     "title": "Een ober naar uw tafel roepen?",
     "message": "Een medewerker komt naar tafel {{table}} om u te helpen.",
     "cancel": "Annuleren",

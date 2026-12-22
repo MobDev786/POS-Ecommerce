@@ -202,7 +202,7 @@
     "onTheWay": "camarero en el camino",
     "service": "Servicio",
     "tableShort": "Mesa",
-    "table": "Tabla {{table}}",
+    "table": "Mesa {{table}}",
     "title": "¿Llamar a un camarero a tu mesa?",
     "message": "Un miembro del personal se acercará a la mesa {{table}} para ayudarle.",
     "cancel": "Cancelar",

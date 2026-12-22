@@ -202,7 +202,7 @@
     "onTheWay": "Konobar na putu",
     "service": "Servis",
     "tableShort": "Stol",
-    "table": "Tablica {{table}}",
+    "table": "Stol {{table}}",
     "title": "Pozvati konobara za svoj stol?",
     "message": "Član osoblja doći će za stol {{table}} da vam pomogne.",
     "cancel": "Otkazati",

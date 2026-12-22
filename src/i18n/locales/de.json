@@ -201,7 +201,7 @@
     "onTheWay": "Kellner unterwegs",
     "service": "Service",
     "tableShort": "Tisch",
-    "table": "Tabelle {{table}}",
+    "table": "Tisch {{table}}",
     "title": "Rufen Sie einen Kellner an Ihren Tisch?",
     "message": "Ein Mitarbeiter wird an Tisch {{table}} kommen, um Ihnen zu helfen.",
     "cancel": "Stornieren",
