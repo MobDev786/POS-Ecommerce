@@ -27,7 +27,13 @@ import { MyOrderCard } from '../components/MyOrderCard';
 import { OrderFilterChips } from '../components/OrderFilterChips';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
-import { localWaitingOrders, orderKey, ordersFailureView } from '../../ordersInProgress/orderRules';
+import {
+  localOrders,
+  orderDetailKey,
+  orderScreen,
+  ordersFailureView,
+  withLocalOrders,
+} from '../../ordersInProgress/orderRules';
 import { useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { t } from '../../../i18n/setup';
 import { usePullRefresh } from '../../network/usePullRefresh';
@@ -78,25 +84,37 @@ export function OrderHistoryScreen() {
   // Pull to refresh shows the skeleton until the orders are back.
   const { refreshing, onRefresh } = usePullRefresh(refetch);
 
-  // Orders placed on this phone and still with the restaurant, shown at once
-  // even before the server's list has them; they leave once answered or timed out (5 minutes).
+  // Orders placed on this phone, mixed in by time even before the server's
+  // list has them: from Place order until accepted (or 5 minutes unanswered),
+  // and once accepted until the server lists them.
   const inProgress = useAppSelector(selectOrdersInProgress);
   const now = useNow();
-  const waiting = useMemo(
-    () => localWaitingOrders(inProgress, (query.data ?? []).map(order => order.key), now),
+  const local = useMemo(
+    () => localOrders(inProgress, (query.data ?? []).map(order => order.key), now),
     [inProgress, query.data, now],
   );
-  const local = useMemo(() => new Set(waiting.map(order => order.key)), [waiting]);
+  // The phone's own order behind each of those rows, to open the right screen.
+  const ownOrders = useMemo(
+    () => new Map(inProgress.map(order => [orderDetailKey(order).replace(/ /g, '+'), order])),
+    [inProgress],
+  );
   // The server's list failed: the page stays, with the failure as a notice
-  // above orders still waiting here, or as a panel where the list would be.
-  const failure = ordersFailureView(query.isError, waiting.length);
+  // above the orders from this phone, or as a panel where the list would be.
+  const failure = ordersFailureView(query.isError, local.length);
 
   const openOrder = useCallback(
-    (order: CustomerOrder) =>
-      local.has(order.key)
-        ? navigation.navigate('WaitingForRestaurant', { keys: [orderKey(order.siteHash, order.orderId)] })
-        : navigation.navigate('OrderDetail', { orderKey: order.key }),
-    [navigation, local],
+    (order: CustomerOrder) => {
+      const own = local.some(row => row.key === order.key) ? ownOrders.get(order.key.replace(/ /g, '+')) : undefined;
+      const screen = own && (own.tableId != null || own.status !== 'confirmed') ? orderScreen(own) : null;
+      if (screen?.name === 'WaitingForRestaurant') {
+        navigation.navigate('WaitingForRestaurant', screen.params);
+      } else if (screen?.name === 'TableOrderSent') {
+        navigation.navigate('TableOrderSent', screen.params);
+      } else {
+        navigation.navigate('OrderDetail', { orderKey: order.key });
+      }
+    },
+    [navigation, local, ownOrders],
   );
   const trackOrder = useCallback(
     (order: CustomerOrder) => navigation.navigate('LiveOrder', { orderKey: order.key }),
@@ -150,7 +168,7 @@ export function OrderHistoryScreen() {
         refreshing={refreshing}
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
-          const orders = [...waiting, ...listed];
+          const orders = withLocalOrders(local, listed);
           const counts = filterCounts(orders);
           return (
             <FlatList

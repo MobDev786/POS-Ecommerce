@@ -8,6 +8,8 @@ import {
   applyStatus,
   expiresIn,
   localWaitingOrders,
+  localOrders,
+  withLocalOrders,
   findOrder,
   isOpen,
   missedRejections,
@@ -660,5 +662,81 @@ describe('transit orders (the web transit flow)', () => {
   it('leaves transit orders out of the sales-log catch-up: they have no sale yet', () => {
     const logs = [{ orderId: 24, siteHash: 'hash+A', statusId: 11 }];
     expect(missedRejections([transitOrder()], logs, NOW)).toEqual([]);
+  });
+});
+
+describe('a table order (SelfCheckout)', () => {
+  const tableOrder = (overrides: Partial<OrderInProgress> = {}) =>
+    transitOrder({
+      key: transitKey('hash+A', 29),
+      transitOrderId: 29,
+      orderId: 29,
+      receiptCode: 'T-29',
+      delivery: null,
+      tableId: 21,
+      ...overrides,
+    });
+
+  it('takes any answer but a refusal as accepted: the POS answers a table order with 3', () => {
+    const event = { orderId: 350, transitOrderId: 29, salesOrderID: '350', statusId: 3, siteHash: 'hash+A', receiptCode: '' };
+    expect(answerOrder(tableOrder(), event, NOW)).toMatchObject({ statusId: 6, orderId: 350 });
+    expect(answerOrder(tableOrder(), { ...event, statusId: 11 }, NOW).statusId).toBe(11);
+  });
+
+  it('pays and posts nothing once answered: the bill is settled at the table', () => {
+    expect(nextAction(tableOrder({ statusId: 6, salesOrderID: '350&&_g' }))).toBe('transit-confirmed');
+    expect(nextAction(tableOrder({ statusId: 11, salesOrderID: '350&&_g' }))).toBe('transit-rejected');
+    expect(nextAction(tableOrder())).toBeNull();
+  });
+
+  it('opens its own confirmation, not the delivery screens', () => {
+    const order = tableOrder({
+      storeName: 'Antalya Kebab Luqa',
+      total: 3.87,
+      items: [{ key: 'burger', name: 'Burger', qty: 2, unitPrice: 300, amount: 387, line: {} as never }],
+    });
+    expect(orderScreen(order)).toEqual({
+      name: 'TableOrderSent',
+      params: { orderKey: order.key, tableId: 21, restaurantName: 'Antalya Kebab Luqa', reference: '#29', itemCount: 2, total: 387 },
+    });
+    expect(orderScreen({ ...order, status: 'confirmed' }).name).toBe('TableOrderSent');
+  });
+});
+
+describe('an order nobody accepted in 5 minutes', () => {
+  it('leaves the phone once it has been timed out', () => {
+    const timedOut = transitOrder({ status: 'rejected', statusId: 11, statusDone: true, timedOut: true });
+    const refused = transitOrder({ key: 'refused', status: 'rejected', statusId: 11, statusDone: true });
+    expect(pruneOrders([timedOut, refused], NOW).map(o => o.key)).toEqual(['refused']);
+  });
+});
+
+describe("My orders' rows from this phone", () => {
+  const placed = (minutesAgo: number, overrides: Partial<OrderInProgress> = {}) =>
+    transitOrder({ createdAt: NOW - minutesAgo * MIN, updatedAt: NOW - minutesAgo * MIN, ...overrides });
+
+  it('shows an order from the moment it is placed until 5 minutes pass unanswered', () => {
+    expect(localOrders([placed(1)], [], NOW).map(row => row.key)).toEqual(['hash+A#T24']);
+    expect(localOrders([placed(5)], [], NOW)).toEqual([]);
+  });
+
+  it("keeps an accepted order the server's list does not have, and drops it once listed", () => {
+    const accepted = placed(20, { status: 'confirmed', statusId: 6, statusDone: true, salesOrderID: '348&&_g', orderId: 348 });
+    expect(localOrders([accepted], [], NOW)).toEqual([expect.objectContaining({ key: 'hash+A#348', status: 'Preparing' })]);
+    expect(localOrders([accepted], ['hash A#348'], NOW)).toEqual([]);
+  });
+
+  it('leaves out refused and timed-out orders', () => {
+    const refused = placed(2, { status: 'rejected', statusId: 11, statusDone: true });
+    expect(localOrders([refused], [], NOW)).toEqual([]);
+  });
+
+  it("mixes them into the server's list by the time they were placed, newest first", () => {
+    const row = (key: string, placedAt: string) => ({ key, placedAt }) as never;
+    const merged = withLocalOrders(
+      [row('local-new', '2026-12-21T19:30:00'), row('local-old', '2026-12-21T09:00:00')],
+      [row('server-mid', '2026-12-21T12:01:00'), row('server-old', '2026-12-20T08:00:00')],
+    );
+    expect(merged.map((order: { key: string }) => order.key)).toEqual(['local-new', 'server-mid', 'local-old', 'server-old']);
   });
 });

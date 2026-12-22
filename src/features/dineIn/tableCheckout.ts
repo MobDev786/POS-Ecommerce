@@ -1,17 +1,52 @@
 import type { MerchantId } from '../../types';
 import type { ProgressStep } from '../orders/orderProgress';
 import type { TableSession } from './dineInSlice';
+import type { OrderInProgress } from '../ordersInProgress/orderRules';
+import type { NewOrder } from '../ordersInProgress/orderRunner';
+import type { BasketLine } from '../basket/basketSlice';
+import { lineKey } from '../basket/recipeLines';
+import type { PromotionMap } from '../promotions/promotionEngine';
+import type { TableOrderResult } from './api/dineInApi';
 
 /**
- * A sent table order's steps. SelfCheckout gives no live status, so it stays
- * where sending leaves it: with the restaurant, to be brought to the table.
+ * Where a sent table order stands. With its order in progress the app
+ * follows the restaurant's answer (the POS sends one over the order hub);
+ * without one (development, or a reply without a transit id) all it knows
+ * is that the order was sent.
  */
-export function tableOrderSteps(labels: { sent: string; preparing: string; served: string }): ProgressStep[] {
-  return [
-    { key: 'sent', label: labels.sent, state: 'done', icon: 'check' },
-    { key: 'preparing', label: labels.preparing, state: 'current', icon: 'store' },
-    { key: 'served', label: labels.served, state: 'todo', icon: 'bag' },
-  ];
+export type TableOrderStage = 'sent' | 'waiting' | 'accepted' | 'rejected';
+
+export function tableOrderStage(order: Pick<OrderInProgress, 'status'> | undefined): TableOrderStage {
+  if (!order) {
+    return 'sent';
+  }
+  if (order.status === 'confirmed') {
+    return 'accepted';
+  }
+  return order.status === 'rejected' ? 'rejected' : 'waiting';
+}
+
+/** A sent table order's steps: sent, the restaurant's answer, preparing, brought to the table. */
+export function tableOrderSteps(
+  labels: { sent: string; accepted: string; rejected: string; preparing: string; served: string },
+  stage: TableOrderStage,
+): ProgressStep[] {
+  const sent: ProgressStep = { key: 'sent', label: labels.sent, state: 'done', icon: 'check' };
+  const served: ProgressStep = { key: 'served', label: labels.served, state: 'todo', icon: 'bag' };
+  if (stage === 'sent') {
+    return [sent, { key: 'preparing', label: labels.preparing, state: 'current', icon: 'store' }, served];
+  }
+  const accept: ProgressStep =
+    stage === 'rejected'
+      ? { key: 'accept', label: labels.rejected, state: 'rejected', icon: 'store' }
+      : { key: 'accept', label: labels.accepted, state: stage === 'accepted' ? 'done' : 'current', icon: 'store' };
+  const preparing: ProgressStep = {
+    key: 'preparing',
+    label: labels.preparing,
+    state: stage === 'accepted' ? 'current' : 'todo',
+    icon: 'bag',
+  };
+  return [sent, accept, preparing, served];
 }
 
 /** Done after a table order: My orders on All, with nothing to go back to. */
@@ -81,4 +116,55 @@ export function basketSwitchPrompt(
     return 'table-order';
   }
   return merchantId === table.merchantId ? 'other-basket' : null;
+}
+
+/**
+ * A sent table order as the phone keeps it, so the restaurant's answer (the
+ * POS answers SelfCheckout's transit id on the order hub) can be followed and
+ * the order shown in My orders. Null without a transit id: no answer could be
+ * matched to it. Euros from here on, as orders in progress keep them.
+ */
+export function tableNewOrder(
+  table: TableSession,
+  lines: readonly BasketLine[],
+  discounts: PromotionMap,
+  result: Pick<TableOrderResult, 'transitOrderId' | 'total' | 'tax'>,
+  keyOf: (line: BasketLine) => string = lineKey,
+): NewOrder | null {
+  const transitOrderId = result.transitOrderId;
+  if (!transitOrderId) {
+    return null;
+  }
+  const items = lines.map(line => {
+    const gross = line.unitPrice * line.quantity;
+    const off = Math.min(discounts[keyOf(line)]?.amount ?? 0, gross);
+    return { key: keyOf(line), name: line.name, qty: line.quantity, unitPrice: line.unitPrice, amount: gross - off, line };
+  });
+  const cents = (value: number) => Math.round(value) / 100;
+  const subtotal = cents(items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0));
+  const net = cents(items.reduce((sum, item) => sum + item.amount, 0));
+  const discount = Math.round((subtotal - net) * 100) / 100;
+  return {
+    siteHash: table.siteHash,
+    merchantId: table.merchantId,
+    storeName: table.restaurantName,
+    transit: true,
+    transitOrderId,
+    orderId: transitOrderId,
+    salesOrderID: '',
+    receiptCode: `T-${transitOrderId}`,
+    outletEnc: '',
+    items,
+    subtotal,
+    tax: result.tax ?? 0,
+    discount,
+    deliveryFee: 0,
+    total: result.total != null ? cents(result.total) : net,
+    promoCodeIDs: lines.flatMap(line => (discounts[keyOf(line)]?.id ? [discounts[keyOf(line)]!.id] : [])),
+    savings: discount,
+    address: '',
+    phone: '',
+    delivery: null,
+    tableId: table.tableId,
+  };
 }

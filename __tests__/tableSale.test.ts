@@ -2,6 +2,7 @@ import {
   buildTableSalePayload,
   catalogueTaxes,
   tableOrderReference,
+  tableOrderTransitId,
   type LineTax,
 } from '../src/services/remote/mappers/tableSale';
 import type { BasketLine } from '../src/features/basket/basketSlice';
@@ -213,5 +214,17 @@ describe('tableOrderReference', () => {
   it('falls back to a receipt code, and is empty with neither', () => {
     expect(tableOrderReference({ receiptCode: 'R-7' })).toBe('R-7');
     expect(tableOrderReference({ success: true })).toBe('');
+  });
+});
+
+describe('tableOrderTransitId', () => {
+  it("reads SelfCheckout's transitOrderId, so the app can follow the restaurant's answer", () => {
+    expect(tableOrderTransitId({ success: true, transitOrderId: 29 })).toBe(29);
+    expect(tableOrderTransitId({ success: true, transitOrderId: '30' })).toBe(30);
+  });
+
+  it('is null without one', () => {
+    expect(tableOrderTransitId({ success: true })).toBeNull();
+    expect(tableOrderTransitId({ transitOrderId: 0 })).toBeNull();
   });
 });

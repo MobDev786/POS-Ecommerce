@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { TableArrival } from '../features/dineIn/dineInSlice';
 import type { OrdersFilter } from '../features/orders/orderProgress';
+import type { TableOrderParams } from '../features/ordersInProgress/orderRules';
 import type { ReservationResult } from '../features/reservations/reservationsSlice';
 import type { VoiceOrderContext } from '../features/voiceOrder/voiceOrderTypes';
 import type {
@@ -62,14 +63,7 @@ export type RootStackParamList = {
   // Dine-in
   /** Resolves the pending table link; error states live here too. */
   TableLink: undefined;
-  TableOrderSent: {
-    tableId: number;
-    restaurantName: string;
-    reference: string;
-    /** Units ordered, and the total sent in cents (absent when unknown). */
-    itemCount: number;
-    total?: number;
-  };
+  TableOrderSent: TableOrderParams;
   /** Order by voice, at the table or for delivery. */
   VoiceOrder: { context: VoiceOrderContext };
   PopularItems: { merchantId: MerchantId };

@@ -219,3 +219,9 @@ export function tableOrderReference(reply: Record<string, unknown>): string {
   const code = reply.receiptCode ?? reply.salesOrderId ?? reply.salesOrderID ?? '';
   return String(code);
 }
+
+/** SelfCheckout's transitOrderId, the id the restaurant's answer names; null without one. */
+export function tableOrderTransitId(reply: Record<string, unknown>): number | null {
+  const id = parseInt(String(reply.transitOrderId ?? ''), 10);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}

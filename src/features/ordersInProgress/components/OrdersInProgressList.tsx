@@ -104,6 +104,8 @@ export function OrdersInProgressList({
         const screen = orderScreen(order);
         if (screen.name === 'WaitingForRestaurant') {
           navigation.push('WaitingForRestaurant', screen.params);
+        } else if (screen.name === 'TableOrderSent') {
+          navigation.push('TableOrderSent', screen.params);
         } else {
           navigation.navigate('LiveOrder', screen.params);
         }

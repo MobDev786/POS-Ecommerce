@@ -45,6 +45,8 @@ function ActiveOrderBarBase({ bottom }: { bottom: number }) {
     const screen = orderScreen(single);
     if (screen.name === 'WaitingForRestaurant') {
       navigation.navigate('WaitingForRestaurant', screen.params);
+    } else if (screen.name === 'TableOrderSent') {
+      navigation.navigate('TableOrderSent', screen.params);
     } else {
       navigation.navigate('LiveOrder', screen.params);
     }

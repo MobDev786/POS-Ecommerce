@@ -68,8 +68,13 @@ export type OrderInProgress = {
   delivery?: Record<string, unknown> | null;
   /** SaveDelivery was tried (it never blocks the order, and is not retried). */
   deliveryDone?: boolean;
-  /** Nobody answered in time: rejected here, nothing charged. */
+  /** Nobody answered in time: said so, then dropped from the phone (pruneOrders). */
   timedOut?: boolean;
+  /**
+   * Sent to this table with SelfCheckout: a transit order whose bill is
+   * settled at the table, so its answer is only shown, never paid or posted.
+   */
+  tableId?: number;
   /**
    * The kitchen's latest word on an accepted order, from the tracking hub,
    * for while My orders (GetSalesLogs) does not list it yet.
@@ -155,7 +160,9 @@ export function findOrder(orders: readonly OrderInProgress[], event: HubEvent): 
  * there is nothing new.
  */
 export function answerOrder(order: OrderInProgress, event: HubEvent, now: number): OrderInProgress {
-  const answered = applyStatus(order, event.statusId, now);
+  // The POS answers a table order with 3 (seen live): anything but a refusal accepts it.
+  const statusId = order.tableId != null && event.statusId !== STATUS_REJECTED ? STATUS_ACCEPTED : event.statusId;
+  const answered = applyStatus(order, statusId, now);
   if (answered === order || !event.transitOrderId) {
     return answered;
   }
@@ -193,7 +200,8 @@ export function nextAction(order: OrderInProgress | undefined | null): NextActio
   if (!order || order.statusDone) {
     return null;
   }
-  const hasSale = !order.transit || Boolean(order.salesOrderID);
+  // A table order's bill is settled at the table: nothing to pay or post.
+  const hasSale = order.tableId == null && (!order.transit || Boolean(order.salesOrderID));
   if (order.statusId === STATUS_ACCEPTED) {
     return hasSale ? 'pay-and-post' : 'transit-confirmed';
   }
@@ -214,7 +222,8 @@ export function timedOutOrders(orders: readonly OrderInProgress[], now: number):
 }
 
 /**
- * Old entries go: open ones after 6 hours, finished ones after 12. An order
+ * Old entries go: open ones after 6 hours, finished ones after 12, and one
+ * nobody accepted in 5 minutes as soon as it has been timed out. An order
  * that was paid but whose status wasn't posted stays, however old: it still
  * has to be finished, and must never be paid again.
  */
@@ -222,6 +231,9 @@ export function pruneOrders(orders: readonly OrderInProgress[], now: number): Or
   return orders.filter(order => {
     if (order.paymentDone && !order.statusDone) {
       return true;
+    }
+    if (order.timedOut && order.statusDone) {
+      return false;
     }
     const age = now - Number(order.updatedAt || order.createdAt || 0);
     return age <= (isOpen(order) ? OPEN_TTL_MS : FINISHED_TTL_MS);
@@ -398,6 +410,33 @@ export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
   };
 }
 
+/**
+ * My orders' rows from this phone that the server's list doesn't have: an
+ * order from the moment it is placed until it is accepted, or until 5
+ * minutes pass unanswered; an accepted one until the server lists it (it may
+ * never: GetSalesLogs left out orders accepted from the transit tables).
+ * `listed` is the server list's keys (siteHash#orderId).
+ */
+export function localOrders(orders: readonly OrderInProgress[], listed: readonly string[], now: number): CustomerOrder[] {
+  const known = new Set(listed.map(key => key.replace(/ /g, '+')));
+  const accepted = orders
+    .filter(order => order.status === 'confirmed' && !known.has(orderDetailKey(order).replace(/ /g, '+')))
+    .map(localAcceptedOrder);
+  return withLocalOrders(localWaitingOrders(orders, listed, now), accepted);
+}
+
+/**
+ * Orders from this phone among the server's, newest first by when they were
+ * placed. Both stamps are written "2026-12-11T10:05:00", so they sort as text;
+ * a local one goes first on a tie.
+ */
+export function withLocalOrders<T extends Pick<CustomerOrder, 'placedAt'>>(local: readonly T[], listed: readonly T[]): T[] {
+  return [...local, ...listed]
+    .map((order, index) => ({ order, index }))
+    .sort((a, b) => (b.order.placedAt ?? '').localeCompare(a.order.placedAt ?? '') || a.index - b.index)
+    .map(({ order }) => order);
+}
+
 /** The accepted order the live order is about, by the key Track opened it with. */
 export function findLocalAccepted(orders: readonly OrderInProgress[], key: string): OrderInProgress | undefined {
   const wanted = key.replace(/ /g, '+');
@@ -514,13 +553,39 @@ export const orderDetailKey = (
 
 export type OrderScreen =
   | { name: 'WaitingForRestaurant'; params: { keys: string[] } }
-  | { name: 'LiveOrder'; params: { orderKey: string } };
+  | { name: 'LiveOrder'; params: { orderKey: string } }
+  | { name: 'TableOrderSent'; params: TableOrderParams };
+
+export type TableOrderParams = {
+  /** The order in progress, followed while the restaurant answers. */
+  orderKey?: string;
+  tableId: number;
+  restaurantName: string;
+  reference: string;
+  /** Units ordered, and the total sent in cents (absent when unknown). */
+  itemCount: number;
+  total?: Money;
+};
 
 /**
  * Where tapping an order in progress goes, from the Home card or the list:
  * its progress while the restaurant has it, the live order once confirmed.
+ * A table order has its own confirmation, which follows the answer.
  */
 export function orderScreen(order: OrderInProgress): OrderScreen {
+  if (order.tableId != null) {
+    return {
+      name: 'TableOrderSent',
+      params: {
+        orderKey: order.key,
+        tableId: order.tableId,
+        restaurantName: order.storeName,
+        reference: `#${order.transitOrderId ?? order.orderId}`,
+        itemCount: order.items.reduce((count, item) => count + item.qty, 0),
+        total: Math.round(order.total * 100),
+      },
+    };
+  }
   return opensTracking(order)
     ? { name: 'WaitingForRestaurant', params: { keys: [order.key] } }
     : { name: 'LiveOrder', params: { orderKey: orderDetailKey(order) } };

@@ -1,5 +1,7 @@
 import {
   tableOrderSteps,
+  tableOrderStage,
+  tableNewOrder,
   isTableBasket,
   isTableMenu,
   basketSwitchPrompt,
@@ -96,11 +98,85 @@ describe('tableOrderDoneState', () => {
 });
 
 describe('tableOrderSteps', () => {
-  it('marks the order sent, the restaurant preparing it, the table next', () => {
-    expect(tableOrderSteps({ sent: 'Order sent', preparing: 'Being prepared', served: 'Brought to your table' })).toEqual([
+  const labels = {
+    sent: 'Order sent',
+    accepted: 'Restaurant accepts',
+    rejected: 'Not accepted',
+    preparing: 'Being prepared',
+    served: 'Brought to your table',
+  };
+  const states = (stage: Parameters<typeof tableOrderSteps>[1]) =>
+    tableOrderSteps(labels, stage).map(step => `${step.key}:${step.state}`);
+
+  it('marks the order sent, the restaurant preparing it, the table next, with no answer to follow', () => {
+    expect(tableOrderSteps(labels, 'sent')).toEqual([
       { key: 'sent', label: 'Order sent', state: 'done', icon: 'check' },
       { key: 'preparing', label: 'Being prepared', state: 'current', icon: 'store' },
       { key: 'served', label: 'Brought to your table', state: 'todo', icon: 'bag' },
     ]);
+  });
+
+  it('waits for the restaurant to accept, then moves on to preparing', () => {
+    expect(states('waiting')).toEqual(['sent:done', 'accept:current', 'preparing:todo', 'served:todo']);
+    expect(states('accepted')).toEqual(['sent:done', 'accept:done', 'preparing:current', 'served:todo']);
+  });
+
+  it('crosses out the accept step when the restaurant refuses', () => {
+    expect(tableOrderSteps(labels, 'rejected')[1]).toEqual({ key: 'accept', label: 'Not accepted', state: 'rejected', icon: 'store' });
+  });
+});
+
+describe('tableOrderStage', () => {
+  it('follows the order in progress, or says only that it was sent when there is none', () => {
+    expect(tableOrderStage(undefined)).toBe('sent');
+    expect(tableOrderStage({ status: 'pending' })).toBe('waiting');
+    expect(tableOrderStage({ status: 'finalizing' })).toBe('waiting');
+    expect(tableOrderStage({ status: 'confirmed' })).toBe('accepted');
+    expect(tableOrderStage({ status: 'rejected' })).toBe('rejected');
+  });
+});
+
+describe('tableNewOrder', () => {
+  const line = {
+    productId: 'p1',
+    merchantId: here,
+    name: 'Chicken Burger Fries',
+    unitPrice: 645,
+    quantity: 1,
+  } as never;
+
+  it('keeps the sent order on the phone, keyed for the answer that names its transit id', () => {
+    const order = tableNewOrder(table, [line], { 'p1': { id: '7&&_p', name: 'Sep', amount: 258, percentage: 40, names: [] } } as never, {
+      transitOrderId: 29,
+      total: 387,
+      tax: 0.7,
+    }, (l: { productId: string }) => l.productId);
+    expect(order).toMatchObject({
+      siteHash: 'D5FaTazsmwM^',
+      merchantId: here,
+      storeName: 'mc',
+      transit: true,
+      transitOrderId: 29,
+      orderId: 29,
+      salesOrderID: '',
+      receiptCode: 'T-29',
+      tableId: 39,
+      delivery: null,
+      subtotal: 6.45,
+      discount: 2.58,
+      savings: 2.58,
+      tax: 0.7,
+      total: 3.87,
+      deliveryFee: 0,
+      promoCodeIDs: ['7&&_p'],
+      address: '',
+    });
+    expect(order?.items).toEqual([
+      { key: 'p1', name: 'Chicken Burger Fries', qty: 1, unitPrice: 645, amount: 387, line },
+    ]);
+  });
+
+  it('keeps nothing when SelfCheckout gave no transit id: no answer could be matched to it', () => {
+    expect(tableNewOrder(table, [line], {}, { transitOrderId: null, total: 645 }, (l: { productId: string }) => l.productId)).toBeNull();
   });
 });

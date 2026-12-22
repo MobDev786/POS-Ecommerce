@@ -210,6 +210,10 @@ export function createOrderRunner(deps: RunnerDeps) {
       }
     } finally {
       running.delete(key);
+      // Timed out and said so: it leaves the phone (pruneOrders), as nobody accepted it.
+      if (find(key)?.timedOut) {
+        prune();
+      }
       sync();
     }
   }

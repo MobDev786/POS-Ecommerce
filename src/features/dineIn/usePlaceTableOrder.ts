@@ -11,10 +11,11 @@ import { runPreOrderChecks } from '../checkout/preOrderChecks';
 import { useSendTableOrderMutation } from './api/dineInApi';
 import { tableEnded, type TableSession } from './dineInSlice';
 import { t } from '../../i18n/setup';
-import { placeOrderStep } from './tableCheckout';
+import { placeOrderStep, tableNewOrder } from './tableCheckout';
 import { useProximityCheck } from './useProximityCheck';
 import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
+import { useOrdersInProgress } from '../ordersInProgress/OrderRunnerProvider';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 
@@ -34,6 +35,7 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
   const [sendTableOrder, { isLoading }] = useSendTableOrderMutation();
   const [menuCheck] = useMenuCheckMutation();
   const [validatePromotions] = useValidatePromotionsMutation();
+  const { runner } = useOrdersInProgress();
 
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
@@ -69,11 +71,18 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       setError(checks.message);
       return;
     }
+    // Listening before it is sent, so a quick answer from the restaurant isn't missed.
+    runner.beginPlacing();
     try {
-      const { reference, total } = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
+      const result = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
+      const { reference, total } = result;
+      // Kept on the phone to follow the restaurant's answer and show it in My orders.
+      const placed = tableNewOrder(table, lines, promotions.byLine, result);
+      const order = placed ? runner.addOrder(placed) : null;
       dispatch(basketCleared());
       dispatch(tableEnded());
       navigation.replace('TableOrderSent', {
+        orderKey: order?.key,
         tableId: table.tableId,
         restaurantName: table.restaurantName,
         reference,
@@ -84,8 +93,11 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       setError(
         (e as { message?: string })?.message || t('app.dineIn.sendFailed'),
       );
+    } finally {
+      runner.endPlacing();
     }
   }, [
+    runner,
     sendTableOrder,
     menuCheck,
     validatePromotions,

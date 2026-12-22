@@ -88,7 +88,7 @@ const orderOf = (store: { getState(): { ordersInProgress: { orders: OrderInProgr
   store.getState().ordersInProgress.orders.find(order => order.orderId === orderId);
 
 describe('the order runner', () => {
-  it('cancels an order with a sale nobody answered in 5 minutes: status 11, nothing charged', async () => {
+  it('cancels an order with a sale nobody answered in 5 minutes: status 11, nothing charged, then drops it', async () => {
     const { store, deps, hub, runner } = setup();
     runner.start();
     runner.addOrder(newOrder(57));
@@ -102,7 +102,7 @@ describe('the order runner', () => {
     deps.now = () => NOW + 5 * 60 * 1000;
     runner.expire();
     await flush();
-    expect(orderOf(store, 57)).toMatchObject({ status: 'rejected', timedOut: true, statusDone: true });
+    expect(orderOf(store, 57)).toBeUndefined();
     expect(deps.postStatus).toHaveBeenCalledWith(expect.objectContaining({ orderId: 57 }), 11);
     expect(deps.pay).not.toHaveBeenCalled();
     // Nothing left to answer: stop listening.
@@ -117,7 +117,8 @@ describe('the order runner', () => {
     deps.now = () => NOW + 20 * 60 * 1000;
     runner.resume();
     await flush();
-    expect(orderOf(store, 57)).toMatchObject({ status: 'rejected', timedOut: true });
+    expect(orderOf(store, 57)).toBeUndefined();
+    expect(deps.toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
   });
 
   it('scenario 1: confirmed after accept, paid once, basket B untouched', async () => {
@@ -436,7 +437,7 @@ describe('the order runner, transit orders', () => {
     expect(deps.pay).toHaveBeenCalledTimes(1);
   });
 
-  it('times out an order nobody answered in 5 minutes: rejected, said so, nothing posted', async () => {
+  it('times out an order nobody answered in 5 minutes: said so, nothing posted, gone from the phone', async () => {
     const { store, deps, hub, runner } = setup();
     runner.start();
     runner.addOrder(transitNew(24));
@@ -444,9 +445,25 @@ describe('the order runner, transit orders', () => {
     deps.now = () => NOW + 5 * 60 * 1000;
     runner.expire();
     await flush();
-    expect(byKey(store, 'hash+A:T24')).toMatchObject({ status: 'rejected', timedOut: true, statusDone: true });
+    expect(byKey(store, 'hash+A:T24')).toBeUndefined();
     expect(deps.postStatus).not.toHaveBeenCalled();
     expect(deps.toast).toHaveBeenCalledWith(expect.objectContaining({ key: 'order:hash+A:T24:rejected', title: expect.stringContaining('24') }));
     expect(hub.disconnect).toHaveBeenCalled();
+  });
+});
+
+describe('the order runner, table orders', () => {
+  it('confirms a table order the POS answers with 3, paying and posting nothing', async () => {
+    const { store, deps, runner, fire } = setup();
+    runner.start();
+    runner.addOrder(transitNew(29, { delivery: null, tableId: 21 }));
+    fire({ ...transitAnswer(29, 3, 350) });
+    await flush();
+    await flush();
+    expect(byKey(store, 'hash+A:T29')).toMatchObject({ status: 'confirmed', orderId: 350, statusDone: true });
+    expect(deps.saveDelivery).not.toHaveBeenCalled();
+    expect(deps.pay).not.toHaveBeenCalled();
+    expect(deps.postStatus).not.toHaveBeenCalled();
+    expect(deps.toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
   });
 });
