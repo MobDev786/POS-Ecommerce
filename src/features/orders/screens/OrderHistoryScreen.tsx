@@ -191,7 +191,8 @@ export function OrderHistoryScreen() {
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
           const orders = withLocalOrders(local, listed);
-          const counts = filterCounts(orders);
+          // All: the server's totalRecords, as the web shows it (every page answer carries it).
+          const counts = filterCounts(orders, older?.totalRecords);
           return (
             <FlatList
               data={orders.filter(order => matchesFilter(order, filter))}

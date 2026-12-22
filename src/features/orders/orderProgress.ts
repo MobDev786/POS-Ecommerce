@@ -81,7 +81,11 @@ export const matchesFilter = (order: CustomerOrder, filter: OrdersFilter): boole
   filter === 'All' || (!order.waiting && order.status === filter);
 
 /** How many orders each chip holds. */
-export function filterCounts(orders: readonly CustomerOrder[]): Record<OrdersFilter, number> {
+/**
+ * How many orders each chip has. All is the server's totalRecords when it
+ * gives one, as the web shows it, and never fewer than the orders shown.
+ */
+export function filterCounts(orders: readonly CustomerOrder[], totalRecords?: number): Record<OrdersFilter, number> {
   const counts = Object.fromEntries(ORDERS_FILTERS.map(filter => [filter, 0])) as Record<OrdersFilter, number>;
   for (const order of orders) {
     for (const filter of ORDERS_FILTERS) {
@@ -90,6 +94,7 @@ export function filterCounts(orders: readonly CustomerOrder[]): Record<OrdersFil
       }
     }
   }
+  counts.All = Math.max(counts.All, totalRecords ?? 0);
   return counts;
 }
 

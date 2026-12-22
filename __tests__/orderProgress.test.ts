@@ -80,6 +80,13 @@ describe('filterCounts', () => {
       Cancelled: 1,
     });
   });
+
+  it("shows the server's totalRecords beside All, as the web does, never fewer than the orders shown", () => {
+    const orders = [kitchen('Ready'), kitchen('Ready')];
+    expect(filterCounts(orders, 19)).toMatchObject({ All: 19, Ready: 2 });
+    expect(filterCounts(orders, 1).All).toBe(2);
+    expect(filterCounts(orders).All).toBe(2);
+  });
 });
 
 describe('isActiveOrder', () => {
