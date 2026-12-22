@@ -21,6 +21,9 @@ export class RemoteError extends Error {
   }
 }
 
+/** A whole web page (IIS or ASP.NET's error page), not the API's JSON or a plain-text exception. */
+const isHtmlPage = (text: string) => /^\s*(<!doctype html|<html)/i.test(text);
+
 export const toApiError = (error: unknown): ApiError =>
   error instanceof RemoteError
     ? { status: error.status, message: error.message }
@@ -107,6 +110,12 @@ export async function remoteRequest<T>({
   try {
     payload = text ? (JSON.parse(text) as RemoteEnvelope<T>) : {};
   } catch {
+    // An HTML error page instead of an answer: the service itself is broken
+    // (seen while the API was being deployed: every call got one). Out of
+    // service (503), so screens fall back to what was saved and the banner says so.
+    if (response.status >= 500 && isHtmlPage(text)) {
+      throw new RemoteError(503, 'Something went wrong. Please try again.');
+    }
     // The server sometimes answers with a plain-text exception (an expired
     // session, for one): a failure the caller can read, not a parse error.
     throw new RemoteError(response.ok ? 502 : response.status, 'Something went wrong. Please try again.');
