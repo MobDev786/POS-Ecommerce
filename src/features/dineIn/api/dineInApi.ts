@@ -24,6 +24,8 @@ export type TableOrderResult = {
   total?: Money;
   /** The id the restaurant's answer names, to follow it; null or absent when SelfCheckout gave none. */
   transitOrderId?: number | null;
+  /** The table as the POS names it ("5969", from SelfCheckout's "Table 5969"); absent when it gave none. */
+  tableNumber?: string;
   /** The sale's tax in euros, as its payload has it, for the order kept on the phone. */
   tax?: number;
 };

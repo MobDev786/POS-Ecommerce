@@ -703,6 +703,7 @@ describe('a table order (SelfCheckout)', () => {
       params: { orderKey: order.key, tableId: 21, restaurantName: 'Antalya Kebab Luqa', reference: '#29', itemCount: 2, total: 387 },
     });
     expect(orderScreen({ ...order, status: 'confirmed' }).name).toBe('TableOrderSent');
+    expect(orderScreen({ ...order, tableNumber: '5969' }).params).toMatchObject({ tableId: 21, tableNumber: '5969' });
   });
 });
 
@@ -735,6 +736,11 @@ describe("My orders' rows from this phone", () => {
     expect(localOrders([accepted], [], NOW)[0].table).toBe('Table 21');
     expect(localOrders([accepted], [], NOW)[0].tableNumber).toBe('21');
     expect(localOrders([placed(1)], [], NOW)[0].table).toBeUndefined();
+  });
+
+  it("names the table as the POS does once SelfCheckout gave its name, not by the link's id", () => {
+    const row = localOrders([placed(1, { tableId: 21, tableNumber: '5969' })], [], NOW)[0];
+    expect(row).toMatchObject({ table: 'Table 5969', tableNumber: '5969' });
   });
 
   it('leaves out refused and timed-out orders', () => {

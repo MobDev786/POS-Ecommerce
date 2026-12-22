@@ -75,7 +75,7 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
     runner.beginPlacing();
     try {
       const result = await sendTableOrder({ table, lines, discounts: promotions.byLine }).unwrap();
-      const { reference, total } = result;
+      const { reference, total, tableNumber } = result;
       // Kept on the phone to follow the restaurant's answer and show it in My orders.
       const placed = tableNewOrder(table, lines, promotions.byLine, result);
       const order = placed ? runner.addOrder(placed) : null;
@@ -85,6 +85,7 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       navigation.replace('TableOrderSent', {
         orderKey: order?.key,
         tableId: table.tableId,
+        tableNumber,
         restaurantName: table.restaurantName,
         reference,
         itemCount: lines.reduce((count, line) => count + line.quantity, 0),

@@ -75,6 +75,8 @@ export type OrderInProgress = {
    * settled at the table, so its answer is only shown, never paid or posted.
    */
   tableId?: number;
+  /** That table as the POS names it ("5969"), from SelfCheckout's answer; tableId when it gave none. */
+  tableNumber?: string;
   /**
    * The kitchen's latest word on an accepted order, from the tracking hub,
    * for while My orders (GetSalesLogs) does not list it yet.
@@ -336,8 +338,13 @@ export function ordersFailureView(isError: boolean, listed: number): 'none' | 'n
 }
 
 /** "Table 21" on a row from a table order: the table link's id, until the sales log gives the POS's name. */
-const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table' | 'tableNumber'> =>
-  order.tableId != null ? { table: t('callWaiter.table', { table: order.tableId }), tableNumber: String(order.tableId) } : {};
+const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table' | 'tableNumber'> => {
+  if (order.tableId == null) {
+    return {};
+  }
+  const tableNumber = order.tableNumber || String(order.tableId);
+  return { table: t('callWaiter.table', { table: tableNumber }), tableNumber };
+};
 
 /**
  * My orders' rows for orders still with the restaurant that the server's
@@ -587,6 +594,7 @@ export function orderScreen(order: OrderInProgress): OrderScreen {
       params: {
         orderKey: order.key,
         tableId: order.tableId,
+        ...(order.tableNumber ? { tableNumber: order.tableNumber } : {}),
         restaurantName: order.storeName,
         reference: `#${order.transitOrderId ?? order.orderId}`,
         itemCount: order.items.reduce((count, item) => count + item.qty, 0),

@@ -151,7 +151,7 @@ export function tableNewOrder(
   table: TableSession,
   lines: readonly BasketLine[],
   discounts: PromotionMap,
-  result: Pick<TableOrderResult, 'transitOrderId' | 'total' | 'tax'>,
+  result: Pick<TableOrderResult, 'transitOrderId' | 'total' | 'tax' | 'tableNumber'>,
   keyOf: (line: BasketLine) => string = lineKey,
 ): NewOrder | null {
   const transitOrderId = result.transitOrderId;
@@ -189,5 +189,6 @@ export function tableNewOrder(
     phone: '',
     delivery: null,
     tableId: table.tableId,
+    ...(result.tableNumber ? { tableNumber: result.tableNumber } : {}),
   };
 }

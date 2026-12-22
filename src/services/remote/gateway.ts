@@ -70,7 +70,7 @@ import {
   tableQuery,
   waiterAlertQuery,
 } from './mappers/sale';
-import { buildTableSalePayload, catalogueTaxes, tableOrderReference, tableOrderTransitId } from './mappers/tableSale';
+import { buildTableSalePayload, catalogueTaxes, tableOrderReference, tableOrderTableNumber, tableOrderTransitId } from './mappers/tableSale';
 import {
   assertSellOk,
   parseSellBody,
@@ -608,12 +608,14 @@ const handlers: Record<string, Handler> = {
       body,
       token: context.token,
     });
-    // SelfCheckout answers {"success":true,"transitOrderId":29}; the POS later answers that id on the order hub.
+    // SelfCheckout answers {"success":true,"transitOrderId":40,"receiptCode":"40","tableName":"Table 5969"};
+    // the POS later answers that transit id on the order hub.
     const reply = assertTableOrderAccepted(envelope);
     return {
       reference: tableOrderReference(reply),
       total,
       transitOrderId: tableOrderTransitId(reply),
+      tableNumber: tableOrderTableNumber(reply),
       tax: body.TotalTax,
     } satisfies TableOrderResult;
   },

@@ -187,6 +187,12 @@ describe('tableNewOrder', () => {
     ]);
   });
 
+  it("keeps the POS's table name from SelfCheckout, to show it in place of the link's table id", () => {
+    const order = tableNewOrder(table, [line], {}, { transitOrderId: 40, total: 645, tableNumber: '5969' }, (l: { productId: string }) => l.productId);
+    expect(order).toMatchObject({ tableId: 39, tableNumber: '5969' });
+    expect(tableNewOrder(table, [line], {}, { transitOrderId: 40, total: 645 }, (l: { productId: string }) => l.productId)?.tableNumber).toBeUndefined();
+  });
+
   it('keeps nothing when SelfCheckout gave no transit id: no answer could be matched to it', () => {
     expect(tableNewOrder(table, [line], {}, { transitOrderId: null, total: 645 }, (l: { productId: string }) => l.productId)).toBeNull();
   });

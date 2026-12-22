@@ -220,6 +220,17 @@ export function tableOrderReference(reply: Record<string, unknown>): string {
   return String(code);
 }
 
+/**
+ * The table as the POS names it, from SelfCheckout's tableName ("Table 5969"
+ * gives "5969"); a name of another shape is kept whole. Undefined without one:
+ * the table link's id is shown then.
+ */
+export function tableOrderTableNumber(reply: Record<string, unknown>): string | undefined {
+  const name = typeof reply.tableName === 'string' ? reply.tableName.trim() : '';
+  const number = name.replace(/^Table\s+/i, '').trim();
+  return number || undefined;
+}
+
 /** SelfCheckout's transitOrderId, the id the restaurant's answer names; null without one. */
 export function tableOrderTransitId(reply: Record<string, unknown>): number | null {
   const id = parseInt(String(reply.transitOrderId ?? ''), 10);

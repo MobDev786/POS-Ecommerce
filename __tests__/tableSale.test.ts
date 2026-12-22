@@ -3,6 +3,7 @@ import {
   catalogueTaxes,
   tableOrderReference,
   tableOrderTransitId,
+  tableOrderTableNumber,
   type LineTax,
 } from '../src/services/remote/mappers/tableSale';
 import type { BasketLine } from '../src/features/basket/basketSlice';
@@ -214,6 +215,23 @@ describe('tableOrderReference', () => {
   it('falls back to a receipt code, and is empty with neither', () => {
     expect(tableOrderReference({ receiptCode: 'R-7' })).toBe('R-7');
     expect(tableOrderReference({ success: true })).toBe('');
+  });
+});
+
+describe('tableOrderTableNumber', () => {
+  it("reads the POS's name for the table from SelfCheckout's tableName", () => {
+    expect(tableOrderTableNumber({ success: true, transitOrderId: 40, receiptCode: '40', tableName: 'Table 5969' })).toBe('5969');
+    expect(tableOrderTableNumber({ tableName: '  Table 12 ' })).toBe('12');
+  });
+
+  it('keeps a name that is not "Table <n>" as it is', () => {
+    expect(tableOrderTableNumber({ tableName: 'Patio 3' })).toBe('Patio 3');
+  });
+
+  it('is undefined without one', () => {
+    expect(tableOrderTableNumber({ success: true, transitOrderId: 29 })).toBeUndefined();
+    expect(tableOrderTableNumber({ tableName: '' })).toBeUndefined();
+    expect(tableOrderTableNumber({ tableName: null })).toBeUndefined();
   });
 });
 
