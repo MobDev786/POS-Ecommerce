@@ -64,7 +64,7 @@ export function KitchenUpdates() {
               applyTrackingUpdate(draft, update);
             }),
           );
-          const status = updateStatus(update);
+          const status = updateStatus(update, before);
           if (local && before && status) {
             const after = applyTrackingEvent(before, {
               status,

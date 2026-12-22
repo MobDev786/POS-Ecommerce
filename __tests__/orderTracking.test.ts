@@ -207,19 +207,30 @@ describe('trackingHero', () => {
   });
 });
 
-describe('shownStatus (completed once accepted, until the backend says so)', () => {
+describe('shownStatus (until the backend says when a sale is completed)', () => {
   it.each<[KitchenStatus, KitchenStatus]>([
     ['Preparing', 'Delivered'],
     ['Ready', 'Delivered'],
     ['Out for delivery', 'Delivered'],
     ['Delivered', 'Delivered'],
     ['Cancelled', 'Cancelled'],
-  ])('shows an accepted order that is %s as %s', (status, shown) => {
-    expect(shownStatus(status)).toBe(shown);
+  ])('shows an accepted table order that is %s as %s', (status, shown) => {
+    expect(shownStatus(status, true)).toBe(shown);
+  });
+
+  it.each<[KitchenStatus, KitchenStatus]>([
+    ['Preparing', 'Preparing'],
+    ['Ready', 'Ready'],
+    ['Out for delivery', 'Out for delivery'],
+    ['Delivered', 'Ready'],
+    ['Cancelled', 'Cancelled'],
+  ])('shows an online order that is %s as %s, never done (as the web)', (status, shown) => {
+    expect(shownStatus(status, false)).toBe(shown);
   });
 
   it('leaves the kitchen status alone with the rule off', () => {
-    expect(shownStatus('Ready', false)).toBe('Ready');
-    expect(shownStatus('Preparing', false)).toBe('Preparing');
+    expect(shownStatus('Ready', true, false)).toBe('Ready');
+    expect(shownStatus('Preparing', true, false)).toBe('Preparing');
+    expect(shownStatus('Delivered', false, false)).toBe('Delivered');
   });
 });

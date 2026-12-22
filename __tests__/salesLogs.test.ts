@@ -38,14 +38,24 @@ describe('mapSalesLogs', () => {
     });
   });
 
-  it('shows an accepted order as completed, whatever its kitchen tracking says (no completion event yet)', () => {
+  it("takes how far an accepted order is from its items' kitchen tracking", () => {
     const tracked = {
       ...ORDER_279,
       saleTrack: (ORDER_279.saleTrack as object[]).map((item, index) => ({ ...item, orderTrackingStatusID: index === 0 ? 3 : 2 })),
     };
     const order = mapSalesLogs({ tracks: [tracked] })[0];
-    expect(order.status).toBe('Delivered');
-    expect(order.items.map(item => item.status)).toEqual(['Delivered', 'Delivered']);
+    expect(order.status).toBe('Preparing');
+    expect(order.items.map(item => item.status)).toEqual(['Ready', 'Preparing']);
+  });
+
+  it('stops a served online order at Ready, as the web does (no completion event yet)', () => {
+    const served = {
+      ...ORDER_279,
+      saleTrack: (ORDER_279.saleTrack as object[]).map(item => ({ ...item, orderTrackingStatusID: 4 })),
+    };
+    const order = mapSalesLogs({ tracks: [served] })[0];
+    expect(order.status).toBe('Ready');
+    expect(order.items.map(item => item.status)).toEqual(['Ready', 'Ready']);
   });
 
   it('shows an accepted table order, still an open sale, as completed', () => {

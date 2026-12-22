@@ -43,11 +43,11 @@ export function parseTrackingUpdated(raw: unknown): TrackingUpdate | null {
 
 /**
  * Where an update moves the accepted order it is about, as shown (see
- * shownStatus); null for a name nobody knows.
+ * shownStatus), for a table order or an online one; null for a name nobody knows.
  */
-export function updateStatus(update: Pick<TrackingUpdate, 'statusName'>): KitchenStatus | null {
+export function updateStatus(update: Pick<TrackingUpdate, 'statusName'>, order: Pick<CustomerOrder, 'table'> | undefined): KitchenStatus | null {
   const status = statusFromName(update.statusName);
-  return status && shownStatus(status);
+  return status && shownStatus(status, Boolean(order?.table));
 }
 
 /**
@@ -58,8 +58,8 @@ export function updateStatus(update: Pick<TrackingUpdate, 'statusName'>): Kitche
  * or names a status nobody knows.
  */
 export function applyTrackingUpdate(orders: CustomerOrder[], update: TrackingUpdate): boolean {
-  const status = updateStatus(update);
   const index = trackedIndex(orders, update);
+  const status = index === -1 ? null : updateStatus(update, orders[index]);
   if (!status || index === -1) {
     return false;
   }

@@ -97,16 +97,24 @@ export function deriveOrderStatus(items: readonly { status: KitchenStatus }[], f
 
 /**
  * Until the backend tells the app that a sale was completed (no hub event
- * arrives for it today: seen live), an order the restaurant has accepted
- * shows as completed. The kitchen's own steps (preparing, ready) are not
- * shown; a cancellation still is. Turn off once completion comes over the
- * hub, and the kitchen's status shows again.
+ * arrives for it today: seen live), an accepted table order shows as
+ * completed, and an online order stops at Ready, as the web's My orders
+ * does: served in store is not delivered to the customer. A cancellation
+ * always shows. Turn off once completion comes over the hub, and the
+ * kitchen's status shows as it is.
  */
 export const COMPLETE_ON_ACCEPT = true;
 
-/** How an accepted order's status is shown: see COMPLETE_ON_ACCEPT. */
-export const shownStatus = (status: KitchenStatus, completeOnAccept: boolean = COMPLETE_ON_ACCEPT): KitchenStatus =>
-  completeOnAccept && status !== 'Cancelled' ? 'Delivered' : status;
+/** How an accepted order's status is shown, a table order's or an online one's: see COMPLETE_ON_ACCEPT. */
+export function shownStatus(status: KitchenStatus, table: boolean, completeOnAccept: boolean = COMPLETE_ON_ACCEPT): KitchenStatus {
+  if (!completeOnAccept || status === 'Cancelled') {
+    return status;
+  }
+  if (table) {
+    return 'Delivered';
+  }
+  return status === 'Delivered' ? 'Ready' : status;
+}
 
 export type LogStatusInput = {
   saleStatusId: unknown;

@@ -11,13 +11,12 @@ const order = (overrides: Partial<CustomerOrder> = {}): CustomerOrder => ({
   restaurant: 'Main Outlet',
   placedAt: '2026-12-21T12:01:00',
   statusId: 6,
-  // Accepted, so shown as completed until the backend says when it is (shownStatus).
-  status: 'Delivered',
+  status: 'Preparing',
   deliveryFee: 0,
   total: 987,
   items: [
-    { id: '401&&_a', trackingId: '901&&_a', name: 'Coca Cola', quantity: 1, price: 987, discount: 0, status: 'Delivered' },
-    { id: '402&&_b', trackingId: '902&&_b', name: 'Fries', quantity: 1, price: 300, discount: 0, status: 'Delivered' },
+    { id: '401&&_a', trackingId: '901&&_a', name: 'Coca Cola', quantity: 1, price: 987, discount: 0, status: 'Preparing' },
+    { id: '402&&_b', trackingId: '902&&_b', name: 'Fries', quantity: 1, price: 300, discount: 0, status: 'Preparing' },
   ],
   ...overrides,
 });
@@ -49,16 +48,12 @@ describe('wantsKitchenUpdates', () => {
 });
 
 describe('kitchenUpdateNotice', () => {
-  it("says nothing of the kitchen's own steps once an order is accepted (shown as completed)", () => {
-    expect(kitchenUpdateNotice(order(), update())).toBeNull();
-    expect(kitchenUpdateNotice(order(), update({ statusName: 'preparing' }))).toBeNull();
-    expect(kitchenUpdateNotice(order(), update({ trackItemId: 901, isAll: false }))).toBeNull();
-  });
-
   it('names the restaurant when the whole order moves on, as the web does', () => {
-    expect(kitchenUpdateNotice(order({ status: 'Preparing' }), update({ statusName: 'Completed' }))).toMatchObject({
-      key: 'kitchen:hash#182:all:Delivered',
-      message: expect.stringContaining('Main Outlet'),
+    expect(kitchenUpdateNotice(order(), update())).toEqual({
+      key: 'kitchen:hash#182:all:Ready',
+      type: 'success',
+      title: 'Order is ready',
+      message: 'Main Outlet: Your order is ready.',
     });
   });
 
@@ -69,10 +64,11 @@ describe('kitchenUpdateNotice', () => {
       title: 'Order cancelled',
       message: 'Fries: Sold out',
     });
+    expect(kitchenUpdateNotice(order(), update({ trackItemId: 901, isAll: false }))?.message).toBe('Coca Cola: Ready');
   });
 
   it('says nothing when nothing changed, or for an order it does not know', () => {
-    expect(kitchenUpdateNotice(order(), update({ statusName: 'Delivered' }))).toBeNull();
+    expect(kitchenUpdateNotice(order({ status: 'Ready' }), update())).toBeNull();
     expect(kitchenUpdateNotice(undefined, update())).toBeNull();
     expect(kitchenUpdateNotice(order(), update({ statusName: 'Weird' }))).toBeNull();
   });

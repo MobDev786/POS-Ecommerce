@@ -25,7 +25,7 @@ export function wantsKitchenUpdates(
  * notices; the item when only one item does. Nothing when nothing changed.
  */
 export function kitchenUpdateNotice(before: CustomerOrder | undefined, update: TrackingUpdate): ToastMessage | null {
-  const status = updateStatus(update);
+  const status = updateStatus(update, before);
   if (!before || !status) {
     return null;
   }

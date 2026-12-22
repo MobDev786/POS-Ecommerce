@@ -7,7 +7,7 @@ import {
 import { isSuccessCode, unwrap, type RemoteEnvelope } from '../httpClient';
 import { text, toMoney } from './common';
 import { idNumber } from './orderCalls';
-import { orderStatusFromLog, shownStatus } from '../../../features/orders/orderTracking';
+import { COMPLETE_ON_ACCEPT, orderStatusFromLog, shownStatus, trackingStatusOf } from '../../../features/orders/orderTracking';
 import { t } from '../../../i18n/setup';
 
 /** The web sends this fixed outlet; the backend finds the customer from the token. */
@@ -79,8 +79,13 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     statusName: dto.statusName ?? undefined,
     items: tracks.map(track => ({ trackingStatusId: track.orderTrackingStatusID, statusName: track.status ?? undefined })),
   });
-  // Every order here was accepted: shown as completed while no event says when it is.
-  const items = tracks.map((track, index) => ({ ...mapItem(track), status: shownStatus(kitchen.items[index]) }));
+  // Every order here was accepted: shown as shownStatus shows it while no event says when it is completed.
+  // An online sale with no kitchen tracking is not held at Ready: its sale status is all there is (as the web).
+  const table = posTable(dto);
+  const atTable = Boolean(table.table);
+  const tracked = tracks.some(track => trackingStatusOf(track.orderTrackingStatusID));
+  const holding = COMPLETE_ON_ACCEPT && (atTable || tracked);
+  const items = tracks.map((track, index) => ({ ...mapItem(track), status: shownStatus(kitchen.items[index], atTable, holding) }));
   const reason = [dto.cancelReason, dto.rejectionReason, dto.rejectReason, dto.statusReason, dto.reason]
     .map(part => text(part))
     .find(Boolean);
@@ -98,9 +103,9 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     placedAt: text(dto.sellDate),
     statusId: Number(dto.salesOrderStatusID ?? 0),
     statusName: optional(dto.statusName),
-    status: shownStatus(kitchen.status),
+    status: shownStatus(kitchen.status, atTable, holding),
     reason,
-    ...posTable(dto),
+    ...table,
     address: address.length ? address.join(', ') : undefined,
     deliveryFee,
     total: items.reduce((sum, item) => sum + item.price - item.discount, deliveryFee),

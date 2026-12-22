@@ -385,10 +385,10 @@ export function localWaitingOrders(
  * An accepted order as My orders shows one, from the app's own copy: for the
  * live order while GetSalesLogs does not list it (seen live: orders the POS
  * accepted from the transit tables were missing from it), shown as
- * completed (see shownStatus) unless the kitchen cancelled it.
+ * shownStatus shows it: a table order completed, an online one at most Ready.
  */
 export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
-  const status = shownStatus(order.kitchen ?? 'Preparing');
+  const status = shownStatus(order.kitchen ?? 'Preparing', order.tableId != null);
   return {
     key: orderDetailKey(order),
     orderId: order.orderId,

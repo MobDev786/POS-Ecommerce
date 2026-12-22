@@ -215,20 +215,23 @@ describe('the app\'s own copy of an accepted order', () => {
     ],
   });
 
-  it('is shown as My orders would show it: completed once accepted, until the backend says when it is', () => {
+  it('is shown as My orders would show it, preparing until the kitchen says more', () => {
     const order = localAcceptedOrder(accepted);
     expect(order).toMatchObject({
       key: 'hash+A#347',
       orderId: 347,
       receiptCode: '183',
       restaurant: 'Antalya Kebab',
-      status: 'Delivered',
+      status: 'Preparing',
       total: 1974,
       address: 'Main St 1',
     });
     expect(order.waiting).toBeFalsy();
     expect(order.items).toEqual([expect.objectContaining({ name: 'Sprite, 330ml', quantity: 1, price: 987 })]);
-    expect(localAcceptedOrder({ ...accepted, kitchen: 'Ready' }).status).toBe('Delivered');
+    expect(localAcceptedOrder({ ...accepted, kitchen: 'Ready' }).status).toBe('Ready');
+    // Served in store is not delivered: an online order stops at Ready, a table order is completed.
+    expect(localAcceptedOrder({ ...accepted, kitchen: 'Delivered' }).status).toBe('Ready');
+    expect(localAcceptedOrder({ ...accepted, tableId: 21 }).status).toBe('Delivered');
     expect(localAcceptedOrder({ ...accepted, kitchen: 'Cancelled', kitchenReason: 'Out of stock' })).toMatchObject({
       status: 'Cancelled',
       reason: 'Out of stock',
@@ -722,7 +725,7 @@ describe("My orders' rows from this phone", () => {
 
   it("keeps an accepted order the server's list does not have, and drops it once listed", () => {
     const accepted = placed(20, { status: 'confirmed', statusId: 6, statusDone: true, salesOrderID: '348&&_g', orderId: 348 });
-    expect(localOrders([accepted], [], NOW)).toEqual([expect.objectContaining({ key: 'hash+A#348', status: 'Delivered' })]);
+    expect(localOrders([accepted], [], NOW)).toEqual([expect.objectContaining({ key: 'hash+A#348', status: 'Preparing' })]);
     expect(localOrders([accepted], ['hash A#348'], NOW)).toEqual([]);
   });
 
