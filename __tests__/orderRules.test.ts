@@ -730,6 +730,7 @@ describe("My orders' rows from this phone", () => {
     expect(localOrders([placed(1, { tableId: 21 })], [], NOW)[0].table).toBe('Table 21');
     const accepted = placed(3, { tableId: 21, status: 'confirmed', statusId: 6, statusDone: true });
     expect(localOrders([accepted], [], NOW)[0].table).toBe('Table 21');
+    expect(localOrders([accepted], [], NOW)[0].tableNumber).toBe('21');
     expect(localOrders([placed(1)], [], NOW)[0].table).toBeUndefined();
   });
 

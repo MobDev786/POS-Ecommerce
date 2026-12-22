@@ -335,9 +335,9 @@ export function ordersFailureView(isError: boolean, listed: number): 'none' | 'n
   return listed > 0 ? 'notice' : 'panel';
 }
 
-/** "Table 21" on a row from a table order, as the sales log names it. */
-const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table'> =>
-  order.tableId != null ? { table: t('callWaiter.table', { table: order.tableId }) } : {};
+/** "Table 21" on a row from a table order: the table link's id, until the sales log gives the POS's name. */
+const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table' | 'tableNumber'> =>
+  order.tableId != null ? { table: t('callWaiter.table', { table: order.tableId }), tableNumber: String(order.tableId) } : {};
 
 /**
  * My orders' rows for orders still with the restaurant that the server's
@@ -566,6 +566,8 @@ export type TableOrderParams = {
   /** The order in progress, followed while the restaurant answers. */
   orderKey?: string;
   tableId: number;
+  /** The table as the POS names it, once My orders has that name; tableId otherwise. */
+  tableNumber?: string;
   restaurantName: string;
   reference: string;
   /** Units ordered, and the total sent in cents (absent when unknown). */

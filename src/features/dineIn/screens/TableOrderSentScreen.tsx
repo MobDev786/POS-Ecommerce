@@ -25,7 +25,8 @@ export function TableOrderSentScreen() {
   const navigation = useNavigation<Navigation>();
   const { params } = useRoute<RouteProp<RootStackParamList, 'TableOrderSent'>>();
   const restaurant = params.restaurantName;
-  const table = t('callWaiter.table', { table: params.tableId });
+  const tableNumber = params.tableNumber ?? params.tableId;
+  const table = t('callWaiter.table', { table: tableNumber });
   const orders = useAppSelector(selectOrdersInProgress);
   const order = params.orderKey ? orders.find(candidate => candidate.key === params.orderKey) : undefined;
   // Followed, then gone: nobody accepted it in 5 minutes and it left the phone.
@@ -56,7 +57,7 @@ export function TableOrderSentScreen() {
       tone={look.tone}
       icon={look.icon}
       status={look.status()}
-      title={stage === 'rejected' ? CHECKOUT.scenario.cancelled.title : t('app.dineIn.orderSentTitle', { table: params.tableId })}
+      title={stage === 'rejected' ? CHECKOUT.scenario.cancelled.title : t('app.dineIn.orderSentTitle', { table: tableNumber })}
       text={
         stage === 'waiting'
           ? CHECKOUT.scenario.waiting.text

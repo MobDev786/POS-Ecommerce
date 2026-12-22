@@ -43,8 +43,13 @@ export type CustomerOrder = {
   reason?: string;
   /** Placed on this phone and still waiting for the restaurant (not in the sales log yet). */
   waiting?: boolean;
-  /** "Table 9908", for an order placed at a table. */
+  /** "Table 9908", for an order placed at a table, in the app's language. */
   table?: string;
+  /**
+   * That table as the restaurant names it ("9908"): its POS label once the
+   * sales log lists the order, the table link's id before then.
+   */
+  tableNumber?: string;
   address?: string;
   deliveryFee: Money;
   /** Item prices less their discounts, plus the delivery fee. */

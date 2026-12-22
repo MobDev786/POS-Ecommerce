@@ -124,7 +124,8 @@ export function OrderHistoryScreen() {
       const own = ownOrders.get(order.key.replace(/ /g, '+'));
       const screen = own?.tableId != null ? orderScreen(own) : null;
       if (screen?.name === 'TableOrderSent') {
-        navigation.navigate('TableOrderSent', screen.params);
+        // The POS's name for the table once the sales log gives one, as the card shows it.
+        navigation.navigate('TableOrderSent', { ...screen.params, tableNumber: order.tableNumber });
       } else if (order.table) {
         navigation.navigate('OrderDetail', { orderKey: order.key });
       } else {

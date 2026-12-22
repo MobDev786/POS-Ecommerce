@@ -62,6 +62,13 @@ const mapItem = (dto: SaleTrackDto): CustomerOrderItem => ({
   promotionName: optional(dto.promotionName),
 });
 
+/** The table a sale was placed at, as the POS names it: "Table 9908" in saleAttributes gives "9908". */
+function posTable(dto: SalesLogDto): Pick<CustomerOrder, 'table' | 'tableNumber'> {
+  const label = (dto.saleAttributes ?? []).map(attribute => text(attribute)).find(attribute => attribute.startsWith('Table '));
+  const number = label?.slice('Table '.length).trim();
+  return number ? { table: t('callWaiter.table', { table: number }), tableNumber: number } : {};
+}
+
 function mapOrder(dto: SalesLogDto): CustomerOrder {
   const siteHash = text(dto.siteHash);
   const salesOrderID = text(dto.salesOrderID);
@@ -93,7 +100,7 @@ function mapOrder(dto: SalesLogDto): CustomerOrder {
     statusName: optional(dto.statusName),
     status: shownStatus(kitchen.status),
     reason,
-    table: (dto.saleAttributes ?? []).map(attribute => text(attribute)).find(attribute => attribute.startsWith('Table ')),
+    ...posTable(dto),
     address: address.length ? address.join(', ') : undefined,
     deliveryFee,
     total: items.reduce((sum, item) => sum + item.price - item.discount, deliveryFee),

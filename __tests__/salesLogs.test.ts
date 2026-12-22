@@ -8,6 +8,7 @@ import {
   salesLogsBody,
 } from '../src/services/remote/mappers/salesLogs';
 import { ORDER_232, ORDER_268, ORDER_279, track } from '../src/services/mock/salesLogsSample';
+import i18n from '../src/i18n/setup';
 
 
 describe('mapSalesLogs', () => {
@@ -68,6 +69,8 @@ describe('mapSalesLogs', () => {
   it('shows the table, and no address, for a table order', () => {
     const order = mapSalesLogs({ tracks: [ORDER_268] })[0];
     expect(order.table).toBe('Table 9908');
+    // The table as the restaurant's POS names it, not the QR code's id.
+    expect(order.tableNumber).toBe('9908');
     expect(order.address).toBeUndefined();
     expect(order.items[0].trackingId).toBeUndefined();
     expect(order.items[0].promotionName).toBeUndefined();
@@ -203,5 +206,16 @@ describe('paged sales logs', () => {
       first,
       second,
     ]);
+  });
+});
+
+describe('the table, in the app language', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it("names the POS's table with the dining-table word", async () => {
+    await i18n.changeLanguage('de');
+    expect(mapSalesLogs({ tracks: [ORDER_268] })[0]).toMatchObject({ table: 'Tisch 9908', tableNumber: '9908' });
   });
 });
