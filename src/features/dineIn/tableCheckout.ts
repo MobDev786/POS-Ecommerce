@@ -64,6 +64,23 @@ export function tableOrderDoneState() {
 }
 
 /**
+ * A completed table order ends the visit (the table is cleared, see
+ * tableOrderCompleted): the customer goes home. Completed is accepted for
+ * now (COMPLETE_ON_ACCEPT).
+ */
+export function leavesForHome(stage: TableOrderStage, completeOnAccept: boolean = COMPLETE_ON_ACCEPT): boolean {
+  return completeOnAccept && stage === 'accepted';
+}
+
+/** Home, with nothing to go back to: where a completed table order leaves the customer. */
+export function tableOrderCompletedState() {
+  return {
+    index: 0,
+    routes: [{ name: 'Main' as const, params: { screen: 'HomeTab' as const } }],
+  };
+}
+
+/**
  * The basket is a table order when every line is the table restaurant's, as
  * on the web: a basket with another store's items is a delivery order.
  */

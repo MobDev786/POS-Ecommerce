@@ -7,6 +7,7 @@ import {
   type BasketState,
 } from '../src/features/basket/basketSlice';
 import type { HubEvent } from '../src/features/checkout/hubEvents';
+import { tableOrderCompleted } from '../src/features/dineIn/dineInSlice';
 import { createOrderRunner, type NewOrder, type RunnerDeps } from '../src/features/ordersInProgress/orderRunner';
 import { ordersInProgressReducer } from '../src/features/ordersInProgress/ordersInProgressSlice';
 import { orderKey, type OrderInProgress } from '../src/features/ordersInProgress/orderRules';
@@ -465,5 +466,28 @@ describe('the order runner, table orders', () => {
     expect(deps.pay).not.toHaveBeenCalled();
     expect(deps.postStatus).not.toHaveBeenCalled();
     expect(deps.toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
+  });
+
+  it('ends the table once its order is completed (accepted, while no completion event exists)', async () => {
+    const { deps, runner, fire } = setup();
+    const dispatch = jest.spyOn(deps, 'dispatch');
+    runner.start();
+    runner.addOrder(transitNew(29, { delivery: null, tableId: 21 }));
+    fire({ ...transitAnswer(29, 3, 350) });
+    await flush();
+    await flush();
+    expect(dispatch).toHaveBeenCalledWith(tableOrderCompleted({ siteHash: 'hash+A', tableId: 21 }));
+  });
+
+  it('keeps the table while its order waits, and when the restaurant turns it down', async () => {
+    const { deps, runner, fire } = setup();
+    const dispatch = jest.spyOn(deps, 'dispatch');
+    runner.start();
+    runner.addOrder(transitNew(29, { delivery: null, tableId: 21 }));
+    await flush();
+    fire({ ...transitAnswer(29, 11, 350) });
+    await flush();
+    await flush();
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: tableOrderCompleted.type }));
   });
 });

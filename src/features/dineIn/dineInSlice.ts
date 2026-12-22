@@ -98,6 +98,19 @@ const dineInSlice = createSlice({
       state.table = null;
       state.venue = 'unknown';
     },
+    /**
+     * An order placed at a table was completed: the visit there is over, so
+     * the table ends (Home asks nothing more about it). Only that table: the
+     * customer may have moved on to another one since.
+     */
+    tableOrderCompleted: (state, action: PayloadAction<{ siteHash: string; tableId: number }>) => {
+      const sameStore = (a: string, b: string) => a.replace(/ /g, '+') === b.replace(/ /g, '+');
+      const { table } = state;
+      if (table && table.tableId === action.payload.tableId && sameStore(table.siteHash, action.payload.siteHash)) {
+        state.table = null;
+        state.venue = 'unknown';
+      }
+    },
     /** The location check's answer: at the restaurant or not. */
     venueChecked: (state, action: PayloadAction<boolean>) => {
       state.venue = action.payload ? 'here' : 'away';
@@ -125,6 +138,7 @@ export const {
   linkHandled,
   tableStarted,
   tableEnded,
+  tableOrderCompleted,
   waiterCalled,
   venueChecked,
   venueGateAsked,

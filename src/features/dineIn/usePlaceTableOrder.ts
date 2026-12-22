@@ -9,7 +9,7 @@ import { basketCleared, linePricesUpdated, selectBasketLines } from '../basket/b
 import { useMenuCheckMutation, useValidatePromotionsMutation } from '../checkout/api/checkoutApi';
 import { runPreOrderChecks } from '../checkout/preOrderChecks';
 import { useSendTableOrderMutation } from './api/dineInApi';
-import { tableEnded, type TableSession } from './dineInSlice';
+import type { TableSession } from './dineInSlice';
 import { t } from '../../i18n/setup';
 import { placeOrderStep, tableNewOrder } from './tableCheckout';
 import { useProximityCheck } from './useProximityCheck';
@@ -80,7 +80,8 @@ export function usePlaceTableOrder(table: TableSession, promotions: BasketPromot
       const placed = tableNewOrder(table, lines, promotions.byLine, result);
       const order = placed ? runner.addOrder(placed) : null;
       dispatch(basketCleared());
-      dispatch(tableEnded());
+      // The table stays until this order is completed (the runner ends it then):
+      // turned down or unanswered, the customer can still order from it.
       navigation.replace('TableOrderSent', {
         orderKey: order?.key,
         tableId: table.tableId,

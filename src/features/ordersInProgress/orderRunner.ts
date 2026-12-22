@@ -1,6 +1,8 @@
 import { STATUS_ACCEPTED, STATUS_REJECTED, type HubEvent } from '../checkout/hubEvents';
 import { IN_PROGRESS } from './copy';
 import { orderAdded, orderUpdated, ordersReplaced } from './ordersInProgressSlice';
+import { tableOrderCompleted } from '../dineIn/dineInSlice';
+import { COMPLETE_ON_ACCEPT } from '../orders/orderTracking';
 import {
   answerOrder,
   findOrder,
@@ -94,6 +96,12 @@ export function createOrderRunner(deps: RunnerDeps) {
         ? IN_PROGRESS.toast.timedOutMessage(names(order).store)
         : IN_PROGRESS.toast.rejectedMessage(names(order).store),
     });
+  /** Accepted is completed for now (COMPLETE_ON_ACCEPT): a table order then ends the visit to its table. */
+  const completed = (order: OrderInProgress) => {
+    if (order.tableId != null && COMPLETE_ON_ACCEPT) {
+      deps.dispatch(tableOrderCompleted({ siteHash: order.siteHash, tableId: order.tableId }));
+    }
+  };
   const confirmedToast = (order: OrderInProgress) =>
     deps.toast({
       key: `order:${order.key}:confirmed`,
@@ -169,6 +177,7 @@ export function createOrderRunner(deps: RunnerDeps) {
           // Answered without a sale: nothing to pay or post.
           update(key, { paymentDone: true, statusDone: true, status: 'confirmed', error: '' });
           confirmedToast(order);
+          completed(order);
         } else if (action === 'transit-rejected') {
           update(key, { statusDone: true, status: 'rejected', error: '' });
           rejectedToast(order);
@@ -194,6 +203,7 @@ export function createOrderRunner(deps: RunnerDeps) {
           await deps.postStatus(find(key) ?? order, STATUS_ACCEPTED);
           update(key, { statusDone: true, status: 'confirmed' });
           confirmedToast(order);
+          completed(order);
         } else {
           await deps.postStatus(order, STATUS_REJECTED);
           update(key, { statusDone: true, status: 'rejected' });

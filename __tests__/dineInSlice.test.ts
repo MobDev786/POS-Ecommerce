@@ -11,6 +11,7 @@ import {
   TABLE_SESSION_TTL_MS,
   tableEnded,
   tableKey,
+  tableOrderCompleted,
   tableStarted,
   selectWaiterUntil,
   waiterCalled,
@@ -71,6 +72,17 @@ describe('dineIn slice', () => {
 
   it('ends a table', () => {
     expect(run(tableStarted(tableA), tableEnded()).table).toBeNull();
+  });
+
+  it('ends the table once an order placed at it is completed', () => {
+    expect(run(tableStarted(tableA), tableOrderCompleted({ siteHash: tableA.siteHash, tableId: 39 })).table).toBeNull();
+    // The siteHash as the order hub spells it, "+" read as a space.
+    expect(run(tableStarted({ ...tableA, siteHash: 'a+b' }), tableOrderCompleted({ siteHash: 'a b', tableId: 39 })).table).toBeNull();
+  });
+
+  it('keeps the table when the completed order was placed at another one', () => {
+    expect(run(tableStarted(tableA), tableOrderCompleted({ siteHash: tableA.siteHash, tableId: 40 })).table).toEqual(tableA);
+    expect(run(tableStarted(tableA), tableOrderCompleted({ siteHash: 'other', tableId: 39 })).table).toEqual(tableA);
   });
 
   it('holds a received link until it is handled', () => {

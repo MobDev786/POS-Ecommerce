@@ -7,6 +7,8 @@ import {
   basketSwitchPrompt,
   placeOrderStep,
   tableOrderDoneState,
+  tableOrderCompletedState,
+  leavesForHome,
 } from '../src/features/dineIn/tableCheckout';
 import type { TableSession } from '../src/features/dineIn/dineInSlice';
 import type { MerchantId } from '../src/types';
@@ -187,5 +189,22 @@ describe('tableNewOrder', () => {
 
   it('keeps nothing when SelfCheckout gave no transit id: no answer could be matched to it', () => {
     expect(tableNewOrder(table, [line], {}, { transitOrderId: null, total: 645 }, (l: { productId: string }) => l.productId)).toBeNull();
+  });
+});
+
+describe('once a table order is completed', () => {
+  it('goes home, with nothing to go back to', () => {
+    expect(tableOrderCompletedState()).toEqual({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] });
+  });
+
+  it('leaves for home only when the order is completed', () => {
+    expect(leavesForHome('accepted')).toBe(true);
+    expect(leavesForHome('sent')).toBe(false);
+    expect(leavesForHome('waiting')).toBe(false);
+    expect(leavesForHome('rejected')).toBe(false);
+  });
+
+  it('stays once completion is told apart from accepting', () => {
+    expect(leavesForHome('accepted', false)).toBe(false);
   });
 });

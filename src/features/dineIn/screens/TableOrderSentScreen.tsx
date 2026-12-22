@@ -8,7 +8,14 @@ import type { RootStackParamList } from '../../../navigation/types';
 import { formatPrice } from '../../../utils/format';
 import { TrackingSummary, TrackingView } from '../../orders/components/TrackingView';
 import { CHECKOUT } from '../../ordersInProgress/copy';
-import { tableOrderDoneState, tableOrderStage, tableOrderSteps, type TableOrderStage } from '../tableCheckout';
+import {
+  leavesForHome,
+  tableOrderCompletedState,
+  tableOrderDoneState,
+  tableOrderStage,
+  tableOrderSteps,
+  type TableOrderStage,
+} from '../tableCheckout';
 import { useAppSelector } from '../../../store/hooks';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
 import { t } from '../../../i18n/setup';
@@ -37,7 +44,20 @@ export function TableOrderSentScreen() {
   const stage: TableOrderStage = !order && followed.current ? 'rejected' : tableOrderStage(order);
   const look = LOOK[stage];
 
-  const done = useCallback(() => navigation.reset(tableOrderDoneState()), [navigation]);
+  const completed = leavesForHome(stage);
+  const done = useCallback(
+    () => navigation.reset(completed ? tableOrderCompletedState() : tableOrderDoneState()),
+    [navigation, completed],
+  );
+
+  // Completed: the table is over (the runner cleared it), so home, once the tick has been seen.
+  useEffect(() => {
+    if (!completed) {
+      return;
+    }
+    const timer = setTimeout(() => navigation.reset(tableOrderCompletedState()), HOME_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [completed, navigation]);
 
   // Back leaves the way Done does: the order is sent, there is no basket to return to.
   const doneRef = useRef(done);
@@ -92,6 +112,9 @@ export function TableOrderSentScreen() {
     />
   );
 }
+
+/** How long the completed order shows before the customer is taken home. */
+const HOME_AFTER_MS = 2000;
 
 const LOOK: Record<TableOrderStage, { tone: 'success' | 'waiting' | 'danger'; icon: 'check' | 'store' | 'close'; status: () => string }> = {
   sent: { tone: 'success', icon: 'check', status: () => CHECKOUT.flow.sent },
