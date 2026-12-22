@@ -175,7 +175,7 @@ export function tableNewOrder(
     transitOrderId,
     orderId: transitOrderId,
     salesOrderID: '',
-    receiptCode: `T-${transitOrderId}`,
+    receiptCode: String(transitOrderId),
     outletEnc: '',
     items,
     subtotal,

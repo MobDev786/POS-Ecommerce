@@ -599,7 +599,7 @@ const transitOrder = (overrides: Partial<OrderInProgress> = {}) =>
     transitOrderId: 24,
     orderId: 24,
     salesOrderID: '',
-    receiptCode: 'T-24',
+    receiptCode: '24',
     delivery: { outletID: '1&&_x', siteHash: 'hash+A', recipientName: 'Sam' },
     ...overrides,
   });
@@ -633,9 +633,9 @@ describe('transit orders (the web transit flow)', () => {
     expect(answerOrder(transitOrder(), event, NOW).salesOrderID).toMatch(/^57&&_.+/);
   });
 
-  it('keeps T-24 when the answer brings no receipt', () => {
+  it('keeps the plain number 24 when the answer brings no receipt', () => {
     const event = { orderId: 0, transitOrderId: 24, salesOrderID: null, statusId: 11, siteHash: 'hash+A', receiptCode: '' };
-    expect(answerOrder(transitOrder(), event, NOW)).toMatchObject({ statusId: 11, salesOrderID: '', receiptCode: 'T-24' });
+    expect(answerOrder(transitOrder(), event, NOW)).toMatchObject({ statusId: 11, salesOrderID: '', receiptCode: '24' });
   });
 
   it('pays and posts an accepted transit order with a sale; settles one without a sale here', () => {
@@ -659,7 +659,7 @@ describe('transit orders (the web transit flow)', () => {
     expect(orderDetailKey(transitOrder())).toBe('hash+A#T24');
     expect(orderDetailKey(transitOrder({ salesOrderID: '57&&_g', orderId: 57 }))).toBe('hash+A#57');
     const [row] = localWaitingOrders([transitOrder()], ['hash+A#24'], NOW);
-    expect(row).toMatchObject({ key: 'hash+A#T24', receiptCode: 'T-24', status: 'Preparing', waiting: true });
+    expect(row).toMatchObject({ key: 'hash+A#T24', receiptCode: '24', status: 'Preparing', waiting: true });
   });
 
   it('leaves transit orders out of the sales-log catch-up: they have no sale yet', () => {
@@ -674,7 +674,7 @@ describe('a table order (SelfCheckout)', () => {
       key: transitKey('hash+A', 29),
       transitOrderId: 29,
       orderId: 29,
-      receiptCode: 'T-29',
+      receiptCode: '29',
       delivery: null,
       tableId: 21,
       ...overrides,

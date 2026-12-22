@@ -54,7 +54,7 @@ export async function placeStoreOrders(deps: PlaceStoreOrdersDeps): Promise<Plac
         transitOrderId: sent.transitOrderId,
         orderId: sent.transitOrderId,
         salesOrderID: '',
-        receiptCode: `T-${sent.transitOrderId}`,
+        receiptCode: String(sent.transitOrderId),
         outletEnc: sent.outletEnc,
         items: store.lines.map(line => {
           const gross = line.unitPrice * line.quantity;

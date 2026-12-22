@@ -29,6 +29,8 @@ type Persisted =
  *   progress, added to those already saved, never twice. The old version
  *   kept the basket until the answer came, so the order's lines leave the
  *   basket now (unless it was rejected): they must not be ordered again.
+ * - An order still waiting on the restaurant shows its plain number: "T-24"
+ *   (the old transit prefix, read as "Table") becomes "24".
  * - An expired session is signed out: the server can't use it.
  */
 export function migrateRoot<S extends Persisted>(state: S, now = Date.now()): S {
@@ -47,6 +49,16 @@ export function migrateRoot<S extends Persisted>(state: S, now = Date.now()): S 
         basket = basket && basketReducer(basket, storeLinesRemoved({ merchantId: order.merchantId }));
       });
     next = { ...rest, ...(basket ? { basket } : {}), ordersInProgress: { orders: [...saved, ...carried] } } as unknown as S;
+  }
+  const orders = next?.ordersInProgress?.orders;
+  if (orders?.some(order => /^T-\d+$/.test(order.receiptCode ?? ''))) {
+    next = {
+      ...next,
+      ordersInProgress: {
+        ...next!.ordersInProgress,
+        orders: orders.map(order => (/^T-\d+$/.test(order.receiptCode ?? '') ? { ...order, receiptCode: order.receiptCode.slice(2) } : order)),
+      },
+    } as S;
   }
   if (next?.auth?.session && isSessionExpired(next.auth.session, now)) {
     next = { ...next, auth: { ...next.auth, session: null } };

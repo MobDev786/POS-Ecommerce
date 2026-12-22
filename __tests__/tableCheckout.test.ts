@@ -170,7 +170,7 @@ describe('tableNewOrder', () => {
       transitOrderId: 29,
       orderId: 29,
       salesOrderID: '',
-      receiptCode: 'T-29',
+      receiptCode: '29',
       tableId: 39,
       delivery: null,
       subtotal: 6.45,

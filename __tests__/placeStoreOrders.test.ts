@@ -85,7 +85,7 @@ describe('placeStoreOrders', () => {
       orderId: 10,
       // The sale and its receipt come with the POS's answer.
       salesOrderID: '',
-      receiptCode: 'T-10',
+      receiptCode: '10',
       outletEnc: '10&&_o',
       total: 5,
       deliveryFee: 0,

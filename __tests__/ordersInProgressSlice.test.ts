@@ -128,6 +128,13 @@ describe('migrateCheckout', () => {
 });
 
 describe('migrateRoot', () => {
+  it('shows a saved waiting order by its plain number, not T-24, and leaves receipts alone', () => {
+    const saved = { ordersInProgress: { orders: [order({ receiptCode: 'T-24' }), order({ key: 'other', receiptCode: '183' })] } };
+    const next = migrateRoot(saved, NOW);
+    expect(next.ordersInProgress.orders.map(o => o.receiptCode)).toEqual(['24', '183']);
+    expect(migrateRoot(next, NOW)).toEqual(next);
+  });
+
   it('moves an old checkout into orders in progress and drops it', () => {
     const state = migrateRoot({ checkout: oldCheckout({}) } as never) as Record<string, unknown>;
     expect(state.checkout).toBeUndefined();
