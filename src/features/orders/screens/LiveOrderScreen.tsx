@@ -11,8 +11,9 @@ import { formatPrice } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
 import type { CustomerOrder } from '../customerOrder';
 import { kitchenNotice, kitchenStatusLabel } from '../orderProgress';
-import { TRACKING_STAGES, trackingHero, type TrackingHero, type TrackingStage } from '../orderTracking';
+import { hasScene, TRACKING_STAGES, trackingHero, type TrackingHero, type TrackingStage } from '../orderTracking';
 import { CancelReason } from '../components/MyOrderCard';
+import { StageScene } from '../components/StageScene';
 import { useCustomerOrder } from '../useCustomerOrder';
 import { t } from '../../../i18n/setup';
 
@@ -130,14 +131,20 @@ function Hero({ order }: { order: CustomerOrder }) {
   const calm = done || hero.stage === 'ready';
   return (
     <View style={[styles.card, styles.hero]}>
-      <View style={styles.picture}>
-        <View style={styles.pictureIcon}>
-          <Icon name={STAGE_ICON[hero.stage]} size={34} color={colors.accentPressed} />
+      {hasScene(hero.stage) ? (
+        <View style={[styles.picture, styles.pictureScene]}>
+          <StageScene stage={hero.stage} label={heroCaption(hero)} />
         </View>
-        <AppText variant="captionStrong" align="center">
-          {heroCaption(hero)}
-        </AppText>
-      </View>
+      ) : (
+        <View style={styles.picture}>
+          <View style={styles.pictureIcon}>
+            <Icon name={STAGE_ICON[hero.stage]} size={34} color={colors.accentPressed} />
+          </View>
+          <AppText variant="captionStrong" align="center">
+            {heroCaption(hero)}
+          </AppText>
+        </View>
+      )}
 
       <View style={styles.heroRow}>
         <Gauge progress={hero.progress} label={done ? t('tracking.gaugeDelivered') : t('tracking.gaugeSoon')} />
@@ -372,6 +379,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
     backgroundColor: colors.accentSurface,
   },
+  pictureScene: { paddingVertical: spacing.sm, overflow: 'hidden' },
   pictureCancelled: { backgroundColor: colors.dangerSurface },
   pictureIcon: {
     width: 68,

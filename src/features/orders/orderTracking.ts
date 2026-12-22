@@ -238,3 +238,8 @@ export function trackingHero(status: KitchenStatus): TrackingHero {
   const progress = stage === 'delivered' ? 100 : ((index + 0.75) / TRACKING_STAGES.length) * 100;
   return { stage, index, progress, ...HERO[stage] };
 }
+
+/** The stages the live order draws as an animated scene rather than an icon. */
+export type SceneStage = Extract<TrackingStage, 'preparing' | 'ready'>;
+
+export const hasScene = (stage: TrackingStage): stage is SceneStage => stage === 'preparing' || stage === 'ready';
