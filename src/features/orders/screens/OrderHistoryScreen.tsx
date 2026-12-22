@@ -20,7 +20,7 @@ import type { MainTabParamList, RootStackParamList } from '../../../navigation/t
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
 import { useGetCustomerOrdersQuery, useGetOlderCustomerOrdersQuery } from '../api/ordersApi';
-import { historyHasMore, nextOlderPage, withOlderOrders } from '../orderPages';
+import { historyHasMore, loadsNextOnItsOwn, nextOlderPage, withOlderOrders } from '../orderPages';
 import type { CustomerOrder } from '../customerOrder';
 import { filterCounts, matchesFilter, type OrdersFilter } from '../orderProgress';
 import { MyOrderCard } from '../components/MyOrderCard';
@@ -64,7 +64,7 @@ export function OrderHistoryScreen() {
   const [olderPage, setOlderPage] = useState(0);
   const olderQuery = useGetOlderCustomerOrdersQuery(olderPage, { skip: !session || olderPage < 2 });
   const older = olderPage >= 2 ? olderQuery.data : undefined;
-  const hasMore = historyHasMore(query.data?.length ?? 0, older);
+  const hasMore = historyHasMore(older);
   const loadingMore = olderPage >= 2 && olderQuery.isFetching;
   const moreFailed = olderPage >= 2 && olderQuery.isError && !olderQuery.isFetching;
   const loadMore = useCallback(() => {
@@ -73,6 +73,14 @@ export function OrderHistoryScreen() {
     }
     setOlderPage(nextOlderPage(older));
   }, [hasMore, loadingMore, moreFailed, query.isSuccess, older]);
+  // Pages can be short (2 orders of 10 seen live): too few to scroll, or a page
+  // that added none, and the next one is loaded without waiting for a scroll.
+  const shownCount = query.data ? withOlderOrders(query.data, older).length : 0;
+  useEffect(() => {
+    if (query.isSuccess && loadsNextOnItsOwn(shownCount, older?.added, hasMore)) {
+      loadMore();
+    }
+  }, [query.isSuccess, shownCount, older?.added, hasMore, loadMore]);
   const retryMore = olderQuery.refetch;
   // A refresh starts again from the first page.
   const refetch = useCallback(() => {

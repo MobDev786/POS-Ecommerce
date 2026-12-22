@@ -1,5 +1,5 @@
 import { ORDERS_PAGE_SIZE, orderDiscount, sameOrderKey } from '../src/features/orders/customerOrder';
-import { appendOrderPage, historyHasMore, nextOlderPage, withOlderOrders } from '../src/features/orders/orderPages';
+import { appendOrderPage, historyHasMore, loadsNextOnItsOwn, nextOlderPage, withOlderOrders } from '../src/features/orders/orderPages';
 import {
   mapSalesLogs,
   orderPageFromEnvelope,
@@ -187,20 +187,36 @@ describe('paged sales logs', () => {
     const second = { ...first, key: 'other#1', orderId: 1 };
     const pageTwo = { orders: [first], page: 2, hasMore: true, totalRecords: 30 };
     const pageThree = { orders: [first, second], page: 3, hasMore: false, totalRecords: 30 };
-    expect(appendOrderPage(pageTwo, pageThree)).toEqual({ orders: [first, second], page: 3, hasMore: false, totalRecords: 30 });
+    expect(appendOrderPage(pageTwo, pageThree)).toEqual({ orders: [first, second], page: 3, hasMore: false, totalRecords: 30, added: 1 });
   });
 
   it('starts the older orders again from page 2', () => {
     const [first] = orderPageFromEnvelope(page([ORDER_279], {}), 1).orders;
     const old = { orders: [first], page: 4, hasMore: true, totalRecords: 50 };
     const restart = { orders: [], page: 2, hasMore: true, totalRecords: 50 };
-    expect(appendOrderPage(old, restart)).toEqual(restart);
+    expect(appendOrderPage(old, restart)).toEqual({ ...restart, added: 0 });
   });
 
-  it('expects more after a full first page, and trusts the server after that', () => {
-    expect(historyHasMore(ORDERS_PAGE_SIZE, undefined)).toBe(true);
-    expect(historyHasMore(ORDERS_PAGE_SIZE - 1, undefined)).toBe(false);
-    expect(historyHasMore(ORDERS_PAGE_SIZE, { orders: [], page: 2, hasMore: false, totalRecords: 10 })).toBe(false);
+  it('asks for page 2 after any first page, then trusts the server (pages can hold fewer than their size)', () => {
+    // The web's page 1: 2 orders of a page size of 10, 19 records, hasMore.
+    expect(historyHasMore(undefined)).toBe(true);
+    expect(historyHasMore({ orders: [], page: 2, hasMore: false, totalRecords: 19 })).toBe(false);
+    expect(historyHasMore({ orders: [], page: 2, hasMore: true, totalRecords: 40 })).toBe(true);
+  });
+
+  it('loads the next page on its own while too few orders show to scroll, or a page added none', () => {
+    expect(loadsNextOnItsOwn(3, undefined, true)).toBe(true);
+    expect(loadsNextOnItsOwn(ORDERS_PAGE_SIZE, 4, true)).toBe(false);
+    expect(loadsNextOnItsOwn(ORDERS_PAGE_SIZE + 2, 0, true)).toBe(true);
+    expect(loadsNextOnItsOwn(3, 2, false)).toBe(false);
+  });
+
+  it('counts the orders a page added that were not already shown', () => {
+    const a = { ...ORDER_279 } as never;
+    const page2 = appendOrderPage(undefined, { orders: mapSalesLogs({ tracks: [a] }), page: 2, hasMore: true, totalRecords: 19 });
+    expect(page2.added).toBe(1);
+    const page3 = appendOrderPage(page2, { orders: mapSalesLogs({ tracks: [a] }), page: 3, hasMore: false, totalRecords: 19 });
+    expect(page3.added).toBe(0);
   });
 
   it('asks for page 2 first, then the page after the last one loaded', () => {

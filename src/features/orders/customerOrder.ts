@@ -78,4 +78,6 @@ export type CustomerOrderPage = {
   /** The server says another page follows. */
   hasMore: boolean;
   totalRecords: number;
+  /** In the growing list of older orders: how many the latest page added that were not shown yet. */
+  added?: number;
 };
