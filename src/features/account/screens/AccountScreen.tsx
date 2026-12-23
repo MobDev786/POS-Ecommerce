@@ -40,7 +40,8 @@ export function AccountScreen() {
 
   const user = useAppSelector(selectUser);
 
-  const { data: orders } = useGetCustomerOrdersQuery(undefined, { skip: !user });
+  const { data: firstPage } = useGetCustomerOrdersQuery(undefined, { skip: !user });
+  const orders = firstPage?.orders;
   const liveOrderCount = useMemo(() => countLiveOrders(orders), [orders]);
 
   const handleSignOut = useCallback(() => dispatch(signedOut()), [dispatch]);

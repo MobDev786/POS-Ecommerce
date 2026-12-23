@@ -16,7 +16,9 @@ import { ordersApi, useGetCustomerOrdersQuery } from './api/ordersApi';
 import { kitchenUpdateNotice, wantsKitchenUpdates } from './kitchenNotices';
 import { applyTrackingUpdate, findTrackedOrder, parseTrackingUpdated, updateStatus } from './trackingUpdates';
 
-const selectListed = ordersApi.endpoints.getCustomerOrders.select(undefined);
+const selectFirstPage = ordersApi.endpoints.getCustomerOrders.select(undefined);
+/** My orders' first page, as a list of orders. */
+const selectListed = (state: Parameters<typeof selectFirstPage>[0]) => selectFirstPage(state).data?.orders;
 
 /**
  * The kitchen's updates, app-wide, while an order is going: each patches My
@@ -30,7 +32,7 @@ export function KitchenUpdates() {
   const store = useStore() as AppStore;
   const session = useAppSelector(selectSession);
   const inProgress = useAppSelector(selectOrdersInProgress);
-  const listed = useAppSelector(state => selectListed(state).data);
+  const listed = useAppSelector(state => selectListed(state));
   const confirmedHere = inProgress.some(order => order.status === 'confirmed');
   // An order confirmed here needs My orders for its kitchen status.
   useGetCustomerOrdersQuery(undefined, { skip: !session || !confirmedHere });
@@ -57,14 +59,14 @@ export function KitchenUpdates() {
             return;
           }
           const state = store.getState();
-          const listedOrder = findTrackedOrder(selectListed(state).data, update);
+          const listedOrder = findTrackedOrder(selectListed(state), update);
           // Not in My orders yet: the app's own copy of the accepted order follows instead.
           const local = listedOrder ? undefined : localTrackedOrder(selectOrdersInProgress(state), update);
           const before = listedOrder ?? (local ? localAcceptedOrder(local) : undefined);
           const notice = kitchenUpdateNotice(before, update);
           dispatch(
             ordersApi.util.updateQueryData('getCustomerOrders', undefined, draft => {
-              applyTrackingUpdate(draft, update);
+              applyTrackingUpdate(draft.orders, update);
             }),
           );
           const status = updateStatus(update, before);
@@ -110,7 +112,7 @@ export function KitchenUpdates() {
 
 /** A confirmed order's kitchen status from My orders, for the Home card. */
 export function useKitchenOf(): KitchenOf {
-  const listed = useAppSelector(state => selectListed(state).data);
+  const listed = useAppSelector(state => selectListed(state));
   return useCallback(
     (orderKey: string) => listed?.find(order => sameOrderKey(order.key, orderKey))?.status,
     [listed],

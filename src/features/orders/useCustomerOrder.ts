@@ -26,7 +26,7 @@ export function useCustomerOrder(orderKey: string): {
   const { firstPageOrder, loaded, refetch } = useGetCustomerOrdersQuery(undefined, {
     skip: !session,
     selectFromResult: ({ data, isSuccess, isError }) => ({
-      firstPageOrder: data?.find(candidate => sameOrderKey(candidate.key, orderKey)),
+      firstPageOrder: data?.orders.find(candidate => sameOrderKey(candidate.key, orderKey)),
       // Without a session there is no list to wait for.
       loaded: isSuccess || isError || !session,
     }),

@@ -14,7 +14,7 @@ const makeStore = () =>
       getDefault({ serializableCheck: false }).prepend(sessionReset.middleware).concat(apiSlice.middleware),
   });
 
-const someoneElsesOrders = [{ key: 'h#1', receiptCode: 'A1' } as CustomerOrder];
+const someoneElsesOrders = { orders: [{ key: 'h#1', receiptCode: 'A1' } as CustomerOrder], page: 1, hasMore: false, totalRecords: 1 };
 
 const cachedOrders = (store: ReturnType<typeof makeStore>) =>
   ordersApi.endpoints.getCustomerOrders.select(undefined)(store.getState() as never).data;

@@ -72,7 +72,7 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
             .unwrap();
         },
         salesLogs: async () => {
-          const orders = await store
+          const { orders } = await store
             .dispatch(ordersApi.endpoints.getCustomerOrders.initiate(undefined, { subscribe: false, forceRefetch: true }))
             .unwrap();
           return orders.map(order => ({ orderId: order.orderId, siteHash: order.siteHash, statusId: order.statusId }));

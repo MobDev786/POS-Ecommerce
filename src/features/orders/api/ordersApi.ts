@@ -1,7 +1,7 @@
 import { apiSlice } from '../../../services/api';
 import type { MerchantId, Order, OrderId } from '../../../types';
 import type { BasketLine } from '../../basket/basketSlice';
-import type { CustomerOrder, CustomerOrderPage } from '../customerOrder';
+import type { CustomerOrderPage } from '../customerOrder';
 import { appendOrderPage } from '../orderPages';
 
 export type PlaceOrderRequest = {
@@ -22,9 +22,8 @@ export const ordersApi = apiSlice.injectEndpoints({
      * My orders' first page, from the backend's sales log; needs a signed-in
      * customer. Live updates, the Account badge and the order runner use it.
      */
-    getCustomerOrders: builder.query<CustomerOrder[], void>({
+    getCustomerOrders: builder.query<CustomerOrderPage, void>({
       query: () => ({ url: 'orders/history', params: { page: 1 } }),
-      transformResponse: (page: CustomerOrderPage) => page.orders,
       providesTags: ['Order'],
     }),
 

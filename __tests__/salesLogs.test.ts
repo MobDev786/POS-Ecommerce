@@ -1,5 +1,5 @@
 import { ORDERS_PAGE_SIZE, orderDiscount, sameOrderKey } from '../src/features/orders/customerOrder';
-import { appendOrderPage, historyHasMore, loadsNextOnItsOwn, nextOlderPage, withOlderOrders } from '../src/features/orders/orderPages';
+import { appendOrderPage, historyHasMore, loadsNextOnItsOwn, nearListEnd, nextOlderPage, withOlderOrders } from '../src/features/orders/orderPages';
 import {
   mapSalesLogs,
   orderPageFromEnvelope,
@@ -214,18 +214,28 @@ describe('paged sales logs', () => {
     expect(appendOrderPage(old, restart)).toEqual({ ...restart, added: 0 });
   });
 
-  it('asks for page 2 after any first page, then trusts the server (pages can hold fewer than their size)', () => {
-    // The web's page 1: 2 orders of a page size of 10, 19 records, hasMore.
-    expect(historyHasMore(undefined)).toBe(true);
-    expect(historyHasMore({ orders: [], page: 2, hasMore: false, totalRecords: 19 })).toBe(false);
-    expect(historyHasMore({ orders: [], page: 2, hasMore: true, totalRecords: 40 })).toBe(true);
+  it("trusts the server's hasMore: the first page's, then the latest older page's", () => {
+    const first = (hasMore: boolean) => ({ orders: [], page: 1, hasMore, totalRecords: 19 });
+    expect(historyHasMore(undefined, undefined)).toBe(false);
+    expect(historyHasMore(first(true), undefined)).toBe(true);
+    expect(historyHasMore(first(false), undefined)).toBe(false);
+    expect(historyHasMore(first(true), { orders: [], page: 2, hasMore: false, totalRecords: 19 })).toBe(false);
+    expect(historyHasMore(first(true), { orders: [], page: 2, hasMore: true, totalRecords: 40 })).toBe(true);
   });
 
-  it('loads the next page on its own while too few orders show to scroll, or a page added none', () => {
-    expect(loadsNextOnItsOwn(3, undefined, true)).toBe(true);
-    expect(loadsNextOnItsOwn(ORDERS_PAGE_SIZE, 4, true)).toBe(false);
-    expect(loadsNextOnItsOwn(ORDERS_PAGE_SIZE + 2, 0, true)).toBe(true);
-    expect(loadsNextOnItsOwn(3, 2, false)).toBe(false);
+  it('is near the end of the list within half a screen of it, as onEndReachedThreshold 0.5', () => {
+    // 2000 tall, 800 showing: near from an offset of 800 (400 left below), not at 700.
+    expect(nearListEnd(800, 800, 2000)).toBe(true);
+    expect(nearListEnd(700, 800, 2000)).toBe(false);
+    // Shorter than the screen: always at its end.
+    expect(nearListEnd(0, 800, 600)).toBe(true);
+  });
+
+  it('loads the next page on its own only when a page added none (the list did not grow to scroll)', () => {
+    expect(loadsNextOnItsOwn(undefined, true)).toBe(false);
+    expect(loadsNextOnItsOwn(4, true)).toBe(false);
+    expect(loadsNextOnItsOwn(0, true)).toBe(true);
+    expect(loadsNextOnItsOwn(0, false)).toBe(false);
   });
 
   it('counts the orders a page added that were not already shown', () => {

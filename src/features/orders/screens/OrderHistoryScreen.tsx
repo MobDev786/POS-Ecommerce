@@ -1,5 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View, type ListRenderItem } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  View,
+  type ListRenderItem,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -20,7 +28,14 @@ import type { MainTabParamList, RootStackParamList } from '../../../navigation/t
 import { useAppSelector } from '../../../store/hooks';
 import { selectSession } from '../../auth/authSlice';
 import { useGetCustomerOrdersQuery, useGetOlderCustomerOrdersQuery } from '../api/ordersApi';
-import { historyHasMore, loadsNextOnItsOwn, nextOlderPage, withOlderOrders } from '../orderPages';
+import {
+  END_THRESHOLD,
+  historyHasMore,
+  loadsNextOnItsOwn,
+  nearListEnd,
+  nextOlderPage,
+  withOlderOrders,
+} from '../orderPages';
 import type { CustomerOrder } from '../customerOrder';
 import { filterCounts, matchesFilter, type OrdersFilter } from '../orderProgress';
 import { MyOrderCard } from '../components/MyOrderCard';
@@ -64,7 +79,7 @@ export function OrderHistoryScreen() {
   const [olderPage, setOlderPage] = useState(0);
   const olderQuery = useGetOlderCustomerOrdersQuery(olderPage, { skip: !session || olderPage < 2 });
   const older = olderPage >= 2 ? olderQuery.data : undefined;
-  const hasMore = historyHasMore(older);
+  const hasMore = historyHasMore(query.data, older);
   const loadingMore = olderPage >= 2 && olderQuery.isFetching;
   const moreFailed = olderPage >= 2 && olderQuery.isError && !olderQuery.isFetching;
   const loadMore = useCallback(() => {
@@ -73,24 +88,55 @@ export function OrderHistoryScreen() {
     }
     setOlderPage(nextOlderPage(older));
   }, [hasMore, loadingMore, moreFailed, query.isSuccess, older]);
-  // Pages can be short (2 orders of 10 seen live): too few to scroll, or a page
-  // that added none, and the next one is loaded without waiting for a scroll.
-  const shownCount = query.data ? withOlderOrders(query.data, older).length : 0;
+  // A page that added no new orders leaves the list as long as it was, so
+  // reaching its end would not ask again: the next page loads on its own.
   useEffect(() => {
-    if (query.isSuccess && loadsNextOnItsOwn(shownCount, older?.added, hasMore)) {
+    if (query.isSuccess && loadsNextOnItsOwn(older?.added, hasMore)) {
       loadMore();
     }
-  }, [query.isSuccess, shownCount, older?.added, hasMore, loadMore]);
+  }, [query.isSuccess, older?.added, hasMore, loadMore]);
   const retryMore = olderQuery.refetch;
-  // A refresh starts again from the first page.
+  // A refresh reloads the first page and, when older orders show, starts them
+  // again from page 2 (a new order moves the others down the pages), keeping
+  // the list where it is. Read through a ref: the refresh must keep one
+  // identity, or the screen's feed would take each change for a return to it.
+  const olderNow = useRef({ page: olderPage, refetch: olderQuery.refetch });
+  olderNow.current = { page: olderPage, refetch: olderQuery.refetch };
   const refetch = useCallback(() => {
-    setOlderPage(0);
+    const { page, refetch: refetchOlder } = olderNow.current;
+    if (page === 2) {
+      refetchOlder();
+    } else if (page > 2) {
+      setOlderPage(2);
+    }
     return refetchFirst();
   }, [refetchFirst]);
+  // Where the list is scrolled, to ask for the next page when the list changes
+  // length under a reader at its end: FlatList asks only once per length.
+  const scrolled = useRef({ offset: 0, viewport: 0 });
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, layoutMeasurement } = event.nativeEvent;
+    scrolled.current = { offset: contentOffset.y, viewport: layoutMeasurement.height };
+  }, []);
+  const onContentSizeChange = useCallback(
+    (_width: number, height: number) => {
+      const { offset, viewport } = scrolled.current;
+      if (viewport > 0 && nearListEnd(offset, viewport, height)) {
+        loadMore();
+      }
+    },
+    [loadMore],
+  );
 
   useOrdersFeed(Boolean(session), refetch);
   // Pull to refresh shows the skeleton until the orders are back.
   const { refreshing, onRefresh } = usePullRefresh(refetch);
+  // The skeleton replaces the list, which comes back at the top.
+  useEffect(() => {
+    if (refreshing) {
+      scrolled.current = { offset: 0, viewport: 0 };
+    }
+  }, [refreshing]);
 
   // Orders placed on this phone, mixed in by time even before the server's
   // list has them: from Place order until accepted (or 5 minutes unanswered),
@@ -98,7 +144,7 @@ export function OrderHistoryScreen() {
   const inProgress = useAppSelector(selectOrdersInProgress);
   const now = useNow();
   const local = useMemo(
-    () => localOrders(inProgress, (query.data ?? []).map(order => order.key), now),
+    () => localOrders(inProgress, (query.data?.orders ?? []).map(order => order.key), now),
     [inProgress, query.data, now],
   );
   // The phone's own order behind each of those rows, to open the right screen.
@@ -185,14 +231,14 @@ export function OrderHistoryScreen() {
     <Screen edges={['top']}>
       <QueryBoundary
         {...query}
-        data={query.isError ? query.data ?? [] : query.data && withOlderOrders(query.data, older)}
+        data={query.isError ? query.data?.orders ?? [] : query.data && withOlderOrders(query.data.orders, older)}
         isError={false}
         refreshing={refreshing}
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
           const orders = withLocalOrders(local, listed);
           // All: the server's totalRecords, as the web shows it (every page answer carries it).
-          const counts = filterCounts(orders, older?.totalRecords);
+          const counts = filterCounts(orders, (older ?? query.data)?.totalRecords);
           return (
             <FlatList
               data={orders.filter(order => matchesFilter(order, filter))}
@@ -202,10 +248,15 @@ export function OrderHistoryScreen() {
               ItemSeparatorComponent={Separator}
               showsVerticalScrollIndicator={false}
               onEndReached={loadMore}
-              onEndReachedThreshold={0.5}
+              onEndReachedThreshold={END_THRESHOLD}
+              onScroll={onScroll}
+              scrollEventThrottle={100}
+              onContentSizeChange={onContentSizeChange}
               ListFooterComponent={
                 loadingMore ? (
-                  <ActivityIndicator color={colors.accent} style={styles.more} />
+                  <SkeletonScreen style={styles.moreSkeleton}>
+                    <SkeletonOrderCard index={0} />
+                  </SkeletonScreen>
                 ) : moreFailed ? (
                   <View style={styles.more}>
                     <Button
@@ -309,6 +360,7 @@ function HistorySkeleton({ header }: { header: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   more: { alignItems: 'center', paddingVertical: spacing.lg },
+  moreSkeleton: { paddingTop: spacing.md },
   content: { paddingHorizontal: SCREEN_GUTTER },
   signedOut: { flex: 1 },
   signedOutBody: { flex: 1, justifyContent: 'center' },

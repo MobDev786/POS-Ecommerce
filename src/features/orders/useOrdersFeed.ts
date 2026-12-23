@@ -32,7 +32,7 @@ export function useOrdersFeed(enabled: boolean, refetch: () => unknown) {
       const stopFeed = ordersFeed.start({
         // Another store's new order is not a reason to reload.
         knownStores: () =>
-          (ordersApi.endpoints.getCustomerOrders.select(undefined)(store.getState()).data ?? []).map(order => order.siteHash),
+          (ordersApi.endpoints.getCustomerOrders.select(undefined)(store.getState()).data?.orders ?? []).map(order => order.siteHash),
         onPlaced: () => {
           refetch();
         },

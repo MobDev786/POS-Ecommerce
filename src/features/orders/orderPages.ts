@@ -1,4 +1,4 @@
-import { ORDERS_PAGE_SIZE, type CustomerOrder, type CustomerOrderPage } from './customerOrder';
+import { type CustomerOrder, type CustomerOrderPage } from './customerOrder';
 
 /**
  * My orders' older pages, as one growing list. Page 2 starts it again (after
@@ -14,22 +14,26 @@ export function appendOrderPage(current: CustomerOrderPage | undefined, next: Cu
   return { ...next, orders: [...current.orders, ...fresh], added: fresh.length };
 }
 
-/**
- * Whether there may be more orders. A page can hold fewer orders than its size
- * (seen live: 2 of 10 on page 1, hasMore), so a short first page says nothing:
- * page 2 is always asked for, and from then on the server's hasMore counts.
- */
-export function historyHasMore(older: CustomerOrderPage | undefined): boolean {
-  return older ? older.hasMore : true;
+/** Whether there are more orders, as the server says: the latest older page's hasMore, or the first page's. */
+export function historyHasMore(first: CustomerOrderPage | undefined, older: CustomerOrderPage | undefined): boolean {
+  return (older ?? first)?.hasMore ?? false;
 }
 
 /**
- * Whether to load the next page without waiting for a scroll: too few orders
- * show for the list to reach its end, or the latest page added none (the list
- * did not grow, so scrolling would not ask again).
+ * Whether to load the next page without waiting for a scroll: only when the
+ * latest page added no new orders (the list did not grow, so reaching its end
+ * would not ask again). Otherwise pages load as the list reaches its end.
  */
-export function loadsNextOnItsOwn(shown: number, lastAdded: number | undefined, hasMore: boolean): boolean {
-  return hasMore && (shown < ORDERS_PAGE_SIZE || lastAdded === 0);
+export function loadsNextOnItsOwn(lastAdded: number | undefined, hasMore: boolean): boolean {
+  return hasMore && lastAdded === 0;
+}
+
+/** The list's share of a screen within which its end counts as reached (FlatList's onEndReachedThreshold). */
+export const END_THRESHOLD = 0.5;
+
+/** Whether the bottom of the screen is within END_THRESHOLD screens of the list's end. */
+export function nearListEnd(offset: number, viewport: number, content: number): boolean {
+  return offset + viewport >= content - viewport * END_THRESHOLD;
 }
 
 /** The page to ask for when the list reaches its end: 2 first, then the one after the last loaded. */
