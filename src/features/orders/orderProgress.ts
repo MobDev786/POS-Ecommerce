@@ -104,6 +104,9 @@ export function filterCounts(orders: readonly CustomerOrder[], totalRecords?: nu
   return counts;
 }
 
+/** A self checkout order's card steps: Placed, Preparing, Ready. */
+const TABLE_STEPS = 3;
+
 const ACTIVE: readonly KitchenStatus[] = ['Preparing', 'Ready', 'Out for delivery'];
 
 /** Accepted and still with the kitchen or the rider: the web's live orders, which can be tracked. */
@@ -117,17 +120,21 @@ export function miniProgressStep(order: CustomerOrder): number | null {
   if (order.waiting) {
     return 0;
   }
+  // A self checkout order ends at Ready: once there (or served), every step is done.
+  if (order.table && order.status !== 'Cancelled') {
+    return order.status === 'Preparing' ? 1 : TABLE_STEPS;
+  }
   const index = ACTIVE.indexOf(order.status);
   return index < 0 ? null : index + 1;
 }
 
 /**
  * The card's steps, as labels: Placed → Preparing → Ready, then Out for
- * delivery, or for an order placed at a table, brought to that table.
+ * delivery; a self checkout (table) order ends at Ready, as on the web.
  */
 export function miniProgressStages(order: CustomerOrder): string[] {
-  const last = order.table ? t('app.dineIn.stepServed') : t('orders.status.outForDelivery');
-  return [t('orders.status.placed'), t('orders.status.preparing'), t('orders.status.ready'), last];
+  const kitchen = [t('orders.status.placed'), t('orders.status.preparing'), t('orders.status.ready')];
+  return order.table ? kitchen : [...kitchen, t('orders.status.outForDelivery')];
 }
 
 const KITCHEN_STEPS: readonly { status: KitchenStatus | 'Placed'; key: string; icon: IconName }[] = [

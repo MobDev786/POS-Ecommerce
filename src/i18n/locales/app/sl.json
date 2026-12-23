@@ -87,6 +87,7 @@
     "waiting": "Na čakanju",
     "myOrders": "Moja naročila",
     "subtitle": "Vse, kar ste naročili, najnovejše najprej.",
+    "selfCheckout": "Samopostrežna blagajna",
     "filterLabel": "Filtriraj naročila po stanju",
     "noMatch": "Nobeno naročilo ne ustreza temu filtru.",
     "cardLabel": "Naročilo {{code}}, {{status}}",

@@ -233,17 +233,18 @@ describe('shownStatus (until the backend says when a sale is completed)', () => 
   });
 });
 
-describe('tableTrackingHero (a table order: Preparing, Ready, Served)', () => {
-  it('starts in the kitchen', () => {
-    expect(tableTrackingHero('Preparing')).toEqual({ stage: 'preparing', index: 0, progress: 25 });
+describe('tableTrackingHero (a self checkout order: Placed, Preparing, Ready)', () => {
+  it('is placed while the restaurant has not accepted it', () => {
+    expect(tableTrackingHero('Preparing', true)).toEqual({ stage: 'placed', index: 0, progress: 25, done: false });
   });
 
-  it('is ready to come to the table, then served', () => {
-    expect(tableTrackingHero('Ready')).toEqual({ stage: 'ready', index: 1, progress: 58.33 });
-    expect(tableTrackingHero('Delivered')).toEqual({ stage: 'served', index: 2, progress: 100 });
+  it('is in the kitchen once accepted', () => {
+    expect(tableTrackingHero('Preparing')).toEqual({ stage: 'preparing', index: 1, progress: 58.33, done: false });
   });
 
-  it('counts an order sent out from a table as ready: there is no rider', () => {
-    expect(tableTrackingHero('Out for delivery').stage).toBe('ready');
+  it('ends at Ready: served or sent out counts as ready, there is no rider', () => {
+    for (const status of ['Ready', 'Out for delivery', 'Delivered'] as const) {
+      expect(tableTrackingHero(status)).toEqual({ stage: 'ready', index: 2, progress: 100, done: true });
+    }
   });
 });

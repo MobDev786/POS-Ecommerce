@@ -81,6 +81,7 @@
     "waiting": "In attesa",
     "myOrders": "I miei ordini",
     "subtitle": "Tutto ciò che hai ordinato, dal più recente.",
+    "selfCheckout": "Cassa self-service",
     "filterLabel": "Filtra gli ordini per stato",
     "noMatch": "Nessun ordine corrisponde a questo filtro.",
     "cardLabel": "Ordine {{code}}, {{status}}",

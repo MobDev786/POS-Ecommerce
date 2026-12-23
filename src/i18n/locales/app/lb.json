@@ -81,6 +81,7 @@
     "waiting": "Waart",
     "myOrders": "Meng Bestellungen",
     "subtitle": "Alles, wat Dir bestallt hutt, dat Neist fir d'éischt.",
+    "selfCheckout": "Selbstbedienung",
     "filterLabel": "Bestellungen no Status filteren",
     "noMatch": "Keng Bestellung passt op dëse Filter.",
     "cardLabel": "Bestellung {{code}}, {{status}}",

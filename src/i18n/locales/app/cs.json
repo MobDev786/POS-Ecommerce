@@ -87,6 +87,7 @@
     "waiting": "Čeká",
     "myOrders": "Moje objednávky",
     "subtitle": "Vše, co jste objednali, od nejnovějšího.",
+    "selfCheckout": "Samoobslužná pokladna",
     "filterLabel": "Filtrovat objednávky podle stavu",
     "noMatch": "Tomuto filtru neodpovídá žádná objednávka.",
     "cardLabel": "Objednávka {{code}}, {{status}}",

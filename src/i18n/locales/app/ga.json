@@ -90,6 +90,7 @@
     "waiting": "Ag fanacht",
     "myOrders": "Mo chuid orduithe",
     "subtitle": "Gach rud a d'ordaigh tú, an ceann is nuaí ar dtús.",
+    "selfCheckout": "Seiceáil amach féin",
     "filterLabel": "Scag orduithe de réir stádais",
     "noMatch": "Níl aon ordú ag teacht leis an scagaire seo.",
     "cardLabel": "Ordú {{code}}, {{status}}",

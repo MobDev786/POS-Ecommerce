@@ -243,22 +243,28 @@ export type SceneStage = Extract<TrackingStage, 'preparing' | 'ready'>;
 
 export const hasScene = (stage: TrackingStage): stage is SceneStage => stage === 'preparing' || stage === 'ready';
 
-/** A table order's stages on its live order: no packing and no rider, served at the table. */
-export type TableStage = 'preparing' | 'ready' | 'served';
-export const TABLE_STAGES: readonly TableStage[] = ['preparing', 'ready', 'served'];
+/**
+ * A self checkout (table) order's stages on its live order, as the web
+ * shows them: no packing and no rider, and Ready is the end.
+ */
+export type TableStage = 'placed' | 'preparing' | 'ready';
+export const TABLE_STAGES: readonly TableStage[] = ['placed', 'preparing', 'ready'];
 
 export type TableHero = {
   stage: TableStage;
-  /** Which of Preparing, Ready, Served (0-2). */
+  /** Which of Placed, Preparing, Ready (0-2). */
   index: number;
-  /** How far round the gauge, 0-100: three quarters into the current stage, full once served. */
+  /** How far round the gauge, 0-100: three quarters into the current stage, full once ready. */
   progress: number;
+  /** Ready (or past it): every stage is done. */
+  done: boolean;
 };
 
-export function tableTrackingHero(status: KitchenStatus): TableHero {
-  const stage: TableStage =
-    status === 'Delivered' ? 'served' : status === 'Ready' || status === 'Out for delivery' ? 'ready' : 'preparing';
+/** Where a table order is: placed until the restaurant accepts it (waiting), then the kitchen's status. */
+export function tableTrackingHero(status: KitchenStatus, waiting = false): TableHero {
+  const stage: TableStage = waiting ? 'placed' : status === 'Preparing' ? 'preparing' : 'ready';
   const index = TABLE_STAGES.indexOf(stage);
-  const progress = stage === 'served' ? 100 : Math.round(((index + 0.75) / TABLE_STAGES.length) * 10000) / 100;
-  return { stage, index, progress };
+  const done = stage === 'ready';
+  const progress = done ? 100 : Math.round(((index + 0.75) / TABLE_STAGES.length) * 10000) / 100;
+  return { stage, index, progress, done };
 }

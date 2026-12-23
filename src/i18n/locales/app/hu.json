@@ -81,6 +81,7 @@
     "waiting": "Várakozik",
     "myOrders": "Rendeléseim",
     "subtitle": "Minden rendelésed, a legújabbal kezdve.",
+    "selfCheckout": "Önkiszolgáló fizetés",
     "filterLabel": "Rendelések szűrése állapot szerint",
     "noMatch": "Nincs a szűrőnek megfelelő rendelés.",
     "cardLabel": "{{code}} rendelés, {{status}}",

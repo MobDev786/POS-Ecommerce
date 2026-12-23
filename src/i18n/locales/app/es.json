@@ -81,6 +81,7 @@
     "waiting": "En espera",
     "myOrders": "Mis pedidos",
     "subtitle": "Todo lo que has pedido, lo más reciente primero.",
+    "selfCheckout": "Autopago",
     "filterLabel": "Filtrar pedidos por estado",
     "noMatch": "Ningún pedido coincide con ese filtro.",
     "cardLabel": "Pedido {{code}}, {{status}}",

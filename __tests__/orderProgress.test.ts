@@ -108,13 +108,8 @@ describe('miniProgressStages', () => {
     expect(miniProgressStages(kitchen('Preparing'))).toEqual(['Placed', 'Preparing', 'Ready', 'Out for delivery']);
   });
 
-  it('ends a table order at the table, not out for delivery', () => {
-    expect(miniProgressStages(kitchen('Preparing', { table: 'Table 21' }))).toEqual([
-      'Placed',
-      'Preparing',
-      'Ready',
-      'Brought to your table',
-    ]);
+  it('ends a self checkout (table) order at Ready', () => {
+    expect(miniProgressStages(kitchen('Preparing', { table: 'Table 21' }))).toEqual(['Placed', 'Preparing', 'Ready']);
   });
 });
 
@@ -129,6 +124,15 @@ describe('miniProgressStep', () => {
   it('shows no progress once the order is over', () => {
     expect(miniProgressStep(kitchen('Delivered'))).toBeNull();
     expect(miniProgressStep(kitchen('Cancelled'))).toBeNull();
+  });
+
+  it('marks a self checkout order through Placed, Preparing, Ready, all done once ready (as the web)', () => {
+    const table = { table: 'Table 21' };
+    expect(miniProgressStep(kitchen('Preparing', { ...table, waiting: true }))).toBe(0);
+    expect(miniProgressStep(kitchen('Preparing', table))).toBe(1);
+    expect(miniProgressStep(kitchen('Ready', table))).toBe(3);
+    expect(miniProgressStep(kitchen('Delivered', table))).toBe(3);
+    expect(miniProgressStep(kitchen('Cancelled', table))).toBeNull();
   });
 });
 

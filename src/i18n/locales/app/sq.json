@@ -81,6 +81,7 @@
     "waiting": "Në pritje",
     "myOrders": "Porositë e mia",
     "subtitle": "Gjithçka që ke porositur, më të rejat në krye.",
+    "selfCheckout": "Pagesë vetëshërbimi",
     "filterLabel": "Filtro porositë sipas statusit",
     "noMatch": "Asnjë porosi nuk përputhet me filtrin.",
     "cardLabel": "Porosia {{code}}, {{status}}",

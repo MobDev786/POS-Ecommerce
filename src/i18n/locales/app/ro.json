@@ -84,6 +84,7 @@
     "waiting": "În așteptare",
     "myOrders": "Comenzile mele",
     "subtitle": "Tot ce ai comandat, cele mai noi primele.",
+    "selfCheckout": "Plată self-service",
     "filterLabel": "Filtrează comenzile după stare",
     "noMatch": "Nicio comandă nu corespunde filtrului.",
     "cardLabel": "Comanda {{code}}, {{status}}",

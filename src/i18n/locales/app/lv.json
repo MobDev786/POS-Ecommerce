@@ -84,6 +84,7 @@
     "waiting": "Gaida",
     "myOrders": "Mani pasūtījumi",
     "subtitle": "Viss, ko esi pasūtījis, jaunākie vispirms.",
+    "selfCheckout": "Pašapkalpošanās",
     "filterLabel": "Filtrēt pasūtījumus pēc statusa",
     "noMatch": "Šim filtram neatbilst neviens pasūtījums.",
     "cardLabel": "Pasūtījums {{code}}, {{status}}",

@@ -87,6 +87,7 @@
     "waiting": "Laukiama",
     "myOrders": "Mano užsakymai",
     "subtitle": "Viskas, ką užsisakėte, naujausi pirmiausia.",
+    "selfCheckout": "Savitarna",
     "filterLabel": "Filtruoti užsakymus pagal būseną",
     "noMatch": "Šį filtrą atitinkančių užsakymų nėra.",
     "cardLabel": "Užsakymas {{code}}, {{status}}",

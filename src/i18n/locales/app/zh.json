@@ -78,6 +78,7 @@
     "waiting": "等待中",
     "myOrders": "我的订单",
     "subtitle": "你的所有订单，最新的在前。",
+    "selfCheckout": "自助结账",
     "filterLabel": "按状态筛选订单",
     "noMatch": "没有符合此筛选条件的订单。",
     "cardLabel": "订单 {{code}}，{{status}}",

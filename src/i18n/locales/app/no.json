@@ -81,6 +81,7 @@
     "waiting": "Venter",
     "myOrders": "Mine bestillinger",
     "subtitle": "Alt du har bestilt, nyeste først.",
+    "selfCheckout": "Selvbetjening",
     "filterLabel": "Filtrer bestillinger etter status",
     "noMatch": "Ingen bestillinger passer til filteret.",
     "cardLabel": "Bestilling {{code}}, {{status}}",

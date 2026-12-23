@@ -90,6 +90,7 @@
     "waiting": "Qed tistenna",
     "myOrders": "L-ordnijiet tiegħi",
     "subtitle": "Kull ma ordnajt, l-aktar riċenti l-ewwel.",
+    "selfCheckout": "Ħlas waħdek",
     "filterLabel": "Iffiltra l-ordnijiet skont l-istatus",
     "noMatch": "L-ebda ordni ma taqbel ma' dan il-filtru.",
     "cardLabel": "Ordni {{code}}, {{status}}",

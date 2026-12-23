@@ -30,7 +30,7 @@ import { t } from '../../../i18n/setup';
 
 /**
  * The live order, as the web's tracking sheet: where it is (Kitchen, Packed,
- * Rider, Done; at a table, Preparing, Ready, Served), moved on by the order
+ * Rider, Done; a self checkout order at a table, Placed, Preparing, Ready), moved on by the order
  * hubs while open, and what was ordered. A shop's order is worded for a shop
  * (orderFlow): picked, not cooked.
  */
@@ -59,10 +59,16 @@ const heroCaption = (hero: TrackingHero, flow: OrderFlow): string => {
 const badgeLabel = (hero: TrackingHero, flow: OrderFlow): string =>
   hero.badge === 'handoff' ? kitchenStatusLabel('Out for delivery') : orderText(`tracking.badge.${hero.badge}`, flow);
 
-const TABLE_STAGE_ICON: Record<TableStage, IconName> = { preparing: 'clock', ready: 'bell', served: 'check' };
+const TABLE_STAGE_ICON: Record<TableStage, IconName> = { placed: 'check', preparing: 'clock', ready: 'bell' };
 
-/** What a table order's live order says at each stage. */
+/** What a self checkout (table) order's live order says at each stage. */
 const TABLE_COPY: Record<TableStage, { stage: () => string; badge: () => string; title: () => string; desc: () => string }> = {
+  placed: {
+    stage: () => t('orders.status.placed'),
+    badge: () => t('checkout.scenario.tablePlaced.badge'),
+    title: () => t('checkout.scenario.tablePlaced.title'),
+    desc: () => t('checkout.scenario.tablePlaced.text'),
+  },
   preparing: {
     stage: () => kitchenStatusLabel('Preparing'),
     badge: () => t('tracking.badge.kitchen'),
@@ -74,12 +80,6 @@ const TABLE_COPY: Record<TableStage, { stage: () => string; badge: () => string;
     badge: () => kitchenStatusLabel('Ready'),
     title: () => t('orders.card.ready'),
     desc: () => t('app.dineIn.liveReadyText'),
-  },
-  served: {
-    stage: () => t('app.dineIn.stageServed'),
-    badge: () => t('app.dineIn.stageServed'),
-    title: () => t('orders.notice.delivered'),
-    desc: () => t('tracking.desc.delivered'),
   },
 };
 
@@ -221,10 +221,10 @@ function Hero({ order }: { order: CustomerOrder }) {
   );
 }
 
-/** A table order's hero: the plate's story, and Preparing, Ready, Served. */
+/** A self checkout (table) order's hero: the plate's story, and Placed, Preparing, Ready. */
 function TableHero({ order }: { order: CustomerOrder }) {
-  const hero = tableTrackingHero(order.status);
-  const done = hero.stage === 'served';
+  const hero = tableTrackingHero(order.status, order.waiting);
+  const done = hero.done;
   const calm = hero.stage !== 'preparing';
   const copy = TABLE_COPY[hero.stage];
   return (
@@ -236,7 +236,7 @@ function TableHero({ order }: { order: CustomerOrder }) {
       <View style={styles.heroRow}>
         <Gauge
           progress={hero.progress}
-          label={done ? t('app.dineIn.stageServed').toLocaleUpperCase() : t('tracking.gaugeSoon')}
+          label={done ? kitchenStatusLabel('Ready').toLocaleUpperCase() : t('tracking.gaugeSoon')}
         />
         <View style={styles.heroCopy}>
           <View style={[styles.badge, calm ? styles.badgeCalm : styles.badgeBusy]}>
@@ -317,7 +317,7 @@ function Gauge({ progress, label }: { progress: number; label: string }) {
 
 type StageItem = { key: string; icon: IconName; label: string };
 
-/** Kitchen → Packed → Rider → Done, or at a table Preparing → Ready → Served. */
+/** Kitchen → Packed → Rider → Done, or at a table Placed → Preparing → Ready. */
 function StageBar({ stages, index, done }: { stages: readonly StageItem[]; index: number; done: boolean }) {
   return (
     <View style={styles.stages}>

@@ -78,6 +78,7 @@
     "waiting": "待機中",
     "myOrders": "注文履歴",
     "subtitle": "これまでの注文、新しい順。",
+    "selfCheckout": "セルフチェックアウト",
     "filterLabel": "ステータスで注文を絞り込む",
     "noMatch": "この条件に一致する注文はありません。",
     "cardLabel": "注文 {{code}}、{{status}}",

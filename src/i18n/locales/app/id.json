@@ -78,6 +78,7 @@
     "waiting": "Menunggu",
     "myOrders": "Pesanan saya",
     "subtitle": "Semua yang kamu pesan, terbaru di atas.",
+    "selfCheckout": "Bayar mandiri",
     "filterLabel": "Filter pesanan menurut status",
     "noMatch": "Tidak ada pesanan yang cocok dengan filter ini.",
     "cardLabel": "Pesanan {{code}}, {{status}}",

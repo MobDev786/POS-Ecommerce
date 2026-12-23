@@ -84,6 +84,7 @@
     "waiting": "Na čekanju",
     "myOrders": "Moje narudžbe",
     "subtitle": "Sve što ste naručili, najnovije prvo.",
+    "selfCheckout": "Samonaplata",
     "filterLabel": "Filtriraj narudžbe po statusu",
     "noMatch": "Nijedna narudžba ne odgovara tom filtru.",
     "cardLabel": "Narudžba {{code}}, {{status}}",

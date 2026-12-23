@@ -81,6 +81,7 @@
     "waiting": "Wachtend",
     "myOrders": "Mijn bestellingen",
     "subtitle": "Alles wat je hebt besteld, nieuwste eerst.",
+    "selfCheckout": "Zelf afrekenen",
     "filterLabel": "Bestellingen filteren op status",
     "noMatch": "Geen bestellingen voor dit filter.",
     "cardLabel": "Bestelling {{code}}, {{status}}",

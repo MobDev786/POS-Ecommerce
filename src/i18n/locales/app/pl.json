@@ -87,6 +87,7 @@
     "waiting": "Oczekujące",
     "myOrders": "Moje zamówienia",
     "subtitle": "Wszystko, co zamówiłeś, od najnowszych.",
+    "selfCheckout": "Kasa samoobsługowa",
     "filterLabel": "Filtruj zamówienia według statusu",
     "noMatch": "Brak zamówień pasujących do filtra.",
     "cardLabel": "Zamówienie {{code}}, {{status}}",

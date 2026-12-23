@@ -81,6 +81,7 @@
     "waiting": "Waiting",
     "myOrders": "My orders",
     "subtitle": "Everything you've ordered, newest first.",
+    "selfCheckout": "Self checkout",
     "filterLabel": "Filter orders by status",
     "noMatch": "No orders match that filter.",
     "cardLabel": "Order {{code}}, {{status}}",

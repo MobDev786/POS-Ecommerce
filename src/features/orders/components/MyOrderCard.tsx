@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Badge, Button, Icon, type IconName } from '../../../components/ui';
 import { colors, radii, spacing, surfaces } from '../../../theme';
+import { fontFamilies } from '../../../theme/typography';
 import { formatPrice } from '../../../utils';
 import type { CustomerOrder } from '../customerOrder';
 import {
@@ -17,11 +18,10 @@ import { t } from '../../../i18n/setup';
 
 /**
  * One of My orders, as the web's card: where from and when, its status, a
- * banner to track it while the kitchen has it, how far it is, what was
- * ordered, and the total.
+ * banner to track it while the kitchen has it, how far it is, and the total.
+ * What was ordered is on its details. An order placed at a table is a self
+ * checkout order, marked as one with its table.
  */
-
-const SHOWN_ITEMS = 3;
 
 /** The status pill: the restaurant's wait, or the kitchen's status. */
 export function OrderStatusPill({ order }: { order: CustomerOrder }) {
@@ -47,8 +47,8 @@ export function CancelReason({ reason }: { reason: string }) {
 }
 
 /**
- * Placed → Preparing → Ready → Out for delivery (or brought to the table,
- * for a table order), while the order is going.
+ * Placed → Preparing → Ready → Out for delivery while the order is going; a
+ * self checkout order's Placed → Preparing → Ready.
  */
 function MiniProgress({ stages, step }: { stages: readonly string[]; step: number }) {
   return (
@@ -111,9 +111,6 @@ function MyOrderCardBase({
   const step = miniProgressStep(order);
   const banner = bannerOf(order);
   const label = order.waiting ? order.statusName ?? t('app.orders.waiting') : kitchenStatusLabel(order.status);
-  const where = order.table ?? order.address;
-  const shown = order.items.slice(0, SHOWN_ITEMS);
-  const hidden = order.items.length - shown.length;
 
   return (
     <Pressable
@@ -148,6 +145,8 @@ function MyOrderCardBase({
         <OrderStatusPill order={order} />
       </View>
 
+      {order.table ? <SelfCheckoutChip table={order.table} /> : null}
+
       {active ? (
         <View style={styles.banner}>
           <View style={styles.bannerIcon}>
@@ -173,29 +172,9 @@ function MyOrderCardBase({
 
       {order.status === 'Cancelled' && !order.waiting && order.reason ? <CancelReason reason={order.reason} /> : null}
 
-      <View style={styles.lines}>
-        {shown.map(item => (
-          <View key={item.id} style={styles.line}>
-            <View style={styles.lineCopy}>
-              <AppText variant="caption" numberOfLines={1}>
-                {item.quantity} × {item.name}
-              </AppText>
-              {item.note ? (
-                <AppText variant="label" color="textMuted" numberOfLines={1}>
-                  {item.note}
-                </AppText>
-              ) : null}
-            </View>
-            <AppText variant="priceSmall">{item.price > 0 ? formatPrice(item.price - item.discount) : '—'}</AppText>
-          </View>
-        ))}
-        {hidden > 0 ? (
-          <AppText variant="caption" color="textMuted" style={styles.more}>
-            {t('orders.moreItems', { count: hidden })}
-          </AppText>
-        ) : null}
-        {/* Served at the table: there is no delivery to charge for. */}
-        {order.table ? null : (
+      {/* Served at the table: there is no delivery to charge for, and the chip names the table. */}
+      {order.table ? null : (
+        <>
           <View style={[styles.line, styles.dashed]}>
             <View style={styles.feeLabel}>
               <Icon name="bike" size={14} color={colors.textMuted} />
@@ -205,17 +184,13 @@ function MyOrderCardBase({
               {order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')}
             </AppText>
           </View>
-        )}
-      </View>
 
-      <View style={styles.facts}>
-        <Fact
-          icon={order.table ? 'store' : 'pin'}
-          label={order.table ? t('reservationPage.tableLabel') : t('restaurantPage.delivery')}
-          value={where ?? '—'}
-        />
-        <Fact icon="card" label={t('orders.payment')} value={order.payment ?? '—'} />
-      </View>
+          <View style={styles.facts}>
+            <Fact icon="pin" label={t('restaurantPage.delivery')} value={order.address ?? '—'} />
+            <Fact icon="card" label={t('orders.payment')} value={order.payment ?? '—'} />
+          </View>
+        </>
+      )}
 
       <View style={styles.foot}>
         <View>
@@ -234,6 +209,23 @@ function MyOrderCardBase({
         />
       </View>
     </Pressable>
+  );
+}
+
+/** "Self checkout · Table 9908": an order placed at a table, as the web marks it. */
+function SelfCheckoutChip({ table }: { table: string }) {
+  return (
+    <View style={styles.chip}>
+      <View style={styles.chipIcon}>
+        <Icon name="qr" size={11} color={colors.textInverse} />
+      </View>
+      <AppText variant="label" color="accentPressed" numberOfLines={1} style={styles.chipText}>
+        {t('app.orders.selfCheckout')}
+        <AppText variant="label" color="accentPressed" style={styles.chipTable}>
+          {` · ${table}`}
+        </AppText>
+      </AppText>
+    </View>
   );
 }
 
@@ -332,7 +324,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSurface,
   },
 
-  lines: { gap: spacing.sm },
   line: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -344,11 +335,33 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  lineCopy: { flex: 1 },
   dashed: { borderStyle: 'dashed' },
   feeLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  more: { paddingLeft: spacing.xs },
 
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    marginTop: -spacing.sm,
+    paddingVertical: spacing.xxs,
+    paddingLeft: spacing.xxs,
+    paddingRight: spacing.sm,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.accentSoft,
+    backgroundColor: colors.accentSurface,
+  },
+  chipIcon: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+  },
+  chipText: { flexShrink: 1 },
+  chipTable: { fontFamily: fontFamilies.regular },
   facts: { flexDirection: 'row', gap: spacing.sm },
   fact: {
     flex: 1,

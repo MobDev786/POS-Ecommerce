@@ -81,6 +81,7 @@
     "waiting": "En attente",
     "myOrders": "Mes commandes",
     "subtitle": "Tout ce que vous avez commandé, du plus récent au plus ancien.",
+    "selfCheckout": "Caisse libre-service",
     "filterLabel": "Filtrer les commandes par statut",
     "noMatch": "Aucune commande ne correspond à ce filtre.",
     "cardLabel": "Commande {{code}}, {{status}}",

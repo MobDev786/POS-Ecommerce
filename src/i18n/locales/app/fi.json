@@ -81,6 +81,7 @@
     "waiting": "Odottaa",
     "myOrders": "Tilaukseni",
     "subtitle": "Kaikki tilauksesi, uusimmat ensin.",
+    "selfCheckout": "Itsepalvelukassa",
     "filterLabel": "Suodata tilaukset tilan mukaan",
     "noMatch": "Suodatinta vastaavia tilauksia ei ole.",
     "cardLabel": "Tilaus {{code}}, {{status}}",

@@ -81,6 +81,7 @@
     "waiting": "Í bið",
     "myOrders": "Pantanirnar mínar",
     "subtitle": "Allt sem þú hefur pantað, nýjast fyrst.",
+    "selfCheckout": "Sjálfsafgreiðsla",
     "filterLabel": "Sía pantanir eftir stöðu",
     "noMatch": "Engar pantanir passa við síuna.",
     "cardLabel": "Pöntun {{code}}, {{status}}",

@@ -81,6 +81,7 @@
     "waiting": "Väntar",
     "myOrders": "Mina beställningar",
     "subtitle": "Allt du har beställt, senaste först.",
+    "selfCheckout": "Självutcheckning",
     "filterLabel": "Filtrera beställningar efter status",
     "noMatch": "Inga beställningar matchar filtret.",
     "cardLabel": "Beställning {{code}}, {{status}}",

@@ -78,6 +78,7 @@
     "waiting": "대기 중",
     "myOrders": "내 주문",
     "subtitle": "주문한 모든 내역, 최신순.",
+    "selfCheckout": "셀프 계산",
     "filterLabel": "상태별로 주문 필터링",
     "noMatch": "이 필터에 맞는 주문이 없습니다.",
     "cardLabel": "주문 {{code}}, {{status}}",

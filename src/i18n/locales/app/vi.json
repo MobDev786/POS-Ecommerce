@@ -78,6 +78,7 @@
     "waiting": "Đang chờ",
     "myOrders": "Đơn hàng của tôi",
     "subtitle": "Mọi đơn bạn đã đặt, mới nhất trước.",
+    "selfCheckout": "Tự thanh toán",
     "filterLabel": "Lọc đơn theo trạng thái",
     "noMatch": "Không có đơn nào khớp với bộ lọc này.",
     "cardLabel": "Đơn {{code}}, {{status}}",

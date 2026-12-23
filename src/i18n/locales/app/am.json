@@ -81,6 +81,7 @@
     "waiting": "በመጠባበቅ ላይ",
     "myOrders": "የእኔ ትዕዛዞች",
     "subtitle": "ያዘዙት ሁሉ፣ አዲሶቹ መጀመሪያ።",
+    "selfCheckout": "የራስ ክፍያ",
     "filterLabel": "ትዕዛዞችን በሁኔታ አጣራ",
     "noMatch": "ከዚህ ማጣሪያ ጋር የሚዛመድ ትዕዛዝ የለም።",
     "cardLabel": "ትዕዛዝ {{code}}፣ {{status}}",

@@ -81,6 +81,7 @@
     "waiting": "Ootel",
     "myOrders": "Minu tellimused",
     "subtitle": "Kõik, mida oled tellinud, uusimad eespool.",
+    "selfCheckout": "Iseteenindus",
     "filterLabel": "Filtreeri tellimusi oleku järgi",
     "noMatch": "Sellele filtrile ei vasta ükski tellimus.",
     "cardLabel": "Tellimus {{code}}, {{status}}",

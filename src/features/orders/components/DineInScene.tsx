@@ -1,13 +1,10 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  cancelAnimation,
   FadeIn,
   useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
-  useSharedValue,
-  withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
@@ -18,15 +15,15 @@ import type { TableStage } from '../orderTracking';
 import { Halo, sceneStyles, span, Sparkle, Wisp } from './sceneParts';
 
 /**
- * A table order's live picture, one quiet story per stage, in the app's navy
- * and orange: nothing to pack and no rider, just the plate.
+ * A self checkout (table) order's live picture, one quiet story per stage, in
+ * the app's navy and orange: nothing to pack and no rider, just the plate.
  *
+ * - Placed: the order's ticket drops onto the kitchen's ticket rail, swings
+ *   to a stop, and a tick is stamped on it.
  * - Preparing: the dish is plated: the main lands, a leaf of garnish
  *   floats down, dots of sauce pop on and a drizzle draws itself over it.
  * - Ready: a cloche comes down over the plate at the pass and the service
  *   bell rings twice.
- * - Served: the cloche lifts away, the dish steams and the cutlery slides
- *   in beside it; then it holds.
  *
  * With the OS's reduce-motion setting on, or the app in the background, the
  * finished picture holds still.
@@ -45,7 +42,7 @@ function DineInSceneBase({ stage, label }: Props) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
-      {stage === 'preparing' ? <PlatingScene /> : stage === 'ready' ? <PassScene /> : <ServedScene />}
+      {stage === 'placed' ? <TicketScene /> : stage === 'preparing' ? <PlatingScene /> : <PassScene />}
     </Animated.View>
   );
 }
@@ -308,76 +305,73 @@ function RingWave({ at, p }: { at: number; p: SharedValue<number> }) {
   );
 }
 
-// ─── Served: at the table ──────────────────────────────────────────────────
+// ─── Placed: the ticket on the rail ────────────────────────────────────────
 
-const SERVE_LENGTH = 2600;
+const TICKET_CYCLE = 4600;
+/** Where the story rests when nothing may move: on the rail, ticked. */
+const TICKET_STILL = 0.7;
+const RAIL = { left: 34, top: 18, width: 92 } as const;
+const TICKET = { width: 46, height: 60, left: 57, top: RAIL.top + 4 } as const;
 
-function ServedScene() {
+function TicketShape() {
+  return (
+    <Svg width={TICKET.width} height={TICKET.height} viewBox="0 0 46 60">
+      <Path
+        d="M2 2 H44 V54 L40 58 L36 54 L32 58 L28 54 L24 58 L20 54 L16 58 L12 54 L8 58 L4 54 L2 56 Z"
+        fill={colors.surface}
+        stroke={colors.border}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+      />
+      <Rect x={2} y={2} width={42} height={9} fill={colors.accent} />
+      <Rect x={9} y={19} width={28} height={3.5} rx={1.75} fill={colors.primary} />
+      <Rect x={9} y={28} width={22} height={3} rx={1.5} fill={colors.surfaceMuted} />
+      <Rect x={9} y={36} width={26} height={3} rx={1.5} fill={colors.surfaceMuted} />
+      <Rect x={9} y={44} width={16} height={3} rx={1.5} fill={colors.surfaceMuted} />
+    </Svg>
+  );
+}
+
+function TicketScene() {
   const moving = useMotionAllowed();
   const breath = useLoop(2400, { enabled: moving, reverse: true, easing: EASE.inOut });
-  const riseA = useLoop(1500, { enabled: moving });
-  const riseB = useLoop(1500, { enabled: moving, delay: 750 });
-  // Told once, then it holds: the order has arrived.
-  const p = useSharedValue(moving ? 0 : 1);
-  useEffect(() => {
-    if (!moving) {
-      p.value = 1;
-      return undefined;
-    }
-    p.value = withTiming(1, { duration: SERVE_LENGTH, easing: EASE.linear });
-    return () => cancelAnimation(p);
-    // Only the first telling plays: a later change of motion setting just holds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const heat = useDerivedValue(() => span(p.value, 0.35, 0.55, EASE.out));
+  const clock = useLoop(TICKET_CYCLE, { enabled: moving });
+  const p = useDerivedValue(() => (moving ? clock.value : TICKET_STILL));
 
-  const clocheStyle = useAnimatedStyle(() => {
-    const lift = span(p.value, 0.1, 0.45, EASE.inOut);
+  const ticketStyle = useAnimatedStyle(() => {
+    const drop = span(p.value, 0.06, 0.22, EASE.spring);
+    // A swing that dies away once it hangs on the rail.
+    const swing = span(p.value, 0.2, 0.42, EASE.linear);
     return {
-      opacity: 1 - span(p.value, 0.3, 0.5, EASE.linear),
-      transform: [{ translateX: -18 * lift }, { translateY: -46 * lift }, { rotate: `${-24 * lift}deg` }],
+      opacity: Math.min(1, drop * 3) * (1 - span(p.value, 0.92, 1, EASE.linear)),
+      transform: [{ translateY: -70 * (1 - drop) }, { rotate: `${9 * Math.sin(swing * Math.PI * 3) * (1 - swing)}deg` }],
     };
   });
-  const forkStyle = useAnimatedStyle(() => {
-    const t = span(p.value, 0.45, 0.7, EASE.out);
-    return { opacity: t, transform: [{ translateX: -24 * (1 - t) }] };
-  });
-  const knifeStyle = useAnimatedStyle(() => {
-    const t = span(p.value, 0.5, 0.75, EASE.out);
-    return { opacity: t, transform: [{ translateX: 24 * (1 - t) }] };
-  });
-  const rippleStyle = useAnimatedStyle(() => {
-    const r = span(p.value, 0.45, 0.8, EASE.out);
-    return { opacity: r > 0 && r < 1 ? 0.5 * (1 - r) : 0, transform: [{ scale: 0.7 + 0.5 * r }] };
-  });
+  const clipStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -3 * Math.sin(Math.PI * span(p.value, 0.2, 0.26, EASE.linear)) }],
+  }));
+  const tickStyle = useAnimatedStyle(() => ({
+    opacity: 1 - span(p.value, 0.92, 1, EASE.linear),
+    transform: [{ scale: span(p.value, 0.46, 0.56, EASE.spring) }],
+  }));
 
   return (
     <>
       <Halo breath={breath} />
-      <Animated.View style={[sceneStyles.ripple, rippleStyle]} />
       <View style={sceneStyles.counter} />
-      <Plate />
-      <Dish />
-      <Wisp x={72} top={56} rise={riseA} heat={heat} />
-      <Wisp x={88} top={56} rise={riseB} heat={heat} />
-      <Animated.View style={[styles.cloche, { left: PLATE.cx - 42 }, clocheStyle]}>
-        <ClocheShape />
+      <View style={styles.rail} />
+      <Animated.View style={[styles.ticket, ticketStyle]}>
+        <TicketShape />
+        <Animated.View style={[styles.tick, tickStyle]}>
+          <Svg width={20} height={20} viewBox="0 0 20 20">
+            <Circle cx={10} cy={10} r={10} fill={colors.success} />
+            <Path d="M5.5 10.5 L8.6 13.4 L14.5 7" stroke={colors.textInverse} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </Svg>
+        </Animated.View>
       </Animated.View>
-      <Animated.View style={[styles.fork, forkStyle]}>
-        <Svg width={10} height={30} viewBox="0 0 10 30">
-          <Path d="M1.5 1 V8 Q1.5 12 5 12 Q8.5 12 8.5 8 V1" stroke={colors.primary} strokeWidth={1.6} strokeLinecap="round" fill="none" />
-          <Path d="M3.8 1 V8 M6.2 1 V8" stroke={colors.primary} strokeWidth={1.4} strokeLinecap="round" />
-          <Rect x={3.6} y={11} width={2.8} height={18} rx={1.4} fill={colors.primary} />
-        </Svg>
-      </Animated.View>
-      <Animated.View style={[styles.knife, knifeStyle]}>
-        <Svg width={8} height={30} viewBox="0 0 8 30">
-          <Path d="M2 1 Q7.5 4 6.5 14 H2 Z" fill={colors.primaryMuted} />
-          <Rect x={2} y={13} width={4.5} height={16} rx={2.2} fill={colors.primary} />
-        </Svg>
-      </Animated.View>
-      <Sparkle left={112} top={50} size={12} at={0.55} p={p} />
-      <Sparkle left={40} top={60} size={10} at={0.62} p={p} />
+      <Animated.View style={[styles.clip, clipStyle]} />
+      <Sparkle left={110} top={66} size={12} at={0.56} p={p} />
+      <Sparkle left={40} top={40} size={9} at={0.6} p={p} />
     </>
   );
 }
@@ -406,6 +400,31 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   wave: { position: 'absolute', left: BELL.left - 8, top: BELL.top - 22, width: 44, height: 22, transformOrigin: '50% 100%' },
-  fork: { position: 'absolute', left: 26, top: 74, width: 10, height: 30 },
-  knife: { position: 'absolute', left: 126, top: 74, width: 8, height: 30 },
+  rail: {
+    position: 'absolute',
+    left: RAIL.left,
+    top: RAIL.top,
+    width: RAIL.width,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: colors.primary,
+  },
+  clip: {
+    position: 'absolute',
+    left: TICKET.left + TICKET.width / 2 - 7,
+    top: RAIL.top - 2,
+    width: 14,
+    height: 9,
+    borderRadius: 2,
+    backgroundColor: colors.primaryDark,
+  },
+  ticket: {
+    position: 'absolute',
+    left: TICKET.left,
+    top: TICKET.top,
+    width: TICKET.width,
+    height: TICKET.height,
+    transformOrigin: '50% 0%',
+  },
+  tick: { position: 'absolute', right: -8, bottom: 2, width: 20, height: 20 },
 });

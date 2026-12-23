@@ -78,6 +78,7 @@
     "waiting": "Menunggu",
     "myOrders": "Pesanan saya",
     "subtitle": "Semua yang anda pesan, terbaharu dahulu.",
+    "selfCheckout": "Bayar sendiri",
     "filterLabel": "Tapis pesanan mengikut status",
     "noMatch": "Tiada pesanan yang sepadan dengan penapis ini.",
     "cardLabel": "Pesanan {{code}}, {{status}}",

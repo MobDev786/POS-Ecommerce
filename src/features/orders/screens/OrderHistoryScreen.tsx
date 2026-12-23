@@ -170,18 +170,16 @@ export function OrderHistoryScreen() {
     },
     [navigation, local, ownOrders],
   );
-  // A table order is followed on its own screen (sent, accepted, at the
-  // table), not on the delivery's live map: this phone's copy when it has
-  // one, its details otherwise.
+  // Track opens the live order, a self checkout (table) order's too (Placed,
+  // Preparing, Ready). A table order this phone sent and the restaurant has
+  // not accepted yet is still followed on its sent screen.
   const trackOrder = useCallback(
     (order: CustomerOrder) => {
       const own = ownOrders.get(order.key.replace(/ /g, '+'));
-      const screen = own?.tableId != null ? orderScreen(own) : null;
+      const screen = own?.tableId != null && own.status !== 'confirmed' ? orderScreen(own) : null;
       if (screen?.name === 'TableOrderSent') {
         // The POS's name for the table once the sales log gives one, as the card shows it.
         navigation.navigate('TableOrderSent', { ...screen.params, tableNumber: order.tableNumber });
-      } else if (order.table) {
-        navigation.navigate('OrderDetail', { orderKey: order.key });
       } else {
         navigation.navigate('LiveOrder', { orderKey: order.key });
       }

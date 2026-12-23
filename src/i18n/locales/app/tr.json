@@ -81,6 +81,7 @@
     "waiting": "Bekliyor",
     "myOrders": "Siparişlerim",
     "subtitle": "Tüm siparişlerin, en yenisi önce.",
+    "selfCheckout": "Self servis ödeme",
     "filterLabel": "Siparişleri duruma göre filtrele",
     "noMatch": "Bu filtreye uyan sipariş yok.",
     "cardLabel": "Sipariş {{code}}, {{status}}",
