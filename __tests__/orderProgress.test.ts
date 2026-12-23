@@ -149,11 +149,13 @@ describe('kitchenSteps', () => {
     ]);
   });
 
-  it('ends a table order at the table, with no delivery step', () => {
+  it('tracks a self checkout (table) order Placed, Preparing, Ready, all ticked once Ready', () => {
     const table = (status: KitchenStatus) => kitchenSteps(kitchen(status, { table: 'Table 21' }));
-    expect(table('Ready').map(step => step.label)).toEqual(['Placed', 'Preparing', 'Ready', 'Brought to your table']);
-    expect(table('Ready').map(step => step.state)).toEqual(['done', 'done', 'current', 'todo']);
-    expect(table('Delivered').map(step => step.state)).toEqual(['done', 'done', 'done', 'done']);
+    expect(table('Ready').map(step => step.label)).toEqual(['Placed', 'Preparing', 'Ready']);
+    expect(table('Preparing').map(step => step.state)).toEqual(['done', 'current', 'todo']);
+    expect(table('Ready').map(step => step.state)).toEqual(['done', 'done', 'done']);
+    expect(table('Delivered').map(step => step.state)).toEqual(['done', 'done', 'done']);
+    expect(table('Cancelled').map(step => step.state)).toEqual(['done', 'rejected', 'todo']);
   });
 
   it('fills the steps for each status', () => {

@@ -169,11 +169,12 @@ export function kitchenSteps(order: CustomerOrder): ProgressStep[] {
       icon: step.icon,
     };
   });
-  // Served at a table: nothing goes out for delivery, and the last step is the table.
+  // A self checkout (table) order ends at Ready, as its card and live order
+  // show it (the web's Placed, Preparing, Ready): ticked once it gets there.
   return order.table
     ? steps
-        .filter(step => step.key !== 'outForDelivery')
-        .map(step => (step.key === 'delivered' ? { ...step, label: t('app.dineIn.stepServed'), icon: 'store' } : step))
+        .slice(0, TABLE_STEPS)
+        .map(step => (step.state === 'current' && at >= TABLE_STEPS - 1 ? { ...step, state: 'done' as const } : step))
     : steps;
 }
 
