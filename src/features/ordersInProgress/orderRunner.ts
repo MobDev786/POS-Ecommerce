@@ -50,6 +50,8 @@ export type RunnerDeps = {
   /** PostMainSaleStatus for this order, at its own store. */
   postStatus(order: OrderInProgress, statusId: number): Promise<void>;
   salesLogs(): Promise<LogEntry[]>;
+  /** An order was settled (accepted or turned down): My orders is out of date. */
+  ordersChanged(): void;
   isSignedIn(): boolean;
   hub: RunnerHub;
   toast(toast: Toast): void;
@@ -200,6 +202,8 @@ export function createOrderRunner(deps: RunnerDeps) {
           update(key, { statusDone: true, status: 'rejected' });
           rejectedToast(order);
         }
+        // Settled: My orders reads it again, so the list already shows it.
+        deps.ordersChanged();
       } catch (error) {
         update(key, { status: 'attention', error: messageOf(error) });
         deps.toast({

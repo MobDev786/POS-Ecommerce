@@ -75,6 +75,7 @@ function setup(seed: OrderInProgress[] = []) {
     pay: jest.fn(async (_order: OrderInProgress) => undefined),
     postStatus: jest.fn(async (_order: OrderInProgress, _statusId: number) => undefined),
     salesLogs: jest.fn(async () => [] as { orderId: number; siteHash: string; statusId: number }[]),
+    ordersChanged: jest.fn(),
     isSignedIn: () => true,
     hub,
     toast: jest.fn(),
@@ -466,6 +467,29 @@ describe('the order runner, table orders', () => {
     expect(deps.pay).not.toHaveBeenCalled();
     expect(deps.postStatus).not.toHaveBeenCalled();
     expect(deps.toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
+  });
+
+  it('refreshes My orders once a table order is accepted, so the list already shows it', async () => {
+    const { deps, runner, fire } = setup();
+    runner.start();
+    runner.addOrder(transitNew(29, { delivery: null, tableId: 21 }));
+    await flush();
+    expect(deps.ordersChanged).not.toHaveBeenCalled();
+    fire({ ...transitAnswer(29, 3, 350) });
+    await flush();
+    await flush();
+    expect(deps.ordersChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes My orders when the restaurant turns a table order down', async () => {
+    const { deps, runner, fire } = setup();
+    runner.start();
+    runner.addOrder(transitNew(29, { delivery: null, tableId: 21 }));
+    await flush();
+    fire({ ...transitAnswer(29, 11, 350) });
+    await flush();
+    await flush();
+    expect(deps.ordersChanged).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the table when its order is accepted: the visit ends once the order is served', async () => {

@@ -77,6 +77,11 @@ export function OrderRunnerProvider({ children }: { children: ReactNode }) {
             .unwrap();
           return orders.map(order => ({ orderId: order.orderId, siteHash: order.siteHash, statusId: order.statusId }));
         },
+        ordersChanged: () => {
+          if (selectSession(store.getState())) {
+            store.dispatch(ordersApi.util.invalidateTags(['Order']));
+          }
+        },
         isSignedIn: () => Boolean(selectSession(store.getState())),
         hub: orderHub,
         toast: toast => toastBus.show(toast),
