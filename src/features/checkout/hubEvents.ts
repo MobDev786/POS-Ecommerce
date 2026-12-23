@@ -1,3 +1,5 @@
+import { ORDER_STATUS } from '../../constants/orderStatus';
+
 /**
  * The order hub's OrderAccepted event, read as the web storefront reads it.
  */
@@ -16,8 +18,10 @@ export type HubEvent = {
   receiptCode?: string;
 };
 
-export const STATUS_ACCEPTED = 6;
-export const STATUS_REJECTED = 11;
+/** The restaurant accepted the order: the sale is Completed. */
+export const STATUS_ACCEPTED = ORDER_STATUS.Completed;
+/** The restaurant turned the order down: the sale is Voided. */
+export const STATUS_REJECTED = ORDER_STATUS.Voided;
 
 /** A siteHash's "+" can arrive as a space after URL decoding. */
 export const normaliseSiteHash = (value: string) => value.replace(/ /g, '+').trim();

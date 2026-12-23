@@ -1,3 +1,5 @@
+import { ORDER_STATUS } from '../../constants/orderStatus';
+
 /**
  * How far an order is in the kitchen, read exactly as the web's My orders
  * reads it (OrdersPage.jsx): from the hub's status names, the items' kitchen
@@ -43,22 +45,22 @@ const STATUS_BY_TRACKING_ID: Record<number, KitchenStatus> = {
 
 /** The sale's POS status (salesOrderStatusID). */
 const STATUS_BY_SALE_ID: Record<number, KitchenStatus> = {
-  1: 'Preparing', // LayBy
-  2: 'Preparing', // On Account
-  3: 'Preparing', // Parked
-  4: 'Preparing', // Delivery, awaiting dispatch
-  5: 'Ready', // PickUp, awaiting pickup
-  6: 'Delivered', // Completed
-  7: 'Delivered',
-  8: 'Delivered',
-  9: 'Delivered',
-  10: 'Delivered',
-  11: 'Cancelled', // Voided
-  12: 'Preparing', // In progress
-  13: 'Cancelled',
-  14: 'Cancelled',
-  15: 'Cancelled',
-  16: 'Delivered', // Exchange, completed
+  [ORDER_STATUS.LayBy]: 'Preparing',
+  [ORDER_STATUS.OnAccount]: 'Preparing',
+  [ORDER_STATUS.Parked]: 'Preparing',
+  [ORDER_STATUS.DeliveryUnfulfilled]: 'Preparing',
+  [ORDER_STATUS.PickUpUnfulfilled]: 'Ready',
+  [ORDER_STATUS.Completed]: 'Delivered',
+  [ORDER_STATUS.LayByCompleted]: 'Delivered',
+  [ORDER_STATUS.OnAccountCompleted]: 'Delivered',
+  [ORDER_STATUS.DeliveryCompleted]: 'Delivered',
+  [ORDER_STATUS.PickUpCompleted]: 'Delivered',
+  [ORDER_STATUS.Voided]: 'Cancelled',
+  [ORDER_STATUS.InProgress]: 'Preparing',
+  [ORDER_STATUS.ReturnCompleted]: 'Cancelled',
+  [ORDER_STATUS.ParkedReturn]: 'Cancelled',
+  [ORDER_STATUS.ReturnInProgress]: 'Cancelled',
+  [ORDER_STATUS.ExchangeCompleted]: 'Delivered',
 };
 
 const RANK: Record<KitchenStatus, number> = {

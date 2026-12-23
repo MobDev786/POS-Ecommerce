@@ -4,6 +4,7 @@ import type { LinePromotion, PromotionMap } from '../../../features/promotions/p
 import { RemoteError } from '../httpClient';
 import { t } from '../../../i18n/setup';
 import { decodeProductId, randomUuidV4, suffixId } from './common';
+import { ORDER_STATUS } from '../../../constants/orderStatus';
 
 /**
  * The sale payload the POS accepts, ported field for field from the web
@@ -20,7 +21,8 @@ import { decodeProductId, randomUuidV4, suffixId } from './common';
 const DEFAULT_TAX_ID = '2&&_4fd7-e879-4321-990c-fe7fe5837576';
 const REGISTER_ID = '-1&&_a1f3-bd33-4e1e-b607-723384cb0661';
 const CASH_REG_PAYMENT_ID = '-1&&_a3d9-7e20-40bc-9ad4-847001940e19';
-const ORDER_STATUS_ID = '12&&_9efa-1ea9-4faf-88ed-a48e65b46643';
+/** A new sale goes in In Progress, waiting for the restaurant. */
+const ORDER_STATUS_ID = `${ORDER_STATUS.InProgress}&&_9efa-1ea9-4faf-88ed-a48e65b46643`;
 /** Constant in the web builder; kept for parity. */
 const LINE_KEY = 39444212;
 /** The web strips "(+ extra, - removal)" suffixes from names; simple names pass. */

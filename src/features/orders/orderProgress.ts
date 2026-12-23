@@ -5,6 +5,7 @@ import i18n, { t } from '../../i18n/setup';
 import { CHECKOUT } from '../ordersInProgress/copy';
 import type { IconName } from '../../components/ui/Icon';
 import type { BadgeTone } from '../../components/ui/Badge';
+import { ORDER_STATUS } from '../../constants/orderStatus';
 
 /**
  * Where an order stands, in the web's terms: placed, waiting for the
@@ -12,8 +13,8 @@ import type { BadgeTone } from '../../components/ui/Badge';
  * rejected. Nothing comes after that until tracking APIs exist.
  */
 
-/** A new sale, waiting for the restaurant. */
-export const STATUS_WAITING = 12;
+/** A new sale, waiting for the restaurant: In Progress. */
+export const STATUS_WAITING = ORDER_STATUS.InProgress;
 
 export function statusLabel(statusId: number, statusName?: string): string {
   if (statusName?.trim()) {
