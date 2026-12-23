@@ -24,8 +24,8 @@ describe('mapSalesLogs', () => {
       total: 1645 - 823 + 545 - 273,
     });
     expect(order.statusName).toBeUndefined();
-    // A completed sale whose items carry no kitchen tracking.
-    expect(order.status).toBe('Delivered');
+    // A completed sale (6) whose items carry no kitchen tracking: Ready, as the web shows it.
+    expect(order.status).toBe('Ready');
     expect(order.table).toBeUndefined();
     expect(order.items).toHaveLength(2);
     expect(order.items[0]).toMatchObject({
@@ -39,9 +39,20 @@ describe('mapSalesLogs', () => {
     });
   });
 
-  it("takes how far an accepted order is from its items' kitchen tracking", () => {
+  it("shows a completed sale as Ready, whatever its items' kitchen tracking (as the web)", () => {
     const tracked = {
       ...ORDER_279,
+      saleTrack: (ORDER_279.saleTrack as object[]).map((item, index) => ({ ...item, orderTrackingStatusID: index === 0 ? 3 : 1 })),
+    };
+    const order = mapSalesLogs({ tracks: [tracked] })[0];
+    expect(order.status).toBe('Ready');
+    expect(order.items.map(item => item.status)).toEqual(['Ready', 'Ready']);
+  });
+
+  it("takes how far a sale that is not completed is from its items' kitchen tracking", () => {
+    const tracked = {
+      ...ORDER_279,
+      salesOrderStatusID: 3,
       saleTrack: (ORDER_279.saleTrack as object[]).map((item, index) => ({ ...item, orderTrackingStatusID: index === 0 ? 3 : 2 })),
     };
     const order = mapSalesLogs({ tracks: [tracked] })[0];

@@ -122,14 +122,23 @@ export type LogStatusInput = {
 };
 
 /**
- * An order's status from the sales log, and each item's. An accepted online
- * order is already a completed sale (6), so when its items carry kitchen
+ * An order's status from the sales log, and each item's. A completed sale
+ * (6) is Ready, as on the web; otherwise, when its items carry kitchen
  * tracking, they decide how far it is; a voided or refunded sale is final.
  */
 export function orderStatusFromLog({ saleStatusId, statusName, items }: LogStatusInput): {
   status: KitchenStatus;
   items: KitchenStatus[];
 } {
+  // A completed sale (6) is Ready, as the web shows it, whatever the kitchen
+  // tracking says; an item the kitchen cancelled stays cancelled.
+  if (idOf(saleStatusId) === ORDER_STATUS.Completed) {
+    const itemStatuses = items.map(item =>
+      trackingStatusOf(item.trackingStatusId) === 'Cancelled' ? 'Cancelled' : ('Ready' as KitchenStatus),
+    );
+    const status = deriveOrderStatus(itemStatuses.map(itemStatus => ({ status: itemStatus })), 'Ready');
+    return { status, items: itemStatuses };
+  }
   const tracked = items.some(item => trackingStatusOf(item.trackingStatusId));
   const sale = saleStatusOf(saleStatusId);
   const completed = sale === 'Delivered';

@@ -98,22 +98,27 @@ describe('deriveOrderStatus (the least advanced item that is not cancelled)', ()
 });
 
 describe('orderStatusFromLog', () => {
-  it('lets the items decide how far an accepted (completed) online order is', () => {
+  it('shows a completed sale (6) as Ready, whatever its items say (as the web)', () => {
     const result = orderStatusFromLog({
       saleStatusId: 6,
-      items: [{ trackingStatusId: 3 }, { trackingStatusId: 2 }],
+      items: [{ trackingStatusId: 1 }, { trackingStatusId: 2 }, { trackingStatusId: 4 }],
     });
-    expect(result).toEqual({ status: 'Preparing', items: ['Ready', 'Preparing'] });
+    expect(result).toEqual({ status: 'Ready', items: ['Ready', 'Ready', 'Ready'] });
+    expect(orderStatusFromLog({ saleStatusId: '6&&_guid', items: [{}] })).toEqual({ status: 'Ready', items: ['Ready'] });
   });
 
-  it('is Ready once every live item is', () => {
+  it('keeps a completed sale\'s cancelled items, and is Cancelled when all are', () => {
+    expect(orderStatusFromLog({ saleStatusId: 6, items: [{ trackingStatusId: 3 }, { trackingStatusId: 5 }] })).toEqual({
+      status: 'Ready',
+      items: ['Ready', 'Cancelled'],
+    });
+    expect(orderStatusFromLog({ saleStatusId: 6, items: [{ trackingStatusId: 5 }] }).status).toBe('Cancelled');
+  });
+
+  it('lets the items decide for a sale that is not completed', () => {
     expect(
-      orderStatusFromLog({ saleStatusId: 6, items: [{ trackingStatusId: 3 }, { trackingStatusId: 5 }] }).status,
-    ).toBe('Ready');
-  });
-
-  it('is Delivered for a completed sale without tracking', () => {
-    expect(orderStatusFromLog({ saleStatusId: 6, items: [{}] })).toEqual({ status: 'Delivered', items: ['Delivered'] });
+      orderStatusFromLog({ saleStatusId: 3, items: [{ trackingStatusId: 3 }, { trackingStatusId: 2 }] }),
+    ).toEqual({ status: 'Preparing', items: ['Ready', 'Preparing'] });
   });
 
   it('is final for a cancelled sale, whatever its items say', () => {
