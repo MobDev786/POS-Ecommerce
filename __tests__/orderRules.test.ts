@@ -7,9 +7,6 @@ import {
   onOrdersCard,
   applyStatus,
   expiresIn,
-  localWaitingOrders,
-  localOrders,
-  withLocalOrders,
   findOrder,
   isOpen,
   missedRejections,
@@ -461,60 +458,6 @@ describe('expiresIn', () => {
   });
 });
 
-describe('localWaitingOrders', () => {
-  const waiting = makeOrder({
-    createdAt: Date.UTC(2026, 11, 11, 9, 5),
-    total: 12.5,
-    deliveryFee: 2,
-    items: [
-      {
-        key: 'kebab',
-        name: 'Kebab',
-        qty: 2,
-        unitPrice: 525,
-        amount: 1050,
-        line: {} as never,
-      },
-    ],
-  });
-
-  it("shows an order still with the restaurant that the server's list does not have yet", () => {
-    const [row] = localWaitingOrders([waiting], [], waiting.createdAt + MIN);
-    expect(row).toMatchObject({
-      key: 'hash+A#57',
-      orderId: 57,
-      receiptCode: 'R-57',
-      restaurant: 'Antalya Kebab',
-      statusId: 12,
-      statusName: 'Waiting for the restaurant',
-      address: 'Main St 1',
-      total: 1250,
-      deliveryFee: 200,
-      items: [{ id: 'kebab', name: 'Kebab', quantity: 2, price: 1050, discount: 0 }],
-    });
-    expect(row.placedAt).toMatch(/^2026-12-11T\d{2}:05/);
-  });
-
-  it('leaves out one the server lists, and any order no longer waiting', () => {
-    const answered = makeOrder({ key: 'x', orderId: 58, status: 'confirmed', statusDone: true });
-    expect(localWaitingOrders([waiting, answered], ['hash A#57'], waiting.createdAt + MIN)).toEqual([]);
-  });
-
-  it('says so once the wait has passed 3 minutes', () => {
-    const [row] = localWaitingOrders([makeOrder({ createdAt: NOW - 4 * MIN })], [], NOW);
-    expect(row.statusName).toBe('Still waiting for the restaurant');
-  });
-
-  it("carries its store's business type, and says store for a shop's order", () => {
-    expect(localWaitingOrders([waiting], [], waiting.createdAt + MIN)[0].businessTypeId).toBe(4);
-    const shop = makeOrder({ merchantId: '13.349.512' as MerchantId, createdAt: NOW - MIN });
-    const [row] = localWaitingOrders([shop], [], NOW);
-    expect(row.businessTypeId).toBe(13);
-    expect(row.statusName).toBe('Waiting for the store');
-    expect(localWaitingOrders([{ ...shop, createdAt: NOW - 4 * MIN }], [], NOW)[0].statusName).toBe('Still waiting for the store');
-  });
-});
-
 describe('showsOrderList', () => {
   const second = { key: orderKey('hash+A', 58), orderId: 58 };
 
@@ -676,8 +619,6 @@ describe('transit orders (the web transit flow)', () => {
   it('keys a waiting transit order apart from a sale with the same number', () => {
     expect(orderDetailKey(transitOrder())).toBe('hash+A#T24');
     expect(orderDetailKey(transitOrder({ salesOrderID: '57&&_g', orderId: 57 }))).toBe('hash+A#57');
-    const [row] = localWaitingOrders([transitOrder()], ['hash+A#24'], NOW);
-    expect(row).toMatchObject({ key: 'hash+A#T24', receiptCode: '24', status: 'Preparing', waiting: true });
   });
 
   it('leaves transit orders out of the sales-log catch-up: they have no sale yet', () => {
@@ -730,48 +671,5 @@ describe('an order nobody accepted in 5 minutes', () => {
     const timedOut = transitOrder({ status: 'rejected', statusId: 11, statusDone: true, timedOut: true });
     const refused = transitOrder({ key: 'refused', status: 'rejected', statusId: 11, statusDone: true });
     expect(pruneOrders([timedOut, refused], NOW).map(o => o.key)).toEqual(['refused']);
-  });
-});
-
-describe("My orders' rows from this phone", () => {
-  const placed = (minutesAgo: number, overrides: Partial<OrderInProgress> = {}) =>
-    transitOrder({ createdAt: NOW - minutesAgo * MIN, updatedAt: NOW - minutesAgo * MIN, ...overrides });
-
-  it('shows an order from the moment it is placed until 5 minutes pass unanswered', () => {
-    expect(localOrders([placed(1)], [], NOW).map(row => row.key)).toEqual(['hash+A#T24']);
-    expect(localOrders([placed(5)], [], NOW)).toEqual([]);
-  });
-
-  it("keeps an accepted order the server's list does not have, and drops it once listed", () => {
-    const accepted = placed(20, { status: 'confirmed', statusId: 6, statusDone: true, salesOrderID: '348&&_g', orderId: 348 });
-    expect(localOrders([accepted], [], NOW)).toEqual([expect.objectContaining({ key: 'hash+A#348', status: 'Preparing' })]);
-    expect(localOrders([accepted], ['hash A#348'], NOW)).toEqual([]);
-  });
-
-  it("names the table on a table order's row, waiting or accepted", () => {
-    expect(localOrders([placed(1, { tableId: 21 })], [], NOW)[0].table).toBe('Table 21');
-    const accepted = placed(3, { tableId: 21, status: 'confirmed', statusId: 6, statusDone: true });
-    expect(localOrders([accepted], [], NOW)[0].table).toBe('Table 21');
-    expect(localOrders([accepted], [], NOW)[0].tableNumber).toBe('21');
-    expect(localOrders([placed(1)], [], NOW)[0].table).toBeUndefined();
-  });
-
-  it("names the table as the POS does once SelfCheckout gave its name, not by the link's id", () => {
-    const row = localOrders([placed(1, { tableId: 21, tableNumber: '5969' })], [], NOW)[0];
-    expect(row).toMatchObject({ table: 'Table 5969', tableNumber: '5969' });
-  });
-
-  it('leaves out refused and timed-out orders', () => {
-    const refused = placed(2, { status: 'rejected', statusId: 11, statusDone: true });
-    expect(localOrders([refused], [], NOW)).toEqual([]);
-  });
-
-  it("mixes them into the server's list by the time they were placed, newest first", () => {
-    const row = (key: string, placedAt: string) => ({ key, placedAt }) as never;
-    const merged = withLocalOrders(
-      [row('local-new', '2026-12-21T19:30:00'), row('local-old', '2026-12-21T09:00:00')],
-      [row('server-mid', '2026-12-21T12:01:00'), row('server-old', '2026-12-20T08:00:00')],
-    );
-    expect(merged.map((order: { key: string }) => order.key)).toEqual(['local-new', 'server-mid', 'local-old', 'server-old']);
   });
 });

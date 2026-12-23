@@ -42,14 +42,7 @@ import { MyOrderCard } from '../components/MyOrderCard';
 import { OrderFilterChips } from '../components/OrderFilterChips';
 import { useOrdersFeed } from '../useOrdersFeed';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
-import {
-  localOrders,
-  orderDetailKey,
-  orderScreen,
-  ordersFailureView,
-  withLocalOrders,
-} from '../../ordersInProgress/orderRules';
-import { useNow } from '../../ordersInProgress/components/OrdersInProgressList';
+import { orderDetailKey, orderScreen, ordersFailureView } from '../../ordersInProgress/orderRules';
 import { t } from '../../../i18n/setup';
 import { usePullRefresh } from '../../network/usePullRefresh';
 
@@ -138,37 +131,21 @@ export function OrderHistoryScreen() {
     }
   }, [refreshing]);
 
-  // Orders placed on this phone, mixed in by time even before the server's
-  // list has them: from Place order until accepted (or 5 minutes unanswered),
-  // and once accepted until the server lists them.
+  // Only the server's orders are listed (GetSalesLogs sends each one's
+  // latest state). The phone's own copy of an order it placed only picks the
+  // screen Track opens.
   const inProgress = useAppSelector(selectOrdersInProgress);
-  const now = useNow();
-  const local = useMemo(
-    () => localOrders(inProgress, (query.data?.orders ?? []).map(order => order.key), now),
-    [inProgress, query.data, now],
-  );
-  // The phone's own order behind each of those rows, to open the right screen.
   const ownOrders = useMemo(
     () => new Map(inProgress.map(order => [orderDetailKey(order).replace(/ /g, '+'), order])),
     [inProgress],
   );
   // The server's list failed: the page stays, with the failure as a notice
-  // above the orders from this phone, or as a panel where the list would be.
-  const failure = ordersFailureView(query.isError, local.length);
+  // above the orders it last gave, or as a panel where the list would be.
+  const failure = ordersFailureView(query.isError, query.data?.orders.length ?? 0);
 
   const openOrder = useCallback(
-    (order: CustomerOrder) => {
-      const own = local.some(row => row.key === order.key) ? ownOrders.get(order.key.replace(/ /g, '+')) : undefined;
-      const screen = own && (own.tableId != null || own.status !== 'confirmed') ? orderScreen(own) : null;
-      if (screen?.name === 'WaitingForRestaurant') {
-        navigation.navigate('WaitingForRestaurant', screen.params);
-      } else if (screen?.name === 'TableOrderSent') {
-        navigation.navigate('TableOrderSent', screen.params);
-      } else {
-        navigation.navigate('OrderDetail', { orderKey: order.key });
-      }
-    },
-    [navigation, local, ownOrders],
+    (order: CustomerOrder) => navigation.navigate('OrderDetail', { orderKey: order.key }),
+    [navigation],
   );
   // Track opens the live order, a self checkout (table) order's too (Placed,
   // Preparing, Ready). A table order this phone sent and the restaurant has
@@ -234,7 +211,7 @@ export function OrderHistoryScreen() {
         refreshing={refreshing}
         skeleton={<HistorySkeleton header={header} />} errorTitle={t('orders.loadErrorTitle')}>
         {listed => {
-          const orders = withLocalOrders(local, listed);
+          const orders = listed;
           // All: the server's totalRecords, as the web shows it (every page answer carries it).
           const counts = filterCounts(orders, (older ?? query.data)?.totalRecords);
           return (

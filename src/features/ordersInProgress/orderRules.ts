@@ -3,7 +3,6 @@ import { normaliseSiteHash, STATUS_ACCEPTED, STATUS_REJECTED, type HubEvent } fr
 import type { MerchantId } from '../../types';
 import type { Money } from '../../utils/format';
 import type { CustomerOrder } from '../orders/customerOrder';
-import { STATUS_WAITING } from '../orders/orderProgress';
 import { shownStatus, type KitchenStatus } from '../orders/orderTracking';
 import { t } from '../../i18n/setup';
 import { IN_PROGRESS, storeCopy } from './copy';
@@ -354,49 +353,6 @@ const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table' | 'tableNu
 };
 
 /**
- * My orders' rows for orders still with the restaurant that the server's
- * list doesn't have yet, newest first, so a customer sees what they just
- * placed straight away. `listed` is the server list's keys (siteHash#orderId).
- */
-export function localWaitingOrders(
-  orders: readonly OrderInProgress[],
-  listed: readonly string[],
-  now: number,
-): CustomerOrder[] {
-  const known = new Set(listed.map(key => key.replace(/ /g, '+')));
-  return orders
-    .filter(order => unanswered(order) && !waitExpired(order, now))
-    .filter(order => !known.has(orderDetailKey(order).replace(/ /g, '+')))
-    .sort((a, b) => placedAt(b) - placedAt(a))
-    .map(order => ({
-      key: orderDetailKey(order),
-      orderId: order.orderId,
-      salesOrderID: order.salesOrderID,
-      siteHash: order.siteHash,
-      receiptCode: order.receiptCode || String(order.orderId),
-      restaurant: order.storeName || undefined,
-      ...businessTypeOf(order),
-      placedAt: localStamp(placedAt(order)),
-      statusId: STATUS_WAITING,
-      statusName: storeCopy(merchantFlow(order.merchantId)).stage(stage(order, now).id === 'slow' ? 'slow' : 'pending'),
-      status: 'Preparing' as const,
-      waiting: true,
-      ...tableOf(order),
-      address: order.address || undefined,
-      // Euros here, cents in My orders.
-      deliveryFee: Math.round(order.deliveryFee * 100),
-      total: Math.round(order.total * 100),
-      items: order.items.map(item => ({
-        id: item.key,
-        name: item.name,
-        quantity: item.qty,
-        price: item.amount,
-        discount: 0,
-      })),
-    }));
-}
-
-/**
  * An accepted order as My orders shows one, from the app's own copy: for the
  * live order while GetSalesLogs does not list it (seen live: orders the POS
  * accepted from the transit tables were missing from it), shown as
@@ -430,33 +386,6 @@ export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
       status,
     })),
   };
-}
-
-/**
- * My orders' rows from this phone that the server's list doesn't have: an
- * order from the moment it is placed until it is accepted, or until 5
- * minutes pass unanswered; an accepted one until the server lists it (it may
- * never: GetSalesLogs left out orders accepted from the transit tables).
- * `listed` is the server list's keys (siteHash#orderId).
- */
-export function localOrders(orders: readonly OrderInProgress[], listed: readonly string[], now: number): CustomerOrder[] {
-  const known = new Set(listed.map(key => key.replace(/ /g, '+')));
-  const accepted = orders
-    .filter(order => order.status === 'confirmed' && !known.has(orderDetailKey(order).replace(/ /g, '+')))
-    .map(localAcceptedOrder);
-  return withLocalOrders(localWaitingOrders(orders, listed, now), accepted);
-}
-
-/**
- * Orders from this phone among the server's, newest first by when they were
- * placed. Both stamps are written "2026-12-11T10:05:00", so they sort as text;
- * a local one goes first on a tie.
- */
-export function withLocalOrders<T extends Pick<CustomerOrder, 'placedAt'>>(local: readonly T[], listed: readonly T[]): T[] {
-  return [...local, ...listed]
-    .map((order, index) => ({ order, index }))
-    .sort((a, b) => (b.order.placedAt ?? '').localeCompare(a.order.placedAt ?? '') || a.index - b.index)
-    .map(({ order }) => order);
 }
 
 /** The accepted order the live order is about, by the key Track opened it with. */
