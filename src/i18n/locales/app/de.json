@@ -404,5 +404,65 @@
     "unavailableHint": "Bestellen per Sprache ist auf diesem Telefon nicht verfügbar. Sie können stattdessen über die Speisekarte bestellen.",
     "openSettings": "Einstellungen öffnen",
     "notAdded": "Derzeit nicht verfügbar und daher nicht hinzugefügt: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Das Geschäft hat Ihre Bestellung angenommen und stellt sie zusammen.",
+        "onTheWay": "Ihre Bestellung hat das Geschäft verlassen.",
+        "delivered": "Viel Freude mit Ihrer Bestellung!",
+        "cancelled": "Das Geschäft hat diese Bestellung storniert."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Warten auf das Geschäft. Sie können weiter einkaufen."
+      },
+      "flow": {
+        "accepted": "Geschäft nimmt an"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Warten auf das Geschäft…",
+          "text": "Ihre Bestellung wurde gesendet. Wir bestätigen sie, sobald das Geschäft sie annimmt."
+        },
+        "completing": {
+          "text": "Das Geschäft hat Ihre Bestellung angenommen. Wir bestätigen Ihre Zahlung."
+        },
+        "completed": {
+          "text": "Ihre Bestellung ist bestätigt und das Geschäft stellt sie jetzt zusammen."
+        },
+        "cancelled": {
+          "text": "Das Geschäft konnte Ihre Bestellung nicht annehmen. Es wurde nichts berechnet."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Das Geschäft",
+      "keepShopping": "Sie müssen hier nicht warten. Kaufen Sie weiter ein, wir sagen Ihnen Bescheid, sobald das Geschäft antwortet.",
+      "stage": {
+        "pending": "Warten auf das Geschäft",
+        "slow": "Noch immer warten auf das Geschäft"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Das Geschäft sucht Ihre Artikel sorgfältig zusammen und verpackt sie.",
+        "delivered": "Wir hoffen, es gefällt Ihnen!"
+      },
+      "kitchenWorking": "Ihre Artikel werden zusammengestellt",
+      "badge": {
+        "kitchen": "Wird zusammengestellt"
+      },
+      "stage": {
+        "preparing": "Zusammenstellen"
+      },
+      "deliveredFresh": "Sorgfältig geliefert"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Ihre Bestellung wird zusammengestellt"
+      }
+    }
   }
 }

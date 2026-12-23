@@ -12,7 +12,8 @@ import Animated, {
 import { AppText, Icon, type IconName } from '../../../components/ui';
 import { env } from '../../../config/env';
 import { colors, radii, spacing } from '../../../theme';
-import { IN_PROGRESS } from '../copy';
+import { IN_PROGRESS, storeCopy } from '../copy';
+import { merchantFlow } from '../../orders/orderFlow';
 import { rowActions, sentAgo, stage, type OrderInProgress, type RowAction, type StageId } from '../orderRules';
 
 /** Each stage's look, as on the web: icon, chip colours, and whether it is still moving. */
@@ -63,7 +64,8 @@ function Dot({ color, busy }: { color: string; busy: boolean }) {
  */
 function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgress; now: number; actions: OrderRowActions }) {
   const current = stage(order, now);
-  const stageLabel = current.timedOut ? IN_PROGRESS.stage.timedOut : IN_PROGRESS.stage[current.id];
+  const copy = storeCopy(merchantFlow(order.merchantId));
+  const stageLabel = current.timedOut ? IN_PROGRESS.stage.timedOut : copy.stage(current.id);
   const look = LOOK[current.id];
   const ago = sentAgo(order.createdAt, now);
   const agoText =
@@ -74,7 +76,7 @@ function OrderInProgressRowBase({ order, now, actions }: { order: OrderInProgres
         : IN_PROGRESS.hoursAgo(ago.count);
   const itemCount = order.items.reduce((sum, item) => sum + Number(item.qty || 0), 0);
   const number = order.receiptCode || String(order.orderId);
-  const store = order.storeName || IN_PROGRESS.theRestaurant;
+  const store = order.storeName || copy.theRestaurant;
   const meta = [`#${number}`, itemCount > 0 ? IN_PROGRESS.items(itemCount) : null, agoText].filter(Boolean).join(' · ');
   const note =
     current.id === 'slow'

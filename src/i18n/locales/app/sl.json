@@ -424,5 +424,65 @@
     "unavailableHint": "Naročanje z glasom na tem telefonu ni na voljo. Naročite lahko iz jedilnika.",
     "openSettings": "Odpri nastavitve",
     "notAdded": "Trenutno ni na voljo, zato ni dodano: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Trgovina je sprejela vaše naročilo in ga pripravlja.",
+        "onTheWay": "Vaše naročilo je zapustilo trgovino.",
+        "delivered": "Uživajte v svojem naročilu!",
+        "cancelled": "Trgovina je preklicala to naročilo."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Čakamo na trgovino. Lahko nakupujete naprej."
+      },
+      "flow": {
+        "accepted": "Trgovina sprejme"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Čakamo na trgovino…",
+          "text": "Vaše naročilo je poslano. Potrdili ga bomo, takoj ko ga trgovina sprejme."
+        },
+        "completing": {
+          "text": "Trgovina je sprejela vaše naročilo. Potrjujemo vaše plačilo."
+        },
+        "completed": {
+          "text": "Vaše naročilo je potrjeno in trgovina ga zdaj pripravlja."
+        },
+        "cancelled": {
+          "text": "Trgovina ni mogla sprejeti vašega naročila. Nič ni bilo zaračunano."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Trgovina",
+      "keepShopping": "Tukaj vam ni treba čakati. Nakupujte naprej, obvestili vas bomo, ko trgovina odgovori.",
+      "stage": {
+        "pending": "Čakamo na trgovino",
+        "slow": "Še vedno čakamo na trgovino"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Trgovina skrbno zbira in pakira vaše izdelke.",
+        "delivered": "Upamo, da vam bo všeč!"
+      },
+      "kitchenWorking": "Zbiramo vaše izdelke",
+      "badge": {
+        "kitchen": "V zbiranju"
+      },
+      "stage": {
+        "preparing": "Zbiranje"
+      },
+      "deliveredFresh": "Dostavljeno s skrbnostjo"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Vaše naročilo se zbira"
+      }
+    }
   }
 }

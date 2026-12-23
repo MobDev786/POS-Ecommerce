@@ -12,6 +12,8 @@ import { colors, radii } from '../../../theme';
 import { Halo, KRAFT, sceneStyles, span, Sparkle } from './sceneParts';
 import { EASE, useLoop, useMotionAllowed } from '../../dineIn/components/welcome/motion';
 import type { SceneStage } from '../orderTracking';
+import type { OrderFlow } from '../orderFlow';
+import { PickingScene } from './PickingScene';
 
 /**
  * The live order's picture for the two kitchen stages, drawn in the app's
@@ -22,22 +24,25 @@ import type { SceneStage } from '../orderTracking';
  * - Packed: the packing told as a loop: food dropped into a paper bag, the
  *   top folded and sealed, then a green tick to say it's ready.
  *
+ * A shop's order (orderFlow) is picked instead of cooked (PickingScene), and
+ * its bag is filled with shop goods instead of food.
+ *
  * Loops run on the UI thread and stop with the OS's reduce-motion setting or
  * while the app is in the background; then the finished picture holds still.
  */
 
-type Props = { stage: SceneStage; label: string };
+type Props = { stage: SceneStage; label: string; flow?: OrderFlow };
 
-function StageSceneBase({ stage, label }: Props) {
+function StageSceneBase({ stage, label, flow = 'food' }: Props) {
   return (
     <Animated.View
-      key={stage}
+      key={`${flow}:${stage}`}
       entering={FadeIn.duration(280)}
       style={sceneStyles.stage}
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
-      {stage === 'preparing' ? <KitchenScene /> : <PackedScene />}
+      {stage === 'ready' ? <PackedScene flow={flow} /> : flow === 'retail' ? <PickingScene /> : <KitchenScene />}
     </Animated.View>
   );
 }
@@ -298,16 +303,23 @@ const PACKED_STILL = 0.8;
 const BAG = { left: 44, top: 50, width: 72, height: 70 } as const;
 const FLAP_HEIGHT = 22;
 
-/** The food, each dropped in its turn: from, to, where it rests. */
-const ITEMS = [
-  { kind: 'box', left: 50, width: 28, height: 20, from: 0.06, to: 0.17 },
-  { kind: 'wrap', left: 70, width: 22, height: 16, from: 0.16, to: 0.27 },
-  { kind: 'cup', left: 88, width: 18, height: 28, from: 0.26, to: 0.37 },
-] as const;
-type Item = (typeof ITEMS)[number];
+/** What goes in the bag, each dropped in its turn: from, to, where it rests. Food, or a shop's goods. */
+const ITEMS = {
+  food: [
+    { kind: 'box', left: 50, width: 28, height: 20, from: 0.06, to: 0.17 },
+    { kind: 'wrap', left: 70, width: 22, height: 16, from: 0.16, to: 0.27 },
+    { kind: 'cup', left: 88, width: 18, height: 28, from: 0.26, to: 0.37 },
+  ],
+  retail: [
+    { kind: 'box', left: 50, width: 28, height: 20, from: 0.06, to: 0.17 },
+    { kind: 'gift', left: 72, width: 20, height: 18, from: 0.16, to: 0.27 },
+    { kind: 'bottle', left: 92, width: 12, height: 30, from: 0.26, to: 0.37 },
+  ],
+} as const;
+type Item = (typeof ITEMS)[OrderFlow][number];
 
-/** When each item lands, for the bag's little give. */
-const LANDINGS = ITEMS.map(item => item.to);
+/** When each item lands, for the bag's little give (the same for both). */
+const LANDINGS = ITEMS.food.map(item => item.to);
 const FOLD = [0.42, 0.54] as const;
 const SEAL = [0.54, 0.62] as const;
 const TICK = [0.62, 0.7] as const;
@@ -319,7 +331,7 @@ const TICK = [0.62, 0.7] as const;
  * an orange seal stamped on it, then a green tick and a ripple to say it's
  * ready, with sparkles while it waits. Then it fades and packs again.
  */
-function PackedScene() {
+function PackedScene({ flow }: { flow: OrderFlow }) {
   const moving = useMotionAllowed();
   const breath = useLoop(2400, { enabled: moving, reverse: true, easing: EASE.inOut });
   const clock = useLoop(PACK_CYCLE, { enabled: moving });
@@ -372,7 +384,7 @@ function PackedScene() {
           <Animated.View style={[styles.flap, backFlapStyle]}>
             <Flap fill={KRAFT.inside} />
           </Animated.View>
-          {ITEMS.map(item => (
+          {ITEMS[flow].map(item => (
             <FallingItem key={item.kind} item={item} p={p} />
           ))}
           <View style={styles.bagFront}>
@@ -446,6 +458,18 @@ function FallingItem({ item, p }: { item: Item; p: SharedValue<number> }) {
           <>
             <Rect x={0} y={0} width={28} height={20} rx={3} fill={colors.primary} />
             <Rect x={0} y={7} width={28} height={4} fill={colors.accent} />
+          </>
+        ) : item.kind === 'gift' ? (
+          <>
+            <Rect x={0} y={4} width={20} height={14} rx={2} fill={colors.accentBright} />
+            <Rect x={8} y={4} width={4} height={14} fill={colors.primary} />
+            <Path d="M10 4 C6 -1 2 1 5 4 M10 4 C14 -1 18 1 15 4" stroke={colors.primary} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+          </>
+        ) : item.kind === 'bottle' ? (
+          <>
+            <Rect x={4} y={0} width={4} height={5} rx={1} fill={colors.primary} />
+            <Path d="M4 5 H8 L8 9 Q12 11 12 15 V28 Q12 30 10 30 H2 Q0 30 0 28 V15 Q0 11 4 9 Z" fill={colors.accent} />
+            <Rect x={0} y={17} width={12} height={7} fill={colors.surface} />
           </>
         ) : item.kind === 'wrap' ? (
           <>

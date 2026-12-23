@@ -404,5 +404,65 @@
     "unavailableHint": "Ordering by voice isn't available on this phone. You can order from the menu instead.",
     "openSettings": "Open settings",
     "notAdded": "Not available right now, so not added: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "The store accepted your order and is getting it ready.",
+        "onTheWay": "Your order has left the store.",
+        "delivered": "Enjoy your order!",
+        "cancelled": "The store cancelled this order."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Waiting for the store. You can keep shopping."
+      },
+      "flow": {
+        "accepted": "Store accepts"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Waiting for the store…",
+          "text": "Your order has been sent. We'll confirm it as soon as the store accepts."
+        },
+        "completing": {
+          "text": "The store accepted your order. We're confirming your payment."
+        },
+        "completed": {
+          "text": "Your order is confirmed and the store is getting it ready now."
+        },
+        "cancelled": {
+          "text": "The store couldn't accept your order. Nothing was charged."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "The store",
+      "keepShopping": "No need to wait here. Keep shopping, we'll let you know when the store answers.",
+      "stage": {
+        "pending": "Waiting for the store",
+        "slow": "Still waiting for the store"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "The store is picking and packing your items with care.",
+        "delivered": "Hope you love it!"
+      },
+      "kitchenWorking": "Picking your items",
+      "badge": {
+        "kitchen": "Being picked"
+      },
+      "stage": {
+        "preparing": "Picking"
+      },
+      "deliveredFresh": "Delivered with care"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Your order is being picked"
+      }
+    }
   }
 }

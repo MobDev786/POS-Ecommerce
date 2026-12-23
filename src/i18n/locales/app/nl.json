@@ -404,5 +404,65 @@
     "unavailableHint": "Bestellen met je stem is niet beschikbaar op deze telefoon. Je kunt via het menu bestellen.",
     "openSettings": "Instellingen openen",
     "notAdded": "Nu niet beschikbaar, dus niet toegevoegd: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "De winkel heeft je bestelling geaccepteerd en maakt deze klaar.",
+        "onTheWay": "Je bestelling heeft de winkel verlaten.",
+        "delivered": "Veel plezier met je bestelling!",
+        "cancelled": "De winkel heeft deze bestelling geannuleerd."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Wachten op de winkel. Je kunt verder winkelen."
+      },
+      "flow": {
+        "accepted": "Winkel accepteert"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Wachten op de winkel…",
+          "text": "Je bestelling is verzonden. We bevestigen deze zodra de winkel accepteert."
+        },
+        "completing": {
+          "text": "De winkel heeft je bestelling geaccepteerd. We bevestigen je betaling."
+        },
+        "completed": {
+          "text": "Je bestelling is bevestigd en de winkel maakt deze nu klaar."
+        },
+        "cancelled": {
+          "text": "De winkel kon je bestelling niet accepteren. Er is niets afgeschreven."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "De winkel",
+      "keepShopping": "Je hoeft hier niet te wachten. Winkel verder, we laten het je weten zodra de winkel reageert.",
+      "stage": {
+        "pending": "Wachten op de winkel",
+        "slow": "Nog steeds wachten op de winkel"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "De winkel verzamelt en verpakt je artikelen met zorg.",
+        "delivered": "We hopen dat je er blij mee bent!"
+      },
+      "kitchenWorking": "Je artikelen worden verzameld",
+      "badge": {
+        "kitchen": "Wordt verzameld"
+      },
+      "stage": {
+        "preparing": "Verzamelen"
+      },
+      "deliveredFresh": "Met zorg bezorgd"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Je bestelling wordt verzameld"
+      }
+    }
   }
 }

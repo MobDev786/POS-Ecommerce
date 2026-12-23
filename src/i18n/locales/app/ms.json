@@ -394,5 +394,65 @@
     "unavailableHint": "Pesanan suara tidak tersedia pada telefon ini. Anda boleh memesan dari menu.",
     "openSettings": "Buka tetapan",
     "notAdded": "Tidak tersedia sekarang, jadi tidak ditambah: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Kedai telah menerima pesanan anda dan sedang menyediakannya.",
+        "onTheWay": "Pesanan anda telah meninggalkan kedai.",
+        "delivered": "Nikmati pesanan anda!",
+        "cancelled": "Kedai telah membatalkan pesanan ini."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Menunggu kedai. Anda boleh terus membeli-belah."
+      },
+      "flow": {
+        "accepted": "Kedai menerima"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Menunggu kedai…",
+          "text": "Pesanan anda telah dihantar. Kami akan mengesahkannya sebaik sahaja kedai menerimanya."
+        },
+        "completing": {
+          "text": "Kedai telah menerima pesanan anda. Kami sedang mengesahkan pembayaran anda."
+        },
+        "completed": {
+          "text": "Pesanan anda telah disahkan dan kedai sedang menyediakannya sekarang."
+        },
+        "cancelled": {
+          "text": "Kedai tidak dapat menerima pesanan anda. Tiada caj dikenakan."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Kedai",
+      "keepShopping": "Tidak perlu menunggu di sini. Teruskan membeli-belah, kami akan maklumkan apabila kedai menjawab.",
+      "stage": {
+        "pending": "Menunggu kedai",
+        "slow": "Masih menunggu kedai"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Kedai sedang mengumpul dan membungkus barangan anda dengan teliti.",
+        "delivered": "Semoga anda menyukainya!"
+      },
+      "kitchenWorking": "Mengumpul barangan anda",
+      "badge": {
+        "kitchen": "Sedang dikumpul"
+      },
+      "stage": {
+        "preparing": "Pengumpulan"
+      },
+      "deliveredFresh": "Dihantar dengan teliti"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Pesanan anda sedang dikumpul"
+      }
+    }
   }
 }

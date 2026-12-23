@@ -1,6 +1,7 @@
 import type { ToastMessage } from '../../components/ui/toastBus';
 import type { OrderInProgress } from '../ordersInProgress/orderRules';
 import type { CustomerOrder } from './customerOrder';
+import { customerFlow } from './orderFlow';
 import { isActiveOrder, kitchenNotice, kitchenStatusLabel } from './orderProgress';
 import { applyTrackingEvent } from './orderTracking';
 import { updateStatus, type TrackingUpdate } from './trackingUpdates';
@@ -35,7 +36,7 @@ export function kitchenUpdateNotice(before: CustomerOrder | undefined, update: T
     isAll: update.isAll,
     reason: update.reason,
   });
-  const notice = kitchenNotice(status, update.reason);
+  const notice = kitchenNotice(status, update.reason, customerFlow(before));
   const itemLevel = !update.isAll && update.trackItemId !== null;
   const item = itemLevel ? after.items.find((candidate, index) => candidate.status !== before.items[index]?.status) : undefined;
   if (item) {

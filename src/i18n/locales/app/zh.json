@@ -394,5 +394,65 @@
     "unavailableHint": "此手机不支持语音点餐。你可以改为从菜单点餐。",
     "openSettings": "打开设置",
     "notAdded": "暂时无法供应，因此未添加：{{items}}。"
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "商店已接受您的订单，正在为您备货。",
+        "onTheWay": "您的订单已离开商店。",
+        "delivered": "祝您购物愉快！",
+        "cancelled": "商店已取消此订单。"
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "正在等待商店确认。您可以继续购物。"
+      },
+      "flow": {
+        "accepted": "商店接单"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "正在等待商店确认…",
+          "text": "您的订单已发送。商店接受后我们会立即确认。"
+        },
+        "completing": {
+          "text": "商店已接受您的订单。正在确认您的付款。"
+        },
+        "completed": {
+          "text": "您的订单已确认，商店正在为您备货。"
+        },
+        "cancelled": {
+          "text": "商店无法接受您的订单。未产生任何扣款。"
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "商店",
+      "keepShopping": "无需在此等待。继续购物吧，商店回复后我们会通知您。",
+      "stage": {
+        "pending": "正在等待商店确认",
+        "slow": "仍在等待商店确认"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "商店正在仔细为您拣货和打包。",
+        "delivered": "希望您喜欢！"
+      },
+      "kitchenWorking": "正在拣选您的商品",
+      "badge": {
+        "kitchen": "拣货中"
+      },
+      "stage": {
+        "preparing": "拣货"
+      },
+      "deliveredFresh": "用心送达"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "您的订单正在拣货"
+      }
+    }
   }
 }

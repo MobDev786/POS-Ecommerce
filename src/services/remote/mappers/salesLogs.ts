@@ -148,6 +148,23 @@ type PagingDto = { totalRecords?: number; currentPageNo?: number; hasMore?: bool
  * One page of My orders. An answer without paging fields (the backend before
  * paging) is the whole list, so nothing follows it.
  */
+/**
+ * Each order with its store's business type, by its siteHash: GetSalesLogs
+ * does not say it, the store lists do (storeTypes).
+ */
+export function withBusinessTypes(
+  page: CustomerOrderPage,
+  typeOf: (siteHash: string) => number | undefined,
+): CustomerOrderPage {
+  return {
+    ...page,
+    orders: page.orders.map(order => {
+      const businessTypeId = typeOf(order.siteHash);
+      return businessTypeId ? { ...order, businessTypeId } : order;
+    }),
+  };
+}
+
 export function orderPageFromEnvelope(envelope: RemoteEnvelope<unknown>, page: number): CustomerOrderPage {
   const orders = ordersFromEnvelope(envelope);
   const paging = (envelope.data ?? null) as PagingDto | null;

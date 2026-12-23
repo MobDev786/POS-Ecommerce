@@ -404,5 +404,65 @@
     "unavailableHint": "La commande vocale n'est pas disponible sur ce téléphone. Vous pouvez commander depuis le menu.",
     "openSettings": "Ouvrir les réglages",
     "notAdded": "Indisponible pour le moment, donc non ajouté : {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "La boutique a accepté votre commande et la prépare.",
+        "onTheWay": "Votre commande a quitté la boutique.",
+        "delivered": "Profitez bien de votre commande !",
+        "cancelled": "La boutique a annulé cette commande."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "En attente de la boutique. Vous pouvez continuer vos achats."
+      },
+      "flow": {
+        "accepted": "La boutique accepte"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "En attente de la boutique…",
+          "text": "Votre commande a été envoyée. Nous la confirmerons dès que la boutique l'acceptera."
+        },
+        "completing": {
+          "text": "La boutique a accepté votre commande. Nous confirmons votre paiement."
+        },
+        "completed": {
+          "text": "Votre commande est confirmée et la boutique la prépare maintenant."
+        },
+        "cancelled": {
+          "text": "La boutique n'a pas pu accepter votre commande. Rien n'a été débité."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "La boutique",
+      "keepShopping": "Inutile d'attendre ici. Continuez vos achats, nous vous préviendrons dès que la boutique répondra.",
+      "stage": {
+        "pending": "En attente de la boutique",
+        "slow": "Toujours en attente de la boutique"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "La boutique rassemble et emballe vos articles avec soin.",
+        "delivered": "Nous espérons qu'elle vous plaira !"
+      },
+      "kitchenWorking": "Préparation de vos articles",
+      "badge": {
+        "kitchen": "En préparation"
+      },
+      "stage": {
+        "preparing": "Préparation"
+      },
+      "deliveredFresh": "Livré avec soin"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Votre commande est en préparation"
+      }
+    }
   }
 }

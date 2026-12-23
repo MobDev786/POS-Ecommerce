@@ -414,5 +414,65 @@
     "unavailableHint": "Pasūtīšana ar balsi šajā tālrunī nav pieejama. Varat pasūtīt no ēdienkartes.",
     "openSettings": "Atvērt iestatījumus",
     "notAdded": "Pašlaik nav pieejams, tāpēc netika pievienots: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Veikals pieņēma jūsu pasūtījumu un to sagatavo.",
+        "onTheWay": "Jūsu pasūtījums ir izgājis no veikala.",
+        "delivered": "Izbaudiet savu pasūtījumu!",
+        "cancelled": "Veikals atcēla šo pasūtījumu."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Gaidām veikalu. Varat turpināt iepirkties."
+      },
+      "flow": {
+        "accepted": "Veikals pieņem"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Gaidām veikalu…",
+          "text": "Jūsu pasūtījums ir nosūtīts. Mēs to apstiprināsim, tiklīdz veikals to pieņems."
+        },
+        "completing": {
+          "text": "Veikals pieņēma jūsu pasūtījumu. Mēs apstiprinām jūsu maksājumu."
+        },
+        "completed": {
+          "text": "Jūsu pasūtījums ir apstiprināts, un veikals to tagad sagatavo."
+        },
+        "cancelled": {
+          "text": "Veikals nevarēja pieņemt jūsu pasūtījumu. Nekas netika iekasēts."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Veikals",
+      "keepShopping": "Šeit nav jāgaida. Turpiniet iepirkties, mēs paziņosim, kad veikals atbildēs.",
+      "stage": {
+        "pending": "Gaidām veikalu",
+        "slow": "Joprojām gaidām veikalu"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Veikals rūpīgi savāc un iepako jūsu preces.",
+        "delivered": "Ceram, ka jums patiks!"
+      },
+      "kitchenWorking": "Jūsu preces tiek savāktas",
+      "badge": {
+        "kitchen": "Tiek komplektēts"
+      },
+      "stage": {
+        "preparing": "Komplektēšana"
+      },
+      "deliveredFresh": "Piegādāts ar rūpību"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Jūsu pasūtījums tiek komplektēts"
+      }
+    }
   }
 }

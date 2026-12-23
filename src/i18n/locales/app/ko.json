@@ -394,5 +394,65 @@
     "unavailableHint": "이 휴대폰에서는 음성 주문을 사용할 수 없어요. 메뉴에서 주문해 주세요.",
     "openSettings": "설정 열기",
     "notAdded": "지금은 주문할 수 없어 추가되지 않았어요: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "매장에서 주문을 접수하고 준비 중입니다.",
+        "onTheWay": "주문이 매장에서 출발했습니다.",
+        "delivered": "주문하신 상품을 즐기세요!",
+        "cancelled": "매장에서 이 주문을 취소했습니다."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "매장 확인을 기다리는 중입니다. 계속 쇼핑하셔도 됩니다."
+      },
+      "flow": {
+        "accepted": "매장 접수"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "매장 확인을 기다리는 중…",
+          "text": "주문이 전송되었습니다. 매장에서 접수하는 대로 확정해 드릴게요."
+        },
+        "completing": {
+          "text": "매장에서 주문을 접수했습니다. 결제를 확인하고 있습니다."
+        },
+        "completed": {
+          "text": "주문이 확정되었으며 매장에서 지금 준비하고 있습니다."
+        },
+        "cancelled": {
+          "text": "매장에서 주문을 접수하지 못했습니다. 청구된 금액은 없습니다."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "매장",
+      "keepShopping": "여기서 기다리지 않으셔도 됩니다. 계속 쇼핑하세요. 매장에서 응답하면 알려 드릴게요.",
+      "stage": {
+        "pending": "매장 확인 대기 중",
+        "slow": "아직 매장 확인 대기 중"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "매장에서 상품을 꼼꼼히 골라 포장하고 있습니다.",
+        "delivered": "마음에 드시길 바랍니다!"
+      },
+      "kitchenWorking": "상품을 고르는 중",
+      "badge": {
+        "kitchen": "상품 준비 중"
+      },
+      "stage": {
+        "preparing": "상품 준비"
+      },
+      "deliveredFresh": "정성껏 배달 완료"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "주문 상품을 준비하고 있습니다"
+      }
+    }
   }
 }

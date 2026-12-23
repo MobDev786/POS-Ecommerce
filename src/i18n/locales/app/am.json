@@ -404,5 +404,65 @@
     "unavailableHint": "በድምፅ ማዘዝ በዚህ ስልክ ላይ አይገኝም። በምትኩ ከምናሌው ማዘዝ ይችላሉ።",
     "openSettings": "ቅንብሮችን ክፈት",
     "notAdded": "አሁን አይገኝም፣ ስለዚህ አልተጨመረም፦ {{items}}።"
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "መደብሩ ትዕዛዝዎን ተቀብሎ እያዘጋጀው ነው።",
+        "onTheWay": "ትዕዛዝዎ ከመደብሩ ወጥቷል።",
+        "delivered": "በትዕዛዝዎ ይደሰቱ!",
+        "cancelled": "መደብሩ ይህን ትዕዛዝ ሰርዟል።"
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "መደብሩን በመጠበቅ ላይ። ግብይትዎን መቀጠል ይችላሉ።"
+      },
+      "flow": {
+        "accepted": "መደብሩ ይቀበላል"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "መደብሩን በመጠበቅ ላይ…",
+          "text": "ትዕዛዝዎ ተልኳል። መደብሩ እንደተቀበለው እናረጋግጣለን።"
+        },
+        "completing": {
+          "text": "መደብሩ ትዕዛዝዎን ተቀብሏል። ክፍያዎን እያረጋገጥን ነው።"
+        },
+        "completed": {
+          "text": "ትዕዛዝዎ ተረጋግጧል፣ መደብሩም አሁን እያዘጋጀው ነው።"
+        },
+        "cancelled": {
+          "text": "መደብሩ ትዕዛዝዎን መቀበል አልቻለም። ምንም ክፍያ አልተወሰደም።"
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "መደብሩ",
+      "keepShopping": "እዚህ መጠበቅ አያስፈልግም። ግብይትዎን ይቀጥሉ፣ መደብሩ ሲመልስ እናሳውቅዎታለን።",
+      "stage": {
+        "pending": "መደብሩን በመጠበቅ ላይ",
+        "slow": "አሁንም መደብሩን በመጠበቅ ላይ"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "መደብሩ እቃዎችዎን በጥንቃቄ እየሰበሰበ እና እያሸገ ነው።",
+        "delivered": "እንደሚወዱት ተስፋ እናደርጋለን!"
+      },
+      "kitchenWorking": "እቃዎችዎ እየተሰበሰቡ ነው",
+      "badge": {
+        "kitchen": "በመሰብሰብ ላይ"
+      },
+      "stage": {
+        "preparing": "መሰብሰብ"
+      },
+      "deliveredFresh": "በጥንቃቄ ደርሷል"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "ትዕዛዝዎ እየተሰበሰበ ነው"
+      }
+    }
   }
 }

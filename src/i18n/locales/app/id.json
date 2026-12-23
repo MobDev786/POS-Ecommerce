@@ -394,5 +394,65 @@
     "unavailableHint": "Pesan dengan suara tidak tersedia di ponsel ini. Anda bisa memesan dari menu.",
     "openSettings": "Buka pengaturan",
     "notAdded": "Sedang tidak tersedia, jadi tidak ditambahkan: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Toko menerima pesanan Anda dan sedang menyiapkannya.",
+        "onTheWay": "Pesanan Anda sudah meninggalkan toko.",
+        "delivered": "Selamat menikmati pesanan Anda!",
+        "cancelled": "Toko membatalkan pesanan ini."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Menunggu toko. Anda bisa lanjut berbelanja."
+      },
+      "flow": {
+        "accepted": "Toko menerima"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Menunggu toko…",
+          "text": "Pesanan Anda telah dikirim. Kami akan mengonfirmasinya begitu toko menerimanya."
+        },
+        "completing": {
+          "text": "Toko menerima pesanan Anda. Kami sedang mengonfirmasi pembayaran Anda."
+        },
+        "completed": {
+          "text": "Pesanan Anda dikonfirmasi dan toko sedang menyiapkannya sekarang."
+        },
+        "cancelled": {
+          "text": "Toko tidak dapat menerima pesanan Anda. Tidak ada biaya yang ditagih."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Toko",
+      "keepShopping": "Tidak perlu menunggu di sini. Lanjutkan berbelanja, kami akan memberi tahu saat toko menjawab.",
+      "stage": {
+        "pending": "Menunggu toko",
+        "slow": "Masih menunggu toko"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Toko sedang mengambil dan mengemas barang Anda dengan cermat.",
+        "delivered": "Semoga Anda menyukainya!"
+      },
+      "kitchenWorking": "Mengambil barang Anda",
+      "badge": {
+        "kitchen": "Sedang diambil"
+      },
+      "stage": {
+        "preparing": "Pengambilan"
+      },
+      "deliveredFresh": "Diantar dengan cermat"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Pesanan Anda sedang diambil"
+      }
+    }
   }
 }

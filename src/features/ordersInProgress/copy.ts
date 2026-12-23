@@ -5,6 +5,7 @@
  * same thing in whichever language is chosen.
  */
 import { t } from '../../i18n/setup';
+import { orderText, type OrderFlow } from '../orders/orderFlow';
 
 /**
  * Adds to `base` a field per key that reads `${prefix}.${key}` each time it
@@ -113,3 +114,35 @@ export const CHECKOUT = strings(
     },
   },
 );
+
+/** A scenario's lines (CHECKOUT.scenario) as the order's store would say them. */
+export type ScenarioName = 'waiting' | 'completing' | 'completed' | 'cancelled';
+
+/**
+ * The lines that name the restaurant or its kitchen, worded for what the
+ * store sells (orderFlow): "the store" and "picking" for a shop's order.
+ */
+export function storeCopy(flow: OrderFlow) {
+  const text = (key: string, options?: Record<string, unknown>) => orderText(key, flow, options);
+  return {
+    get theRestaurant() {
+      return text('inProgress.theRestaurant');
+    },
+    get keepShopping() {
+      return text('inProgress.keepShopping');
+    },
+    get placedMessage() {
+      return text('checkout.toast.placedMessage');
+    },
+    get accepted() {
+      return text('checkout.flow.accepted');
+    },
+    /** The waiting stages' chip ("Waiting for the store"); the rest say the same for every store. */
+    stage: (id: keyof typeof IN_PROGRESS.stage) => text(`inProgress.stage.${id}`),
+    scenario: (name: ScenarioName) => ({
+      badge: text(`checkout.scenario.${name}.badge`),
+      title: text(`checkout.scenario.${name}.title`),
+      text: text(`checkout.scenario.${name}.text`),
+    }),
+  };
+}

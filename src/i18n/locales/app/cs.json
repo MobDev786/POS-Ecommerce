@@ -424,5 +424,65 @@
     "unavailableHint": "Objednávání hlasem není na tomto telefonu dostupné. Můžete objednat z menu.",
     "openSettings": "Otevřít nastavení",
     "notAdded": "Momentálně není k dispozici, proto nebylo přidáno: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Obchod přijal vaši objednávku a připravuje ji.",
+        "onTheWay": "Vaše objednávka opustila obchod.",
+        "delivered": "Užijte si svou objednávku!",
+        "cancelled": "Obchod tuto objednávku zrušil."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Čekáme na obchod. Můžete dál nakupovat."
+      },
+      "flow": {
+        "accepted": "Obchod přijímá"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Čekáme na obchod…",
+          "text": "Vaše objednávka byla odeslána. Potvrdíme ji, jakmile ji obchod přijme."
+        },
+        "completing": {
+          "text": "Obchod přijal vaši objednávku. Potvrzujeme vaši platbu."
+        },
+        "completed": {
+          "text": "Vaše objednávka je potvrzená a obchod ji nyní připravuje."
+        },
+        "cancelled": {
+          "text": "Obchod nemohl vaši objednávku přijmout. Nic nebylo účtováno."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Obchod",
+      "keepShopping": "Nemusíte tu čekat. Nakupujte dál, dáme vám vědět, až obchod odpoví.",
+      "stage": {
+        "pending": "Čekáme na obchod",
+        "slow": "Stále čekáme na obchod"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Obchod pečlivě vychystává a balí vaše zboží.",
+        "delivered": "Doufáme, že se vám bude líbit!"
+      },
+      "kitchenWorking": "Vychystáváme vaše zboží",
+      "badge": {
+        "kitchen": "Vychystává se"
+      },
+      "stage": {
+        "preparing": "Vychystávání"
+      },
+      "deliveredFresh": "Doručeno s péčí"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Vaše objednávka se vychystává"
+      }
+    }
   }
 }

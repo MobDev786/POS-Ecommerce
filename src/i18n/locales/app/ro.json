@@ -414,5 +414,65 @@
     "unavailableHint": "Comanda vocală nu este disponibilă pe acest telefon. Poți comanda din meniu.",
     "openSettings": "Deschide setările",
     "notAdded": "Momentan indisponibil, așa că nu a fost adăugat: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Magazinul a acceptat comanda ta și o pregătește.",
+        "onTheWay": "Comanda ta a plecat din magazin.",
+        "delivered": "Bucură-te de comanda ta!",
+        "cancelled": "Magazinul a anulat această comandă."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Așteptăm magazinul. Poți continua cumpărăturile."
+      },
+      "flow": {
+        "accepted": "Magazinul acceptă"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Așteptăm magazinul…",
+          "text": "Comanda ta a fost trimisă. O vom confirma imediat ce magazinul o acceptă."
+        },
+        "completing": {
+          "text": "Magazinul a acceptat comanda ta. Confirmăm plata."
+        },
+        "completed": {
+          "text": "Comanda ta este confirmată și magazinul o pregătește acum."
+        },
+        "cancelled": {
+          "text": "Magazinul nu a putut accepta comanda ta. Nu s-a perceput nimic."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Magazinul",
+      "keepShopping": "Nu trebuie să aștepți aici. Continuă cumpărăturile, te anunțăm când magazinul răspunde.",
+      "stage": {
+        "pending": "Așteptăm magazinul",
+        "slow": "Încă așteptăm magazinul"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Magazinul îți strânge și ambalează produsele cu grijă.",
+        "delivered": "Sperăm să-ți placă!"
+      },
+      "kitchenWorking": "Se strâng produsele tale",
+      "badge": {
+        "kitchen": "În pregătire"
+      },
+      "stage": {
+        "preparing": "Pregătire"
+      },
+      "deliveredFresh": "Livrat cu grijă"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Comanda ta este în pregătire"
+      }
+    }
   }
 }

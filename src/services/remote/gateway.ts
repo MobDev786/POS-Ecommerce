@@ -79,7 +79,8 @@ import {
   transitOrderBody,
   transitOrderIdOf,
 } from './mappers/orderCalls';
-import { orderPageFromEnvelope, salesLogsBody } from './mappers/salesLogs';
+import { orderPageFromEnvelope, salesLogsBody, withBusinessTypes } from './mappers/salesLogs';
+import { storeTypes } from './storeTypes';
 import {
   buildHomeFeed,
   chainIdFor,
@@ -145,7 +146,26 @@ async function fetchStores(
   });
 
   const stores = unwrap(envelope, t('app.errors.storesFailed'));
-  return Array.isArray(stores) ? stores : [];
+  const list = Array.isArray(stores) ? stores : [];
+  storeTypes.remember(list);
+  return list;
+}
+
+/** Whether My orders has already asked for every store once this run, to learn their types. */
+let learntEveryStore = false;
+
+/**
+ * The business types of the stores My orders names (they word its orders):
+ * from what the store lists taught, and once a run every store when one is
+ * not known yet. Never fails My orders: an unknown type keeps the food wording.
+ */
+async function knowStoreTypes(siteHashes: readonly string[], context: GatewayContext): Promise<void> {
+  await storeTypes.load();
+  if (learntEveryStore || storeTypes.unknown(siteHashes).length === 0) {
+    return;
+  }
+  learntEveryStore = true;
+  await fetchStores(ALL_BUSINESS_TYPES, context).catch(() => undefined);
 }
 
 async function fetchBusinessTypes(context: GatewayContext): Promise<readonly BusinessTypeDto[]> {
@@ -180,7 +200,9 @@ async function fetchStoreCatalogue(
     token: context.token,
   });
 
-  return unwrap(envelope, t('app.errors.menuFailed')).stores ?? [];
+  const stores = unwrap(envelope, t('app.errors.menuFailed')).stores ?? [];
+  storeTypes.remember(stores);
+  return stores;
 }
 
 /** Every page of one outlet's catalogue, merged into one store record. */
@@ -506,7 +528,9 @@ const handlers: Record<string, Handler> = {
       body: salesLogsBody(page),
       token: context.token,
     });
-    return orderPageFromEnvelope(envelope, page);
+    const read = orderPageFromEnvelope(envelope, page);
+    await knowStoreTypes(read.orders.map(order => order.siteHash), context);
+    return withBusinessTypes(read, siteHash => storeTypes.typeOf(siteHash));
   },
 
   /**

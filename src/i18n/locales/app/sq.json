@@ -404,5 +404,65 @@
     "unavailableHint": "Porosia me zë nuk është e disponueshme në këtë telefon. Mund të porositësh nga menuja.",
     "openSettings": "Hap cilësimet",
     "notAdded": "Nuk është i disponueshëm tani, prandaj nuk u shtua: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Dyqani e pranoi porosinë tuaj dhe po e përgatit.",
+        "onTheWay": "Porosia juaj u largua nga dyqani.",
+        "delivered": "Shijojeni porosinë tuaj!",
+        "cancelled": "Dyqani e anuloi këtë porosi."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Në pritje të dyqanit. Mund të vazhdoni blerjet."
+      },
+      "flow": {
+        "accepted": "Dyqani pranon"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Në pritje të dyqanit…",
+          "text": "Porosia juaj u dërgua. Do ta konfirmojmë sapo dyqani ta pranojë."
+        },
+        "completing": {
+          "text": "Dyqani e pranoi porosinë tuaj. Po konfirmojmë pagesën tuaj."
+        },
+        "completed": {
+          "text": "Porosia juaj është konfirmuar dhe dyqani po e përgatit tani."
+        },
+        "cancelled": {
+          "text": "Dyqani nuk mundi ta pranonte porosinë tuaj. Nuk u tarifua asgjë."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Dyqani",
+      "keepShopping": "Nuk ka nevojë të prisni këtu. Vazhdoni blerjet, do t'ju njoftojmë kur dyqani të përgjigjet.",
+      "stage": {
+        "pending": "Në pritje të dyqanit",
+        "slow": "Ende në pritje të dyqanit"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Dyqani po i mbledh dhe paketon artikujt tuaj me kujdes.",
+        "delivered": "Shpresojmë t'ju pëlqejë!"
+      },
+      "kitchenWorking": "Po mblidhen artikujt tuaj",
+      "badge": {
+        "kitchen": "Në mbledhje"
+      },
+      "stage": {
+        "preparing": "Mbledhja"
+      },
+      "deliveredFresh": "Dorëzuar me kujdes"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Porosia juaj po mblidhet"
+      }
+    }
   }
 }

@@ -394,5 +394,65 @@
     "unavailableHint": "このスマートフォンでは音声注文を利用できません。メニューから注文してください。",
     "openSettings": "設定を開く",
     "notAdded": "現在ご用意できないため、追加されませんでした：{{items}}。"
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "ショップがご注文を受け付け、準備しています。",
+        "onTheWay": "ご注文の品がショップを出発しました。",
+        "delivered": "お買い物をお楽しみください！",
+        "cancelled": "ショップがこのご注文をキャンセルしました。"
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "ショップの確認を待っています。お買い物を続けられます。"
+      },
+      "flow": {
+        "accepted": "ショップの受付"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "ショップの確認を待っています…",
+          "text": "ご注文を送信しました。ショップが受け付け次第、確定します。"
+        },
+        "completing": {
+          "text": "ショップがご注文を受け付けました。お支払いを確認しています。"
+        },
+        "completed": {
+          "text": "ご注文が確定し、ショップが準備しています。"
+        },
+        "cancelled": {
+          "text": "ショップはご注文を受け付けられませんでした。料金は請求されていません。"
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "ショップ",
+      "keepShopping": "ここで待つ必要はありません。お買い物を続けてください。ショップから返答があればお知らせします。",
+      "stage": {
+        "pending": "ショップの確認待ち",
+        "slow": "引き続きショップの確認待ち"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "ショップが商品を丁寧にピッキングし、梱包しています。",
+        "delivered": "気に入っていただけますように！"
+      },
+      "kitchenWorking": "商品をピッキング中",
+      "badge": {
+        "kitchen": "ピッキング中"
+      },
+      "stage": {
+        "preparing": "ピッキング"
+      },
+      "deliveredFresh": "丁寧にお届けしました"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "ご注文の品をピッキング中です"
+      }
+    }
   }
 }

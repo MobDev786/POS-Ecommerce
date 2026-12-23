@@ -424,5 +424,65 @@
     "unavailableHint": "Užsakymas balsu šiame telefone nepasiekiamas. Galite užsisakyti iš meniu.",
     "openSettings": "Atidaryti nustatymus",
     "notAdded": "Šiuo metu nėra, todėl nepridėta: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Parduotuvė priėmė jūsų užsakymą ir jį ruošia.",
+        "onTheWay": "Jūsų užsakymas išvyko iš parduotuvės.",
+        "delivered": "Mėgaukitės savo užsakymu!",
+        "cancelled": "Parduotuvė atšaukė šį užsakymą."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Laukiame parduotuvės. Galite toliau apsipirkti."
+      },
+      "flow": {
+        "accepted": "Parduotuvė priima"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Laukiame parduotuvės…",
+          "text": "Jūsų užsakymas išsiųstas. Patvirtinsime jį, kai tik parduotuvė jį priims."
+        },
+        "completing": {
+          "text": "Parduotuvė priėmė jūsų užsakymą. Tvirtiname jūsų mokėjimą."
+        },
+        "completed": {
+          "text": "Jūsų užsakymas patvirtintas, parduotuvė jį dabar ruošia."
+        },
+        "cancelled": {
+          "text": "Parduotuvė negalėjo priimti jūsų užsakymo. Nieko nenuskaičiuota."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Parduotuvė",
+      "keepShopping": "Čia laukti nereikia. Apsipirkite toliau, pranešime, kai parduotuvė atsakys.",
+      "stage": {
+        "pending": "Laukiame parduotuvės",
+        "slow": "Vis dar laukiame parduotuvės"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Parduotuvė kruopščiai surenka ir supakuoja jūsų prekes.",
+        "delivered": "Tikimės, kad jums patiks!"
+      },
+      "kitchenWorking": "Renkamos jūsų prekės",
+      "badge": {
+        "kitchen": "Komplektuojama"
+      },
+      "stage": {
+        "preparing": "Komplektavimas"
+      },
+      "deliveredFresh": "Pristatyta rūpestingai"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Jūsų užsakymas komplektuojamas"
+      }
+    }
   }
 }

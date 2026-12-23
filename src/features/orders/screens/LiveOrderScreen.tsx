@@ -11,6 +11,7 @@ import { formatPrice } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
 import type { CustomerOrder } from '../customerOrder';
 import { kitchenNotice, kitchenStatusLabel } from '../orderProgress';
+import { customerFlow, orderText, type OrderFlow } from '../orderFlow';
 import {
   hasScene,
   TABLE_STAGES,
@@ -30,7 +31,8 @@ import { t } from '../../../i18n/setup';
 /**
  * The live order, as the web's tracking sheet: where it is (Kitchen, Packed,
  * Rider, Done; at a table, Preparing, Ready, Served), moved on by the order
- * hubs while open, and what was ordered.
+ * hubs while open, and what was ordered. A shop's order is worded for a shop
+ * (orderFlow): picked, not cooked.
  */
 
 const STAGE_ICON: Record<TrackingStage, IconName> = {
@@ -41,10 +43,10 @@ const STAGE_ICON: Record<TrackingStage, IconName> = {
 };
 
 /** What the hero's picture says under its icon. */
-const heroCaption = (hero: TrackingHero): string => {
+const heroCaption = (hero: TrackingHero, flow: OrderFlow): string => {
   switch (hero.stage) {
     case 'preparing':
-      return t('tracking.kitchenWorking');
+      return orderText('tracking.kitchenWorking', flow);
     case 'ready':
       return t('tracking.packedReady');
     case 'handedOver':
@@ -54,8 +56,8 @@ const heroCaption = (hero: TrackingHero): string => {
   }
 };
 
-const badgeLabel = (hero: TrackingHero): string =>
-  hero.badge === 'handoff' ? kitchenStatusLabel('Out for delivery') : t(`tracking.badge.${hero.badge}`);
+const badgeLabel = (hero: TrackingHero, flow: OrderFlow): string =>
+  hero.badge === 'handoff' ? kitchenStatusLabel('Out for delivery') : orderText(`tracking.badge.${hero.badge}`, flow);
 
 const TABLE_STAGE_ICON: Record<TableStage, IconName> = { preparing: 'clock', ready: 'bell', served: 'check' };
 
@@ -158,7 +160,7 @@ export function LiveOrderScreen() {
             <View style={styles.fresh}>
               <Icon name="leaf" size={14} color={colors.success} />
               <AppText variant="label" color="textMuted" style={styles.upper}>
-                {t('tracking.deliveredFresh')}
+                {orderText('tracking.deliveredFresh', customerFlow(order))}
               </AppText>
             </View>
           )}
@@ -170,13 +172,14 @@ export function LiveOrderScreen() {
 
 function Hero({ order }: { order: CustomerOrder }) {
   const hero = trackingHero(order.status);
+  const flow = customerFlow(order);
   const done = hero.stage === 'delivered';
   const calm = done || hero.stage === 'ready';
   return (
     <View style={[styles.card, styles.hero]}>
       {hasScene(hero.stage) ? (
         <View style={[styles.picture, styles.pictureScene]}>
-          <StageScene stage={hero.stage} label={heroCaption(hero)} />
+          <StageScene stage={hero.stage} label={heroCaption(hero, flow)} flow={flow} />
         </View>
       ) : (
         <View style={styles.picture}>
@@ -184,7 +187,7 @@ function Hero({ order }: { order: CustomerOrder }) {
             <Icon name={STAGE_ICON[hero.stage]} size={34} color={colors.accentPressed} />
           </View>
           <AppText variant="captionStrong" align="center">
-            {heroCaption(hero)}
+            {heroCaption(hero, flow)}
           </AppText>
         </View>
       )}
@@ -195,18 +198,22 @@ function Hero({ order }: { order: CustomerOrder }) {
           <View style={[styles.badge, calm ? styles.badgeCalm : styles.badgeBusy]}>
             <View style={[styles.badgeDot, { backgroundColor: calm ? colors.success : colors.accent }]} />
             <AppText variant="label" color={calm ? 'success' : 'accentPressed'} style={styles.upper}>
-              {badgeLabel(hero)}
+              {badgeLabel(hero, flow)}
             </AppText>
           </View>
-          <AppText variant="h2">{t(`headings.tracking.${hero.title}`)}</AppText>
+          <AppText variant="h2">{orderText(`headings.tracking.${hero.title}`, flow)}</AppText>
           <AppText variant="caption" color="textMuted">
-            {t(`tracking.desc.${hero.desc}`)}
+            {orderText(`tracking.desc.${hero.desc}`, flow)}
           </AppText>
         </View>
       </View>
 
       <StageBar
-        stages={TRACKING_STAGES.map(stage => ({ key: stage, icon: STAGE_ICON[stage], label: t(`tracking.stage.${stage}`) }))}
+        stages={TRACKING_STAGES.map(stage => ({
+          key: stage,
+          icon: STAGE_ICON[stage],
+          label: orderText(`tracking.stage.${stage}`, flow),
+        }))}
         index={hero.index}
         done={done}
       />
@@ -255,7 +262,7 @@ function TableHero({ order }: { order: CustomerOrder }) {
 }
 
 function CancelledHero({ order }: { order: CustomerOrder }) {
-  const notice = kitchenNotice('Cancelled');
+  const notice = kitchenNotice('Cancelled', undefined, customerFlow(order));
   return (
     <View style={[styles.card, styles.hero]}>
       <View style={[styles.picture, styles.pictureCancelled]}>

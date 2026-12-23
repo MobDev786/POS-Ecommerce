@@ -424,5 +424,65 @@
     "unavailableHint": "Objednávanie hlasom nie je na tomto telefóne dostupné. Môžete objednať z menu.",
     "openSettings": "Otvoriť nastavenia",
     "notAdded": "Momentálne nie je k dispozícii, preto nebolo pridané: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Obchod prijal vašu objednávku a pripravuje ju.",
+        "onTheWay": "Vaša objednávka opustila obchod.",
+        "delivered": "Užite si svoju objednávku!",
+        "cancelled": "Obchod túto objednávku zrušil."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Čakáme na obchod. Môžete ďalej nakupovať."
+      },
+      "flow": {
+        "accepted": "Obchod prijíma"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Čakáme na obchod…",
+          "text": "Vaša objednávka bola odoslaná. Potvrdíme ju, hneď ako ju obchod prijme."
+        },
+        "completing": {
+          "text": "Obchod prijal vašu objednávku. Potvrdzujeme vašu platbu."
+        },
+        "completed": {
+          "text": "Vaša objednávka je potvrdená a obchod ju teraz pripravuje."
+        },
+        "cancelled": {
+          "text": "Obchod nemohol prijať vašu objednávku. Nič nebolo účtované."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Obchod",
+      "keepShopping": "Nemusíte tu čakať. Nakupujte ďalej, dáme vám vedieť, keď obchod odpovie.",
+      "stage": {
+        "pending": "Čakáme na obchod",
+        "slow": "Stále čakáme na obchod"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Obchod starostlivo vychystáva a balí váš tovar.",
+        "delivered": "Dúfame, že sa vám bude páčiť!"
+      },
+      "kitchenWorking": "Vychystávame váš tovar",
+      "badge": {
+        "kitchen": "Vychystáva sa"
+      },
+      "stage": {
+        "preparing": "Vychystávanie"
+      },
+      "deliveredFresh": "Doručené so starostlivosťou"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Vaša objednávka sa vychystáva"
+      }
+    }
   }
 }

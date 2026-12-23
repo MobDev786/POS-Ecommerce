@@ -7,6 +7,7 @@ import {
   isOpen,
   missedRejections,
   nextAction,
+  orderIdentity,
   orderKey,
   pruneOrders,
   timedOutOrders,
@@ -81,7 +82,7 @@ export function createOrderRunner(deps: RunnerDeps) {
     deps.dispatch(orderUpdated({ key, changes, now: deps.now() }));
   const names = (order: OrderInProgress) => ({
     no: order.receiptCode || String(order.orderId),
-    store: order.storeName || IN_PROGRESS.theRestaurant,
+    store: orderIdentity(order).store,
   });
   const rejectedToast = (order: OrderInProgress) =>
     deps.toast({

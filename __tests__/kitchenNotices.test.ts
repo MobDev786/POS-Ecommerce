@@ -57,6 +57,16 @@ describe('kitchenUpdateNotice', () => {
     });
   });
 
+  it("words a shop's order for a shop", () => {
+    const shop = order({ businessTypeId: 13, restaurant: 'Buzztill Market' });
+    expect(kitchenUpdateNotice(shop, update({ statusName: 'Out for delivery' }))?.message).toBe(
+      'Buzztill Market: Your order has left the store.',
+    );
+    expect(kitchenUpdateNotice(order({ restaurant: undefined }), update({ statusName: 'Out for delivery' }))?.message).toBe(
+      'Your order has left the restaurant.',
+    );
+  });
+
   it('names the item when only one item moves on', () => {
     expect(kitchenUpdateNotice(order(), update({ trackItemId: 902, isAll: false, statusName: 'Cancelled', reason: 'Sold out' }))).toEqual({
       key: 'kitchen:hash#182:902:Cancelled',

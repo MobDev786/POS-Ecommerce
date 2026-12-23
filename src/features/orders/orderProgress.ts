@@ -2,7 +2,8 @@ import { STATUS_ACCEPTED, STATUS_REJECTED } from '../checkout/hubEvents';
 import type { CustomerOrder } from './customerOrder';
 import type { KitchenStatus } from './orderTracking';
 import i18n, { t } from '../../i18n/setup';
-import { CHECKOUT } from '../ordersInProgress/copy';
+import { CHECKOUT, storeCopy } from '../ordersInProgress/copy';
+import { orderText, type OrderFlow } from './orderFlow';
 import type { IconName } from '../../components/ui/Icon';
 import type { BadgeTone } from '../../components/ui/Badge';
 import { ORDER_STATUS } from '../../constants/orderStatus';
@@ -51,13 +52,17 @@ const NOTICE_KEY: Record<KitchenStatus, string> = {
   Cancelled: 'cancelled',
 };
 
-/** What the customer is told when an order moves on, as the web's notices. */
-export function kitchenNotice(status: KitchenStatus, reason?: string): { type: 'success' | 'error'; title: string; message: string } {
+/** What the customer is told when an order moves on, as the web's notices, worded for the store (orderFlow). */
+export function kitchenNotice(
+  status: KitchenStatus,
+  reason?: string,
+  flow: OrderFlow = 'food',
+): { type: 'success' | 'error'; title: string; message: string } {
   const key = NOTICE_KEY[status];
   return {
     type: status === 'Cancelled' ? 'error' : 'success',
     title: t(`orders.notice.${key}Title`),
-    message: status === 'Cancelled' && reason ? reason : t(`orders.notice.${key}`),
+    message: status === 'Cancelled' && reason ? reason : orderText(`orders.notice.${key}`, flow),
   };
 }
 
@@ -228,13 +233,13 @@ const STEP_STATES: Record<ProgressStage, [StepState, StepState, StepState, StepS
   placed: ['done', 'todo', 'todo', 'todo'],
 };
 
-export function orderSteps(stage: ProgressStage): ProgressStep[] {
+export function orderSteps(stage: ProgressStage, flow: OrderFlow = 'food'): ProgressStep[] {
   const [sent, accept, payment, prepare] = STEP_STATES[stage];
   return [
     { key: 'sent', label: CHECKOUT.flow.sent, state: sent, icon: 'check' },
     {
       key: 'accept',
-      label: accept === 'rejected' ? t('app.orders.rejected') : CHECKOUT.flow.accepted,
+      label: accept === 'rejected' ? t('app.orders.rejected') : storeCopy(flow).accepted,
       state: accept,
       icon: 'store',
     },

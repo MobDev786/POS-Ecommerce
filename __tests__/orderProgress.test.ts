@@ -200,6 +200,11 @@ describe('orderSteps', () => {
     ]);
     expect(orderSteps('rejected')[1].label).toBe('Rejected');
   });
+
+  it("says the store accepts a shop's order", () => {
+    expect(orderSteps('waiting', 'retail')[1].label).toBe('Store accepts');
+    expect(orderSteps('rejected', 'retail')[1].label).toBe('Rejected');
+  });
 });
 
 describe('stageForStatusId', () => {
@@ -301,5 +306,13 @@ describe('kitchen statuses', () => {
       message: 'Out of stock',
     });
     expect(kitchenNotice('Cancelled').message).toBe('The restaurant cancelled this order.');
+  });
+
+  it("words a shop's order for a shop", () => {
+    expect(kitchenNotice('Preparing', undefined, 'retail').message).toBe('The store accepted your order and is getting it ready.');
+    expect(kitchenNotice('Delivered', undefined, 'retail').message).toBe('Enjoy your order!');
+    expect(kitchenNotice('Cancelled', undefined, 'retail').message).toBe('The store cancelled this order.');
+    expect(kitchenNotice('Cancelled', 'Out of stock', 'retail').message).toBe('Out of stock');
+    expect(kitchenNotice('Ready', undefined, 'retail').message).toBe('Your order is ready.');
   });
 });

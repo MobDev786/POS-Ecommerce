@@ -434,5 +434,65 @@
     "unavailableHint": "Níl ordú le guth ar fáil ar an bhfón seo. Is féidir leat ordú ón mbiachlár ina ionad.",
     "openSettings": "Oscail socruithe",
     "notAdded": "Níl sé ar fáil faoi láthair, mar sin níor cuireadh leis: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Ghlac an siopa le d'ordú agus tá sé á réiteach.",
+        "onTheWay": "D'fhág d'ordú an siopa.",
+        "delivered": "Bain sult as d'ordú!",
+        "cancelled": "Chealaigh an siopa an t-ordú seo."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Ag fanacht leis an siopa. Is féidir leat leanúint ar aghaidh ag siopadóireacht."
+      },
+      "flow": {
+        "accepted": "Glacann an siopa leis"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Ag fanacht leis an siopa…",
+          "text": "Seoladh d'ordú. Deimhneoimid é chomh luath is a ghlacann an siopa leis."
+        },
+        "completing": {
+          "text": "Ghlac an siopa le d'ordú. Táimid ag deimhniú d'íocaíochta."
+        },
+        "completed": {
+          "text": "Tá d'ordú deimhnithe agus tá an siopa á réiteach anois."
+        },
+        "cancelled": {
+          "text": "Níorbh fhéidir leis an siopa glacadh le d'ordú. Níor gearradh aon táille."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "An siopa",
+      "keepShopping": "Ní gá fanacht anseo. Lean ort ag siopadóireacht, cuirfimid in iúl duit nuair a fhreagraíonn an siopa.",
+      "stage": {
+        "pending": "Ag fanacht leis an siopa",
+        "slow": "Fós ag fanacht leis an siopa"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Tá an siopa ag bailiú agus ag pacáil d'earraí go cúramach.",
+        "delivered": "Tá súil againn go dtaitneoidh sé leat!"
+      },
+      "kitchenWorking": "D'earraí á mbailiú",
+      "badge": {
+        "kitchen": "Á bhailiú"
+      },
+      "stage": {
+        "preparing": "Bailiú"
+      },
+      "deliveredFresh": "Seachadta go cúramach"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Tá d'ordú á bhailiú"
+      }
+    }
   }
 }

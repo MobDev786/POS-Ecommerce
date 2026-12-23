@@ -6,8 +6,9 @@ import type { CustomerOrder } from '../orders/customerOrder';
 import { STATUS_WAITING } from '../orders/orderProgress';
 import { shownStatus, type KitchenStatus } from '../orders/orderTracking';
 import { t } from '../../i18n/setup';
-import { IN_PROGRESS } from './copy';
-import { suffixId } from '../../services/remote/mappers/common';
+import { IN_PROGRESS, storeCopy } from './copy';
+import { decodeMerchantId, suffixId } from '../../services/remote/mappers/common';
+import { merchantFlow } from '../orders/orderFlow';
 
 /**
  * Orders in progress, as the web storefront keeps them: one entry per store
@@ -337,6 +338,12 @@ export function ordersFailureView(isError: boolean, listed: number): 'none' | 'n
   return listed > 0 ? 'notice' : 'panel';
 }
 
+/** The order's store's business type, from its merchant id, when it has one. */
+const businessTypeOf = (order: OrderInProgress): Pick<CustomerOrder, 'businessTypeId'> => {
+  const { businessTypeID } = decodeMerchantId(order.merchantId ?? '');
+  return businessTypeID ? { businessTypeId: businessTypeID } : {};
+};
+
 /** "Table 21" on a row from a table order: the table link's id, until the sales log gives the POS's name. */
 const tableOf = (order: OrderInProgress): Pick<CustomerOrder, 'table' | 'tableNumber'> => {
   if (order.tableId == null) {
@@ -368,9 +375,10 @@ export function localWaitingOrders(
       siteHash: order.siteHash,
       receiptCode: order.receiptCode || String(order.orderId),
       restaurant: order.storeName || undefined,
+      ...businessTypeOf(order),
       placedAt: localStamp(placedAt(order)),
       statusId: STATUS_WAITING,
-      statusName: IN_PROGRESS.stage[stage(order, now).id === 'slow' ? 'slow' : 'pending'],
+      statusName: storeCopy(merchantFlow(order.merchantId)).stage(stage(order, now).id === 'slow' ? 'slow' : 'pending'),
       status: 'Preparing' as const,
       waiting: true,
       ...tableOf(order),
@@ -403,6 +411,7 @@ export function localAcceptedOrder(order: OrderInProgress): CustomerOrder {
     siteHash: order.siteHash,
     receiptCode: order.receiptCode || String(order.orderId),
     restaurant: order.storeName || undefined,
+    ...businessTypeOf(order),
     placedAt: localStamp(placedAt(order)),
     statusId: order.statusId ?? STATUS_ACCEPTED,
     status,
@@ -495,7 +504,10 @@ export type OrdersSummary = {
 
 /** How an order is named to the customer: its store and its number. */
 export function orderIdentity(order: OrderInProgress): { store: string; code: string } {
-  return { store: order.storeName || IN_PROGRESS.theRestaurant, code: order.receiptCode || String(order.orderId) };
+  return {
+    store: order.storeName || storeCopy(merchantFlow(order.merchantId)).theRestaurant,
+    code: order.receiptCode || String(order.orderId),
+  };
 }
 
 /** A confirmed order's kitchen status, as My orders has it, by its key there (orderDetailKey). */

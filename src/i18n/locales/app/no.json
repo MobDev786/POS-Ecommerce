@@ -404,5 +404,65 @@
     "unavailableHint": "Bestilling med stemmen er ikke tilgjengelig på denne telefonen. Du kan bestille fra menyen i stedet.",
     "openSettings": "Åpne innstillinger",
     "notAdded": "Ikke tilgjengelig akkurat nå, så ikke lagt til: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Butikken har godtatt bestillingen din og gjør den klar.",
+        "onTheWay": "Bestillingen din har forlatt butikken.",
+        "delivered": "Kos deg med bestillingen!",
+        "cancelled": "Butikken har kansellert denne bestillingen."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Venter på butikken. Du kan fortsette å handle."
+      },
+      "flow": {
+        "accepted": "Butikken godtar"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Venter på butikken…",
+          "text": "Bestillingen din er sendt. Vi bekrefter den så snart butikken godtar."
+        },
+        "completing": {
+          "text": "Butikken har godtatt bestillingen din. Vi bekrefter betalingen."
+        },
+        "completed": {
+          "text": "Bestillingen din er bekreftet, og butikken gjør den klar nå."
+        },
+        "cancelled": {
+          "text": "Butikken kunne ikke godta bestillingen din. Ingenting ble trukket."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Butikken",
+      "keepShopping": "Du trenger ikke vente her. Fortsett å handle, vi gir beskjed når butikken svarer.",
+      "stage": {
+        "pending": "Venter på butikken",
+        "slow": "Venter fortsatt på butikken"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Butikken plukker og pakker varene dine med omhu.",
+        "delivered": "Vi håper du liker den!"
+      },
+      "kitchenWorking": "Varene dine plukkes",
+      "badge": {
+        "kitchen": "Plukkes"
+      },
+      "stage": {
+        "preparing": "Plukking"
+      },
+      "deliveredFresh": "Levert med omhu"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Bestillingen din plukkes"
+      }
+    }
   }
 }

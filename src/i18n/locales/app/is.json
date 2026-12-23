@@ -404,5 +404,65 @@
     "unavailableHint": "Raddpöntun er ekki í boði í þessum síma. Þú getur pantað af matseðlinum í staðinn.",
     "openSettings": "Opna stillingar",
     "notAdded": "Ekki í boði núna, svo því var ekki bætt við: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Verslunin samþykkti pöntunina þína og er að taka hana til.",
+        "onTheWay": "Pöntunin þín er farin frá versluninni.",
+        "delivered": "Njóttu pöntunarinnar!",
+        "cancelled": "Verslunin hætti við þessa pöntun."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Beðið eftir versluninni. Þú getur haldið áfram að versla."
+      },
+      "flow": {
+        "accepted": "Verslunin samþykkir"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Beðið eftir versluninni…",
+          "text": "Pöntunin þín hefur verið send. Við staðfestum hana um leið og verslunin samþykkir."
+        },
+        "completing": {
+          "text": "Verslunin samþykkti pöntunina þína. Við erum að staðfesta greiðsluna."
+        },
+        "completed": {
+          "text": "Pöntunin þín er staðfest og verslunin er að taka hana til núna."
+        },
+        "cancelled": {
+          "text": "Verslunin gat ekki samþykkt pöntunina þína. Ekkert var rukkað."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Verslunin",
+      "keepShopping": "Þú þarft ekki að bíða hér. Haltu áfram að versla, við látum þig vita þegar verslunin svarar.",
+      "stage": {
+        "pending": "Beðið eftir versluninni",
+        "slow": "Enn beðið eftir versluninni"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Verslunin tekur til og pakkar vörunum þínum af alúð.",
+        "delivered": "Vonandi líkar þér hún!"
+      },
+      "kitchenWorking": "Verið að taka vörurnar til",
+      "badge": {
+        "kitchen": "Í tiltekt"
+      },
+      "stage": {
+        "preparing": "Tiltekt"
+      },
+      "deliveredFresh": "Afhent af alúð"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Verið er að taka pöntunina til"
+      }
+    }
   }
 }

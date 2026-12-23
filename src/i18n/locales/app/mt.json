@@ -434,5 +434,65 @@
     "unavailableHint": "L-ordni bil-vuċi mhux disponibbli fuq dan il-mowbajl. Tista' tordna mill-menu minflok.",
     "openSettings": "Iftaħ is-settings",
     "notAdded": "Mhux disponibbli bħalissa, għalhekk ma żdidniex: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Il-ħanut aċċetta l-ordni tiegħek u qed jippreparaha.",
+        "onTheWay": "L-ordni tiegħek telqet mill-ħanut.",
+        "delivered": "Igawdi l-ordni tiegħek!",
+        "cancelled": "Il-ħanut ikkanċella din l-ordni."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Qed nistennew il-ħanut. Tista' tkompli tixtri."
+      },
+      "flow": {
+        "accepted": "Il-ħanut jaċċetta"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Qed nistennew il-ħanut…",
+          "text": "L-ordni tiegħek intbagħtet. Nikkonfermawha hekk kif il-ħanut jaċċettaha."
+        },
+        "completing": {
+          "text": "Il-ħanut aċċetta l-ordni tiegħek. Qed nikkonfermaw il-ħlas tiegħek."
+        },
+        "completed": {
+          "text": "L-ordni tiegħek hija kkonfermata u l-ħanut qed jippreparaha issa."
+        },
+        "cancelled": {
+          "text": "Il-ħanut ma setax jaċċetta l-ordni tiegħek. Ma ġie ddebitat xejn."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Il-ħanut",
+      "keepShopping": "M'hemmx għalfejn tistenna hawn. Kompli ixtri, ngħarrfuk meta l-ħanut iwieġeb.",
+      "stage": {
+        "pending": "Qed nistennew il-ħanut",
+        "slow": "Għadna nistennew il-ħanut"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Il-ħanut qed jiġbor u jippakkja l-oġġetti tiegħek b'attenzjoni.",
+        "delivered": "Nittamaw li togħġbok!"
+      },
+      "kitchenWorking": "Qed jinġabru l-oġġetti tiegħek",
+      "badge": {
+        "kitchen": "Qed jinġabar"
+      },
+      "stage": {
+        "preparing": "Ġbir"
+      },
+      "deliveredFresh": "Ikkunsinnat b'attenzjoni"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "L-ordni tiegħek qed tinġabar"
+      }
+    }
   }
 }

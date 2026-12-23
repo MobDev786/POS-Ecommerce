@@ -404,5 +404,65 @@
     "unavailableHint": "Encomendar por voz não está disponível neste telemóvel. Podes encomendar pelo menu.",
     "openSettings": "Abrir definições",
     "notAdded": "Indisponível neste momento, por isso não foi adicionado: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "A loja aceitou o seu pedido e está a prepará-lo.",
+        "onTheWay": "O seu pedido saiu da loja.",
+        "delivered": "Aproveite a sua encomenda!",
+        "cancelled": "A loja cancelou este pedido."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "À espera da loja. Pode continuar a comprar."
+      },
+      "flow": {
+        "accepted": "A loja aceita"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "À espera da loja…",
+          "text": "O seu pedido foi enviado. Vamos confirmá-lo assim que a loja o aceitar."
+        },
+        "completing": {
+          "text": "A loja aceitou o seu pedido. Estamos a confirmar o pagamento."
+        },
+        "completed": {
+          "text": "O seu pedido está confirmado e a loja está a prepará-lo agora."
+        },
+        "cancelled": {
+          "text": "A loja não conseguiu aceitar o seu pedido. Nada foi cobrado."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "A loja",
+      "keepShopping": "Não precisa de esperar aqui. Continue a comprar, avisamos quando a loja responder.",
+      "stage": {
+        "pending": "À espera da loja",
+        "slow": "Ainda à espera da loja"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "A loja está a separar e embalar os seus artigos com cuidado.",
+        "delivered": "Esperamos que goste!"
+      },
+      "kitchenWorking": "A separar os seus artigos",
+      "badge": {
+        "kitchen": "Em separação"
+      },
+      "stage": {
+        "preparing": "Separação"
+      },
+      "deliveredFresh": "Entregue com cuidado"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "O seu pedido está a ser separado"
+      }
+    }
   }
 }

@@ -404,5 +404,65 @@
     "unavailableHint": "Beställning med rösten är inte tillgänglig på den här telefonen. Du kan beställa från menyn i stället.",
     "openSettings": "Öppna inställningar",
     "notAdded": "Inte tillgängligt just nu, så det lades inte till: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Butiken har tagit emot din beställning och gör i ordning den.",
+        "onTheWay": "Din beställning har lämnat butiken.",
+        "delivered": "Hoppas du gillar din beställning!",
+        "cancelled": "Butiken har avbokat den här beställningen."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Väntar på butiken. Du kan fortsätta handla."
+      },
+      "flow": {
+        "accepted": "Butiken accepterar"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Väntar på butiken…",
+          "text": "Din beställning har skickats. Vi bekräftar den så snart butiken accepterar."
+        },
+        "completing": {
+          "text": "Butiken har tagit emot din beställning. Vi bekräftar din betalning."
+        },
+        "completed": {
+          "text": "Din beställning är bekräftad och butiken gör i ordning den nu."
+        },
+        "cancelled": {
+          "text": "Butiken kunde inte ta emot din beställning. Inget har debiterats."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Butiken",
+      "keepShopping": "Du behöver inte vänta här. Fortsätt handla, vi meddelar dig när butiken svarar.",
+      "stage": {
+        "pending": "Väntar på butiken",
+        "slow": "Väntar fortfarande på butiken"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Butiken plockar och packar dina varor med omsorg.",
+        "delivered": "Hoppas du blir nöjd!"
+      },
+      "kitchenWorking": "Dina varor plockas",
+      "badge": {
+        "kitchen": "Plockas"
+      },
+      "stage": {
+        "preparing": "Plockning"
+      },
+      "deliveredFresh": "Levererat med omsorg"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Din beställning plockas"
+      }
+    }
   }
 }

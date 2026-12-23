@@ -424,5 +424,65 @@
     "unavailableHint": "Zamawianie głosem nie jest dostępne na tym telefonie. Możesz zamówić z menu.",
     "openSettings": "Otwórz ustawienia",
     "notAdded": "Obecnie niedostępne, więc nie dodano: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Sklep przyjął Twoje zamówienie i je kompletuje.",
+        "onTheWay": "Twoje zamówienie opuściło sklep.",
+        "delivered": "Ciesz się swoim zamówieniem!",
+        "cancelled": "Sklep anulował to zamówienie."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Czekamy na sklep. Możesz dalej robić zakupy."
+      },
+      "flow": {
+        "accepted": "Sklep przyjmuje"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Czekamy na sklep…",
+          "text": "Twoje zamówienie zostało wysłane. Potwierdzimy je, gdy tylko sklep je przyjmie."
+        },
+        "completing": {
+          "text": "Sklep przyjął Twoje zamówienie. Potwierdzamy płatność."
+        },
+        "completed": {
+          "text": "Twoje zamówienie jest potwierdzone, a sklep właśnie je kompletuje."
+        },
+        "cancelled": {
+          "text": "Sklep nie mógł przyjąć Twojego zamówienia. Nic nie zostało pobrane."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Sklep",
+      "keepShopping": "Nie musisz tu czekać. Rób dalej zakupy, damy znać, gdy sklep odpowie.",
+      "stage": {
+        "pending": "Czekamy na sklep",
+        "slow": "Wciąż czekamy na sklep"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Sklep starannie kompletuje i pakuje Twoje produkty.",
+        "delivered": "Mamy nadzieję, że Ci się spodoba!"
+      },
+      "kitchenWorking": "Kompletowanie produktów",
+      "badge": {
+        "kitchen": "W kompletacji"
+      },
+      "stage": {
+        "preparing": "Kompletacja"
+      },
+      "deliveredFresh": "Dostarczone z troską"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Twoje zamówienie jest kompletowane"
+      }
+    }
   }
 }

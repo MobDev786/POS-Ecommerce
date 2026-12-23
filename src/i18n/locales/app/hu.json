@@ -404,5 +404,65 @@
     "unavailableHint": "A hangalapú rendelés nem érhető el ezen a telefonon. Rendelhet a menüből is.",
     "openSettings": "Beállítások megnyitása",
     "notAdded": "Jelenleg nem elérhető, ezért nem került hozzáadásra: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Az üzlet elfogadta a rendelésedet, és összekészíti.",
+        "onTheWay": "A rendelésed elhagyta az üzletet.",
+        "delivered": "Élvezd a rendelésedet!",
+        "cancelled": "Az üzlet törölte ezt a rendelést."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Várakozás az üzletre. Nyugodtan vásárolj tovább."
+      },
+      "flow": {
+        "accepted": "Az üzlet elfogadja"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Várakozás az üzletre…",
+          "text": "A rendelésedet elküldtük. Amint az üzlet elfogadja, visszaigazoljuk."
+        },
+        "completing": {
+          "text": "Az üzlet elfogadta a rendelésedet. Megerősítjük a fizetést."
+        },
+        "completed": {
+          "text": "A rendelésed visszaigazolva, az üzlet most készíti össze."
+        },
+        "cancelled": {
+          "text": "Az üzlet nem tudta elfogadni a rendelésedet. Semmit sem terheltünk."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Az üzlet",
+      "keepShopping": "Nem kell itt várnod. Vásárolj tovább, szólunk, amint az üzlet válaszol.",
+      "stage": {
+        "pending": "Várakozás az üzletre",
+        "slow": "Még mindig várunk az üzletre"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Az üzlet gondosan összeszedi és becsomagolja a termékeidet.",
+        "delivered": "Reméljük, tetszeni fog!"
+      },
+      "kitchenWorking": "Termékeid összeszedése",
+      "badge": {
+        "kitchen": "Összekészítés alatt"
+      },
+      "stage": {
+        "preparing": "Összekészítés"
+      },
+      "deliveredFresh": "Gondosan kiszállítva"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "A rendelésedet összekészítik"
+      }
+    }
   }
 }

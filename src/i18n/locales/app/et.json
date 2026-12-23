@@ -404,5 +404,65 @@
     "unavailableHint": "Häälega tellimine pole selles telefonis saadaval. Saad tellida menüüst.",
     "openSettings": "Ava seaded",
     "notAdded": "Praegu pole saadaval, seega ei lisatud: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Pood võttis teie tellimuse vastu ja paneb selle kokku.",
+        "onTheWay": "Teie tellimus on poest lahkunud.",
+        "delivered": "Nautige oma tellimust!",
+        "cancelled": "Pood tühistas selle tellimuse."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Ootame poodi. Võite edasi osta."
+      },
+      "flow": {
+        "accepted": "Pood kinnitab"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Ootame poodi…",
+          "text": "Teie tellimus on saadetud. Kinnitame selle kohe, kui pood selle vastu võtab."
+        },
+        "completing": {
+          "text": "Pood võttis teie tellimuse vastu. Kinnitame teie makse."
+        },
+        "completed": {
+          "text": "Teie tellimus on kinnitatud ja pood paneb selle nüüd kokku."
+        },
+        "cancelled": {
+          "text": "Pood ei saanud teie tellimust vastu võtta. Midagi ei võetud tasuks."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Pood",
+      "keepShopping": "Siin pole vaja oodata. Ostke edasi, anname teada, kui pood vastab.",
+      "stage": {
+        "pending": "Ootame poodi",
+        "slow": "Ootame endiselt poodi"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Pood kogub ja pakib teie tooted hoolikalt.",
+        "delivered": "Loodame, et see meeldib teile!"
+      },
+      "kitchenWorking": "Teie tooteid kogutakse",
+      "badge": {
+        "kitchen": "Komplekteerimisel"
+      },
+      "stage": {
+        "preparing": "Komplekteerimine"
+      },
+      "deliveredFresh": "Hoolikalt kohale toodud"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Teie tellimust komplekteeritakse"
+      }
+    }
   }
 }

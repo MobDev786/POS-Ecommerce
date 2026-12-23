@@ -404,5 +404,65 @@
     "unavailableHint": "Sesle sipariş bu telefonda kullanılamıyor. Bunun yerine menüden sipariş verebilirsiniz.",
     "openSettings": "Ayarları aç",
     "notAdded": "Şu anda mevcut değil, bu yüzden eklenmedi: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Mağaza siparişinizi kabul etti ve hazırlıyor.",
+        "onTheWay": "Siparişiniz mağazadan çıktı.",
+        "delivered": "Siparişinizin keyfini çıkarın!",
+        "cancelled": "Mağaza bu siparişi iptal etti."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Mağaza bekleniyor. Alışverişe devam edebilirsiniz."
+      },
+      "flow": {
+        "accepted": "Mağaza onaylar"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Mağaza bekleniyor…",
+          "text": "Siparişiniz gönderildi. Mağaza kabul eder etmez onaylayacağız."
+        },
+        "completing": {
+          "text": "Mağaza siparişinizi kabul etti. Ödemenizi onaylıyoruz."
+        },
+        "completed": {
+          "text": "Siparişiniz onaylandı ve mağaza şimdi hazırlıyor."
+        },
+        "cancelled": {
+          "text": "Mağaza siparişinizi kabul edemedi. Hiçbir ücret alınmadı."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Mağaza",
+      "keepShopping": "Burada beklemenize gerek yok. Alışverişe devam edin, mağaza yanıt verince size haber vereceğiz.",
+      "stage": {
+        "pending": "Mağaza bekleniyor",
+        "slow": "Mağaza hâlâ bekleniyor"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Mağaza ürünlerinizi özenle topluyor ve paketliyor.",
+        "delivered": "Umarız beğenirsiniz!"
+      },
+      "kitchenWorking": "Ürünleriniz toplanıyor",
+      "badge": {
+        "kitchen": "Toplanıyor"
+      },
+      "stage": {
+        "preparing": "Toplama"
+      },
+      "deliveredFresh": "Özenle teslim edildi"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Siparişiniz toplanıyor"
+      }
+    }
   }
 }

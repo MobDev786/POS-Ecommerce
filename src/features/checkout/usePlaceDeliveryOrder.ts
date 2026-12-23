@@ -10,7 +10,8 @@ import { deliveryOrderStop, shownOrderError, withAccountContact, type OrderError
 import { useAddressBook } from '../addresses/addressBook';
 import { isSessionExpired, selectSession, signedOut } from '../auth/authSlice';
 import { linePricesUpdated, selectBasketStores, storeLinesRemoved } from '../basket/basketSlice';
-import { CHECKOUT } from '../ordersInProgress/copy';
+import { CHECKOUT, storeCopy } from '../ordersInProgress/copy';
+import { basketFlow, merchantFlow } from '../orders/orderFlow';
 import { useOrdersInProgress } from '../ordersInProgress/OrderRunnerProvider';
 import { shouldResumeAfterSignIn } from '../promotions/orderGate';
 import type { BasketPromotions } from '../promotions/useBasketPromotions';
@@ -128,7 +129,7 @@ export function usePlaceDeliveryOrder(promotions: BasketPromotions) {
           key: `checkout:${keys.join('-')}:placed`,
           type: 'info',
           title: CHECKOUT.placedTitle,
-          message: CHECKOUT.placedMessage,
+          message: storeCopy(basketFlow(result.placed.map(order => merchantFlow(order.merchantId)))).placedMessage,
         });
         navigation.navigate('WaitingForRestaurant', { keys });
       }

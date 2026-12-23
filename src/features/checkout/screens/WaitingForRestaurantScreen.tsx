@@ -10,7 +10,8 @@ import { t } from '../../../i18n/setup';
 import type { RootStackParamList } from '../../../navigation/types';
 import { TrackingView } from '../../orders/components/TrackingView';
 import { orderSteps, type ProgressStage } from '../../orders/orderProgress';
-import { CHECKOUT, IN_PROGRESS } from '../../ordersInProgress/copy';
+import { IN_PROGRESS, storeCopy } from '../../ordersInProgress/copy';
+import { basketFlow, merchantFlow } from '../../orders/orderFlow';
 import { OrdersInProgressList, useNow } from '../../ordersInProgress/components/OrdersInProgressList';
 import { useOrdersInProgress } from '../../ordersInProgress/OrderRunnerProvider';
 import {
@@ -45,7 +46,9 @@ export function WaitingForRestaurantScreen() {
   const orders = useMemo(() => (keys ? all.filter(order => keys.includes(order.key)) : all), [all, keys]);
   const now = useNow();
   const scenario = scenarioOf(orders);
-  const copy = CHECKOUT.scenario[scenario];
+  const flow = basketFlow(orders.map(order => merchantFlow(order.merchantId)));
+  const words = storeCopy(flow);
+  const copy = words.scenario(scenario);
   const done = scenario === 'completed' || scenario === 'completing';
   const cancelled = scenario === 'cancelled';
   // One confirmed order: it can be followed live from here.
@@ -79,8 +82,8 @@ export function WaitingForRestaurantScreen() {
       title={copy.title}
       text={copy.text}
       summary={orders.length === 1 ? <OrderIdentityRow order={orders[0]} /> : undefined}
-      steps={orderSteps(STAGE[scenario])}
-      note={scenario === 'waiting' ? { icon: 'bell', text: IN_PROGRESS.keepShopping } : undefined}
+      steps={orderSteps(STAGE[scenario], flow)}
+      note={scenario === 'waiting' ? { icon: 'bell', text: words.keepShopping } : undefined}
       footer={
         <>
           {tracked ? (

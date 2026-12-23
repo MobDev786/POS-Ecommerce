@@ -404,5 +404,65 @@
     "unavailableHint": "Bestelle mat der Stëmm ass op dësem Telefon net disponibel. Du kanns iwwert d'Menü bestellen.",
     "openSettings": "Astellungen opmaachen",
     "notAdded": "Elo net disponibel, dofir net derbäigesat: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "De Buttek huet Är Bestellung ugeholl a stellt se zesummen.",
+        "onTheWay": "Är Bestellung huet de Buttek verlooss.",
+        "delivered": "Vill Freed mat Ärer Bestellung!",
+        "cancelled": "De Buttek huet dës Bestellung annuléiert."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Waarden op de Buttek. Dir kënnt weider akafen."
+      },
+      "flow": {
+        "accepted": "Buttek hëlt un"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Waarden op de Buttek…",
+          "text": "Är Bestellung gouf geschéckt. Mir confirméieren se, soubal de Buttek se unhëlt."
+        },
+        "completing": {
+          "text": "De Buttek huet Är Bestellung ugeholl. Mir confirméieren Är Bezuelung."
+        },
+        "completed": {
+          "text": "Är Bestellung ass confirméiert an de Buttek stellt se elo zesummen."
+        },
+        "cancelled": {
+          "text": "De Buttek konnt Är Bestellung net unhuelen. Et gouf näischt verrechent."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "De Buttek",
+      "keepShopping": "Dir musst hei net waarden. Kaaft weider an, mir soen Iech Bescheed, soubal de Buttek äntwert.",
+      "stage": {
+        "pending": "Waarden op de Buttek",
+        "slow": "Ëmmer nach waarden op de Buttek"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "De Buttek stellt Är Artikele suergfälteg zesummen a paakt se an.",
+        "delivered": "Mir hoffen, et gefält Iech!"
+      },
+      "kitchenWorking": "Är Artikele ginn zesummegestallt",
+      "badge": {
+        "kitchen": "Gëtt zesummegestallt"
+      },
+      "stage": {
+        "preparing": "Zesummestellen"
+      },
+      "deliveredFresh": "Suergfälteg geliwwert"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Är Bestellung gëtt zesummegestallt"
+      }
+    }
   }
 }

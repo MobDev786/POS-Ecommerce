@@ -394,5 +394,65 @@
     "unavailableHint": "Gọi món bằng giọng nói không khả dụng trên điện thoại này. Bạn có thể gọi món từ thực đơn.",
     "openSettings": "Mở cài đặt",
     "notAdded": "Hiện không có sẵn nên chưa được thêm: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Cửa hàng đã nhận đơn của bạn và đang chuẩn bị.",
+        "onTheWay": "Đơn hàng của bạn đã rời cửa hàng.",
+        "delivered": "Chúc bạn hài lòng với đơn hàng!",
+        "cancelled": "Cửa hàng đã hủy đơn hàng này."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Đang chờ cửa hàng. Bạn có thể tiếp tục mua sắm."
+      },
+      "flow": {
+        "accepted": "Cửa hàng xác nhận"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Đang chờ cửa hàng…",
+          "text": "Đơn hàng của bạn đã được gửi. Chúng tôi sẽ xác nhận ngay khi cửa hàng chấp nhận."
+        },
+        "completing": {
+          "text": "Cửa hàng đã nhận đơn của bạn. Chúng tôi đang xác nhận thanh toán."
+        },
+        "completed": {
+          "text": "Đơn hàng của bạn đã được xác nhận và cửa hàng đang chuẩn bị."
+        },
+        "cancelled": {
+          "text": "Cửa hàng không thể nhận đơn của bạn. Bạn không bị trừ tiền."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Cửa hàng",
+      "keepShopping": "Không cần chờ ở đây. Hãy tiếp tục mua sắm, chúng tôi sẽ báo khi cửa hàng phản hồi.",
+      "stage": {
+        "pending": "Đang chờ cửa hàng",
+        "slow": "Vẫn đang chờ cửa hàng"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Cửa hàng đang soạn và đóng gói sản phẩm của bạn cẩn thận.",
+        "delivered": "Mong bạn sẽ thích!"
+      },
+      "kitchenWorking": "Đang soạn sản phẩm của bạn",
+      "badge": {
+        "kitchen": "Đang soạn hàng"
+      },
+      "stage": {
+        "preparing": "Soạn hàng"
+      },
+      "deliveredFresh": "Giao hàng tận tâm"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Đơn hàng của bạn đang được soạn"
+      }
+    }
   }
 }

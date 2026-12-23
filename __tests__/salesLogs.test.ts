@@ -3,6 +3,7 @@ import { appendOrderPage, historyHasMore, loadsNextOnItsOwn, nextOlderPage, with
 import {
   mapSalesLogs,
   orderPageFromEnvelope,
+  withBusinessTypes,
   ordersFromEnvelope,
   SALES_LOGS_OUTLET,
   salesLogsBody,
@@ -183,6 +184,15 @@ describe('paged sales logs', () => {
       hasMore: false,
       totalRecords: 0,
     });
+  });
+
+  it("gives each order its store's business type, where a store list named it", () => {
+    const read = orderPageFromEnvelope(page([ORDER_279, ORDER_232], {}), 1);
+    const [known] = read.orders;
+    const typed = withBusinessTypes(read, siteHash => (siteHash === known.siteHash ? 13 : undefined));
+    expect(typed.orders.find(order => order.key === known.key)?.businessTypeId).toBe(13);
+    expect(typed.orders.filter(order => order.siteHash !== known.siteHash).every(order => order.businessTypeId === undefined)).toBe(true);
+    expect(typed.page).toBe(read.page);
   });
 
   it('treats an answer without paging fields as the whole list', () => {

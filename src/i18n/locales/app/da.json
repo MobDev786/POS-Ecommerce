@@ -404,5 +404,65 @@
     "unavailableHint": "Bestilling med stemmen er ikke tilgængelig på denne telefon. Du kan bestille fra menuen i stedet.",
     "openSettings": "Åbn indstillinger",
     "notAdded": "Ikke tilgængelig lige nu, så ikke tilføjet: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Butikken har accepteret din ordre og gør den klar.",
+        "onTheWay": "Din ordre har forladt butikken.",
+        "delivered": "God fornøjelse med din ordre!",
+        "cancelled": "Butikken har annulleret denne ordre."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Venter på butikken. Du kan handle videre."
+      },
+      "flow": {
+        "accepted": "Butikken accepterer"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Venter på butikken…",
+          "text": "Din ordre er sendt. Vi bekræfter den, så snart butikken accepterer."
+        },
+        "completing": {
+          "text": "Butikken har accepteret din ordre. Vi bekræfter din betaling."
+        },
+        "completed": {
+          "text": "Din ordre er bekræftet, og butikken gør den klar nu."
+        },
+        "cancelled": {
+          "text": "Butikken kunne ikke acceptere din ordre. Der er ikke trukket noget."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Butikken",
+      "keepShopping": "Du behøver ikke vente her. Handl videre, vi giver besked, når butikken svarer.",
+      "stage": {
+        "pending": "Venter på butikken",
+        "slow": "Venter stadig på butikken"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Butikken plukker og pakker dine varer med omhu.",
+        "delivered": "Vi håber, du bliver glad for den!"
+      },
+      "kitchenWorking": "Dine varer plukkes",
+      "badge": {
+        "kitchen": "Plukkes"
+      },
+      "stage": {
+        "preparing": "Plukning"
+      },
+      "deliveredFresh": "Leveret med omhu"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Din ordre bliver plukket"
+      }
+    }
   }
 }

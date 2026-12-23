@@ -404,5 +404,65 @@
     "unavailableHint": "Äänitilaus ei ole käytettävissä tässä puhelimessa. Voit tilata ruokalistasta.",
     "openSettings": "Avaa asetukset",
     "notAdded": "Ei saatavilla juuri nyt, joten ei lisätty: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Kauppa hyväksyi tilauksesi ja valmistelee sitä.",
+        "onTheWay": "Tilauksesi on lähtenyt kaupasta.",
+        "delivered": "Nauti tilauksestasi!",
+        "cancelled": "Kauppa peruutti tämän tilauksen."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Odotetaan kauppaa. Voit jatkaa ostoksia."
+      },
+      "flow": {
+        "accepted": "Kauppa hyväksyy"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Odotetaan kauppaa…",
+          "text": "Tilauksesi on lähetetty. Vahvistamme sen heti, kun kauppa hyväksyy sen."
+        },
+        "completing": {
+          "text": "Kauppa hyväksyi tilauksesi. Vahvistamme maksuasi."
+        },
+        "completed": {
+          "text": "Tilauksesi on vahvistettu ja kauppa valmistelee sitä nyt."
+        },
+        "cancelled": {
+          "text": "Kauppa ei voinut hyväksyä tilaustasi. Mitään ei veloitettu."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Kauppa",
+      "keepShopping": "Täällä ei tarvitse odottaa. Jatka ostoksia, ilmoitamme kun kauppa vastaa.",
+      "stage": {
+        "pending": "Odotetaan kauppaa",
+        "slow": "Odotetaan yhä kauppaa"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Kauppa kerää ja pakkaa tuotteesi huolella.",
+        "delivered": "Toivottavasti pidät siitä!"
+      },
+      "kitchenWorking": "Tuotteitasi kerätään",
+      "badge": {
+        "kitchen": "Keräilyssä"
+      },
+      "stage": {
+        "preparing": "Keräily"
+      },
+      "deliveredFresh": "Toimitettu huolella"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Tilaustasi kerätään"
+      }
+    }
   }
 }

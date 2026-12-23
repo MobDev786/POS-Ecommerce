@@ -229,6 +229,9 @@ describe('the app\'s own copy of an accepted order', () => {
     expect(order.waiting).toBeFalsy();
     expect(order.items).toEqual([expect.objectContaining({ name: 'Sprite, 330ml', quantity: 1, price: 987 })]);
     expect(localAcceptedOrder({ ...accepted, kitchen: 'Ready' }).status).toBe('Ready');
+    expect(order.businessTypeId).toBe(4);
+    expect(localAcceptedOrder({ ...accepted, merchantId: '13.349.512' as MerchantId }).businessTypeId).toBe(13);
+    expect(localAcceptedOrder({ ...accepted, merchantId: '' as MerchantId }).businessTypeId).toBeUndefined();
     // Served in store is not delivered: an online order stops at Ready, a table order is served.
     expect(localAcceptedOrder({ ...accepted, kitchen: 'Delivered' }).status).toBe('Ready');
     expect(localAcceptedOrder({ ...accepted, tableId: 21 }).status).toBe('Preparing');
@@ -501,6 +504,15 @@ describe('localWaitingOrders', () => {
     const [row] = localWaitingOrders([makeOrder({ createdAt: NOW - 4 * MIN })], [], NOW);
     expect(row.statusName).toBe('Still waiting for the restaurant');
   });
+
+  it("carries its store's business type, and says store for a shop's order", () => {
+    expect(localWaitingOrders([waiting], [], waiting.createdAt + MIN)[0].businessTypeId).toBe(4);
+    const shop = makeOrder({ merchantId: '13.349.512' as MerchantId, createdAt: NOW - MIN });
+    const [row] = localWaitingOrders([shop], [], NOW);
+    expect(row.businessTypeId).toBe(13);
+    expect(row.statusName).toBe('Waiting for the store');
+    expect(localWaitingOrders([{ ...shop, createdAt: NOW - 4 * MIN }], [], NOW)[0].statusName).toBe('Still waiting for the store');
+  });
 });
 
 describe('showsOrderList', () => {
@@ -570,6 +582,11 @@ describe('orderIdentity', () => {
 
   it('falls back to the order id when there is no receipt number yet', () => {
     expect(orderIdentity(makeOrder({ receiptCode: '', orderId: 57 })).code).toBe('57');
+  });
+
+  it("calls a nameless store the restaurant or the store, by what it sells", () => {
+    expect(orderIdentity(makeOrder({ storeName: '' })).store).toBe('The restaurant');
+    expect(orderIdentity(makeOrder({ storeName: '', merchantId: '13.349.512' as MerchantId })).store).toBe('The store');
   });
 });
 

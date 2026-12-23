@@ -31,6 +31,8 @@ export type CustomerOrder = {
   receiptCode: string;
   /** outletName: the outlet it was ordered from. */
   restaurant?: string;
+  /** The store's business type (GetBusinessTypes), when known: how the order is worded (orderFlow). */
+  businessTypeId?: number;
   /** paymentMethod, as the backend names it. */
   payment?: string;
   /** sellDate, as the backend sends it. */

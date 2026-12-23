@@ -414,5 +414,65 @@
     "unavailableHint": "Наручивање гласом није доступно на овом телефону. Можете наручити из менија.",
     "openSettings": "Отвори подешавања",
     "notAdded": "Тренутно није доступно, па није додато: {{items}}."
+  },
+  "retail": {
+    "orders": {
+      "notice": {
+        "confirmed": "Prodavnica je prihvatila vašu porudžbinu i priprema je.",
+        "onTheWay": "Vaša porudžbina je napustila prodavnicu.",
+        "delivered": "Uživajte u svojoj porudžbini!",
+        "cancelled": "Prodavnica je otkazala ovu porudžbinu."
+      }
+    },
+    "checkout": {
+      "toast": {
+        "placedMessage": "Čekamo prodavnicu. Možete nastaviti kupovinu."
+      },
+      "flow": {
+        "accepted": "Prodavnica prihvata"
+      },
+      "scenario": {
+        "waiting": {
+          "title": "Čekamo prodavnicu…",
+          "text": "Vaša porudžbina je poslata. Potvrdićemo je čim je prodavnica prihvati."
+        },
+        "completing": {
+          "text": "Prodavnica je prihvatila vašu porudžbinu. Potvrđujemo vaše plaćanje."
+        },
+        "completed": {
+          "text": "Vaša porudžbina je potvrđena i prodavnica je sada priprema."
+        },
+        "cancelled": {
+          "text": "Prodavnica nije mogla da prihvati vašu porudžbinu. Ništa nije naplaćeno."
+        }
+      }
+    },
+    "inProgress": {
+      "theRestaurant": "Prodavnica",
+      "keepShopping": "Ne morate da čekate ovde. Nastavite kupovinu, javićemo vam kad prodavnica odgovori.",
+      "stage": {
+        "pending": "Čekamo prodavnicu",
+        "slow": "Još čekamo prodavnicu"
+      }
+    },
+    "tracking": {
+      "desc": {
+        "preparing": "Prodavnica pažljivo prikuplja i pakuje vaše artikle.",
+        "delivered": "Nadamo se da će vam se dopasti!"
+      },
+      "kitchenWorking": "Prikupljamo vaše artikle",
+      "badge": {
+        "kitchen": "Prikuplja se"
+      },
+      "stage": {
+        "preparing": "Prikupljanje"
+      },
+      "deliveredFresh": "Dostavljeno s pažnjom"
+    },
+    "headings": {
+      "tracking": {
+        "cooking": "Vaša porudžbina se prikuplja"
+      }
+    }
   }
 }
