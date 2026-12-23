@@ -11,9 +11,11 @@ export type VenuePlan = readonly ('load' | 'skip' | 'wait')[];
 /** What a venue the catalog skipped reads as: loaded, with nothing in it, so it is hidden. */
 const SKIPPED: VenueItems = { products: [] };
 
-const argFor = (venue: CategoryVenue): VenueItemsArg => ({
+/** A venue's request: its first items, or its whole menu (`full`, when a tag is picked). */
+const argFor = (venue: CategoryVenue, full: boolean): VenueItemsArg => ({
   merchantId: venue.merchant.id,
   soleOutlet: venue.soleOutlet,
+  ...(full ? { full: true } : {}),
 });
 
 /** What a venue's request that failed outright reads as: no items, never a failed page. */
@@ -25,7 +27,11 @@ const FAILED: VenueItems = { products: [] };
  * (or while the plan waits), so rows, and the chips built from them, fill in
  * as each venue answers. A venue the plan skips is asked nothing and has none.
  */
-export function useVenueRows(venues: readonly CategoryVenue[] | undefined, plan?: VenuePlan): VenueRow[] {
+export function useVenueRows(
+  venues: readonly CategoryVenue[] | undefined,
+  plan?: VenuePlan,
+  full = false,
+): VenueRow[] {
   const dispatch = useAppDispatch();
   // The plan as one string, so the loads restart only when it changes.
   const planKey = plan?.join(',') ?? '';
@@ -37,9 +43,9 @@ export function useVenueRows(venues: readonly CategoryVenue[] | undefined, plan?
     const steps = planKey ? planKey.split(',') : [];
     const requests = venues
       .filter((_, index) => (steps[index] ?? 'load') === 'load')
-      .map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue))));
+      .map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue, full))));
     return () => requests.forEach(request => request.unsubscribe());
-  }, [dispatch, venues, planKey]);
+  }, [dispatch, venues, planKey, full]);
 
   const answers = useAppSelector(
     state =>
@@ -48,7 +54,7 @@ export function useVenueRows(venues: readonly CategoryVenue[] | undefined, plan?
         if (plan?.[index] === 'skip') {
           return SKIPPED;
         }
-        const result = merchantsApi.endpoints.getVenueItems.select(argFor(venue))(state);
+        const result = merchantsApi.endpoints.getVenueItems.select(argFor(venue, full))(state);
         return result.isError ? FAILED : result.data;
       }),
     shallowEqual,
@@ -74,12 +80,13 @@ export function useVenueRows(venues: readonly CategoryVenue[] | undefined, plan?
 export function useRefetchVenueItems(
   venues: readonly CategoryVenue[] | undefined,
   plan?: VenuePlan,
+  full = false,
 ): () => Promise<unknown> {
   const dispatch = useAppDispatch();
   return useCallback(() => {
     const requests = (venues ?? [])
       .filter((_, index) => (plan?.[index] ?? 'load') === 'load')
-      .map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue), { forceRefetch: true })));
+      .map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue, full), { forceRefetch: true })));
     return Promise.allSettled(requests).finally(() => requests.forEach(request => request.unsubscribe()));
-  }, [dispatch, venues, plan]);
+  }, [dispatch, venues, plan, full]);
 }

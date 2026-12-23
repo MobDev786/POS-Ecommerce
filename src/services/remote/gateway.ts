@@ -372,13 +372,20 @@ const handlers: Record<string, Handler> = {
     return categoryVenues(stores) satisfies CategoryVenue[];
   },
 
-  /** One venue's first items. A failure is an empty list: one venue never fails the page. */
+  /**
+   * One venue's first items, or (full: 'true') its whole menu, every page: a
+   * tag's items can sit anywhere in a menu, and no API returns just them.
+   * A failure is an empty list: one venue never fails the page.
+   */
   'venue-items': async (request, context): Promise<VenueItems> => {
     const merchantId = param(request, 'merchantId') as MerchantId;
     const soleOutlet = param(request, 'soleOutlet') === 'true';
+    const full = param(request, 'full') === 'true';
     const { businessTypeID, storeRequestID, outletID } = decodeMerchantId(merchantId);
     const read = async (id: MerchantId) =>
-      (await fetchStoreCatalogue(id, 1, context, CATEGORY_ITEMS_PER_PLACE))?.[0];
+      full
+        ? (await fetchFullCatalogue(id, context))?.[0]
+        : (await fetchStoreCatalogue(id, 1, context, CATEGORY_ITEMS_PER_PLACE))?.[0];
 
     try {
       let store = await read(merchantId);

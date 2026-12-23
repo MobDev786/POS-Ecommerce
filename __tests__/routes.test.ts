@@ -184,3 +184,52 @@ describe('search, narrowed by the product catalog', () => {
     expect(asked.indexOf(search!)).toBeLessThan(asked.indexOf(menus[0]));
   });
 });
+
+describe('venue-items, whole menu for a tag', () => {
+  const page = (ids: number[], hasMoreProducts: boolean) => ({
+    msgCode: 'GENERAL_SUCCESS',
+    data: {
+      stores: [
+        {
+          storeRequestID: 348,
+          storeName: 'Antalya',
+          hasMoreProducts,
+          productsByCategory: [
+            { categoryID: 1, categoryName: 'Mains', products: ids.map(id => ({ productID: String(id), productName: `Item ${id}`, retailPrice: 5, isActiveOnSale: true })) },
+          ],
+        },
+      ],
+    },
+  });
+  const serve = (pages: unknown[]) => {
+    const bodies: Record<string, unknown>[] = [];
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      const body = JSON.parse(String(init?.body));
+      bodies.push(body);
+      const json = pages[Math.min(Number(body.productPageNo) - 1, pages.length - 1)];
+      return { ok: true, status: 200, text: async () => JSON.stringify(json) } as Response;
+    });
+    return bodies;
+  };
+  const ask = (params: Record<string, string>) => {
+    const found = resolveGatewayHandler({ url: 'venue-items', method: 'GET', params } as never)!;
+    return found.handler(found.request, { token: null }) as Promise<{ products: { name: string }[] }>;
+  };
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('reads only the first items without a tag', async () => {
+    const bodies = serve([page([1, 2], true)]);
+    const answer = await ask({ merchantId: '20.348.1', soleOutlet: 'false' });
+    expect(answer.products).toHaveLength(2);
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatchObject({ productPageNo: 1, productPageSize: 12 });
+  });
+
+  it('reads every page of the menu when asked for all of it', async () => {
+    const bodies = serve([page([1, 2], true), page([3, 4], false)]);
+    const answer = await ask({ merchantId: '20.348.1', soleOutlet: 'false', full: 'true' });
+    expect(answer.products.map(product => product.name)).toEqual(['Item 1', 'Item 2', 'Item 3', 'Item 4']);
+    expect(bodies.map(body => body.productPageNo)).toEqual([1, 2]);
+  });
+});

@@ -35,7 +35,8 @@ export type CategoryVenue = {
   soleOutlet: boolean;
 };
 
-export type VenueItemsArg = { merchantId: MerchantId; soleOutlet: boolean };
+/** `full`: the whole menu, not just the first items (a tag is picked). */
+export type VenueItemsArg = { merchantId: MerchantId; soleOutlet: boolean; full?: boolean };
 
 /** A venue's first items, and its hours read from its catalogue when that loaded. */
 export type VenueItems = {

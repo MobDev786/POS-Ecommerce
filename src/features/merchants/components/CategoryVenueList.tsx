@@ -79,8 +79,10 @@ export function CategoryVenueList({ categoryId, eyebrow, title, initialTag }: Ca
     : 'wait';
   const plan = query.data ? venuePlan(query.data, gate) : undefined;
 
-  const rows = useVenueRows(query.data, plan);
-  const refetchItems = useRefetchVenueItems(query.data, plan);
+  // A tag's items can be anywhere in a menu: with one picked, each venue loads its whole menu.
+  const full = picked !== null;
+  const rows = useVenueRows(query.data, plan, full);
+  const refetchItems = useRefetchVenueItems(query.data, plan, full);
   const { refreshing, onRefresh } = usePullRefresh(query.refetch, refetchItems);
 
   const chips = useMemo(() => subCategoriesOf(rows), [rows]);
