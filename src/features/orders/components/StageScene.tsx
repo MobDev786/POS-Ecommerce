@@ -1,7 +1,6 @@
 import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing,
   FadeIn,
   useAnimatedStyle,
   useDerivedValue,
@@ -17,8 +16,8 @@ import type { SceneStage } from '../orderTracking';
  * The live order's picture for the two kitchen stages, drawn in the app's
  * navy and orange instead of an icon and a line of words:
  *
- * - Kitchen: a pot on the hob, its lid rattling, steam rising and the flame
- *   flickering under it, over a slowly breathing halo.
+ * - Kitchen: a chef behind the counter chops a carrot, tips it into the pan
+ *   and tosses it twice over the flame until the steam rises.
  * - Packed: the packing told as a loop: food dropped into a paper bag, the
  *   top folded and sealed, then a green tick to say it's ready.
  *
@@ -57,74 +56,238 @@ function Halo({ breath }: { breath: SharedValue<number> }) {
   return <Animated.View style={[styles.halo, style]} />;
 }
 
+/**
+ * 0 → 1 across [from, to], eased; held at either end. The easing has no
+ * default: a worklet can't see a default parameter's outside value.
+ */
+function span(p: number, from: number, to: number, ease: (t: number) => number): number {
+  'worklet';
+  return ease(Math.min(1, Math.max(0, (p - from) / (to - from))));
+}
+
 // ─── Kitchen ────────────────────────────────────────────────────────────────
 
-const STEAM_X = [58, 74, 90] as const;
-const FLAME_X = [64, 75, 86] as const;
+/** One round of cooking, then it starts again. */
+const COOK_CYCLE = 5600;
+/** Where the story rests when nothing may move: the food in the pan, on the heat. */
+const COOK_STILL = 0.6;
+/** The chef's face; like the kraft, the one colour here that isn't the app's own. */
+const SKIN = '#F1C7A1';
 
+// The board and the carrot on it (stage coordinates).
+const CARROT = { left: 18, top: 89, height: 8, end: 48 } as const;
+/** Each chop: when the knife comes down, and where. */
+const CHOPS = [
+  { at: 0.06, x: 44 },
+  { at: 0.12, x: 38 },
+  { at: 0.18, x: 32 },
+  { at: 0.24, x: 26 },
+] as const;
+const CHOP_LENGTH = 0.05;
+/** Where each slice lands in the pan. */
+const PAN_SPOTS = [104, 111, 118, 125] as const;
+const PAN_FLOOR = 76;
+const SLICE = 8;
+/** The two tosses. */
+const TOSSES = [
+  [0.46, 0.58],
+  [0.62, 0.74],
+] as const;
+const TOSS_HEIGHT = [24, 30, 27, 21] as const;
+const PAN_FLAMES = [
+  { x: 106, tall: false },
+  { x: 116, tall: true },
+  { x: 126, tall: false },
+] as const;
+
+/** How far into a chop (0..1) the knife is down: quick down, slower up. */
+function knifeDown(p: number): number {
+  'worklet';
+  for (const chop of CHOPS) {
+    const local = (p - chop.at) / CHOP_LENGTH;
+    if (local >= 0 && local <= 1) return local < 0.4 ? local / 0.4 : 1 - (local - 0.4) / 0.6;
+  }
+  return 0;
+}
+
+/** How many chops have landed by now. */
+function chopsDone(p: number): number {
+  'worklet';
+  let done = 0;
+  for (const chop of CHOPS) if (p >= chop.at + CHOP_LENGTH * 0.4) done++;
+  return done;
+}
+
+/** The pan's flick at the start of each toss: up and tipped, then back. */
+function panFlick(p: number): number {
+  'worklet';
+  let flick = 0;
+  for (const toss of TOSSES) flick = Math.max(flick, Math.sin(Math.PI * span(p, toss[0] - 0.03, toss[0] + 0.07, EASE.linear)));
+  return flick;
+}
+
+/**
+ * The cooking, told in one loop by a chef behind the counter: a carrot
+ * chopped on the board, slice by slice; the slices tipped into the pan on the
+ * hob; two tosses that send them spinning up and back; then the steam rises
+ * and a sparkle says it's coming along. The chef looks at whatever they're
+ * working on.
+ */
 function KitchenScene() {
   const moving = useMotionAllowed();
   const breath = useLoop(2400, { enabled: moving, reverse: true, easing: EASE.inOut });
-  const rattle = useLoop(1400, { enabled: moving });
   const flicker = useLoop(420, { enabled: moving, reverse: true, easing: EASE.inOut });
+  const clock = useLoop(COOK_CYCLE, { enabled: moving });
+  const p = useDerivedValue(() => (moving ? clock.value : COOK_STILL));
 
-  // A rattle is two quick knocks, then the lid rests for the rest of the beat.
-  const lidStyle = useAnimatedStyle(() => {
-    const p = rattle.value;
-    const knock = p < 0.3 ? Math.sin((p / 0.3) * Math.PI * 4) : 0;
-    return { transform: [{ translateY: -Math.abs(knock) * 3 }, { rotate: `${knock * 4}deg` }] };
+  const chefStyle = useAnimatedStyle(() => {
+    // Looks down at the board while chopping, across at the pan after.
+    const toPan = span(p.value, 0.28, 0.4, EASE.inOut);
+    const chopping = p.value < 0.3 ? 1 - toPan : 0;
+    const tilt = -7 * chopping + 6 * toPan * (1 - span(p.value, 0.86, 0.95, EASE.inOut));
+    const nod = 1.5 * knifeDown(p.value) + 2 * panFlick(p.value);
+    return { transform: [{ translateY: nod }, { rotate: `${tilt}deg` }] };
+  });
+
+  const knifeStyle = useAnimatedStyle(() => {
+    const done = chopsDone(p.value);
+    const x = CHOPS[Math.min(done, CHOPS.length - 1)].x;
+    const away = span(p.value, 0.28, 0.34, EASE.inOut);
+    return {
+      opacity: 1 - away,
+      transform: [{ translateX: x - CHOPS[0].x }, { translateY: -11 + 11 * knifeDown(p.value) - 8 * away }],
+    };
+  });
+
+  const carrotStyle = useAnimatedStyle(() => {
+    const done = chopsDone(p.value);
+    const cut = done === 0 ? CARROT.end : CHOPS[done - 1].x;
+    return {
+      width: cut - CARROT.left,
+      opacity: span(p.value, 0, 0.04, EASE.out) * (1 - span(p.value, 0.93, 1, EASE.linear)),
+    };
+  });
+
+  const panStyle = useAnimatedStyle(() => {
+    const flick = panFlick(p.value);
+    return { transform: [{ translateY: -5 * flick }, { rotate: `${-7 * flick}deg` }] };
   });
 
   return (
     <>
       <Halo breath={breath} />
-      {STEAM_X.map((x, i) => (
-        <Steam key={x} x={x} delay={i * 520} moving={moving} />
-      ))}
-      <View style={styles.pot}>
-        <Svg width={120} height={80} viewBox="0 0 120 80">
-          <Rect x={8} y={36} width={16} height={9} rx={4.5} fill={colors.primaryMuted} />
-          <Rect x={96} y={36} width={16} height={9} rx={4.5} fill={colors.primaryMuted} />
-          <Path d="M22 30 H98 V58 Q98 74 82 74 H38 Q22 74 22 58 Z" fill={colors.primary} />
-          <Rect x={18} y={27} width={84} height={7} rx={3.5} fill={colors.primaryDark} />
-          <Path d="M33 42 V60" stroke={colors.textInverse} strokeOpacity={0.28} strokeWidth={4} strokeLinecap="round" />
-        </Svg>
-      </View>
-      <Animated.View style={[styles.lid, lidStyle]}>
-        <Svg width={92} height={26} viewBox="0 0 92 26">
-          <Path d="M4 24 Q46 -2 88 24 Z" fill={colors.accent} />
-          <Rect x={2} y={21} width={88} height={5} rx={2.5} fill={colors.accentPressed} />
-          <Circle cx={46} cy={7} r={5} fill={colors.accentPressed} />
+
+      <Animated.View style={[styles.chef, chefStyle]}>
+        <Svg width={64} height={70} viewBox="0 0 64 70">
+          <Path d="M2 70 Q2 46 32 44 Q62 46 62 70 Z" fill={colors.primary} />
+          <Path d="M24 45 L32 55 L40 45" fill={colors.surface} />
+          <Circle cx={27} cy={60} r={1.8} fill={colors.surface} />
+          <Circle cx={37} cy={60} r={1.8} fill={colors.surface} />
+          <Circle cx={32} cy={31} r={13} fill={SKIN} />
+          <Path d="M25.5 30 q2 -2.4 4 0 M34.5 30 q2 -2.4 4 0" stroke={colors.primary} strokeWidth={1.7} strokeLinecap="round" fill="none" />
+          <Path d="M28 36 q4 3 8 0" stroke={colors.primary} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+          <Circle cx={23} cy={11} r={7.5} fill={colors.surface} stroke={colors.border} strokeWidth={1} />
+          <Circle cx={41} cy={11} r={7.5} fill={colors.surface} stroke={colors.border} strokeWidth={1} />
+          <Circle cx={32} cy={8} r={9.5} fill={colors.surface} stroke={colors.border} strokeWidth={1} />
+          <Rect x={21} y={13} width={22} height={9} rx={2.5} fill={colors.surface} stroke={colors.border} strokeWidth={1} />
         </Svg>
       </Animated.View>
-      {FLAME_X.map((x, i) => (
-        <Flame key={x} x={x} tall={i === 1} flicker={flicker} />
+
+      <View style={styles.counter} />
+      <View style={styles.board} />
+      <Animated.View style={[styles.carrot, carrotStyle]}>
+        <View style={styles.carrotLeaf} />
+      </Animated.View>
+
+      {PAN_FLAMES.map(flame => (
+        <Flame key={flame.x} x={flame.x} tall={flame.tall} flicker={flicker} />
       ))}
+      <Animated.View style={[styles.pan, panStyle]}>
+        <Svg width={58} height={14} viewBox="0 0 58 14">
+          <Path d="M0 2 H38 Q38 12 28 12 H10 Q0 12 0 2 Z" fill={colors.primary} />
+          <Rect x={36} y={2} width={22} height={4} rx={2} fill={colors.primaryMuted} />
+          <Path d="M2 2 H36" stroke={colors.primaryDark} strokeWidth={2.4} strokeLinecap="round" />
+        </Svg>
+      </Animated.View>
+
+      {CHOPS.map((chop, index) => (
+        <Slice key={chop.x} index={index} p={p} />
+      ))}
+      {PAN_SPOTS.slice(0, 2).map((x, index) => (
+        <PanSteam key={x} x={x + 6 + index * 10} offset={index * 0.5} p={p} moving={moving} />
+      ))}
+
+      <Animated.View style={[styles.knife, knifeStyle]}>
+        <Svg width={22} height={30} viewBox="0 0 22 30">
+          <Path d="M6 10 H16 V26 Q16 29 13 29 H9 Q6 29 6 26 Z" fill={colors.borderStrong} />
+          <Path d="M8 12 V26" stroke={colors.textInverse} strokeOpacity={0.7} strokeWidth={1.5} strokeLinecap="round" />
+          <Rect x={8} y={4} width={6} height={8} rx={2} fill={colors.primary} />
+          <Circle cx={11} cy={5.5} r={5} fill={SKIN} />
+        </Svg>
+      </Animated.View>
+
+      <Sparkle left={130} top={50} size={12} at={0.8} p={p} />
     </>
   );
 }
 
-/** One wisp: rises from the lid, sways, and fades out. */
-function Steam({ x, delay, moving }: { x: number; delay: number; moving: boolean }) {
-  const rise = useLoop(1560, { enabled: moving, delay, easing: Easing.out(Easing.quad) });
+/**
+ * One carrot slice: cut from the carrot by its chop, tipped into the pan in
+ * an arc, tossed twice with the pan, then gone as the loop starts again.
+ */
+function Slice({ index, p }: { index: number; p: SharedValue<number> }) {
   const style = useAnimatedStyle(() => {
-    const p = rise.value;
-    if (!moving) return { opacity: 0.5, transform: [{ translateY: -10 }] };
+    const chop = CHOPS[index];
+    const cut = p.value >= chop.at + CHOP_LENGTH * 0.4;
+    // On the board: just right of where its chop came down, nudged off by the knife.
+    const boardX = chop.x + 1 + 2 * span(p.value, chop.at + 0.02, chop.at + 0.05, EASE.out);
+    const boardY = CARROT.top;
+
+    const move = span(p.value, 0.3 + index * 0.025, 0.37 + index * 0.025, EASE.inOut);
+    const panX = PAN_SPOTS[index];
+    let x = boardX + (panX - boardX) * move;
+    let y = boardY + (PAN_FLOOR - boardY) * move - 20 * Math.sin(Math.PI * move);
+    let turn = 180 * move;
+
+    // Riding the pan's flick, and flying on each toss.
+    y -= 5 * panFlick(p.value);
+    for (const toss of TOSSES) {
+      const t = span(p.value, toss[0], toss[1], EASE.linear);
+      if (t > 0 && t < 1) {
+        y -= TOSS_HEIGHT[index] * Math.sin(Math.PI * t);
+        x += (index % 2 === 0 ? -3 : 3) * Math.sin(Math.PI * t);
+        turn += 360 * t * (index % 2 === 0 ? 1 : -1);
+      }
+    }
     return {
-      opacity: p < 0.25 ? p / 0.25 : 1 - (p - 0.25) / 0.75,
-      transform: [{ translateY: -26 * p }, { translateX: Math.sin(p * Math.PI * 2) * 3 }, { scale: 0.8 + 0.4 * p }],
+      opacity: cut ? 1 - span(p.value, 0.93, 1, EASE.linear) : 0,
+      transform: [{ translateX: x }, { translateY: y }, { rotate: `${turn}deg` }],
+    };
+  });
+  return (
+    <Animated.View style={[styles.slice, style]}>
+      <Svg width={SLICE} height={SLICE} viewBox="0 0 8 8">
+        <Circle cx={4} cy={4} r={4} fill={colors.accent} />
+        <Circle cx={4} cy={4} r={1.8} fill={colors.accentBright} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/** Steam off the pan: only once the food is on the heat, rising and fading on the loop. */
+function PanSteam({ x, offset, p, moving }: { x: number; offset: number; p: SharedValue<number>; moving: boolean }) {
+  const style = useAnimatedStyle(() => {
+    const heat = span(p.value, 0.42, 0.5, EASE.out) * (1 - span(p.value, 0.9, 0.97, EASE.linear));
+    const rise = moving ? (p.value * (COOK_CYCLE / 1300) + offset) % 1 : 0.4;
+    return {
+      opacity: heat * (rise < 0.25 ? rise / 0.25 : 1 - (rise - 0.25) / 0.75),
+      transform: [{ translateY: -22 * rise }, { translateX: Math.sin(rise * Math.PI * 2) * 2.5 }, { scale: 0.8 + 0.4 * rise }],
     };
   });
   return (
     <Animated.View style={[styles.steam, { left: x - 6 }, style]}>
       <Svg width={12} height={26} viewBox="0 0 12 26">
-        <Path
-          d="M6 25 C1 19 11 15 6 9 C3 5 8 3 6 1"
-          stroke={colors.accentBright}
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          fill="none"
-        />
+        <Path d="M6 25 C1 19 11 15 6 9 C3 5 8 3 6 1" stroke={colors.accentBright} strokeWidth={2.4} strokeLinecap="round" fill="none" />
       </Svg>
     </Animated.View>
   );
@@ -137,8 +300,8 @@ function Flame({ x, tall, flicker }: { x: number; tall: boolean; flicker: Shared
     return { transform: [{ scaleY: 0.82 + 0.3 * f }, { scaleX: 1.05 - 0.1 * f }] };
   });
   return (
-    <Animated.View style={[styles.flame, tall ? styles.flameTall : styles.flameShort, { left: x - 5 }, style]}>
-      <Svg width={10} height={tall ? 16 : 12} viewBox="0 0 10 16" preserveAspectRatio="none">
+    <Animated.View style={[styles.flame, tall ? styles.flameTall : styles.flameShort, { left: x - 4 }, style]}>
+      <Svg width={8} height={tall ? 10 : 7} viewBox="0 0 10 16" preserveAspectRatio="none">
         <Path d="M5 0 C9 6 10 9 10 11 A5 5 0 0 1 0 11 C0 9 1 6 5 0 Z" fill={tall ? colors.accent : colors.accentBright} />
       </Svg>
     </Animated.View>
@@ -173,14 +336,6 @@ const FOLD = [0.42, 0.54] as const;
 const SEAL = [0.54, 0.62] as const;
 const TICK = [0.62, 0.7] as const;
 
-/**
- * 0 → 1 across [from, to], eased; held at either end. The easing has no
- * default: a worklet can't see a default parameter's outside value.
- */
-function span(p: number, from: number, to: number, ease: (t: number) => number): number {
-  'worklet';
-  return ease(Math.min(1, Math.max(0, (p - from) / (to - from))));
-}
 
 /**
  * The packing, told in one loop: an open paper bag, the food dropped in one
@@ -367,12 +522,44 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSoft,
   },
 
-  pot: { position: 'absolute', left: 20, top: 40 },
-  lid: { position: 'absolute', left: 34, top: 43 },
-  steam: { position: 'absolute', top: 20, width: 12, height: 26 },
-  flame: { position: 'absolute', width: 10, transformOrigin: 'bottom' },
-  flameTall: { height: 16, top: 112 },
-  flameShort: { height: 12, top: 116 },
+  chef: { position: 'absolute', left: 48, top: 36, width: 64, height: 70, transformOrigin: '50% 100%' },
+  counter: {
+    position: 'absolute',
+    left: 8,
+    top: 104,
+    width: W - 16,
+    height: 7,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primaryDark,
+  },
+  board: { position: 'absolute', left: 12, top: 97, width: 50, height: 7, borderRadius: 3, backgroundColor: '#D9B68A' },
+  carrot: {
+    position: 'absolute',
+    left: CARROT.left,
+    top: CARROT.top,
+    height: CARROT.height,
+    borderTopRightRadius: radii.pill,
+    borderBottomRightRadius: radii.pill,
+    borderTopLeftRadius: 3,
+    borderBottomLeftRadius: 3,
+    backgroundColor: colors.accent,
+  },
+  carrotLeaf: {
+    position: 'absolute',
+    left: -6,
+    top: 1,
+    width: 8,
+    height: 6,
+    borderRadius: radii.pill,
+    backgroundColor: colors.success,
+  },
+  knife: { position: 'absolute', left: CHOPS[0].x - 11, top: 62, width: 22, height: 30 },
+  pan: { position: 'absolute', left: 98, top: 80, width: 58, height: 14, transformOrigin: '90% 30%' },
+  slice: { position: 'absolute', left: 0, top: 0, width: SLICE, height: SLICE },
+  steam: { position: 'absolute', top: 52, width: 12, height: 26 },
+  flame: { position: 'absolute', width: 8, transformOrigin: 'bottom' },
+  flameTall: { height: 10, top: 93 },
+  flameShort: { height: 7, top: 96 },
 
   ripple: {
     position: 'absolute',
