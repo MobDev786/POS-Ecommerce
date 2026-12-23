@@ -9,6 +9,7 @@ import Animated, {
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors, radii } from '../../../theme';
+import { Halo, KRAFT, sceneStyles, span, Sparkle } from './sceneParts';
 import { EASE, useLoop, useMotionAllowed } from '../../dineIn/components/welcome/motion';
 import type { SceneStage } from '../orderTracking';
 
@@ -25,10 +26,6 @@ import type { SceneStage } from '../orderTracking';
  * while the app is in the background; then the finished picture holds still.
  */
 
-const W = 160;
-const H = 130;
-const HALO = 120;
-
 type Props = { stage: SceneStage; label: string };
 
 function StageSceneBase({ stage, label }: Props) {
@@ -36,7 +33,7 @@ function StageSceneBase({ stage, label }: Props) {
     <Animated.View
       key={stage}
       entering={FadeIn.duration(280)}
-      style={styles.stage}
+      style={sceneStyles.stage}
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
@@ -46,24 +43,6 @@ function StageSceneBase({ stage, label }: Props) {
 }
 
 export const StageScene = memo(StageSceneBase);
-
-/** The soft disc behind both scenes, breathing in and out. */
-function Halo({ breath }: { breath: SharedValue<number> }) {
-  const style = useAnimatedStyle(() => ({
-    transform: [{ scale: 0.92 + 0.08 * breath.value }],
-    opacity: 0.75 + 0.25 * breath.value,
-  }));
-  return <Animated.View style={[styles.halo, style]} />;
-}
-
-/**
- * 0 → 1 across [from, to], eased; held at either end. The easing has no
- * default: a worklet can't see a default parameter's outside value.
- */
-function span(p: number, from: number, to: number, ease: (t: number) => number): number {
-  'worklet';
-  return ease(Math.min(1, Math.max(0, (p - from) / (to - from))));
-}
 
 // ─── Kitchen ────────────────────────────────────────────────────────────────
 
@@ -193,7 +172,7 @@ function KitchenScene() {
         </Svg>
       </Animated.View>
 
-      <View style={styles.counter} />
+      <View style={sceneStyles.counter} />
       <View style={styles.board} />
       <Animated.View style={[styles.carrot, carrotStyle]}>
         <View style={styles.carrotLeaf} />
@@ -310,9 +289,6 @@ function Flame({ x, tall, flicker }: { x: number; tall: boolean; flicker: Shared
 
 // ─── Packed ─────────────────────────────────────────────────────────────────
 
-/** Kraft paper, for the bag: the one colour here that isn't the app's own. */
-const KRAFT = { paper: '#D9B68A', fold: '#C9A06F', inside: '#A87E50', crease: '#9C7448' } as const;
-
 /** One telling of the packing, then it starts again. */
 const PACK_CYCLE = 5600;
 /** Where the story rests when nothing may move: packed, sealed and ticked. */
@@ -389,7 +365,7 @@ function PackedScene() {
   return (
     <>
       <Halo breath={breath} />
-      <Animated.View style={[styles.ripple, rippleStyle]} />
+      <Animated.View style={[sceneStyles.ripple, rippleStyle]} />
       <Animated.View style={[StyleSheet.absoluteFill, sceneStyle]}>
         <View style={styles.bagShadow} />
         <Animated.View style={[styles.bag, bagStyle]}>
@@ -494,45 +470,12 @@ const SPARKLES = [
   { left: 30, top: 98, size: 12, at: 0.72 },
 ] as const;
 
-/** A four-point star that twinkles twice once the bag is ready. */
-function Sparkle({ left, top, size, at, p }: { left: number; top: number; size: number; at: number; p: SharedValue<number> }) {
-  const style = useAnimatedStyle(() => {
-    const t = span(p.value, at, at + 0.2, EASE.linear);
-    const peak = t <= 0 || t >= 1 ? 0 : Math.abs(Math.sin(t * Math.PI * 2));
-    return { opacity: peak, transform: [{ scale: 0.3 + 0.7 * peak }, { rotate: `${t * 180}deg` }] };
-  });
-  return (
-    <Animated.View style={[styles.sparkle, { left, top, width: size, height: size }, style]}>
-      <Svg width={size} height={size} viewBox="0 0 24 24">
-        <Path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill={colors.accentBright} />
-      </Svg>
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
-  stage: { width: W, height: H, alignSelf: 'center' },
-  halo: {
-    position: 'absolute',
-    left: (W - HALO) / 2,
-    top: 12,
-    width: HALO,
-    height: HALO,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accentSoft,
-  },
+
 
   chef: { position: 'absolute', left: 48, top: 36, width: 64, height: 70, transformOrigin: '50% 100%' },
-  counter: {
-    position: 'absolute',
-    left: 8,
-    top: 104,
-    width: W - 16,
-    height: 7,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primaryDark,
-  },
-  board: { position: 'absolute', left: 12, top: 97, width: 50, height: 7, borderRadius: 3, backgroundColor: '#D9B68A' },
+
+  board: { position: 'absolute', left: 12, top: 97, width: 50, height: 7, borderRadius: 3, backgroundColor: KRAFT.paper },
   carrot: {
     position: 'absolute',
     left: CARROT.left,
@@ -561,16 +504,7 @@ const styles = StyleSheet.create({
   flameTall: { height: 10, top: 93 },
   flameShort: { height: 7, top: 96 },
 
-  ripple: {
-    position: 'absolute',
-    left: (W - HALO) / 2,
-    top: 12,
-    width: HALO,
-    height: HALO,
-    borderRadius: radii.pill,
-    borderWidth: 3,
-    borderColor: colors.accent,
-  },
+
   bagShadow: {
     position: 'absolute',
     left: BAG.left + 4,
@@ -599,5 +533,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sparkle: { position: 'absolute' },
 });

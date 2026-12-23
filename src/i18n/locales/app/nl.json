@@ -27,6 +27,8 @@
     "orderSentTitle": "Bestelling verstuurd naar tafel {{table}}",
     "orderSentMessage": "{{restaurant}} heeft je bestelling en brengt die naar je tafel.",
     "stepServed": "Naar je tafel gebracht",
+    "stageServed": "Geserveerd",
+    "liveReadyText": "Het komt eraan naar je tafel.",
     "orderReference": "Bestelling {{reference}}",
     "sendFailed": "We konden je bestelling niet versturen. Probeer het opnieuw.",
     "notNear": "Je moet bij {{restaurant}} zijn om aan deze tafel te bestellen.",

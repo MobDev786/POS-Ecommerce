@@ -27,6 +27,8 @@
     "orderSentTitle": "অর্ডার টেবিল {{table}}-এ পাঠানো হয়েছে",
     "orderSentMessage": "{{restaurant}} আপনার অর্ডার পেয়েছে এবং আপনার টেবিলে নিয়ে আসবে।",
     "stepServed": "আপনার টেবিলে পৌঁছে দেওয়া হবে",
+    "stageServed": "পরিবেশিত",
+    "liveReadyText": "আপনার টেবিলে আসছে।",
     "orderReference": "অর্ডার {{reference}}",
     "sendFailed": "অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন।",
     "notNear": "এই টেবিলে অর্ডার করতে আপনাকে {{restaurant}}-এ থাকতে হবে।",

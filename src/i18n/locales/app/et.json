@@ -27,6 +27,8 @@
     "orderSentTitle": "Tellimus saadetud lauda {{table}}",
     "orderSentMessage": "{{restaurant}} sai sinu tellimuse ja toob selle sinu lauda.",
     "stepServed": "Tuuakse teie lauda",
+    "stageServed": "Serveeritud",
+    "liveReadyText": "See on teel teie lauda.",
     "orderReference": "Tellimus {{reference}}",
     "sendFailed": "Tellimust ei õnnestunud saata. Proovi uuesti.",
     "notNear": "Sellesse lauda tellimiseks pead olema restoranis {{restaurant}}.",

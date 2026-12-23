@@ -28,6 +28,8 @@
     "orderSentTitle": "Comandă trimisă la masa {{table}}",
     "orderSentMessage": "{{restaurant}} a primit comanda ta și o va aduce la masă.",
     "stepServed": "Adus la masa dvs.",
+    "stageServed": "Servit",
+    "liveReadyText": "Este în drum spre masa ta.",
     "orderReference": "Comanda {{reference}}",
     "sendFailed": "Comanda nu a putut fi trimisă. Încearcă din nou.",
     "notNear": "Trebuie să fii la {{restaurant}} pentru a comanda la această masă.",

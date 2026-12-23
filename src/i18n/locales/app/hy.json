@@ -27,6 +27,8 @@
     "orderSentTitle": "Պատվերն ուղարկվել է {{table}} սեղանին",
     "orderSentMessage": "{{restaurant}}-ը ստացել է ձեր պատվերը և կբերի այն ձեր սեղանին։",
     "stepServed": "Բերվում է ձեր սեղանին",
+    "stageServed": "Մատուցված է",
+    "liveReadyText": "Ճանապարհին է դեպի ձեր սեղանը։",
     "orderReference": "Պատվեր {{reference}}",
     "sendFailed": "Չհաջողվեց ուղարկել պատվերը։ Փորձեք կրկին։",
     "notNear": "Այս սեղանին պատվիրելու համար պետք է լինեք {{restaurant}}-ում։",

@@ -27,6 +27,8 @@
     "orderSentTitle": "Поръчката е изпратена до маса {{table}}",
     "orderSentMessage": "{{restaurant}} получи поръчката ви и ще я донесе на масата ви.",
     "stepServed": "Донесено до масата ви",
+    "stageServed": "Сервирано",
+    "liveReadyText": "Идва към масата Ви.",
     "orderReference": "Поръчка {{reference}}",
     "sendFailed": "Не успяхме да изпратим поръчката ви. Опитайте отново.",
     "notNear": "Трябва да сте в {{restaurant}}, за да поръчате до тази маса.",

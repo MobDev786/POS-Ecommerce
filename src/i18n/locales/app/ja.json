@@ -26,6 +26,8 @@
     "orderSentTitle": "テーブル {{table}} に注文を送信しました",
     "orderSentMessage": "{{restaurant}} が注文を受け付けました。テーブルまでお持ちします。",
     "stepServed": "テーブルへお届け",
+    "stageServed": "提供済み",
+    "liveReadyText": "お席へお持ちしています。",
     "orderReference": "注文 {{reference}}",
     "sendFailed": "注文を送信できませんでした。もう一度お試しください。",
     "notNear": "このテーブルに注文するには {{restaurant}} の店内にいる必要があります。",

@@ -27,6 +27,8 @@
     "orderSentTitle": "آرڈر میز {{table}} پر بھیج دیا گیا",
     "orderSentMessage": "{{restaurant}} کو آپ کا آرڈر مل گیا ہے اور وہ اسے آپ کی میز پر لائے گا۔",
     "stepServed": "آپ کی میز پر لایا جائے گا",
+    "stageServed": "پیش کر دیا گیا",
+    "liveReadyText": "آپ کی میز کی طرف آ رہا ہے۔",
     "orderReference": "آرڈر {{reference}}",
     "sendFailed": "آرڈر نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔",
     "notNear": "اس میز پر آرڈر کرنے کے لیے آپ کو {{restaurant}} میں ہونا ضروری ہے۔",

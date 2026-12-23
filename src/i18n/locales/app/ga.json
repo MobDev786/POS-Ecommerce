@@ -30,6 +30,8 @@
     "orderSentTitle": "Ordú seolta chuig bord {{table}}",
     "orderSentMessage": "Fuair {{restaurant}} d'ordú agus tabharfaidh siad chuig do bhord é.",
     "stepServed": "Tugtha chuig do bhord",
+    "stageServed": "Seirbheáilte",
+    "liveReadyText": "Tá sé ar a bhealach chuig do bhord.",
     "orderReference": "Ordú {{reference}}",
     "sendFailed": "Níorbh fhéidir an t-ordú a sheoladh. Bain triail eile as.",
     "notNear": "Caithfidh tú a bheith in {{restaurant}} chun ordú chuig an mbord seo.",

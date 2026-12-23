@@ -28,6 +28,8 @@
     "orderSentTitle": "Narudžba poslana na stol {{table}}",
     "orderSentMessage": "{{restaurant}} je primio vašu narudžbu i donijet će je za vaš stol.",
     "stepServed": "Doneseno za vaš stol",
+    "stageServed": "Posluženo",
+    "liveReadyText": "Stiže za vaš stol.",
     "orderReference": "Narudžba {{reference}}",
     "sendFailed": "Nismo mogli poslati vašu narudžbu. Pokušajte ponovno.",
     "notNear": "Morate biti u {{restaurant}} da biste naručili za ovaj stol.",

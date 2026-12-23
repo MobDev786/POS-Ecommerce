@@ -27,6 +27,8 @@
     "orderSentTitle": "Pedido enviado para a mesa {{table}}",
     "orderSentMessage": "{{restaurant}} recebeu seu pedido e vai levá-lo à sua mesa.",
     "stepServed": "Servido na sua mesa",
+    "stageServed": "Servido",
+    "liveReadyText": "A caminho da sua mesa.",
     "orderReference": "Pedido {{reference}}",
     "sendFailed": "Não conseguimos enviar seu pedido. Tente novamente.",
     "notNear": "Você precisa estar em {{restaurant}} para pedir para esta mesa.",

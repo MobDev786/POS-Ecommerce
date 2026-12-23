@@ -27,6 +27,8 @@
     "orderSentTitle": "Porosia u dërgua te tavolina {{table}}",
     "orderSentMessage": "{{restaurant}} e mori porosinë tënde dhe do ta sjellë në tavolinë.",
     "stepServed": "Sillet në tavolinën tuaj",
+    "stageServed": "U shërbye",
+    "liveReadyText": "Po vjen në tryezën tuaj.",
     "orderReference": "Porosia {{reference}}",
     "sendFailed": "Porosia nuk u dërgua dot. Provo përsëri.",
     "notNear": "Duhet të jesh te {{restaurant}} për të porositur në këtë tavolinë.",

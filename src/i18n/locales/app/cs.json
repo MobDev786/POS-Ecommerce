@@ -29,6 +29,8 @@
     "orderSentTitle": "Objednávka odeslána ke stolu {{table}}",
     "orderSentMessage": "{{restaurant}} má vaši objednávku a přinese ji ke stolu.",
     "stepServed": "Doneseno ke stolu",
+    "stageServed": "Podáno",
+    "liveReadyText": "Už se nese k vašemu stolu.",
     "orderReference": "Objednávka {{reference}}",
     "sendFailed": "Objednávku se nepodařilo odeslat. Zkuste to znovu.",
     "notNear": "Abyste mohli objednat k tomuto stolu, musíte být v {{restaurant}}.",

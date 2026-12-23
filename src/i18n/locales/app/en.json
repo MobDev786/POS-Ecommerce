@@ -27,6 +27,8 @@
     "orderSentTitle": "Order sent to table {{table}}",
     "orderSentMessage": "{{restaurant}} has your order and will bring it to your table.",
     "stepServed": "Brought to your table",
+    "stageServed": "Served",
+    "liveReadyText": "On its way to your table.",
     "orderReference": "Order {{reference}}",
     "sendFailed": "We couldn't send your order. Please try again.",
     "notNear": "You need to be at {{restaurant}} to order to this table.",

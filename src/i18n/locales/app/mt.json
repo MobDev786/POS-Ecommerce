@@ -30,6 +30,8 @@
     "orderSentTitle": "Ordni mibgħuta lill-mejda {{table}}",
     "orderSentMessage": "{{restaurant}} irċieva l-ordni tiegħek u se jġibha fuq il-mejda.",
     "stepServed": "Jinġieb fuq il-mejda tiegħek",
+    "stageServed": "Servut",
+    "liveReadyText": "Fi triqtu lejn il-mejda tiegħek.",
     "orderReference": "Ordni {{reference}}",
     "sendFailed": "Ma stajniex nibagħtu l-ordni tiegħek. Erġa' pprova.",
     "notNear": "Trid tkun f'{{restaurant}} biex tordna lil din il-mejda.",

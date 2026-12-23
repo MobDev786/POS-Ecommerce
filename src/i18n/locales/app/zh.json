@@ -26,6 +26,8 @@
     "orderSentTitle": "订单已送至 {{table}} 号桌",
     "orderSentMessage": "{{restaurant}} 已收到你的订单，稍后会送到你的餐桌。",
     "stepServed": "送到您的餐桌",
+    "stageServed": "已上菜",
+    "liveReadyText": "正在送往您的餐桌。",
     "orderReference": "订单 {{reference}}",
     "sendFailed": "订单发送失败，请重试。",
     "notNear": "你需要在 {{restaurant}} 内才能为此餐桌点餐。",

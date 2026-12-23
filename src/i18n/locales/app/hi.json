@@ -27,6 +27,8 @@
     "orderSentTitle": "ऑर्डर टेबल {{table}} पर भेजा गया",
     "orderSentMessage": "{{restaurant}} को आपका ऑर्डर मिल गया है और वह इसे आपकी टेबल पर लाएगा।",
     "stepServed": "आपकी टेबल पर लाया जाएगा",
+    "stageServed": "परोसा गया",
+    "liveReadyText": "आपकी टेबल पर आ रहा है।",
     "orderReference": "ऑर्डर {{reference}}",
     "sendFailed": "ऑर्डर नहीं भेजा जा सका। फिर से कोशिश करें।",
     "notNear": "इस टेबल पर ऑर्डर करने के लिए आपको {{restaurant}} में होना ज़रूरी है।",

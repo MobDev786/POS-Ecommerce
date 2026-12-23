@@ -26,6 +26,8 @@
     "orderSentTitle": "Đã gửi đơn đến bàn {{table}}",
     "orderSentMessage": "{{restaurant}} đã nhận đơn của bạn và sẽ mang đến bàn.",
     "stepServed": "Mang ra bàn của bạn",
+    "stageServed": "Đã phục vụ",
+    "liveReadyText": "Đang được mang đến bàn của bạn.",
     "orderReference": "Đơn {{reference}}",
     "sendFailed": "Không gửi được đơn. Hãy thử lại.",
     "notNear": "Bạn cần ở {{restaurant}} để gọi món cho bàn này.",

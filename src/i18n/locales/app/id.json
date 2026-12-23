@@ -26,6 +26,8 @@
     "orderSentTitle": "Pesanan dikirim ke meja {{table}}",
     "orderSentMessage": "{{restaurant}} sudah menerima pesananmu dan akan mengantarnya ke mejamu.",
     "stepServed": "Diantar ke meja Anda",
+    "stageServed": "Disajikan",
+    "liveReadyText": "Sedang diantar ke meja Anda.",
     "orderReference": "Pesanan {{reference}}",
     "sendFailed": "Pesanan tidak dapat dikirim. Coba lagi.",
     "notNear": "Kamu harus berada di {{restaurant}} untuk memesan ke meja ini.",

@@ -27,6 +27,8 @@
     "orderSentTitle": "Tilaus lähetetty pöytään {{table}}",
     "orderSentMessage": "{{restaurant}} on saanut tilauksesi ja tuo sen pöytääsi.",
     "stepServed": "Tuodaan pöytääsi",
+    "stageServed": "Tarjoiltu",
+    "liveReadyText": "Se on matkalla pöytääsi.",
     "orderReference": "Tilaus {{reference}}",
     "sendFailed": "Tilauksen lähettäminen epäonnistui. Yritä uudelleen.",
     "notNear": "Sinun täytyy olla ravintolassa {{restaurant}}, jotta voit tilata tähän pöytään.",

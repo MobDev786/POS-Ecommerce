@@ -11,15 +11,26 @@ import { formatPrice } from '../../../utils';
 import type { RootStackParamList } from '../../../navigation/types';
 import type { CustomerOrder } from '../customerOrder';
 import { kitchenNotice, kitchenStatusLabel } from '../orderProgress';
-import { hasScene, TRACKING_STAGES, trackingHero, type TrackingHero, type TrackingStage } from '../orderTracking';
+import {
+  hasScene,
+  TABLE_STAGES,
+  tableTrackingHero,
+  TRACKING_STAGES,
+  trackingHero,
+  type TableStage,
+  type TrackingHero,
+  type TrackingStage,
+} from '../orderTracking';
 import { CancelReason } from '../components/MyOrderCard';
+import { DineInScene } from '../components/DineInScene';
 import { StageScene } from '../components/StageScene';
 import { useCustomerOrder } from '../useCustomerOrder';
 import { t } from '../../../i18n/setup';
 
 /**
  * The live order, as the web's tracking sheet: where it is (Kitchen, Packed,
- * Rider, Done), moved on by the order hubs while open, and what was ordered.
+ * Rider, Done; at a table, Preparing, Ready, Served), moved on by the order
+ * hubs while open, and what was ordered.
  */
 
 const STAGE_ICON: Record<TrackingStage, IconName> = {
@@ -45,6 +56,30 @@ const heroCaption = (hero: TrackingHero): string => {
 
 const badgeLabel = (hero: TrackingHero): string =>
   hero.badge === 'handoff' ? kitchenStatusLabel('Out for delivery') : t(`tracking.badge.${hero.badge}`);
+
+const TABLE_STAGE_ICON: Record<TableStage, IconName> = { preparing: 'clock', ready: 'bell', served: 'check' };
+
+/** What a table order's live order says at each stage. */
+const TABLE_COPY: Record<TableStage, { stage: () => string; badge: () => string; title: () => string; desc: () => string }> = {
+  preparing: {
+    stage: () => kitchenStatusLabel('Preparing'),
+    badge: () => t('tracking.badge.kitchen'),
+    title: () => t('orders.card.preparing'),
+    desc: () => t('tracking.desc.preparing'),
+  },
+  ready: {
+    stage: () => kitchenStatusLabel('Ready'),
+    badge: () => kitchenStatusLabel('Ready'),
+    title: () => t('orders.card.ready'),
+    desc: () => t('app.dineIn.liveReadyText'),
+  },
+  served: {
+    stage: () => t('app.dineIn.stageServed'),
+    badge: () => t('app.dineIn.stageServed'),
+    title: () => t('orders.notice.delivered'),
+    desc: () => t('tracking.desc.delivered'),
+  },
+};
 
 type Tab = 'order' | 'details';
 const TABS: readonly Tab[] = ['order', 'details'];
@@ -106,19 +141,27 @@ export function LiveOrderScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {order.status === 'Cancelled' && !order.waiting ? <CancelledHero order={order} /> : <Hero order={order} />}
+          {order.status === 'Cancelled' && !order.waiting ? (
+            <CancelledHero order={order} />
+          ) : order.table ? (
+            <TableHero order={order} />
+          ) : (
+            <Hero order={order} />
+          )}
 
           <View style={styles.card}>
             <SegmentedControl options={TABS} value={tab} onChange={setTab} getLabel={tabLabel} />
             {tab === 'order' ? <OrderTab order={order} /> : <DetailsTab order={order} />}
           </View>
 
-          <View style={styles.fresh}>
-            <Icon name="leaf" size={14} color={colors.success} />
-            <AppText variant="label" color="textMuted" style={styles.upper}>
-              {t('tracking.deliveredFresh')}
-            </AppText>
-          </View>
+          {order.table ? null : (
+            <View style={styles.fresh}>
+              <Icon name="leaf" size={14} color={colors.success} />
+              <AppText variant="label" color="textMuted" style={styles.upper}>
+                {t('tracking.deliveredFresh')}
+              </AppText>
+            </View>
+          )}
         </ScrollView>
       )}
     </Screen>
@@ -162,7 +205,51 @@ function Hero({ order }: { order: CustomerOrder }) {
         </View>
       </View>
 
-      <StageBar index={hero.index} done={done} />
+      <StageBar
+        stages={TRACKING_STAGES.map(stage => ({ key: stage, icon: STAGE_ICON[stage], label: t(`tracking.stage.${stage}`) }))}
+        index={hero.index}
+        done={done}
+      />
+    </View>
+  );
+}
+
+/** A table order's hero: the plate's story, and Preparing, Ready, Served. */
+function TableHero({ order }: { order: CustomerOrder }) {
+  const hero = tableTrackingHero(order.status);
+  const done = hero.stage === 'served';
+  const calm = hero.stage !== 'preparing';
+  const copy = TABLE_COPY[hero.stage];
+  return (
+    <View style={[styles.card, styles.hero]}>
+      <View style={[styles.picture, styles.pictureScene]}>
+        <DineInScene stage={hero.stage} label={copy.title()} />
+      </View>
+
+      <View style={styles.heroRow}>
+        <Gauge
+          progress={hero.progress}
+          label={done ? t('app.dineIn.stageServed').toLocaleUpperCase() : t('tracking.gaugeSoon')}
+        />
+        <View style={styles.heroCopy}>
+          <View style={[styles.badge, calm ? styles.badgeCalm : styles.badgeBusy]}>
+            <View style={[styles.badgeDot, { backgroundColor: calm ? colors.success : colors.accent }]} />
+            <AppText variant="label" color={calm ? 'success' : 'accentPressed'} style={styles.upper}>
+              {copy.badge()}
+            </AppText>
+          </View>
+          <AppText variant="h2">{copy.title()}</AppText>
+          <AppText variant="caption" color="textMuted">
+            {copy.desc()}
+          </AppText>
+        </View>
+      </View>
+
+      <StageBar
+        stages={TABLE_STAGES.map(stage => ({ key: stage, icon: TABLE_STAGE_ICON[stage], label: TABLE_COPY[stage].stage() }))}
+        index={hero.index}
+        done={done}
+      />
     </View>
   );
 }
@@ -221,28 +308,30 @@ function Gauge({ progress, label }: { progress: number; label: string }) {
   );
 }
 
-/** Kitchen → Packed → Rider → Done. */
-function StageBar({ index, done }: { index: number; done: boolean }) {
+type StageItem = { key: string; icon: IconName; label: string };
+
+/** Kitchen → Packed → Rider → Done, or at a table Preparing → Ready → Served. */
+function StageBar({ stages, index, done }: { stages: readonly StageItem[]; index: number; done: boolean }) {
   return (
     <View style={styles.stages}>
-      {TRACKING_STAGES.map((stage, position) => {
+      {stages.map((stage, position) => {
         const passed = position < index || done;
         const current = position === index && !done;
         return (
-          <React.Fragment key={stage}>
+          <React.Fragment key={stage.key}>
             <View style={styles.stage}>
               <View style={[styles.stageDot, passed ? styles.stagePassed : current ? styles.stageCurrent : styles.stageTodo]}>
                 <Icon
-                  name={passed ? 'check' : STAGE_ICON[stage]}
+                  name={passed ? 'check' : stage.icon}
                   size={15}
                   color={passed ? colors.textInverse : current ? colors.text : colors.textSubtle}
                 />
               </View>
-              <AppText variant="label" color={passed || current ? 'text' : 'textSubtle'}>
-                {t(`tracking.stage.${stage}`)}
+              <AppText variant="label" color={passed || current ? 'text' : 'textSubtle'} align="center" numberOfLines={2}>
+                {stage.label}
               </AppText>
             </View>
-            {position < TRACKING_STAGES.length - 1 ? (
+            {position < stages.length - 1 ? (
               <View style={[styles.stageLine, (position < index || done) && styles.stageLinePassed]} />
             ) : null}
           </React.Fragment>
@@ -276,7 +365,10 @@ function OrderTab({ order }: { order: CustomerOrder }) {
         </View>
       ))}
       <View style={styles.divider} />
-      <Line label={t('orders.deliveryFee')} value={order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')} />
+      {/* Served at the table: there is no delivery to charge for. */}
+      {order.table ? null : (
+        <Line label={t('orders.deliveryFee')} value={order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')} />
+      )}
       <Line label={t('checkout.total')} value={formatPrice(order.total)} emphasis />
     </View>
   );
@@ -308,7 +400,9 @@ function DetailsTab({ order }: { order: CustomerOrder }) {
       </View>
       <View style={styles.divider} />
       <Line label={t('checkout.subtotal')} value={formatPrice(subtotalOf(order))} />
-      <Line label={t('restaurantPage.delivery')} value={order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')} />
+      {order.table ? null : (
+        <Line label={t('restaurantPage.delivery')} value={order.deliveryFee > 0 ? formatPrice(order.deliveryFee) : t('orders.free')} />
+      )}
       <Line label={t('checkout.total')} value={formatPrice(order.total)} emphasis />
     </View>
   );

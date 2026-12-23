@@ -31,6 +31,8 @@
     "orderSentTitle": "أُرسل الطلب إلى الطاولة {{table}}",
     "orderSentMessage": "استلم {{restaurant}} طلبك وسيحضره إلى طاولتك.",
     "stepServed": "يُقدَّم إلى طاولتك",
+    "stageServed": "تم التقديم",
+    "liveReadyText": "في طريقه إلى طاولتك.",
     "orderReference": "الطلب {{reference}}",
     "sendFailed": "تعذّر إرسال الطلب. حاول مرة أخرى.",
     "notNear": "يجب أن تكون في {{restaurant}} لتطلب إلى هذه الطاولة.",

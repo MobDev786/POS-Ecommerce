@@ -29,6 +29,8 @@
     "orderSentTitle": "Замовлення надіслано на стіл {{table}}",
     "orderSentMessage": "{{restaurant}} отримав ваше замовлення й принесе його до вашого столу.",
     "stepServed": "Подається до вашого столу",
+    "stageServed": "Подано",
+    "liveReadyText": "Уже несуть до вашого столика.",
     "orderReference": "Замовлення {{reference}}",
     "sendFailed": "Не вдалося надіслати замовлення. Спробуйте ще раз.",
     "notNear": "Щоб замовити до цього столу, потрібно бути в {{restaurant}}.",

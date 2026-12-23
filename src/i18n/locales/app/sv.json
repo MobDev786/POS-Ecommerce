@@ -27,6 +27,8 @@
     "orderSentTitle": "Beställningen skickad till bord {{table}}",
     "orderSentMessage": "{{restaurant}} har fått din beställning och tar den till ditt bord.",
     "stepServed": "Serveras vid ditt bord",
+    "stageServed": "Serverad",
+    "liveReadyText": "Den är på väg till ditt bord.",
     "orderReference": "Beställning {{reference}}",
     "sendFailed": "Vi kunde inte skicka din beställning. Försök igen.",
     "notNear": "Du måste vara på {{restaurant}} för att beställa till det här bordet.",
