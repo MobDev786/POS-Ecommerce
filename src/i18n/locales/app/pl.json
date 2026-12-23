@@ -121,6 +121,7 @@
     "places_few": "{{count}} miejsca",
     "places_many": "{{count}} miejsc",
     "places_other": "{{count}} miejsca",
+    "moreCategories": "Więcej kategorii",
     "features": {
       "fast": "Szybka dostawa",
       "fastText": "Z pobliskich sklepów",

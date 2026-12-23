@@ -8,9 +8,9 @@ import { mapStoresToMerchants } from './stores';
 /**
  * Search across every outlet's catalogue.
  *
- * The backend has no search endpoint, so the app reads each outlet's
- * catalogue (GetAllStoresWithProducts, the call its store page makes) and
- * matches on the phone. Closed outlets stay in: they are shown, marked
+ * The app reads each outlet's catalogue (GetAllStoresWithProducts, the call
+ * its store page makes) and matches on the phone. The server's product
+ * catalog (SearchProducts) only narrows which outlets are read (`include`). Closed outlets stay in: they are shown, marked
  * closed, and their items cannot be added to the basket.
  */
 
@@ -73,12 +73,14 @@ export type CatalogueFetcher = (
  * One entry per active outlet: its name from the outlet list, whether it is
  * open from its own catalogue's hours, and its sellable items. An outlet whose
  * catalogue fails is left out; if every one fails, the first error is thrown.
+ * With `include`, only the outlets it passes are read; the rest are left out.
  */
 export async function buildSearchEntries(
   stores: readonly StoreDto[],
   fetchCatalogue: CatalogueFetcher,
+  include?: (merchant: Merchant) => boolean,
 ): Promise<SearchEntry[]> {
-  const listed = mapStoresToMerchants(stores);
+  const listed = mapStoresToMerchants(stores).filter(merchant => !include || include(merchant));
 
   const settled = await Promise.allSettled(
     listed.map(async (merchant): Promise<SearchEntry | null> => {

@@ -116,6 +116,7 @@
     "places_one": "{{count}} loc",
     "places_few": "{{count}} locuri",
     "places_other": "{{count}} de locuri",
+    "moreCategories": "Mai multe categorii",
     "features": {
       "fast": "Livrare rapidă",
       "fastText": "Din magazinele apropiate",

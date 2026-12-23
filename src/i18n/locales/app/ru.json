@@ -121,6 +121,7 @@
     "places_few": "{{count}} места",
     "places_many": "{{count}} мест",
     "places_other": "{{count}} места",
+    "moreCategories": "Ещё категории",
     "features": {
       "fast": "Быстрая доставка",
       "fastText": "Из ближайших магазинов",

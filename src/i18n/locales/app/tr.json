@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} şube",
     "places_one": "{{count}} yer",
     "places_other": "{{count}} yer",
+    "moreCategories": "Daha fazla kategori",
     "features": {
       "fast": "Hızlı teslimat",
       "fastText": "Yakındaki mağazalardan",

@@ -12,10 +12,14 @@ export const homeApi = apiSlice.injectEndpoints({
       providesTags: ['HomeFeed'],
     }),
 
-    /** The "Categories" dish tiles (Storefront/GetDishCategories). */
+    /**
+     * The "Categories" dish tiles (Storefront/GetDishCategories): one call for
+     * both rows, kept ten minutes as on the web (the server caches it as long).
+     */
     getDishCategories: builder.query<readonly DishCategory[], void>({
       query: () => ({ url: 'home/dish-categories' }),
       providesTags: ['HomeFeed'],
+      keepUnusedDataFor: 600,
     }),
   }),
 });

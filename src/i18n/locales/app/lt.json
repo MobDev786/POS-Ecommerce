@@ -121,6 +121,7 @@
     "places_few": "{{count}} vietos",
     "places_many": "{{count}} vietos",
     "places_other": "{{count}} vietų",
+    "moreCategories": "Daugiau kategorijų",
     "features": {
       "fast": "Greitas pristatymas",
       "fastText": "Iš artimiausių parduotuvių",

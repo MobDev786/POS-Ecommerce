@@ -126,6 +126,7 @@
     "places_few": "Áiteanna: {{count}}",
     "places_many": "Áiteanna: {{count}}",
     "places_other": "Áiteanna: {{count}}",
+    "moreCategories": "Tuilleadh catagóirí",
     "features": {
       "fast": "Seachadadh tapa",
       "fastText": "Ó shiopaí in aice láimhe",

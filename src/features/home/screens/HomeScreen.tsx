@@ -20,6 +20,7 @@ import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/componen
 import { selectOrdersOnCard } from '../../ordersInProgress/ordersInProgressSlice';
 
 import { useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
+import { dishRows } from '../dishRows';
 import { RESTAURANT_BUSINESS_TYPES } from '../../../services/remote/staticContent';
 import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
 import { isUnreachable } from '../../network/unreachable';
@@ -60,6 +61,7 @@ type Section =
   | { key: 'popular' }
   | { key: 'fastest' }
   | { key: 'dishes' }
+  | { key: 'moreDishes' }
   | { key: 'dinner' }
   | { key: 'offers' }
   | { key: 'markets' }
@@ -77,7 +79,7 @@ export function HomeScreen() {
   const { data: feed, isLoading, isError, error, refetch } = useGetHomeFeedQuery();
   // Its own call, so the feed never waits on it; a failure only hides the row.
   const dishQuery = useGetDishCategoriesQuery();
-  const dishes = dishQuery.data;
+  const dishes = useMemo(() => dishRows(dishQuery.data ?? []), [dishQuery.data]);
   const dishesLoading = dishQuery.isLoading;
   const refetchDishes = dishQuery.refetch;
 
@@ -192,6 +194,7 @@ export function HomeScreen() {
       { key: 'dishes' },
       { key: 'dinner' },
       { key: 'offers' },
+      { key: 'moreDishes' },
       { key: 'markets' },
       { key: 'finalCta' },
     ],
@@ -318,14 +321,26 @@ export function HomeScreen() {
             openRestaurants,
           );
 
+        // Hidden when the call fails or brings fewer than three, as on the web.
         case 'dishes':
-          if (!dishesLoading && !dishes?.length) {
+          if (!dishesLoading && !dishes.first.length) {
             return null;
           }
           return (
             <>
               <SectionHeader title={t('headings.dishCategories')} />
-              <DishCategories dishes={dishes ?? []} loading={dishesLoading} onSelect={openDish} />
+              <DishCategories dishes={dishes.first} loading={dishesLoading} onSelect={openDish} />
+            </>
+          );
+
+        case 'moreDishes':
+          if (!dishes.more.length) {
+            return null;
+          }
+          return (
+            <>
+              <SectionHeader title={t('app.home.moreCategories')} />
+              <DishCategories dishes={dishes.more} onSelect={openDish} />
             </>
           );
 

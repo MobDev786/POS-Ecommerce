@@ -126,6 +126,7 @@
     "places_few": "{{count}} postijiet",
     "places_many": "{{count}}-il post",
     "places_other": "{{count}} post",
+    "moreCategories": "Aktar kategoriji",
     "features": {
       "fast": "Konsenja malajr",
       "fastText": "Minn ħwienet fil-qrib",

@@ -91,7 +91,10 @@ import {
   mapStoreToChainDetail,
   withOutletPictures,
 } from './mappers/stores';
-import { buildSearchEntries, searchCatalogue, type SearchEntry } from './mappers/search';
+import { buildSearchEntries, searchCatalogue } from './mappers/search';
+import { mapCatalogOutlets } from './mappers/catalogOutlets';
+import { catalogTerm, outletPasses, type CatalogOutlets } from '../../features/merchants/catalogFilter';
+import type { RemoteEndpoint } from './endpoints';
 import { t } from '../../i18n/setup';
 
 /**
@@ -225,29 +228,89 @@ async function fetchFullCatalogue(
 }
 
 /**
- * Every outlet's catalogue, read once and kept for a few minutes: one search
- * session types many terms, and each would otherwise refetch them all.
+ * A promise kept for `ttl` per key, shared while it is on its way; a failed
+ * one is dropped at once so the next ask tries again.
  */
-const SEARCH_INDEX_TTL_MS = 3 * 60_000;
-let searchIndex: { loadedAt: number; entries: Promise<SearchEntry[]> } | null = null;
+function keptFor<T>(ttl: number) {
+  const kept = new Map<string, { at: number; value: Promise<T> }>();
+  return (key: string, load: () => Promise<T>): Promise<T> => {
+    const hit = kept.get(key);
+    if (hit && Date.now() - hit.at < ttl) {
+      return hit.value;
+    }
+    const value = load();
+    const entry = { at: Date.now(), value };
+    kept.set(key, entry);
+    value.catch(() => {
+      if (kept.get(key) === entry) {
+        kept.delete(key);
+      }
+    });
+    return value;
+  };
+}
 
-function loadSearchIndex(context: GatewayContext): Promise<SearchEntry[]> {
-  if (searchIndex && Date.now() - searchIndex.loadedAt < SEARCH_INDEX_TTL_MS) {
-    return searchIndex.entries;
-  }
-  const entries = fetchStores(ALL_BUSINESS_TYPES, context).then(stores =>
-    buildSearchEntries(stores, async merchantId => (await fetchFullCatalogue(merchantId, context))?.[0]),
+/**
+ * The store list and each outlet's whole catalogue, kept for a few minutes:
+ * one search session types many terms, and each would otherwise refetch them.
+ */
+const SEARCH_CACHE_TTL_MS = 3 * 60_000;
+const searchStores = keptFor<readonly StoreDto[]>(SEARCH_CACHE_TTL_MS);
+const searchMenus = keptFor<StoresWithProductsDto['stores']>(SEARCH_CACHE_TTL_MS);
+
+/** Every business type's id, for a search across all of them; kept ten minutes. */
+const everyTypeId = keptFor<number[]>(10 * 60_000);
+const allBusinessTypeIds = (context: GatewayContext) =>
+  everyTypeId('all', async () =>
+    (await fetchBusinessTypes(context)).map(type => Number(type.id)).filter(id => Number.isInteger(id) && id > 0),
   );
-  const loading = { loadedAt: Date.now(), entries };
-  searchIndex = loading;
-  // A failed load is not kept: the next term tries again.
-  entries.catch(() => {
-    if (searchIndex === loading) {
-      searchIndex = null;
+
+/** The catalog's answers, kept a minute per question, as the web keeps them. */
+const CATALOG_TTL_MS = 60_000;
+const catalogAnswers = keptFor<CatalogOutlets>(CATALOG_TTL_MS);
+const NOT_AVAILABLE: CatalogOutlets = { available: false, outlets: [] };
+
+/** Said once per call and reason a run, not on every keystroke. */
+const warned = new Set<string>();
+function warnOnce(name: string, reason: string) {
+  if (!warned.has(`${name}:${reason}`)) {
+    warned.add(`${name}:${reason}`);
+    console.warn(`[catalog] ${name} ${reason}; loading every outlet instead`);
+  }
+}
+
+/**
+ * SearchProducts or GetOutletsByTag. It only narrows which menus load, so it
+ * never fails a page: a failed call, a failure code or `available: false` all
+ * read as "not available", and every outlet loads as before.
+ */
+function askCatalog(
+  name: 'SearchProducts' | 'GetOutletsByTag',
+  endpoint: RemoteEndpoint,
+  body: Record<string, unknown>,
+  context: GatewayContext,
+): Promise<CatalogOutlets> {
+  return catalogAnswers(`${name}:${JSON.stringify(body)}`, async () => {
+    try {
+      const envelope = await remoteRequest<unknown>({ endpoint, body, token: context.token });
+      const catalog = mapCatalogOutlets(unwrap(envelope, name));
+      if (!catalog.available) {
+        warnOnce(name, 'says its catalog is not available');
+      }
+      return catalog;
+    } catch (error) {
+      warnOnce(name, `failed (${error instanceof Error ? error.message : String(error)})`);
+      return NOT_AVAILABLE;
     }
   });
-  return entries;
 }
+
+/** "4,20" → [4, 20]; anything else dropped. */
+const typeIds = (value: string | undefined): number[] =>
+  (value ?? '')
+    .split(',')
+    .map(Number)
+    .filter(id => Number.isInteger(id) && id > 0);
 
 /** GetEcommerceSalePromotionDetails for one outlet; active promotions only. */
 async function outletPromotions(siteHash: string, outletId: number, context: GatewayContext) {
@@ -425,12 +488,58 @@ const handlers: Record<string, Handler> = {
     return mapRecipe(envelope.data ?? null, id => menuPrices.get(id));
   },
 
+  /**
+   * The header search, across every business type. The catalog
+   * (SearchProducts) says which outlets have matching products; only those,
+   * and outlets whose name has the term, load their menus. When it can't
+   * answer, every outlet's menu loads. The matching itself is the menus'.
+   */
   search: async (request, context) => {
     const term = (param(request, 'q') ?? '').trim();
     if (!term) {
       return { stores: [] };
     }
-    return searchCatalogue(await loadSearchIndex(context), term);
+    const [stores, catalog] = await Promise.all([
+      searchStores('all', () => fetchStores(ALL_BUSINESS_TYPES, context)),
+      allBusinessTypeIds(context).then(
+        ids => askCatalog('SearchProducts', REMOTE.stores.searchProducts, { search: catalogTerm(term), businessTypeIDs: ids }, context),
+        () => NOT_AVAILABLE,
+      ),
+    ]);
+    const entries = await buildSearchEntries(
+      stores,
+      async merchantId => (await searchMenus(merchantId, () => fetchFullCatalogue(merchantId, context)))?.[0],
+      catalog.available
+        ? merchant => {
+            const { storeRequestID, outletID } = decodeMerchantId(merchant.id);
+            return outletPasses(catalog, { storeRequestID, outletID, name: merchant.name }, term);
+          }
+        : undefined,
+    );
+    return searchCatalogue(entries, term);
+  },
+
+  /** SearchProducts for a listing's search box: { search, types: "4,20" }. */
+  'catalog/search': async (request, context) => {
+    const search = catalogTerm(param(request, 'search') ?? '');
+    if (!search) {
+      return NOT_AVAILABLE;
+    }
+    return askCatalog(
+      'SearchProducts',
+      REMOTE.stores.searchProducts,
+      { search, businessTypeIDs: typeIds(param(request, 'types')) },
+      context,
+    );
+  },
+
+  /** GetOutletsByTag for a listing's tag: { tag, types: "4,20" }. */
+  'catalog/tag': async (request, context) => {
+    const tag = (param(request, 'tag') ?? '').trim();
+    if (!tag) {
+      return NOT_AVAILABLE;
+    }
+    return askCatalog('GetOutletsByTag', REMOTE.stores.outletsByTag, { tag, businessTypeIDs: typeIds(param(request, 'types')) }, context);
   },
 
   // Step A of a table link: the web asks for the link's business type and 4

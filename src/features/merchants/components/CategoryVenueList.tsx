@@ -10,7 +10,10 @@ import type { CategoryId, Merchant, Product } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { t } from '../../../i18n/setup';
 import { SearchStoreCard } from '../../search/components/SearchStoreCard';
-import { useGetCategoryVenuesQuery } from '../api/merchantsApi';
+import { useGetCatalogSearchQuery, useGetCatalogTagQuery, useGetCategoryVenuesQuery } from '../api/merchantsApi';
+import { catalogGate, catalogTerm, venuePlan, type CatalogAnswer, type CatalogOutlets } from '../catalogFilter';
+import { categoryBusinessTypes } from '../../../services/remote/mappers/stores';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import {
   isUnavailable,
   subCategoriesOf,
@@ -23,6 +26,13 @@ import { SubCategoryRow } from './SubCategoryRow';
 import { usePullRefresh } from '../../network/usePullRefresh';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
+
+/** How long typing settles before the catalog is asked, as on the web. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** Where one catalog query stands; only an answer for the current question counts. */
+const answerOf = (query: { currentData?: CatalogOutlets; isError: boolean }): CatalogAnswer =>
+  query.currentData ? { status: 'answered', catalog: query.currentData } : query.isError ? { status: 'failed' } : { status: 'loading' };
 
 /** About the height of a venue card, so loading rows hold their place. */
 const ROW_SKELETON_HEIGHT = 300;
@@ -39,17 +49,39 @@ export type CategoryVenueListProps = {
  * A category page, as the web shows it: "Browse by category" chips made from
  * the tags of the items loaded, then each venue with its first items. Rows
  * and chips fill in as each venue answers; one venue failing shows it empty.
+ *
+ * A search or a tag first asks the server's product catalog (SearchProducts,
+ * GetOutletsByTag) which venues have matches, and only those load their items;
+ * the rest are hidden unasked. When it can't say, every venue loads, as before.
  */
 export function CategoryVenueList({ categoryId, eyebrow, title, initialTag }: CategoryVenueListProps) {
   const navigation = useNavigation<Navigation>();
   const query = useGetCategoryVenuesQuery(categoryId);
-  const rows = useVenueRows(query.data);
-  const refetchItems = useRefetchVenueItems(query.data);
-  const { refreshing, onRefresh } = usePullRefresh(query.refetch, refetchItems);
 
   const [picked, setPicked] = useState<string | null>(initialTag?.trim() || null);
   const [search, setSearch] = useState('');
   const [sortAZ, setSortAZ] = useState(false);
+
+  // The catalog is asked for the listing's own business types (food: 4 and 20).
+  const types = categoryBusinessTypes(Number(categoryId)).join(',');
+  const term = catalogTerm(useDebouncedValue(search, SEARCH_DEBOUNCE_MS));
+  const searched = useGetCatalogSearchQuery({ search: term, types }, { skip: term === '' });
+  const tagged = useGetCatalogTagQuery({ tag: picked ?? '', types }, { skip: picked === null });
+  // Still typing: nothing new loads until the term settles and the catalog answers.
+  const settled = catalogTerm(search) === term;
+  const gate = settled
+    ? catalogGate({
+        term,
+        search: term ? answerOf(searched) : null,
+        tag: picked,
+        tagged: picked ? answerOf(tagged) : null,
+      })
+    : 'wait';
+  const plan = query.data ? venuePlan(query.data, gate) : undefined;
+
+  const rows = useVenueRows(query.data, plan);
+  const refetchItems = useRefetchVenueItems(query.data, plan);
+  const { refreshing, onRefresh } = usePullRefresh(query.refetch, refetchItems);
 
   const chips = useMemo(() => subCategoriesOf(rows), [rows]);
   const visible = useMemo(() => visibleVenues(rows, { picked, query: search, sortAZ }), [rows, picked, search, sortAZ]);

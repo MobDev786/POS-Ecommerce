@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}، {{count}} شعبه",
     "places_one": "{{count}} مکان",
     "places_other": "{{count}} مکان",
+    "moreCategories": "دسته‌بندی‌های بیشتر",
     "features": {
       "fast": "ارسال سریع",
       "fastText": "از فروشگاه‌های نزدیک",

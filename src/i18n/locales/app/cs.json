@@ -121,6 +121,7 @@
     "places_few": "{{count}} místa",
     "places_many": "{{count}} místa",
     "places_other": "{{count}} míst",
+    "moreCategories": "Další kategorie",
     "features": {
       "fast": "Rychlé doručení",
       "fastText": "Z obchodů v okolí",

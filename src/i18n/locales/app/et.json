@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} asukohta",
     "places_one": "{{count}} koht",
     "places_other": "{{count}} kohta",
+    "moreCategories": "Rohkem kategooriaid",
     "features": {
       "fast": "Kiire tarne",
       "fastText": "Lähedalasuvatest poodidest",

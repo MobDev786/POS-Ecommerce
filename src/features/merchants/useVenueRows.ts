@@ -5,6 +5,12 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { merchantsApi, type CategoryVenue, type VenueItems, type VenueItemsArg } from './api/merchantsApi';
 import type { VenueRow } from './subCategories';
 
+/** Per venue, what the catalog lets happen (catalogFilter's venuePlan); every venue loads without one. */
+export type VenuePlan = readonly ('load' | 'skip' | 'wait')[];
+
+/** What a venue the catalog skipped reads as: loaded, with nothing in it, so it is hidden. */
+const SKIPPED: VenueItems = { products: [] };
+
 const argFor = (venue: CategoryVenue): VenueItemsArg => ({
   merchantId: venue.merchant.id,
   soleOutlet: venue.soleOutlet,
@@ -14,24 +20,34 @@ const argFor = (venue: CategoryVenue): VenueItemsArg => ({
 const FAILED: VenueItems = { products: [] };
 
 /**
- * Asks every venue for its items at once and returns the rows as they stand:
- * a row's `items` is undefined until its own answer arrives, so rows, and the
- * chips built from them, fill in as each venue answers.
+ * Asks the venues the plan loads for their items at once and returns the rows
+ * as they stand: a row's `items` is undefined until its own answer arrives
+ * (or while the plan waits), so rows, and the chips built from them, fill in
+ * as each venue answers. A venue the plan skips is asked nothing and has none.
  */
-export function useVenueRows(venues: readonly CategoryVenue[] | undefined): VenueRow[] {
+export function useVenueRows(venues: readonly CategoryVenue[] | undefined, plan?: VenuePlan): VenueRow[] {
   const dispatch = useAppDispatch();
+  // The plan as one string, so the loads restart only when it changes.
+  const planKey = plan?.join(',') ?? '';
 
   useEffect(() => {
     if (!venues) {
       return undefined;
     }
-    const requests = venues.map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue))));
+    const steps = planKey ? planKey.split(',') : [];
+    const requests = venues
+      .filter((_, index) => (steps[index] ?? 'load') === 'load')
+      .map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue))));
     return () => requests.forEach(request => request.unsubscribe());
-  }, [dispatch, venues]);
+  }, [dispatch, venues, planKey]);
 
   const answers = useAppSelector(
     state =>
-      (venues ?? []).map(venue => {
+      (venues ?? []).map((venue, index) => {
+        // While the plan waits, nothing new is asked, but what is already here still shows.
+        if (plan?.[index] === 'skip') {
+          return SKIPPED;
+        }
         const result = merchantsApi.endpoints.getVenueItems.select(argFor(venue))(state);
         return result.isError ? FAILED : result.data;
       }),
@@ -55,12 +71,15 @@ export function useVenueRows(venues: readonly CategoryVenue[] | undefined): Venu
  * For a pull to refresh: asks every venue for its items again, settling when
  * they have all answered.
  */
-export function useRefetchVenueItems(venues: readonly CategoryVenue[] | undefined): () => Promise<unknown> {
+export function useRefetchVenueItems(
+  venues: readonly CategoryVenue[] | undefined,
+  plan?: VenuePlan,
+): () => Promise<unknown> {
   const dispatch = useAppDispatch();
   return useCallback(() => {
-    const requests = (venues ?? []).map(venue =>
-      dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue), { forceRefetch: true })),
-    );
+    const requests = (venues ?? [])
+      .filter((_, index) => (plan?.[index] ?? 'load') === 'load')
+      .map(venue => dispatch(merchantsApi.endpoints.getVenueItems.initiate(argFor(venue), { forceRefetch: true })));
     return Promise.allSettled(requests).finally(() => requests.forEach(request => request.unsubscribe()));
-  }, [dispatch, venues]);
+  }, [dispatch, venues, plan]);
 }

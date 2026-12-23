@@ -62,6 +62,9 @@ const session = (user: Session['user']): Session => ({
 export const mockHandlers: Record<string, MockHandler> = {
   'home/feed': () => ok(MOCK_HOME_FEED satisfies HomeFeed),
   'home/dish-categories': () => ok(MOCK_DISH_CATEGORIES),
+  // The mock has no product catalog: every outlet loads, as when the real one is unavailable.
+  'catalog/search': () => ok({ available: false, outlets: [] }),
+  'catalog/tag': () => ok({ available: false, outlets: [] }),
 
   merchants: ({ params }) => {
     const kind = (params as { kind?: MerchantKind } | undefined)?.kind;

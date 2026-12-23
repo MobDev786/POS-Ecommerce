@@ -17,6 +17,10 @@ export const REMOTE = {
     businessTypes: { path: '/Storefront/GetBusinessTypes', version: 'v1' },
     /** The home page's dish tiles: item tags with their place and item counts. */
     dishCategories: { path: '/Storefront/GetDishCategories', version: 'v1' },
+    /** The outlets with products matching a search: narrows which menus a search loads. */
+    searchProducts: { path: '/Storefront/SearchProducts', version: 'v1' },
+    /** The outlets with products carrying a tag: narrows which menus a category tag loads. */
+    outletsByTag: { path: '/Storefront/GetOutletsByTag', version: 'v1' },
   },
   catalogue: {
     productDetails: { path: '/Product/GetProductCommonDetailsByProductID', version: 'base' },

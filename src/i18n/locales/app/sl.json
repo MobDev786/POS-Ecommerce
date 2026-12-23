@@ -121,6 +121,7 @@
     "places_two": "{{count}} kraja",
     "places_few": "{{count}} kraji",
     "places_other": "{{count}} krajev",
+    "moreCategories": "Več kategorij",
     "features": {
       "fast": "Hitra dostava",
       "fastText": "Iz bližnjih trgovin",

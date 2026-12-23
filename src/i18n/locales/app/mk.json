@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} локации",
     "places_one": "{{count}} место",
     "places_other": "{{count}} места",
+    "moreCategories": "Повеќе категории",
     "features": {
       "fast": "Брза достава",
       "fastText": "Од блиските продавници",

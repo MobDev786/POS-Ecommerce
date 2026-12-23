@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} ശാഖകൾ",
     "places_one": "{{count}} സ്ഥലം",
     "places_other": "{{count}} സ്ഥലങ്ങൾ",
+    "moreCategories": "കൂടുതൽ വിഭാഗങ്ങൾ",
     "features": {
       "fast": "വേഗത്തിലുള്ള ഡെലിവറി",
       "fastText": "അടുത്തുള്ള കടകളിൽ നിന്ന്",

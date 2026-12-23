@@ -116,6 +116,7 @@
     "places_one": "{{count}} mjesto",
     "places_few": "{{count}} mjesta",
     "places_other": "{{count}} mjesta",
+    "moreCategories": "Više kategorija",
     "features": {
       "fast": "Brza dostava",
       "fastText": "Iz obližnjih trgovina",

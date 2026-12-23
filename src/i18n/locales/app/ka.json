@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} ფილიალი",
     "places_one": "{{count}} ადგილი",
     "places_other": "{{count}} ადგილი",
+    "moreCategories": "მეტი კატეგორია",
     "features": {
       "fast": "სწრაფი მიტანა",
       "fastText": "ახლომდებარე მაღაზიებიდან",

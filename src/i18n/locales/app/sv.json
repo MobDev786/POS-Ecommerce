@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} platser",
     "places_one": "{{count}} ställe",
     "places_other": "{{count}} ställen",
+    "moreCategories": "Fler kategorier",
     "features": {
       "fast": "Snabb leverans",
       "fastText": "Från butiker i närheten",

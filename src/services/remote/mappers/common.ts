@@ -8,6 +8,23 @@ export const text = (value: string | undefined | null, fallback = ''): string =>
   (value ?? '').trim() || fallback;
 
 /**
+ * A field of an answer, its name read in any case: the newer Storefront
+ * calls may answer `name` or `Name`, `storeRequestID` or `StoreRequestID`.
+ */
+export function field(source: unknown, name: string): unknown {
+  if (!source || typeof source !== 'object') {
+    return undefined;
+  }
+  const record = source as Record<string, unknown>;
+  if (name in record) {
+    return record[name];
+  }
+  const wanted = name.toLowerCase();
+  const key = Object.keys(record).find(candidate => candidate.toLowerCase() === wanted);
+  return key === undefined ? undefined : record[key];
+}
+
+/**
  * A merchant on the storefront is an OUTLET of a store, so its identity needs
  * all three ids the backend wants back on every follow-up call. Encoding them
  * in the id keeps screens and routes carrying one opaque string.

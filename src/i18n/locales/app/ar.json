@@ -131,6 +131,7 @@
     "places_few": "{{count}} أماكن",
     "places_many": "{{count}} مكانًا",
     "places_other": "{{count}} مكان",
+    "moreCategories": "المزيد من الفئات",
     "features": {
       "fast": "توصيل سريع",
       "fastText": "من متاجر قريبة",

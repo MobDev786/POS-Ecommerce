@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} sedi",
     "places_one": "{{count}} locale",
     "places_other": "{{count}} locali",
+    "moreCategories": "Altre categorie",
     "features": {
       "fast": "Consegna veloce",
       "fastText": "Dai negozi vicini",

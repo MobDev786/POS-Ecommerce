@@ -106,6 +106,7 @@
     "deliveringTo": "{{place}} へお届け。住所を変更",
     "brandLabel_other": "{{name}}、{{count}} 店舗",
     "places_other": "{{count}} か所",
+    "moreCategories": "その他のカテゴリー",
     "features": {
       "fast": "スピード配達",
       "fastText": "近くのお店から",

@@ -116,6 +116,7 @@
     "places_zero": "{{count}} vietu",
     "places_one": "{{count}} vieta",
     "places_other": "{{count}} vietas",
+    "moreCategories": "Vairāk kategoriju",
     "features": {
       "fast": "Ātra piegāde",
       "fastText": "No tuvākajiem veikaliem",

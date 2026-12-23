@@ -121,6 +121,7 @@
     "places_few": "{{count}} місця",
     "places_many": "{{count}} місць",
     "places_other": "{{count}} місця",
+    "moreCategories": "Більше категорій",
     "features": {
       "fast": "Швидка доставка",
       "fastText": "З найближчих крамниць",

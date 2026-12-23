@@ -106,6 +106,7 @@
     "deliveringTo": "Penghantaran ke {{place}}. Tukar alamat",
     "brandLabel_other": "{{name}}, {{count}} cawangan",
     "places_other": "{{count}} tempat",
+    "moreCategories": "Lagi kategori",
     "features": {
       "fast": "Penghantaran pantas",
       "fastText": "Dari kedai berhampiran",

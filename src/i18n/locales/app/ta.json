@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} கிளைகள்",
     "places_one": "{{count}} இடம்",
     "places_other": "{{count}} இடங்கள்",
+    "moreCategories": "மேலும் வகைகள்",
     "features": {
       "fast": "விரைவு டெலிவரி",
       "fastText": "அருகிலுள்ள கடைகளிலிருந்து",

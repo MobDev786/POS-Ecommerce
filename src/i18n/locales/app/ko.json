@@ -106,6 +106,7 @@
     "deliveringTo": "{{place}}(으)로 배달. 주소 변경",
     "brandLabel_other": "{{name}}, 지점 {{count}}곳",
     "places_other": "{{count}}곳",
+    "moreCategories": "더 많은 카테고리",
     "features": {
       "fast": "빠른 배달",
       "fastText": "근처 가게에서",

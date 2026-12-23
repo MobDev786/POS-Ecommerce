@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} locations",
     "places_one": "{{count}} place",
     "places_other": "{{count}} places",
+    "moreCategories": "More categories",
     "features": {
       "fast": "Fast delivery",
       "fastText": "From nearby stores",

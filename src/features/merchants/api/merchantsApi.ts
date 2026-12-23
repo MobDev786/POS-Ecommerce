@@ -1,4 +1,5 @@
 import { apiSlice } from '../../../services/api';
+import type { CatalogOutlets } from '../catalogFilter';
 import type {
   CategoryId,
   Chain,
@@ -80,6 +81,22 @@ export const merchantsApi = apiSlice.injectEndpoints({
       query: q => ({ url: 'search', params: { q } }),
     }),
 
+    /**
+     * The outlets with products matching a search (Storefront/SearchProducts),
+     * in a listing's business types ("4,20"). Kept a minute, as on the web.
+     * Never fails: a failed call reads as `available: false`.
+     */
+    getCatalogSearch: builder.query<CatalogOutlets, { search: string; types: string }>({
+      query: params => ({ url: 'catalog/search', params }),
+      keepUnusedDataFor: 60,
+    }),
+
+    /** The outlets with products carrying a tag (Storefront/GetOutletsByTag); as getCatalogSearch. */
+    getCatalogTag: builder.query<CatalogOutlets, { tag: string; types: string }>({
+      query: params => ({ url: 'catalog/tag', params }),
+      keepUnusedDataFor: 60,
+    }),
+
     getProduct: builder.query<ProductDetail, ProductId>({
       query: id => ({ url: `products/${id}` }),
     }),
@@ -94,6 +111,8 @@ export const merchantsApi = apiSlice.injectEndpoints({
 export const {
   useGetMerchantsQuery,
   useGetCategoryVenuesQuery,
+  useGetCatalogSearchQuery,
+  useGetCatalogTagQuery,
   useGetMerchantQuery,
   useGetChainsQuery,
   useGetChainQuery,

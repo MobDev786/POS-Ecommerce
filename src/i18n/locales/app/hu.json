@@ -111,6 +111,7 @@
     "brandLabel_other": "{{name}}, {{count}} helyszín",
     "places_one": "{{count}} hely",
     "places_other": "{{count}} hely",
+    "moreCategories": "További kategóriák",
     "features": {
       "fast": "Gyors szállítás",
       "fastText": "Közeli boltokból",
