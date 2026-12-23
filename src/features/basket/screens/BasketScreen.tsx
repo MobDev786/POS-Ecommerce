@@ -220,6 +220,7 @@ export function BasketScreen() {
                 icon="pin"
                 label={t('checkout.deliveryAddress')}
                 value={defaultAddress ? addressSummary(defaultAddress) : t('app.checkout.addDeliveryAddress')}
+                action={defaultAddress ? undefined : t('restaurantsListing.add')}
                 onChange={() =>
                   defaultAddress
                     ? setAddressesOpen(true)
@@ -308,12 +309,15 @@ function DetailRow({
   label,
   value,
   onChange,
+  action = t('checkout.change'),
   last = false,
 }: {
   icon: 'pin' | 'clock' | 'card';
   label: string;
   value: string;
   onChange: () => void;
+  /** The button's word: "Change" unless there is nothing to change yet. */
+  action?: string;
   last?: boolean;
 }) {
   return (
@@ -331,7 +335,7 @@ function DetailRow({
       </View>
       <Pressable accessibilityRole="button" hitSlop={8} onPress={onChange}>
         <AppText variant="captionStrong" color="textAccent">
-          {t('checkout.change')}
+          {action}
         </AppText>
       </Pressable>
     </View>
