@@ -8,6 +8,7 @@ import {
   placeOrderStep,
   tableOrderDoneState,
   opensLiveOrder,
+  tableTrackButton,
   tableLiveOrderState,
   tableToEndWhenServed,
 } from '../src/features/dineIn/tableCheckout';
@@ -229,5 +230,20 @@ describe('tableToEndWhenServed (a served table order ends the visit)', () => {
     expect(tableToEndWhenServed({ ...before, status: 'Delivered' }, 'Delivered', undefined, table)).toBeUndefined();
     expect(tableToEndWhenServed({ ...before, table: undefined }, 'Delivered', undefined, table)).toBeUndefined();
     expect(tableToEndWhenServed(undefined, 'Delivered', undefined, table)).toBeUndefined();
+  });
+});
+
+describe('tableTrackButton (Track order on the sent screen)', () => {
+  it('waits, disabled, until the restaurant accepts', () => {
+    expect(tableTrackButton('waiting')).toBe('waiting');
+  });
+
+  it('tracks once accepted', () => {
+    expect(tableTrackButton('accepted')).toBe('track');
+  });
+
+  it('is not there when there is nothing to follow', () => {
+    expect(tableTrackButton('rejected')).toBeNull();
+    expect(tableTrackButton('sent')).toBeNull();
   });
 });

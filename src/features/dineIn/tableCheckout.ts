@@ -66,6 +66,18 @@ export function tableOrderDoneState() {
 /** Accepted, a table order is followed on its live order: Preparing, Ready, Served. */
 export const opensLiveOrder = (stage: TableOrderStage): boolean => stage === 'accepted';
 
+/**
+ * The sent screen's Track order, beside Done: waiting (disabled) until the
+ * restaurant accepts, then it opens the live order. None when there is no
+ * order to follow (not kept on the phone, or not accepted).
+ */
+export function tableTrackButton(stage: TableOrderStage): 'waiting' | 'track' | null {
+  if (stage === 'accepted') {
+    return 'track';
+  }
+  return stage === 'waiting' ? 'waiting' : null;
+}
+
 /** The live order over My orders: closing it lands on My orders, with nothing else to go back to. */
 export function tableLiveOrderState(orderKey: string) {
   return {

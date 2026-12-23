@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { BackHandler } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { Button } from '../../../components/ui';
+import { spacing } from '../../../theme';
 import type { RootStackParamList } from '../../../navigation/types';
 import { formatPrice } from '../../../utils/format';
 import { TrackingSummary, TrackingView } from '../../orders/components/TrackingView';
@@ -14,6 +15,7 @@ import {
   tableOrderDoneState,
   tableOrderStage,
   tableOrderSteps,
+  tableTrackButton,
   type TableOrderStage,
 } from '../tableCheckout';
 import { useAppSelector } from '../../../store/hooks';
@@ -73,6 +75,7 @@ export function TableOrderSentScreen() {
   }, []);
 
   const items = t('orders.items', { count: params.itemCount });
+  const track = tableTrackButton(stage);
 
   return (
     <TrackingView
@@ -110,7 +113,25 @@ export function TableOrderSentScreen() {
         },
         stage,
       )}
-      footer={<Button label={t('checkout.done')} onPress={done} />}
+      footer={
+        track ? (
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button label={t('checkout.done')} variant="secondary" onPress={done} />
+            </View>
+            <View style={styles.action}>
+              <Button
+                label={track === 'track' ? t('inProgress.actions.track') : t('app.orders.waiting')}
+                iconRight={track === 'track' ? 'arrowRight' : undefined}
+                disabled={track !== 'track'}
+                onPress={done}
+              />
+            </View>
+          </View>
+        ) : (
+          <Button label={t('checkout.done')} onPress={done} />
+        )
+      }
     />
   );
 }
@@ -124,3 +145,8 @@ const LOOK: Record<TableOrderStage, { tone: 'success' | 'waiting' | 'danger'; ic
   accepted: { tone: 'success', icon: 'check', status: () => CHECKOUT.scenario.completed.badge },
   rejected: { tone: 'danger', icon: 'close', status: () => CHECKOUT.scenario.cancelled.badge },
 };
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  action: { flex: 1 },
+});
