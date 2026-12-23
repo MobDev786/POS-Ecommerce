@@ -1,6 +1,7 @@
 import type { MerchantId } from '../../types';
 import type { ProgressStep } from '../orders/orderProgress';
-import { COMPLETE_ON_ACCEPT } from '../orders/orderTracking';
+import type { CustomerOrder } from '../orders/customerOrder';
+import type { KitchenStatus } from '../orders/orderTracking';
 import type { TableSession } from './dineInSlice';
 import type { OrderInProgress } from '../ordersInProgress/orderRules';
 import type { NewOrder } from '../ordersInProgress/orderRunner';
@@ -29,16 +30,15 @@ export function tableOrderStage(order: Pick<OrderInProgress, 'status'> | undefin
 
 /**
  * A sent table order's steps: sent, the restaurant's answer, preparing,
- * brought to the table. Accepted, it shows completed (see COMPLETE_ON_ACCEPT).
+ * brought to the table. Accepted, it moves on to preparing; the live order
+ * follows it from there.
  */
 export function tableOrderSteps(
   labels: { sent: string; accepted: string; rejected: string; preparing: string; served: string },
   stage: TableOrderStage,
-  completeOnAccept: boolean = COMPLETE_ON_ACCEPT,
 ): ProgressStep[] {
   const sent: ProgressStep = { key: 'sent', label: labels.sent, state: 'done', icon: 'check' };
-  const complete = completeOnAccept && stage === 'accepted';
-  const served: ProgressStep = { key: 'served', label: labels.served, state: complete ? 'done' : 'todo', icon: 'bag' };
+  const served: ProgressStep = { key: 'served', label: labels.served, state: 'todo', icon: 'bag' };
   if (stage === 'sent') {
     return [sent, { key: 'preparing', label: labels.preparing, state: 'current', icon: 'store' }, served];
   }
@@ -49,7 +49,7 @@ export function tableOrderSteps(
   const preparing: ProgressStep = {
     key: 'preparing',
     label: labels.preparing,
-    state: complete ? 'done' : stage === 'accepted' ? 'current' : 'todo',
+    state: stage === 'accepted' ? 'current' : 'todo',
     icon: 'bag',
   };
   return [sent, accept, preparing, served];
@@ -63,21 +63,41 @@ export function tableOrderDoneState() {
   };
 }
 
-/**
- * A completed table order ends the visit (the table is cleared, see
- * tableOrderCompleted): the customer goes home. Completed is accepted for
- * now (COMPLETE_ON_ACCEPT).
- */
-export function leavesForHome(stage: TableOrderStage, completeOnAccept: boolean = COMPLETE_ON_ACCEPT): boolean {
-  return completeOnAccept && stage === 'accepted';
+/** Accepted, a table order is followed on its live order: Preparing, Ready, Served. */
+export const opensLiveOrder = (stage: TableOrderStage): boolean => stage === 'accepted';
+
+/** The live order over My orders: closing it lands on My orders, with nothing else to go back to. */
+export function tableLiveOrderState(orderKey: string) {
+  return {
+    index: 1,
+    routes: [
+      { name: 'Main' as const, params: { screen: 'OrdersTab' as const, params: { filter: 'All' as const } } },
+      { name: 'LiveOrder' as const, params: { orderKey } },
+    ],
+  };
 }
 
-/** Home, with nothing to go back to: where a completed table order leaves the customer. */
-export function tableOrderCompletedState() {
-  return {
-    index: 0,
-    routes: [{ name: 'Main' as const, params: { screen: 'HomeTab' as const } }],
-  };
+const sameStore = (a: string, b: string) => a.replace(/ /g, '+') === b.replace(/ /g, '+');
+
+/**
+ * The table a kitchen update ends: a table order turning served ends the
+ * visit (see tableOrderCompleted). Its own table from the app's copy of the
+ * order; once that copy is gone, the table here when the order is from this
+ * store. Nothing for any other update.
+ */
+export function tableToEndWhenServed(
+  before: Pick<CustomerOrder, 'status' | 'table' | 'siteHash'> | undefined,
+  after: KitchenStatus | undefined,
+  local: Pick<OrderInProgress, 'siteHash' | 'tableId'> | undefined,
+  table: Pick<TableSession, 'siteHash' | 'tableId'> | null,
+): { siteHash: string; tableId: number } | undefined {
+  if (!before?.table || after !== 'Delivered' || before.status === 'Delivered') {
+    return undefined;
+  }
+  if (local?.tableId != null) {
+    return { siteHash: local.siteHash, tableId: local.tableId };
+  }
+  return table && sameStore(table.siteHash, before.siteHash) ? { siteHash: table.siteHash, tableId: table.tableId } : undefined;
 }
 
 /**

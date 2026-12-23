@@ -96,22 +96,19 @@ export function deriveOrderStatus(items: readonly { status: KitchenStatus }[], f
 }
 
 /**
- * Until the backend tells the app that a sale was completed (no hub event
- * arrives for it today: seen live), an accepted table order shows as
- * completed, and an online order stops at Ready, as the web's My orders
- * does: served in store is not delivered to the customer. A cancellation
- * always shows. Turn off once completion comes over the hub, and the
- * kitchen's status shows as it is.
+ * Until the backend tells the app that an online sale was delivered (no hub
+ * event arrives for it today: seen live), an online order stops at Ready, as
+ * the web's My orders does: served in store is not delivered to the
+ * customer. A table order is followed as the kitchen moves it, and served
+ * there is its end. A cancellation always shows. Turn off once delivery comes
+ * over the hub, and the kitchen's status shows as it is.
  */
 export const COMPLETE_ON_ACCEPT = true;
 
 /** How an accepted order's status is shown, a table order's or an online one's: see COMPLETE_ON_ACCEPT. */
 export function shownStatus(status: KitchenStatus, table: boolean, completeOnAccept: boolean = COMPLETE_ON_ACCEPT): KitchenStatus {
-  if (!completeOnAccept || status === 'Cancelled') {
+  if (!completeOnAccept || table || status === 'Cancelled') {
     return status;
-  }
-  if (table) {
-    return 'Delivered';
   }
   return status === 'Delivered' ? 'Ready' : status;
 }
@@ -243,3 +240,23 @@ export function trackingHero(status: KitchenStatus): TrackingHero {
 export type SceneStage = Extract<TrackingStage, 'preparing' | 'ready'>;
 
 export const hasScene = (stage: TrackingStage): stage is SceneStage => stage === 'preparing' || stage === 'ready';
+
+/** A table order's stages on its live order: no packing and no rider, served at the table. */
+export type TableStage = 'preparing' | 'ready' | 'served';
+export const TABLE_STAGES: readonly TableStage[] = ['preparing', 'ready', 'served'];
+
+export type TableHero = {
+  stage: TableStage;
+  /** Which of Preparing, Ready, Served (0-2). */
+  index: number;
+  /** How far round the gauge, 0-100: three quarters into the current stage, full once served. */
+  progress: number;
+};
+
+export function tableTrackingHero(status: KitchenStatus): TableHero {
+  const stage: TableStage =
+    status === 'Delivered' ? 'served' : status === 'Ready' || status === 'Out for delivery' ? 'ready' : 'preparing';
+  const index = TABLE_STAGES.indexOf(stage);
+  const progress = stage === 'served' ? 100 : Math.round(((index + 0.75) / TABLE_STAGES.length) * 10000) / 100;
+  return { stage, index, progress };
+}

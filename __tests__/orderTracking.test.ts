@@ -5,6 +5,7 @@ import {
   saleStatusOf,
   shownStatus,
   statusFromName,
+  tableTrackingHero,
   trackingHero,
   trackingStage,
   trackingStatusOf,
@@ -209,12 +210,11 @@ describe('trackingHero', () => {
 
 describe('shownStatus (until the backend says when a sale is completed)', () => {
   it.each<[KitchenStatus, KitchenStatus]>([
-    ['Preparing', 'Delivered'],
-    ['Ready', 'Delivered'],
-    ['Out for delivery', 'Delivered'],
+    ['Preparing', 'Preparing'],
+    ['Ready', 'Ready'],
     ['Delivered', 'Delivered'],
     ['Cancelled', 'Cancelled'],
-  ])('shows an accepted table order that is %s as %s', (status, shown) => {
+  ])('follows a table order through the kitchen: %s shows as %s (served is the end)', (status, shown) => {
     expect(shownStatus(status, true)).toBe(shown);
   });
 
@@ -229,8 +229,21 @@ describe('shownStatus (until the backend says when a sale is completed)', () => 
   });
 
   it('leaves the kitchen status alone with the rule off', () => {
-    expect(shownStatus('Ready', true, false)).toBe('Ready');
-    expect(shownStatus('Preparing', true, false)).toBe('Preparing');
     expect(shownStatus('Delivered', false, false)).toBe('Delivered');
+  });
+});
+
+describe('tableTrackingHero (a table order: Preparing, Ready, Served)', () => {
+  it('starts in the kitchen', () => {
+    expect(tableTrackingHero('Preparing')).toEqual({ stage: 'preparing', index: 0, progress: 25 });
+  });
+
+  it('is ready to come to the table, then served', () => {
+    expect(tableTrackingHero('Ready')).toEqual({ stage: 'ready', index: 1, progress: 58.33 });
+    expect(tableTrackingHero('Delivered')).toEqual({ stage: 'served', index: 2, progress: 100 });
+  });
+
+  it('counts an order sent out from a table as ready: there is no rider', () => {
+    expect(tableTrackingHero('Out for delivery').stage).toBe('ready');
   });
 });

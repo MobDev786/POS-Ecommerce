@@ -7,8 +7,9 @@ import {
   basketSwitchPrompt,
   placeOrderStep,
   tableOrderDoneState,
-  tableOrderCompletedState,
-  leavesForHome,
+  opensLiveOrder,
+  tableLiveOrderState,
+  tableToEndWhenServed,
 } from '../src/features/dineIn/tableCheckout';
 import type { TableSession } from '../src/features/dineIn/dineInSlice';
 import type { MerchantId } from '../src/types';
@@ -118,18 +119,9 @@ describe('tableOrderSteps', () => {
     ]);
   });
 
-  it('waits for the restaurant to accept, then shows the order completed (no completion event yet)', () => {
+  it('waits for the restaurant to accept, then moves on to preparing', () => {
     expect(states('waiting')).toEqual(['sent:done', 'accept:current', 'preparing:todo', 'served:todo']);
-    expect(states('accepted')).toEqual(['sent:done', 'accept:done', 'preparing:done', 'served:done']);
-  });
-
-  it('moves an accepted order on to preparing once completion is told apart', () => {
-    expect(tableOrderSteps(labels, 'accepted', false).map(step => `${step.key}:${step.state}`)).toEqual([
-      'sent:done',
-      'accept:done',
-      'preparing:current',
-      'served:todo',
-    ]);
+    expect(states('accepted')).toEqual(['sent:done', 'accept:done', 'preparing:current', 'served:todo']);
   });
 
   it('crosses out the accept step when the restaurant refuses', () => {
@@ -198,19 +190,44 @@ describe('tableNewOrder', () => {
   });
 });
 
-describe('once a table order is completed', () => {
-  it('goes home, with nothing to go back to', () => {
-    expect(tableOrderCompletedState()).toEqual({ index: 0, routes: [{ name: 'Main', params: { screen: 'HomeTab' } }] });
+describe('once a table order is accepted', () => {
+  it('opens its live order only then', () => {
+    expect(opensLiveOrder('accepted')).toBe(true);
+    expect(opensLiveOrder('sent')).toBe(false);
+    expect(opensLiveOrder('waiting')).toBe(false);
+    expect(opensLiveOrder('rejected')).toBe(false);
   });
 
-  it('leaves for home only when the order is completed', () => {
-    expect(leavesForHome('accepted')).toBe(true);
-    expect(leavesForHome('sent')).toBe(false);
-    expect(leavesForHome('waiting')).toBe(false);
-    expect(leavesForHome('rejected')).toBe(false);
+  it('goes to the live order over My orders, so closing it lands on My orders', () => {
+    expect(tableLiveOrderState('hash+A:350')).toEqual({
+      index: 1,
+      routes: [
+        { name: 'Main', params: { screen: 'OrdersTab', params: { filter: 'All' } } },
+        { name: 'LiveOrder', params: { orderKey: 'hash+A:350' } },
+      ],
+    });
+  });
+});
+
+describe('tableToEndWhenServed (a served table order ends the visit)', () => {
+  const before = { status: 'Ready' as const, table: 'Table 39', siteHash: 'D5FaTazsmwM^' };
+
+  it("ends the order's own table, from the app's copy", () => {
+    expect(tableToEndWhenServed(before, 'Delivered', { siteHash: 'hash+A', tableId: 21 }, table)).toEqual({ siteHash: 'hash+A', tableId: 21 });
   });
 
-  it('stays once completion is told apart from accepting', () => {
-    expect(leavesForHome('accepted', false)).toBe(false);
+  it('ends the table here when the order is from this store and the copy is gone', () => {
+    expect(tableToEndWhenServed(before, 'Delivered', undefined, table)).toEqual({ siteHash: table.siteHash, tableId: 39 });
+  });
+
+  it('leaves a table at another store alone', () => {
+    expect(tableToEndWhenServed({ ...before, siteHash: 'other' }, 'Delivered', undefined, table)).toBeUndefined();
+  });
+
+  it('only when the order turns served, and only a table order', () => {
+    expect(tableToEndWhenServed(before, 'Ready', undefined, table)).toBeUndefined();
+    expect(tableToEndWhenServed({ ...before, status: 'Delivered' }, 'Delivered', undefined, table)).toBeUndefined();
+    expect(tableToEndWhenServed({ ...before, table: undefined }, 'Delivered', undefined, table)).toBeUndefined();
+    expect(tableToEndWhenServed(undefined, 'Delivered', undefined, table)).toBeUndefined();
   });
 });

@@ -7,6 +7,8 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import type { AppStore } from '../../store';
 import { selectSession } from '../auth/authSlice';
 import { orderUpdated, selectOrdersInProgress } from '../ordersInProgress/ordersInProgressSlice';
+import { tableOrderCompleted } from '../dineIn/dineInSlice';
+import { tableToEndWhenServed } from '../dineIn/tableCheckout';
 import { localAcceptedOrder, localTrackedOrder, type KitchenOf } from '../ordersInProgress/orderRules';
 import { applyTrackingEvent } from './orderTracking';
 import { sameOrderKey } from './customerOrder';
@@ -20,6 +22,7 @@ const selectListed = ordersApi.endpoints.getCustomerOrders.select(undefined);
  * The kitchen's updates, app-wide, while an order is going: each patches My
  * orders in place (so the Home card, the list and the live order follow it)
  * and is told to the customer, as a toast in front or a notification behind.
+ * A table order turning served ends the visit to its table.
  * The one place kitchen updates are handled, so each is told once.
  */
 export function KitchenUpdates() {
@@ -65,13 +68,16 @@ export function KitchenUpdates() {
             }),
           );
           const status = updateStatus(update, before);
-          if (local && before && status) {
-            const after = applyTrackingEvent(before, {
-              status,
-              trackItemId: update.trackItemId,
-              isAll: update.isAll,
-              reason: update.reason,
-            });
+          const after =
+            before && status
+              ? applyTrackingEvent(before, {
+                  status,
+                  trackItemId: update.trackItemId,
+                  isAll: update.isAll,
+                  reason: update.reason,
+                })
+              : undefined;
+          if (local && after) {
             dispatch(
               orderUpdated({
                 key: local.key,
@@ -79,6 +85,11 @@ export function KitchenUpdates() {
                 now: Date.now(),
               }),
             );
+          }
+          // Served at the table: the visit there is over.
+          const ending = tableToEndWhenServed(before, after?.status, local, state.dineIn.table);
+          if (ending) {
+            dispatch(tableOrderCompleted(ending));
           }
           if (notice) {
             announce(notice);

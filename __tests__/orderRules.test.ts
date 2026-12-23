@@ -229,9 +229,10 @@ describe('the app\'s own copy of an accepted order', () => {
     expect(order.waiting).toBeFalsy();
     expect(order.items).toEqual([expect.objectContaining({ name: 'Sprite, 330ml', quantity: 1, price: 987 })]);
     expect(localAcceptedOrder({ ...accepted, kitchen: 'Ready' }).status).toBe('Ready');
-    // Served in store is not delivered: an online order stops at Ready, a table order is completed.
+    // Served in store is not delivered: an online order stops at Ready, a table order is served.
     expect(localAcceptedOrder({ ...accepted, kitchen: 'Delivered' }).status).toBe('Ready');
-    expect(localAcceptedOrder({ ...accepted, tableId: 21 }).status).toBe('Delivered');
+    expect(localAcceptedOrder({ ...accepted, tableId: 21 }).status).toBe('Preparing');
+    expect(localAcceptedOrder({ ...accepted, tableId: 21, kitchen: 'Delivered' }).status).toBe('Delivered');
     expect(localAcceptedOrder({ ...accepted, kitchen: 'Cancelled', kitchenReason: 'Out of stock' })).toMatchObject({
       status: 'Cancelled',
       reason: 'Out of stock',

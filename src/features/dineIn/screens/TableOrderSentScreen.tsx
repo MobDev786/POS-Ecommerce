@@ -9,8 +9,8 @@ import { formatPrice } from '../../../utils/format';
 import { TrackingSummary, TrackingView } from '../../orders/components/TrackingView';
 import { CHECKOUT } from '../../ordersInProgress/copy';
 import {
-  leavesForHome,
-  tableOrderCompletedState,
+  opensLiveOrder,
+  tableLiveOrderState,
   tableOrderDoneState,
   tableOrderStage,
   tableOrderSteps,
@@ -18,6 +18,7 @@ import {
 } from '../tableCheckout';
 import { useAppSelector } from '../../../store/hooks';
 import { selectOrdersInProgress } from '../../ordersInProgress/ordersInProgressSlice';
+import { orderDetailKey } from '../../ordersInProgress/orderRules';
 import { t } from '../../../i18n/setup';
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
@@ -26,7 +27,8 @@ type Navigation = NativeStackNavigationProp<RootStackParamList>;
  * The end of a self-checkout order: it reached the restaurant. Drawn on the
  * same tracking screen as a delivery order and a table booking, so every
  * order the app sends ends the same way. With the order kept on the phone it
- * follows the restaurant's answer: waiting, accepted, or not accepted.
+ * follows the restaurant's answer: waiting, accepted, or not accepted. Once
+ * accepted, the live order takes over: Preparing, Ready, Served.
  */
 export function TableOrderSentScreen() {
   const navigation = useNavigation<Navigation>();
@@ -44,20 +46,20 @@ export function TableOrderSentScreen() {
   const stage: TableOrderStage = !order && followed.current ? 'rejected' : tableOrderStage(order);
   const look = LOOK[stage];
 
-  const completed = leavesForHome(stage);
+  const liveKey = order && opensLiveOrder(stage) ? orderDetailKey(order) : undefined;
   const done = useCallback(
-    () => navigation.reset(completed ? tableOrderCompletedState() : tableOrderDoneState()),
-    [navigation, completed],
+    () => navigation.reset(liveKey ? tableLiveOrderState(liveKey) : tableOrderDoneState()),
+    [navigation, liveKey],
   );
 
-  // Completed: the table is over (the runner cleared it), so home, once the tick has been seen.
+  // Accepted: on to the live order, once the tick has been seen.
   useEffect(() => {
-    if (!completed) {
+    if (!liveKey) {
       return;
     }
-    const timer = setTimeout(() => navigation.reset(tableOrderCompletedState()), HOME_AFTER_MS);
+    const timer = setTimeout(() => navigation.reset(tableLiveOrderState(liveKey)), LIVE_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [completed, navigation]);
+  }, [liveKey, navigation]);
 
   // Back leaves the way Done does: the order is sent, there is no basket to return to.
   const doneRef = useRef(done);
@@ -113,8 +115,8 @@ export function TableOrderSentScreen() {
   );
 }
 
-/** How long the completed order shows before the customer is taken home. */
-const HOME_AFTER_MS = 2000;
+/** How long the accepted order shows before its live order opens. */
+const LIVE_AFTER_MS = 2000;
 
 const LOOK: Record<TableOrderStage, { tone: 'success' | 'waiting' | 'danger'; icon: 'check' | 'store' | 'close'; status: () => string }> = {
   sent: { tone: 'success', icon: 'check', status: () => CHECKOUT.flow.sent },

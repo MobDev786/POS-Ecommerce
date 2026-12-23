@@ -468,7 +468,7 @@ describe('the order runner, table orders', () => {
     expect(deps.toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
   });
 
-  it('ends the table once its order is completed (accepted, while no completion event exists)', async () => {
+  it('keeps the table when its order is accepted: the visit ends once the order is served', async () => {
     const { deps, runner, fire } = setup();
     const dispatch = jest.spyOn(deps, 'dispatch');
     runner.start();
@@ -476,7 +476,7 @@ describe('the order runner, table orders', () => {
     fire({ ...transitAnswer(29, 3, 350) });
     await flush();
     await flush();
-    expect(dispatch).toHaveBeenCalledWith(tableOrderCompleted({ siteHash: 'hash+A', tableId: 21 }));
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: tableOrderCompleted.type }));
   });
 
   it('keeps the table while its order waits, and when the restaurant turns it down', async () => {

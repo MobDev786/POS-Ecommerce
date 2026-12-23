@@ -58,9 +58,16 @@ describe('mapSalesLogs', () => {
     expect(order.items.map(item => item.status)).toEqual(['Ready', 'Ready']);
   });
 
-  it('shows an accepted table order, still an open sale, as completed', () => {
-    const order = mapSalesLogs({ tracks: [{ ...ORDER_279, salesOrderStatusID: 3, saleAttributes: ['Table 21'] }] })[0];
-    expect(order).toMatchObject({ status: 'Delivered', table: 'Table 21' });
+  it('follows an accepted table order through the kitchen, served at the end', () => {
+    const open = mapSalesLogs({ tracks: [{ ...ORDER_279, salesOrderStatusID: 3, saleAttributes: ['Table 21'] }] })[0];
+    expect(open).toMatchObject({ status: 'Preparing', table: 'Table 21' });
+    const served = {
+      ...ORDER_279,
+      salesOrderStatusID: 3,
+      saleAttributes: ['Table 21'],
+      saleTrack: (ORDER_279.saleTrack as object[]).map(item => ({ ...item, orderTrackingStatusID: 4 })),
+    };
+    expect(mapSalesLogs({ tracks: [served] })[0].status).toBe('Delivered');
   });
 
   it('reads why a cancelled order was cancelled', () => {

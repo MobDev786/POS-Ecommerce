@@ -80,12 +80,14 @@ describe('applyTrackingUpdate (in place, no refetch)', () => {
     expect(list[0].items.map(item => item.status)).toEqual(['Ready', 'Ready']);
   });
 
-  it("keeps an accepted table order completed through the kitchen's own steps", () => {
+  it('follows a table order through the kitchen, served at the table at the end', () => {
     const list = orders().map(order => ({ ...order, table: 'Table 21' }));
     applyTrackingUpdate(list, update({ isAll: true, statusName: 'preparing' }));
+    expect(list[0].status).toBe('Preparing');
+    applyTrackingUpdate(list, update({ isAll: true, statusName: 'ready' }));
+    expect(list[0].status).toBe('Ready');
+    applyTrackingUpdate(list, update({ isAll: true, statusName: 'Served' }));
     expect(list[0].status).toBe('Delivered');
-    applyTrackingUpdate(list, update({ isAll: false, trackItemId: 304, statusName: 'cancelled' }));
-    expect(list[0].items.map(item => item.status)).toEqual(['Cancelled', 'Delivered']);
   });
 
   it('falls back to the item id', () => {
