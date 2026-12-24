@@ -104,6 +104,9 @@
     "stepTodo": "ní fós"
   },
   "home": {
+    "explore": "Taiscéal",
+    "swipeToExplore": "Svaidhpeáil chun taiscéaladh →",
+    "categoriesFailed": "Níorbh fhéidir na catagóirí a lódáil. Athnuaigh, le do thoil.",
     "heroSubtitle": "Gach cistin agus siopa ar do shráid, i níos lú ná 30 nóiméad.",
     "freshToday": "Úr inniu",
     "shopGroceries": "Siopadóireacht grósaeireachta",

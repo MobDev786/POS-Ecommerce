@@ -95,6 +95,9 @@
     "stepTodo": "ei vielä"
   },
   "home": {
+    "explore": "Tutki",
+    "swipeToExplore": "Pyyhkäise tutkiaksesi →",
+    "categoriesFailed": "Luokkia ei voitu ladata. Päivitä sivu.",
     "heroSubtitle": "Jokainen keittiö ja kauppa kadullasi, alle 30 minuutissa.",
     "freshToday": "Tuoretta tänään",
     "shopGroceries": "Osta ruokaa",

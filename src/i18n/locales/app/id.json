@@ -92,6 +92,9 @@
     "stepTodo": "belum"
   },
   "home": {
+    "explore": "Jelajahi",
+    "swipeToExplore": "Geser untuk menjelajah →",
+    "categoriesFailed": "Tidak dapat memuat kategori. Silakan muat ulang.",
     "heroSubtitle": "Setiap dapur dan toko di jalanmu, dalam waktu kurang dari 30 menit.",
     "freshToday": "Segar hari ini",
     "shopGroceries": "Belanja kebutuhan dapur",

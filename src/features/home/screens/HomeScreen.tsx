@@ -19,7 +19,7 @@ import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import { ACTIVE_ORDER_BAR_HEIGHT, ActiveOrderBar } from '../../checkout/components/ActiveOrderBar';
 import { selectOrdersOnCard } from '../../ordersInProgress/ordersInProgressSlice';
 
-import { useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
+import { useGetBusinessTypesQuery, useGetDishCategoriesQuery, useGetHomeFeedQuery } from '../api/homeApi';
 import { dishRows } from '../dishRows';
 import { RESTAURANT_BUSINESS_TYPES } from '../../../services/remote/staticContent';
 import { loadErrorHintKey } from '../../../services/api/loadErrorHint';
@@ -82,9 +82,20 @@ export function HomeScreen() {
   const dishes = useMemo(() => dishRows(dishQuery.data ?? []), [dishQuery.data]);
   const dishesLoading = dishQuery.isLoading;
   const refetchDishes = dishQuery.refetch;
+  // The category rail: cached ten minutes and shared with the category page.
+  const typesQuery = useGetBusinessTypesQuery();
+  const refetchTypes = typesQuery.refetch;
+  const typesFailed = typesQuery.isError;
+  // Pull to refresh asks for the rail again only when it failed: the list
+  // rarely changes, so a good copy is kept its ten minutes.
+  const refreshTypes = useCallback(() => {
+    if (typesFailed) {
+      refetchTypes();
+    }
+  }, [typesFailed, refetchTypes]);
 
   // Pull to refresh asks the server again and shows the skeleton meanwhile.
-  const { refreshing, onRefresh: handleRefresh } = usePullRefresh(refetch, refetchDishes);
+  const { refreshing, onRefresh: handleRefresh } = usePullRefresh(refetch, refetchDishes, refreshTypes);
   const showSkeleton = isLoading || refreshing;
 
   /* ---------------------------- interactions ---------------------------- */
@@ -248,14 +259,14 @@ export function HomeScreen() {
       switch (item.key) {
         case 'categories':
           return (
-            <>
-              <SectionHeader title={t('headings.categoryRail')} />
-              <CategoryRail
-                categories={feed.categories}
-                selectedSlug={selectedSlug}
-                onSelect={openCategory}
-              />
-            </>
+            <CategoryRail
+              categories={typesQuery.data}
+              loading={typesQuery.isLoading}
+              failed={typesFailed}
+              onRetry={refetchTypes}
+              selectedSlug={selectedSlug}
+              onSelect={openCategory}
+            />
           );
 
         case 'hero':
@@ -369,6 +380,10 @@ export function HomeScreen() {
     },
     [
       feed,
+      typesQuery.data,
+      typesQuery.isLoading,
+      typesFailed,
+      refetchTypes,
       selectedSlug,
       openCategory,
       openEssential,

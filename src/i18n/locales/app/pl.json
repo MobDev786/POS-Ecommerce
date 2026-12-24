@@ -101,6 +101,9 @@
     "stepTodo": "jeszcze nie"
   },
   "home": {
+    "explore": "Odkrywaj",
+    "swipeToExplore": "Przesuń, aby odkrywać →",
+    "categoriesFailed": "Nie udało się wczytać kategorii. Odśwież stronę.",
     "heroSubtitle": "Każda kuchnia i każdy sklep na Twojej ulicy, w mniej niż 30 minut.",
     "freshToday": "Świeże dziś",
     "shopGroceries": "Zrób zakupy",

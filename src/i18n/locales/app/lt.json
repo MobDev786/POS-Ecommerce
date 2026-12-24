@@ -101,6 +101,9 @@
     "stepTodo": "dar ne"
   },
   "home": {
+    "explore": "Naršyti",
+    "swipeToExplore": "Braukite, kad naršytumėte →",
+    "categoriesFailed": "Nepavyko įkelti kategorijų. Atnaujinkite.",
     "heroSubtitle": "Kiekviena virtuvė ir parduotuvė jūsų gatvėje, greičiau nei per 30 minučių.",
     "freshToday": "Šviežia šiandien",
     "shopGroceries": "Pirkti maisto produktus",

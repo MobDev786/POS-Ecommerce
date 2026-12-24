@@ -220,8 +220,54 @@ const slugify = (value: string) =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
+    .replace(/&/g, ' ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+/**
+ * A business type's slug in a link, as the web storefront builds its
+ * /category/<slug> route: "Kids & Baby" -> "kids-baby".
+ */
+export const businessTypeSlug = (label: string): string => slugify(label);
+
+/**
+ * The category a /category/<part> link names: a numeric part is the business
+ * type id, anything else the label's slug. Undefined when neither matches.
+ */
+export function findCategoryByLink<T extends { id: string; name: string }>(
+  categories: readonly T[],
+  part: string,
+): T | undefined {
+  let wanted: string;
+  try {
+    wanted = decodeURIComponent(part).trim().toLowerCase();
+  } catch {
+    return undefined;
+  }
+  if (!wanted) {
+    return undefined;
+  }
+  if (/^\d+$/.test(wanted)) {
+    return categories.find(category => category.id === String(Number(wanted)));
+  }
+  return categories.find(category => businessTypeSlug(category.name) === wanted);
+}
+
+/**
+ * Storefront/GetBusinessTypes's list. It comes as `{ success, data: [...] }`
+ * or as a bare array; `success: false`, a failure code or a list that is not
+ * one is an error. Returns null for those, so the caller throws its own.
+ */
+export function readBusinessTypes(payload: unknown): BusinessTypeDto[] | null {
+  if (Array.isArray(payload)) {
+    return payload as BusinessTypeDto[];
+  }
+  const envelope = payload as { success?: unknown; data?: unknown } | null | undefined;
+  if (!envelope || typeof envelope !== 'object' || envelope.success === false || !Array.isArray(envelope.data)) {
+    return null;
+  }
+  return envelope.data as BusinessTypeDto[];
+}
 
 /**
  * The rail, from the tenant's business types, in the order the API lists them.

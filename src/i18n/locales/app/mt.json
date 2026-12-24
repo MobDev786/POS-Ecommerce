@@ -104,6 +104,9 @@
     "stepTodo": "għadu le"
   },
   "home": {
+    "explore": "Esplora",
+    "swipeToExplore": "Swajpja biex tesplora →",
+    "categoriesFailed": "Ma setgħux jitgħabbew il-kategoriji. Jekk jogħġbok aġġorna.",
     "heroSubtitle": "Kull kċina u kull ħanut fit-triq tiegħek, f'inqas minn 30 minuta.",
     "freshToday": "Frisk illum",
     "shopGroceries": "Agħmel ix-xiri",

@@ -98,6 +98,9 @@
     "stepTodo": "vēl ne"
   },
   "home": {
+    "explore": "Izpētīt",
+    "swipeToExplore": "Pavelciet, lai izpētītu →",
+    "categoriesFailed": "Neizdevās ielādēt kategorijas. Lūdzu, atsvaidziniet.",
     "heroSubtitle": "Katra virtuve un veikals tavā ielā, mazāk nekā 30 minūtēs.",
     "freshToday": "Svaigs šodien",
     "shopGroceries": "Iepirkt pārtiku",

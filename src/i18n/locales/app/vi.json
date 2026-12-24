@@ -92,6 +92,9 @@
     "stepTodo": "chưa tới"
   },
   "home": {
+    "explore": "Khám phá",
+    "swipeToExplore": "Vuốt để khám phá →",
+    "categoriesFailed": "Không thể tải danh mục. Vui lòng làm mới.",
     "heroSubtitle": "Mọi bếp và cửa hàng trên phố bạn, trong chưa đầy 30 phút.",
     "freshToday": "Tươi hôm nay",
     "shopGroceries": "Mua thực phẩm",

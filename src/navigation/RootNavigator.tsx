@@ -9,6 +9,7 @@ import { MainTabNavigator } from './MainTabNavigator';
 import type { RootStackParamList } from './types';
 import { navigationRef } from './navigationRef';
 import { DineInLinkRouter } from '../features/dineIn/DineInLinkRouter';
+import { CategoryLinkRouter } from '../features/home/CategoryLinkRouter';
 import { TableResumePrompt } from '../features/dineIn/components/TableResumePrompt';
 import { WaitingForRestaurantScreen } from '../features/checkout/screens/WaitingForRestaurantScreen';
 import { TableLinkScreen } from '../features/dineIn/screens/TableLinkScreen';
@@ -99,6 +100,7 @@ export function RootNavigator() {
         onReady={() => setIsReady(true)}>
         <AppStack />
         <DineInLinkRouter isNavigationReady={isReady} />
+        <CategoryLinkRouter isNavigationReady={isReady} />
         <TableResumePrompt isNavigationReady={isReady} />
       </NavigationContainer>
       <ToastHost />

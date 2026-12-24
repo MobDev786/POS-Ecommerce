@@ -20,6 +20,8 @@ import { useTabBarMetrics } from '../../../navigation/tabBarMetrics';
 import type { Merchant, MerchantKind } from '../../../types';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useGetMerchantsQuery } from '../api/merchantsApi';
+import { useGetBusinessTypesQuery } from '../../home/api/homeApi';
+import { findCategoryByLink } from '../../../services/remote/mappers/stores';
 import { MerchantCard } from '../../home/components/MerchantCard';
 import { CategoryVenueList } from '../components/CategoryVenueList';
 import { useFavourites } from '../../favourites/useFavourites';
@@ -71,13 +73,24 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
   // Mounted as a tab it has no back button and must clear the tab bar;
   // pushed onto the stack it needs the reverse of both.
   const isTab = kindProp !== undefined;
-  const kind = kindProp ?? route.params?.kind ?? 'restaurant';
+  // A /category/<slug or id> link names its category by the list Home shows
+  // (GetBusinessTypes, one cached query); a tap from Home already carries it.
+  const categoryLink = isTab ? undefined : route.params?.categoryLink;
+  const routeCategoryId = isTab ? undefined : route.params?.categoryId;
+  const typesQuery = useGetBusinessTypesQuery(undefined, {
+    skip: categoryLink === undefined && (routeCategoryId === undefined || route.params?.title !== undefined),
+  });
+  const linked = categoryLink !== undefined ? findCategoryByLink(typesQuery.data ?? [], categoryLink) : undefined;
+  const known =
+    linked ?? (routeCategoryId !== undefined ? typesQuery.data?.find(type => type.id === routeCategoryId) : undefined);
+
+  const kind = kindProp ?? linked?.kind ?? route.params?.kind ?? 'restaurant';
   // A category tapped on Home opens the web's category page instead.
-  const categoryId = isTab ? undefined : route.params?.categoryId;
-  const query = useGetMerchantsQuery({ kind, categoryId }, { skip: categoryId !== undefined });
+  const categoryId = linked?.id ?? routeCategoryId;
+  const query = useGetMerchantsQuery({ kind, categoryId }, { skip: categoryId !== undefined || categoryLink !== undefined });
   const { refreshing, onRefresh } = usePullRefresh(query.refetch);
   const copy = copyFor(kind);
-  const title = (isTab ? undefined : route.params?.title) ?? copy.title;
+  const title = (isTab ? undefined : route.params?.title) ?? known?.name ?? copy.title;
 
   const openMerchant = useCallback(
     (merchant: Merchant) => navigation.navigate('Merchant', { merchantId: merchant.id }),
@@ -153,6 +166,31 @@ export function MerchantListScreen({ kind: kindProp }: MerchantListScreenProps =
       )}
     </View>
   );
+
+  if (categoryLink !== undefined && !linked) {
+    const stillLooking = typesQuery.isLoading || typesQuery.isFetching;
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <View style={styles.header}>
+          <IconButton
+            name="arrowLeft"
+            accessibilityLabel={t('reservationPage.goBack')}
+            variant="outline"
+            size={40}
+            style={styles.back}
+            onPress={navigation.goBack}
+          />
+          {stillLooking ? (
+            <Skeleton width="60%" height={28} />
+          ) : (
+            <AppText variant="h3">
+              {typesQuery.isError ? t('app.home.categoriesFailed') : t('restaurantsListing.categoryNotFound')}
+            </AppText>
+          )}
+        </View>
+      </Screen>
+    );
+  }
 
   if (categoryId !== undefined) {
     return (

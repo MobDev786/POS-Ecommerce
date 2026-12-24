@@ -92,6 +92,9 @@
     "stepTodo": "ยังไม่ถึง"
   },
   "home": {
+    "explore": "สำรวจ",
+    "swipeToExplore": "ปัดเพื่อสำรวจ →",
+    "categoriesFailed": "ไม่สามารถโหลดหมวดหมู่ได้ โปรดรีเฟรช",
     "heroSubtitle": "ทุกครัวและทุกร้านในถนนของคุณ ภายในไม่ถึง 30 นาที",
     "freshToday": "สดใหม่วันนี้",
     "shopGroceries": "ซื้อของชำ",

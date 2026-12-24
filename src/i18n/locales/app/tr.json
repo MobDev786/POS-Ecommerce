@@ -95,6 +95,9 @@
     "stepTodo": "henüz değil"
   },
   "home": {
+    "explore": "Keşfet",
+    "swipeToExplore": "Keşfetmek için kaydır →",
+    "categoriesFailed": "Kategoriler yüklenemedi. Lütfen yenileyin.",
     "heroSubtitle": "Sokağındaki her mutfak ve mağaza, 30 dakikadan kısa sürede.",
     "freshToday": "Bugün taze",
     "shopGroceries": "Market alışverişi",

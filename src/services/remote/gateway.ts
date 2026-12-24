@@ -88,7 +88,9 @@ import {
   mapStoresToMerchants,
   categoryBusinessTypes,
   kindForBusinessType,
+  mapBusinessTypesToCategories,
   mapStoreToChainDetail,
+  readBusinessTypes,
   withOutletPictures,
 } from './mappers/stores';
 import { buildSearchEntries, searchCatalogue } from './mappers/search';
@@ -172,13 +174,17 @@ async function knowStoreTypes(siteHashes: readonly string[], context: GatewayCon
 }
 
 async function fetchBusinessTypes(context: GatewayContext): Promise<readonly BusinessTypeDto[]> {
-  const envelope = await remoteRequest<BusinessTypeDto[]>({
+  // POST with no body, as the web sends it; guests may call it.
+  const payload: unknown = await remoteRequest<BusinessTypeDto[]>({
     endpoint: REMOTE.stores.businessTypes,
     token: context.token,
   });
 
-  const types = unwrap(envelope, t('app.errors.categoriesFailed'));
-  return Array.isArray(types) ? types : [];
+  const types = readBusinessTypes(payload);
+  if (!types) {
+    throw new RemoteError(502, t('app.errors.categoriesFailed'));
+  }
+  return types;
 }
 
 async function fetchStoreCatalogue(
@@ -327,14 +333,18 @@ async function outletPromotions(siteHash: string, outletId: number, context: Gat
 
 const handlers: Record<string, Handler> = {
   'home/feed': async (_request, context) => {
-    // Fetched side by side. The rail is secondary to the feed, so a failed
-    // business-types call falls back to the fixed tiles rather than failing home.
-    const [stores, businessTypes] = await Promise.all([
-      fetchStores(ALL_BUSINESS_TYPES, context),
-      fetchBusinessTypes(context).catch(() => null),
-    ]);
-    return buildHomeFeed(stores, DEFAULT_DELIVER_TO, businessTypes);
+    // The category rail has its own call (home/business-types), cached on its
+    // own, so the feed's categories are only the fixed tiles promotions use.
+    const stores = await fetchStores(ALL_BUSINESS_TYPES, context);
+    return buildHomeFeed(stores, DEFAULT_DELIVER_TO);
   },
+
+  /**
+   * The category rail: Storefront/GetBusinessTypes, in the API's order. Home
+   * and the category page share this one cached query.
+   */
+  'home/business-types': async (_request, context) =>
+    mapBusinessTypesToCategories(await fetchBusinessTypes(context)),
 
   /** The home page's dish tiles. The web posts no body; a failed call hides the row. */
   'home/dish-categories': async (_request, context) => {

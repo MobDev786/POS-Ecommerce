@@ -101,6 +101,9 @@
     "stepTodo": "zatiaľ nie"
   },
   "home": {
+    "explore": "Objavujte",
+    "swipeToExplore": "Potiahnite a objavujte →",
+    "categoriesFailed": "Kategórie sa nepodarilo načítať. Obnovte stránku.",
     "heroSubtitle": "Každá kuchyňa a každý obchod na vašej ulici, za menej ako 30 minút.",
     "freshToday": "Dnes čerstvé",
     "shopGroceries": "Nakúpiť potraviny",

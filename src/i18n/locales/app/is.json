@@ -95,6 +95,9 @@
     "stepTodo": "ekki enn"
   },
   "home": {
+    "explore": "Skoða",
+    "swipeToExplore": "Strjúktu til að skoða →",
+    "categoriesFailed": "Ekki tókst að hlaða flokkum. Vinsamlegast endurnýjaðu.",
     "heroSubtitle": "Hvert eldhús og hver búð í götunni þinni, á innan við 30 mínútum.",
     "freshToday": "Ferskt í dag",
     "shopGroceries": "Versla matvöru",

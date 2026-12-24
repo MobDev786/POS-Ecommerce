@@ -92,6 +92,9 @@
     "stepTodo": "未开始"
   },
   "home": {
+    "explore": "探索",
+    "swipeToExplore": "滑动探索 →",
+    "categoriesFailed": "无法加载分类，请刷新。",
     "heroSubtitle": "你街上的每一家厨房和店铺，30 分钟内送达。",
     "freshToday": "今日新鲜",
     "shopGroceries": "买菜购物",

@@ -95,6 +95,9 @@
     "stepTodo": "noch nicht"
   },
   "home": {
+    "explore": "Entdecken",
+    "swipeToExplore": "Wischen zum Entdecken →",
+    "categoriesFailed": "Kategorien konnten nicht geladen werden. Bitte aktualisieren.",
     "heroSubtitle": "Jede Küche und jeder Laden in Ihrer Straße, in unter 30 Minuten.",
     "freshToday": "Heute frisch",
     "shopGroceries": "Lebensmittel einkaufen",

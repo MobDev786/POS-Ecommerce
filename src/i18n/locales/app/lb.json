@@ -95,6 +95,9 @@
     "stepTodo": "nach net"
   },
   "home": {
+    "explore": "Entdecken",
+    "swipeToExplore": "Wëschen fir ze entdecken →",
+    "categoriesFailed": "Kategorien konnten net geluede ginn. Aktualiséiert w.e.g.",
     "heroSubtitle": "All Kichen an all Geschäft an Ärer Strooss, a manner wéi 30 Minutten.",
     "freshToday": "Haut frësch",
     "shopGroceries": "Akafen",

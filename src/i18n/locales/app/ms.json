@@ -92,6 +92,9 @@
     "stepTodo": "belum"
   },
   "home": {
+    "explore": "Teroka",
+    "swipeToExplore": "Leret untuk meneroka →",
+    "categoriesFailed": "Tidak dapat memuatkan kategori. Sila muat semula.",
     "heroSubtitle": "Setiap dapur dan kedai di jalan anda, dalam masa kurang 30 minit.",
     "freshToday": "Segar hari ini",
     "shopGroceries": "Beli barangan runcit",

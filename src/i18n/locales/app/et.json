@@ -95,6 +95,9 @@
     "stepTodo": "veel mitte"
   },
   "home": {
+    "explore": "Avasta",
+    "swipeToExplore": "Libista, et avastada →",
+    "categoriesFailed": "Kategooriaid ei õnnestunud laadida. Palun värskenda.",
     "heroSubtitle": "Iga köök ja iga pood sinu tänaval, alla 30 minutiga.",
     "freshToday": "Täna värske",
     "shopGroceries": "Osta toidukaupu",

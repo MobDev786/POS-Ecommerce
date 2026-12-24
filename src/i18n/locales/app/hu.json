@@ -95,6 +95,9 @@
     "stepTodo": "még nem"
   },
   "home": {
+    "explore": "Felfedezés",
+    "swipeToExplore": "Húzd el a felfedezéshez →",
+    "categoriesFailed": "Nem sikerült betölteni a kategóriákat. Kérjük, frissíts.",
     "heroSubtitle": "Az utcád minden konyhája és boltja, kevesebb mint 30 perc alatt.",
     "freshToday": "Ma friss",
     "shopGroceries": "Élelmiszer-vásárlás",

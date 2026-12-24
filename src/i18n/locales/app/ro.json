@@ -98,6 +98,9 @@
     "stepTodo": "încă nu"
   },
   "home": {
+    "explore": "Explorează",
+    "swipeToExplore": "Glisează pentru a explora →",
+    "categoriesFailed": "Categoriile nu au putut fi încărcate. Te rugăm să reîmprospătezi.",
     "heroSubtitle": "Fiecare bucătărie și magazin de pe strada ta, în sub 30 de minute.",
     "freshToday": "Proaspăt azi",
     "shopGroceries": "Cumpără alimente",

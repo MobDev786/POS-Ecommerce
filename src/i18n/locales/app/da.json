@@ -95,6 +95,9 @@
     "stepTodo": "ikke endnu"
   },
   "home": {
+    "explore": "Udforsk",
+    "swipeToExplore": "Swipe for at udforske →",
+    "categoriesFailed": "Kunne ikke indlæse kategorier. Opdater venligst.",
     "heroSubtitle": "Hvert køkken og hver butik på din gade, på under 30 minutter.",
     "freshToday": "Frisk i dag",
     "shopGroceries": "Køb dagligvarer",

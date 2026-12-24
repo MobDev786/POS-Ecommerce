@@ -1,36 +1,11 @@
 import type { ReactVideoSource } from 'react-native-video';
-import type { IconName } from '../../components/ui/Icon';
 import { t } from '../../i18n/setup';
 
 /**
- * Everything the home feed draws that the API does not serve: the fixed
- * tiles' artwork, their plates, and the two grids whose contents are a
- * storefront choice rather than a query.
- *
- * The same photographs the web storefront uses, bundled rather than fetched:
- * these tiles are the first thing on the screen, and a rail of empty plates
- * that fills in a beat later is the one place a placeholder is most visible.
- * Bundling also keeps the mapping out of the service layer — which artwork a
- * slug wears is a presentation choice, so it lives here with the components
- * that draw it, keyed by the slug the feed already carries.
+ * Everything the home feed draws that the API does not serve: the grids
+ * whose contents are a storefront choice rather than a query, and their
+ * artwork. The category rail's pictures live in categoryArt.ts.
  */
-
-export const CATEGORY_ART: Record<string, number> = {
-  restaurants: require('../../assets/images/categories/restaurant.jpg'),
-  groceries: require('../../assets/images/categories/groceries.jpg'),
-  health: require('../../assets/images/categories/health.jpg'),
-  beauty: require('../../assets/images/categories/beauty.jpg'),
-  drinks: require('../../assets/images/categories/drinks.jpg'),
-  'pet-supply': require('../../assets/images/categories/pet-supply.jpg'),
-  electronics: require('../../assets/images/categories/electronics.jpg'),
-  'kids-baby': require('../../assets/images/categories/kids-baby.jpg'),
-  'home-diy': require('../../assets/images/categories/home.jpg'),
-  flowers: require('../../assets/images/categories/flowers.jpg'),
-  fitness: require('../../assets/images/categories/fitness.jpg'),
-  fashion: require('../../assets/images/categories/fashion.jpg'),
-  gifts: require('../../assets/images/categories/gifts.jpg'),
-  adults: require('../../assets/images/categories/adults.jpg'),
-};
 
 /** The Essentials grid's product renders, which need a transparent ground. */
 export const ESSENTIAL_ART: Record<string, number> = {
@@ -41,91 +16,6 @@ export const ESSENTIAL_ART: Record<string, number> = {
   wellness: require('../../assets/images/categories/esen4.png'),
   toys: require('../../assets/images/categories/esen1.png'),
 };
-
-/**
- * The pastel plate behind each tile's photograph, as the web storefront
- * assigns it. It shows while the art decodes and through the art's lighter
- * edges, which is what stops the rail reading as a strip of grey squares.
- */
-export const CATEGORY_TINT: Record<string, string> = {
-  restaurants: '#FBE4E9',
-  groceries: '#E7F0E1',
-  health: '#E3EEF5',
-  beauty: '#F3E6F0',
-  drinks: '#F1E3EA',
-  'pet-supply': '#EFE7DA',
-  electronics: '#E5E7F2',
-  'kids-baby': '#FDE8E3',
-  'home-diy': '#F6EAD2',
-  flowers: '#F0E5F0',
-  fitness: '#E1EDE9',
-  fashion: '#EAE7F5',
-  gifts: '#F1E3EA',
-  adults: '#FDECD1',
-};
-
-/** Fallback for a tile the storefront has not assigned a plate to. */
-export const DEFAULT_CATEGORY_TINT = '#F5F5F2';
-
-/**
- * Artwork and plate per business type id (Storefront/GetBusinessTypes).
- *
- * The rail now comes from the API, so a tile is known by its type id rather
- * than a storefront slug. Each value names an entry in CATEGORY_ART and
- * CATEGORY_TINT, so a photograph is still bundled once. A type with no fitting
- * photograph is left out and draws an icon instead (CATEGORY_ICON_BY_TYPE).
- */
-const ART_KEY_BY_TYPE: Record<string, string> = {
-  '1': 'adults',
-  '2': 'beauty',
-  '4': 'restaurants',
-  '7': 'electronics',
-  '8': 'fashion',
-  '9': 'flowers',
-  '12': 'gifts',
-  '13': 'groceries',
-  '15': 'health',
-  '16': 'home-diy',
-  '18': 'drinks',
-  '19': 'pet-supply',
-  '20': 'restaurants',
-  '23': 'fitness',
-  '28': 'kids-baby',
-};
-
-/** Glyphs for business types that have no photograph of their own. */
-export const CATEGORY_ICON_BY_TYPE: Record<string, IconName> = {
-  '3': 'bike',
-  '6': 'leaf',
-  '10': 'bag',
-  '11': 'home',
-  '14': 'heart',
-  '21': 'bag',
-  '22': 'user',
-  '24': 'star',
-  '25': 'calendar',
-  '26': 'sliders',
-  '27': 'pin',
-  '29': 'store',
-  '30': 'store',
-};
-
-type CategoryRef = { id: string; slug: string };
-
-/** The tile's bundled photograph: by business type first, then by slug. */
-export const categoryArtFor = (category: CategoryRef): number | undefined => {
-  const key = ART_KEY_BY_TYPE[category.id];
-  return (key ? CATEGORY_ART[key] : undefined) ?? CATEGORY_ART[category.slug];
-};
-
-export const categoryTintFor = (category: CategoryRef): string => {
-  const key = ART_KEY_BY_TYPE[category.id];
-  return (key ? CATEGORY_TINT[key] : undefined) ?? CATEGORY_TINT[category.slug] ?? DEFAULT_CATEGORY_TINT;
-};
-
-/** Drawn when a tile has neither bundled art nor an image URL. */
-export const categoryIconFor = (category: CategoryRef): IconName =>
-  CATEGORY_ICON_BY_TYPE[category.id] ?? 'store';
 
 /**
  * The "Essentials" grid — shortcuts straight into a business type's shops.

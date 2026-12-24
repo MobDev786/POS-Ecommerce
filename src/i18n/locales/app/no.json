@@ -95,6 +95,9 @@
     "stepTodo": "ikke ennå"
   },
   "home": {
+    "explore": "Utforsk",
+    "swipeToExplore": "Sveip for å utforske →",
+    "categoriesFailed": "Kunne ikke laste inn kategorier. Vennligst oppdater.",
     "heroSubtitle": "Hvert kjøkken og hver butikk i gata di, på under 30 minutter.",
     "freshToday": "Ferskt i dag",
     "shopGroceries": "Handle dagligvarer",

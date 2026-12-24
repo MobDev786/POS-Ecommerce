@@ -95,6 +95,9 @@
     "stepTodo": "not yet"
   },
   "home": {
+    "explore": "Explore",
+    "swipeToExplore": "Swipe to explore →",
+    "categoriesFailed": "Couldn't load categories. Please refresh.",
     "heroSubtitle": "Every kitchen and corner store on your street, in under 30 minutes.",
     "freshToday": "Fresh today",
     "shopGroceries": "Shop groceries",

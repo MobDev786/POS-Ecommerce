@@ -107,6 +107,9 @@
     "stepTodo": "ليس بعد"
   },
   "home": {
+    "explore": "استكشف",
+    "swipeToExplore": "اسحب للاستكشاف ←",
+    "categoriesFailed": "تعذّر تحميل الفئات. يُرجى التحديث.",
     "heroSubtitle": "كل مطبخ ومتجر في شارعك، في أقل من 30 دقيقة.",
     "freshToday": "طازج اليوم",
     "shopGroceries": "تسوّق البقالة",

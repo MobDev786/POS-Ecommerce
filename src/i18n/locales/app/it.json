@@ -95,6 +95,9 @@
     "stepTodo": "non ancora"
   },
   "home": {
+    "explore": "Esplora",
+    "swipeToExplore": "Scorri per esplorare →",
+    "categoriesFailed": "Impossibile caricare le categorie. Aggiorna la pagina.",
     "heroSubtitle": "Ogni cucina e ogni negozio della tua via, in meno di 30 minuti.",
     "freshToday": "Fresco oggi",
     "shopGroceries": "Fai la spesa",

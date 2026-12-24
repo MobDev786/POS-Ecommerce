@@ -101,6 +101,9 @@
     "stepTodo": "še ne"
   },
   "home": {
+    "explore": "Razišči",
+    "swipeToExplore": "Podrsajte za raziskovanje →",
+    "categoriesFailed": "Kategorij ni bilo mogoče naložiti. Osvežite stran.",
     "heroSubtitle": "Vsaka kuhinja in vsaka trgovina na vaši ulici, v manj kot 30 minutah.",
     "freshToday": "Sveže danes",
     "shopGroceries": "Kupi živila",

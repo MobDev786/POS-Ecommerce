@@ -98,6 +98,9 @@
     "stepTodo": "עדיין לא"
   },
   "home": {
+    "explore": "גלו",
+    "swipeToExplore": "החליקו כדי לגלות ←",
+    "categoriesFailed": "לא ניתן היה לטעון קטגוריות. נא לרענן.",
     "heroSubtitle": "כל מטבח וכל חנות ברחוב שלך, בפחות מ-30 דקות.",
     "freshToday": "טרי היום",
     "shopGroceries": "קניות במכולת",

@@ -1,5 +1,5 @@
 import { apiSlice } from '../../../services/api';
-import type { DishCategory, HomeFeed } from '../../../types';
+import type { Category, DishCategory, HomeFeed } from '../../../types';
 
 /**
  * Home endpoints, injected into the root api slice. RTK Query generates the
@@ -21,7 +21,17 @@ export const homeApi = apiSlice.injectEndpoints({
       providesTags: ['HomeFeed'],
       keepUnusedDataFor: 600,
     }),
+
+    /**
+     * The category rail (Storefront/GetBusinessTypes), in the API's order.
+     * The list rarely changes, so it is kept ten minutes, and Home and the
+     * category page read the same cache entry: it is never fetched twice.
+     */
+    getBusinessTypes: builder.query<readonly Category[], void>({
+      query: () => ({ url: 'home/business-types' }),
+      keepUnusedDataFor: 600,
+    }),
   }),
 });
 
-export const { useGetHomeFeedQuery, useGetDishCategoriesQuery } = homeApi;
+export const { useGetHomeFeedQuery, useGetDishCategoriesQuery, useGetBusinessTypesQuery } = homeApi;

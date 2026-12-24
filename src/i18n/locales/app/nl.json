@@ -95,6 +95,9 @@
     "stepTodo": "nog niet"
   },
   "home": {
+    "explore": "Ontdekken",
+    "swipeToExplore": "Veeg om te ontdekken →",
+    "categoriesFailed": "Categorieën konden niet worden geladen. Vernieuw de pagina.",
     "heroSubtitle": "Elke keuken en elke winkel in je straat, binnen 30 minuten.",
     "freshToday": "Vers vandaag",
     "shopGroceries": "Boodschappen doen",

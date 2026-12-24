@@ -95,6 +95,9 @@
     "stepTodo": "jo ende"
   },
   "home": {
+    "explore": "Eksploro",
+    "swipeToExplore": "Rrëshqit për të eksploruar →",
+    "categoriesFailed": "Kategoritë nuk u ngarkuan dot. Ju lutemi rifreskoni.",
     "heroSubtitle": "Çdo kuzhinë dhe dyqan në rrugën tënde, për më pak se 30 minuta.",
     "freshToday": "E freskët sot",
     "shopGroceries": "Bli ushqime",

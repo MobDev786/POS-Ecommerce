@@ -92,6 +92,9 @@
     "stepTodo": "未着手"
   },
   "home": {
+    "explore": "探す",
+    "swipeToExplore": "スワイプして探す →",
+    "categoriesFailed": "カテゴリを読み込めませんでした。更新してください。",
     "heroSubtitle": "近所のキッチンもお店も、30分以内にお届け。",
     "freshToday": "今日の新鮮",
     "shopGroceries": "食料品を買う",

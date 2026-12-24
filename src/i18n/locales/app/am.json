@@ -95,6 +95,9 @@
     "stepTodo": "ገና"
   },
   "home": {
+    "explore": "አስስ",
+    "swipeToExplore": "ለማሰስ ያንሸራትቱ →",
+    "categoriesFailed": "ምድቦችን መጫን አልተቻለም። እባክዎ ያድሱ።",
     "heroSubtitle": "በመንገድዎ ያለ እያንዳንዱ ማብሰያ ቤትና መደብር፣ ከ30 ደቂቃ ባነሰ ጊዜ።",
     "freshToday": "ዛሬ ትኩስ",
     "shopGroceries": "ሸቀጣ ሸቀጥ ይግዙ",

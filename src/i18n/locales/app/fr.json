@@ -95,6 +95,9 @@
     "stepTodo": "pas encore"
   },
   "home": {
+    "explore": "Explorer",
+    "swipeToExplore": "Balayez pour explorer →",
+    "categoriesFailed": "Impossible de charger les catégories. Veuillez actualiser.",
     "heroSubtitle": "Chaque cuisine et chaque commerce de votre rue, en moins de 30 minutes.",
     "freshToday": "Frais du jour",
     "shopGroceries": "Faire les courses",

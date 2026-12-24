@@ -53,7 +53,8 @@ export type RootStackParamList = {
   Chain: { chainId: ChainId };
   /** `title` names the category tapped ("Café & Food Truck"); without it the list's own title shows. */
   /** `tag` opens a category page already narrowed to that item tag (a dish category). */
-  MerchantList: { kind: MerchantKind; categoryId?: CategoryId; title?: string; tag?: string };
+  /** `categoryLink` is a /category/<slug or id> link's last part, resolved through GetBusinessTypes. */
+  MerchantList: { kind: MerchantKind; categoryId?: CategoryId; title?: string; tag?: string; categoryLink?: string };
   /**
    * `tableArrival` is set when a table link landed here: the screen starts
    * the table session (once siteHash is known) and asks waiter or self checkout.

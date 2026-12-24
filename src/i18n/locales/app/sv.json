@@ -95,6 +95,9 @@
     "stepTodo": "inte än"
   },
   "home": {
+    "explore": "Utforska",
+    "swipeToExplore": "Svep för att utforska →",
+    "categoriesFailed": "Det gick inte att läsa in kategorierna. Uppdatera sidan.",
     "heroSubtitle": "Varje kök och varje butik på din gata, på under 30 minuter.",
     "freshToday": "Färskt i dag",
     "shopGroceries": "Handla mat",
